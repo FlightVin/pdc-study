@@ -125,14 +125,19 @@ def _fit(Xtr, ytr, lam):
     return np.linalg.solve(A.T @ A + reg, A.T @ ytr)
 
 
-def ridge_r2(X, y, tr, te, ep=None, lams=(0.1, 1.0, 10.0, 100.0, 1000.0, 10000.0)):
-    """Ridge probe. Units with negligible training variance are dropped; features are standardised on the training
-    split; the penalty is chosen on the last 25 % of the training episodes, then refit on all training data.
-    Returns held-out R^2 (multi-output: mean over outputs) and the test predictions."""
-    sd = X[tr].std(0); keep = sd > 1e-4
-    if keep.sum() == 0:
+def ridge_r2(X, y, tr, te, ep=None, lams=(0.01, 0.1, 1.0, 10.0, 100.0, 1e3, 1e4, 1e5, 1e6)):
+    """Ridge probe. Units with training s.d. below 1 % of the RMS s.d. are dropped. Features are centred on the training split and
+    divided by ONE global scale (RMS training s.d. of the non-constant units), not per unit: per-unit standardisation blew up
+    units that are almost silent on training states and active on test states (held-out R^2 down to -78, probe run
+    11185207). With one scale, ridge shrinks low-variance units itself. The penalty is chosen on the last 25 % of
+    the training episodes, then refit on all training data. Returns held-out R^2 (multi-output: mean over outputs)
+    and the test predictions."""
+    sd = X[tr].std(0)
+    if not np.any(sd > 0):
         return float("nan"), np.zeros((te.sum(),) + y.shape[1:])
-    Xs = (X[:, keep] - X[tr][:, keep].mean(0)) / sd[keep]
+    scale = np.sqrt(np.mean(sd[sd > 0] ** 2))
+    keep = sd > 1e-2 * scale                       # relative floor: near-silent units carry no training signal
+    Xs = (X[:, keep] - X[tr][:, keep].mean(0)) / scale
     tr_i = np.nonzero(tr)[0]
     if ep is not None:
         e_tr = np.unique(ep[tr_i]); n_fit = max(1, int(round(0.75 * len(e_tr))))
