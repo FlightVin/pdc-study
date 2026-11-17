@@ -35,11 +35,14 @@ Score: training-episode return over the last 10 % of frames, and a separate eval
 
 ## 3. Step 2 — the paper's arms plus quantile and PDC critics (Breakout, final)
 
-![](figures/fig1_aggregate_dqn.png)
-*Figure 1. IQM and optimality gap of HNS per arm, Breakout only, 3 seeds; with 3 scores the IQM trims nothing and equals the
-mean, and the intervals rest on 3 values.*
+Only Breakout is complete, so this report has no aggregate over games. The paper's aggregate (IQM and optimality
+gap over games) waits for Qbert, Seaquest and Asterix.
 
-| arm | IQM HNS [95 % CI] | eval return | arm | IQM HNS [95 % CI] | eval return |
+![](figures/fig1_aggregate_dqn.png)
+*Figure 1. Breakout only (not an aggregate over games): mean human-normalised score (HNS) per arm and mean
+shortfall below the human score, 3 seeds, 95 % bootstrap intervals over seeds.*
+
+| arm | mean HNS [95 % CI] | eval return | arm | mean HNS [95 % CI] | eval return |
 |---|---|---|---|---|---|
 | pdc-hlg-c51-rand | 2.19 [1.98, 2.55] | 64.7 | pdc-mse-qr-rand | 1.18 [1.04, 1.36] | 39.3 |
 | pdc-hlg-c51-base | 2.11 [2.02, 2.24] | 59.6 | pdc-mse-qr-base | 1.06 [1.01, 1.11] | 27.6 |

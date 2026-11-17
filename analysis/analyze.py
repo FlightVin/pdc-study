@@ -157,14 +157,18 @@ def main():
                                                             og=float(pt[a][1]), og_ci=ci[a][:, 1].tolist()) for a in sc})
                 fig, axes = plt.subplots(1, 2, figsize=(9, 0.32 * len(sc) + 1.2))
                 order = sorted(sc, key=lambda a: pt[a][0])
-                for k, (ax, nm) in enumerate(zip(axes, ("IQM of HNS", "Optimality gap"))):
+                # one game: rliable's IQM over 3 seeds trims nothing (= the mean); A3 forbids calling it an aggregate
+                names = (("IQM of HNS", "Optimality gap") if len(games) > 1 else
+                         (f"{games[0]}: mean HNS over seeds", f"{games[0]}: mean of max(0, 1 - HNS)"))
+                for k, (ax, nm) in enumerate(zip(axes, names)):
                     style(ax)
                     for i, a in enumerate(order):
                         c = COL.get(a, COL["lev-c51" if "-c51-" in a else "lev-qr"])
                         ax.plot(ci[a][:, k], [i, i], color=c, lw=5, solid_capstyle="round", alpha=0.85)
                         ax.plot([pt[a][k]], [i], "o", color="white", ms=4, mec=INK, mew=0.8)
                     ax.set_yticks(range(len(order))); ax.set_yticklabels(order if k == 0 else [], fontsize=8)
-                    ax.set_title(f"{nm} ({nums[f'{algo}_aggregate']['label']}, {len(seeds)} seeds)", fontsize=9)
+                    ax.set_title(f"{nm} ({len(seeds)} seeds)" if len(games) == 1 else
+                                 f"{nm} ({nums[f'{algo}_aggregate']['label']}, {len(seeds)} seeds)", fontsize=9)
                 fig.tight_layout()
                 fig.savefig(os.path.join(out, f"fig1_aggregate_{algo}.png"), dpi=130)
                 plt.close(fig)
