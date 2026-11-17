@@ -2,7 +2,7 @@
 
 Status: **interim 2 (due 14:00), results as of 13:49 EST, 2026-11-17**; replaces interim 1 (commit f28d3b5). Each number is **final** (its
 runs are complete) or **partial**. Numbers and figures are traced to the result files (§7); the full audit is still
-to come. Online runs only (A2). Reduced-scale replication: 5M frames and 3 seeds, not 200M frames, 5 seeds, 60 games.
+to come. Online only (A2). Reduced-scale replication: 5M frames, 3 seeds, not 200M frames, 5 seeds, 60 games.
 
 ## 1. Answer in five sentences
 
