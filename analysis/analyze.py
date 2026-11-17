@@ -269,7 +269,8 @@ def fig_reads(plt, A, games, out, nums):
                             ms=5 if mode == "sde" else 4, mfc="none" if mode != "sde" else INK,
                             label=(mode.upper() if mode != "sde" else "SDE-N1") if i == 0 else None)
         ax.set_yticks(range(len(ARMS))); ax.set_yticklabels(ARMS, fontsize=7.5)
-        ax.set_title(f"{g}: Step 3 eval reads (mean over seeds)", fontsize=9)
+        ns = len({r["seed"] for r in A if r["game"] == g})
+        ax.set_title(f"{g}: Step 3 eval reads (mean of {ns} seed{'s' * (ns > 1)}, 5 episodes each)", fontsize=9)
         ax.set_xlabel("eval return", fontsize=8)
         ax.legend(fontsize=7, frameon=False)
     fig.tight_layout(); fig.savefig(os.path.join(out, "fig_s3_reads.png"), dpi=130); plt.close(fig)
