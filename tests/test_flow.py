@@ -82,3 +82,51 @@ def test_flowpacked_update_and_reads():
     for mode in ("sde", "ode", "bo8", "greedy"):
         a = np.asarray(ag.act(obs, jnp.zeros(3, jnp.int32), jax.random.PRNGKey(0), mode))
         assert a.shape == (3,) and a.min() >= 0 and a.max() < 4
+
+
+def test_bound_loss_gives_gradient_where_clip_kills_it():
+    """All pre-clip means outside [-1, 1]: PPO gradient is exactly 0; the bound loss restores a gradient (02:35)."""
+    import flax
+    vnet, vp, f = _setup(N=16)
+    big = flax.core.unfreeze(vp) if hasattr(flax.core, "unfreeze") else vp
+    last = sorted(big["params"].keys())[-1]
+    big["params"][last]["bias"] = jnp.array([1e3, -1e3, -1e3, -1e3])
+    xs, _ = sample_chain(vnet, big, f, jax.random.PRNGKey(0), 0.5)
+    adv = jnp.asarray(np.random.default_rng(0).normal(size=16).astype(np.float32))
+    g0 = jax.grad(lambda p: ppo_loss(vnet, p, big, f, xs, adv, 0.5, 0.2)[0])(big)
+    assert max(float(jnp.abs(x).max()) for x in jax.tree_util.tree_leaves(g0)) == 0.0
+    _, m = ppo_loss(vnet, big, big, f, xs, adv, 0.5, 0.2)
+    assert float(m["sat"]) == 1.0
+    g1 = jax.grad(lambda p: ppo_loss(vnet, p, big, f, xs, adv, 0.5, 0.2, 1.0)[0])(big)
+    assert float(jnp.abs(g1["params"][last]["bias"]).max()) > 0.0
+    _, m = ppo_loss(vnet, vp, vp, f, xs, adv, 0.5, 0.2, 1.0)
+    assert float(m["bound"]) >= 0.0
+
+
+def test_passenger_critic_identical_to_packed():
+    """Design B: the critic path equals Step 2 (Packed) given the same batches and keys; the actor moves."""
+    from pdc.learner import Packed, FlowPacked
+    from tests.test_learner import _batch
+    jax.config.update("jax_default_matmul_precision", "highest")
+    learners = [("mse", 0), ("pdc-hlg-qr-rand", 0), ("pdc-mse-c51-rand", 1)]
+    ref, ag = Packed(learners, 4), FlowPacked(learners, 4, sigma=0.5, passenger=True, bound_coef=1.0)
+    vp0 = jax.tree_util.tree_map(np.asarray, ag.st_C["vp"])
+    for step in range(4):
+        b, k = _batch(3, seed=step), jax.random.PRNGKey(step)
+        m1 = ref.update(b, k)
+        m2 = ag.update(b, k)
+        for x, y in zip(m1, m2):
+            np.testing.assert_array_equal(np.asarray(x["h"]), np.asarray(y["h"]))
+            np.testing.assert_allclose(np.asarray(x["loss"]), np.asarray(y["loss"]), rtol=1e-5, atol=1e-6)
+    for f in ref.fams:
+        pa = jax.tree_util.tree_leaves(getattr(ref, f"st_{f['name']}")["params"])
+        pb = jax.tree_util.tree_leaves(getattr(ag, f"st_{f['name']}")["params"])
+        for x, y in zip(pa, pb):
+            np.testing.assert_allclose(np.asarray(x), np.asarray(y), rtol=1e-5, atol=1e-6)
+    moved = max(float(np.abs(np.asarray(a) - b).max())
+                for a, b in zip(jax.tree_util.tree_leaves(ag.st_C["vp"]), jax.tree_util.tree_leaves(vp0)))
+    assert moved > 0.0
+    obs = jnp.asarray(np.random.default_rng(0).integers(0, 255, (3, 84, 84, 4), dtype=np.uint8))
+    hd = jnp.asarray([0, 2, 1], jnp.int32)
+    np.testing.assert_array_equal(np.asarray(ref.act(obs, hd)), np.asarray(ag.act(obs, hd, jax.random.PRNGKey(0), "greedy")))
+    jax.config.update("jax_default_matmul_precision", "default")

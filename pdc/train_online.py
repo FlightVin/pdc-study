@@ -35,7 +35,9 @@ def main():
     ap.add_argument("--eval-max-steps", type=int, default=60000, help="cap on eval agent steps per learner")
     ap.add_argument("--bin", type=int, default=50000, help="agent steps per curve bin")
     ap.add_argument("--warmup", type=int, default=20000)
-    ap.add_argument("--algo", default="dqn", choices=["dqn", "flow"])
+    ap.add_argument("--algo", default="dqn", choices=["dqn", "flow", "passenger"],
+                    help="flow = Design A (actor acts and bootstraps); passenger = Design B (Step 2 learner unchanged)")
+    ap.add_argument("--bound-coef", type=float, default=1.0, help="flow actor bound loss weight (DECISIONS 02:35)")
     ap.add_argument("--sigma", type=float, default=0.3, help="flow SDE noise per Euler step")
     ap.add_argument("--clip", type=float, default=0.2, help="PPO clip epsilon (flow)")
     ap.add_argument("--actor-lr", type=float, default=1e-4)
@@ -63,9 +65,9 @@ def main():
 
     envs = Envs(args.game, len(arms), seeds, sticky=args.sticky, stack=args.stack)   # paired env seeds across arms
     A = envs.n_actions
-    if args.algo == "flow":
+    if args.algo in ("flow", "passenger"):
         agent = FlowPacked(learners, A, stack=args.stack, sigma=args.sigma, clip=args.clip, actor_lr=args.actor_lr,
-                           G=args.G)
+                           G=args.G, passenger=args.algo == "passenger", bound_coef=args.bound_coef)
     else:
         agent = Packed(learners, A, stack=args.stack)
     akey = jax.random.PRNGKey(777 + seeds[0])
@@ -84,7 +86,7 @@ def main():
 
     meta = dict(game=args.game, arms=arms, seeds=seeds, learners=learners, n_actions=int(A), frames=args.frames,
                 agent_steps=T, capacity=args.capacity, sticky=args.sticky, stack=args.stack, algo=args.algo,
-                sigma=args.sigma, clip=args.clip, actor_lr=args.actor_lr, G=args.G,
+                sigma=args.sigma, clip=args.clip, actor_lr=args.actor_lr, G=args.G, bound_coef=args.bound_coef,
                 device=str(dev), git=os.environ.get("AE_SHA", "unknown"), job=os.environ.get("SLURM_JOB_ID", ""))
     episodes = [[] for _ in range(n)]           # (t_end, return, length, truncated)
     losses = []                                 # (t, mean loss per learner, mean q per learner)
@@ -131,6 +133,9 @@ def main():
         if args.algo == "flow":
             akey, k = jax.random.split(akey)
             greedy = np.asarray(agent.act(jnp.asarray(obs), jnp.asarray(heads), k, "sde"))   # SDE-N1 acting
+        elif args.algo == "passenger":                                                       # critic acts (Step 2)
+            akey, k = jax.random.split(akey)
+            greedy = np.asarray(agent.act(jnp.asarray(obs), jnp.asarray(heads), k, "greedy"))
         else:
             greedy = np.asarray(agent.act(jnp.asarray(obs), jnp.asarray(heads)))
         u = np.array([g.random() for g in lrng])
@@ -172,9 +177,10 @@ def main():
                         extra.setdefault("clipfrac", np.zeros(n))[f["idx"]] = np.asarray(mm["clipfrac"])
                         extra.setdefault("adv_abs", np.zeros(n))[f["idx"]] = np.asarray(mm["adv_abs"])
                         extra.setdefault("modal", np.zeros(n))[f["idx"]] = np.asarray(mm["modal"])
+                        extra.setdefault("sat", np.zeros(n))[f["idx"]] = np.asarray(mm["sat"])
                 if extra:
                     actor_log.append((t,) + tuple(extra[k3].round(5).tolist()
-                                                  for k3 in ("ratio_dev", "clipfrac", "adv_abs", "modal")))
+                                                  for k3 in ("ratio_dev", "clipfrac", "adv_abs", "modal", "sat")))
                 losses.append((t, loss_acc.copy(), q_acc.copy()))
                 assert np.all(np.isfinite(loss_acc)), f"non-finite loss at t={t}"
             tf = time.time()
@@ -204,7 +210,7 @@ def main():
     # ---- evaluation read: eps = 0.001, same acting rule, fresh episodes; records head means for F4
     res = json.load(open(os.path.join(args.out, "curves.json")))
     res["eval"] = {}
-    for mode in (["greedy"] if args.algo == "dqn" else ["sde", "ode", "bo8", "greedy"]):
+    for mode in (["greedy"] if args.algo == "dqn" else ["sde", "ode", "bo8", "greedy"]):   # flow, passenger: 4 reads
         ev = run_eval(agent, args, arms, seeds, learners, H, act_rand, hrng, jnp, mode)
         with open(os.path.join(args.ckpt, f"eval_trace_{mode}.pkl"), "wb") as f:
             pickle.dump(ev["trace"], f)
@@ -232,7 +238,7 @@ def run_eval(agent, args, arms, seeds, learners, H, act_rand, hrng, jnp, mode="g
     while active.any():
         obs = envs.obs.copy()
         o = jnp.asarray(obs)
-        if args.algo == "flow":
+        if args.algo in ("flow", "passenger"):
             ekey, k = jax.random.split(ekey)
             greedy = np.asarray(agent.act(o, jnp.asarray(heads), k, mode))
         else:

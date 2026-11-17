@@ -259,14 +259,18 @@ class Packed:
 
 class FlowPacked(Packed):
     """Each learner = a Step 2 critic + an OGPO-style flow actor that reads stop-gradient critic features.
-    Per update (OGPO order): actor PPO step on G chains from the reference actor (EMA copy), EMA update, then the
-    critic step with a' = one SDE sample of the reference actor at s'. Spec §5."""
+    Design A (passenger=False): per update (OGPO order) actor PPO step on G chains from the reference actor (EMA
+    copy), EMA update, then the critic step with a' = one SDE sample of the reference actor at s'. Spec §5.
+    Design B (passenger=True, PROJECT §4.2): the critic update is exactly Packed's (max backup, same head draw from
+    the same key); the actor is trained beside it by the same PPO rule and never enters a target. The caller acts
+    with mode 'greedy' (epsilon-greedy by the critic) during training."""
 
     def __init__(self, learners, n_actions, stack=4, sigma=0.3, clip=0.2, actor_lr=1e-4, tau=0.05, G=8,
-                 own_trunk=False):
+                 own_trunk=False, passenger=False, bound_coef=0.0):
         from pdc.flow import Velocity
         super().__init__(learners, n_actions, stack)
         self.sigma, self.clip, self.actor_lr, self.tau, self.G = sigma, clip, actor_lr, tau, G
+        self.passenger, self.bound_coef = passenger, bound_coef
         self.vnet = Velocity(n_actions)
         for f in self.fams:
             keys = jnp.stack([jax.random.PRNGKey(10_000 + learners[i][1]) for i in f["idx"]])
@@ -291,10 +295,14 @@ class FlowPacked(Packed):
             net = f["net"]
 
             def one(p, tp, o, vp, vpt, vo, bb, k, cfg, hmax):
-                kh, k1, k2 = jax.random.split(k, 3)
-                h = jnp.where(cfg["act_rand"] == 1, jax.random.randint(kh, (), 0, hmax), 0)
+                if self.passenger:          # head draw identical to Packed; actor keys from a separate fold
+                    h = jnp.where(cfg["act_rand"] == 1, jax.random.randint(k, (), 0, hmax), 0)
+                    k1, k2 = jax.random.split(jax.random.fold_in(k, 1))
+                else:
+                    kh, k1, k2 = jax.random.split(k, 3)
+                    h = jnp.where(cfg["act_rand"] == 1, jax.random.randint(kh, (), 0, hmax), 0)
                 B = bb["s"].shape[0]
-                both = net.apply(p, jnp.concatenate([bb["s"], bb["s2"]], 0))
+                both = net.apply(p, bb["s"] if self.passenger else jnp.concatenate([bb["s"], bb["s2"]], 0))
                 both = jax.tree_util.tree_map(jax.lax.stop_gradient, both)
                 phi_s, phi_s2 = both["phi"][:B], both["phi"][B:]
                 q_s = head_means(jax.tree_util.tree_map(lambda x: x[:B], both), cfg["base"])[h]     # [B, A]
@@ -303,12 +311,15 @@ class FlowPacked(Packed):
                 xs, acts = sample_chain(vnet, vpt, fG, k1, sig)
                 qa = q_s[jnp.repeat(jnp.arange(B), G), acts].reshape(B, G)
                 adv = (qa - qa.mean(1, keepdims=True)).reshape(-1)
-                (_, ma), ga = jax.value_and_grad(ppo_loss, argnums=1, has_aux=True)(vnet, vp, vpt, fG, xs, adv, sig, clip)
+                (_, ma), ga = jax.value_and_grad(ppo_loss, argnums=1, has_aux=True)(vnet, vp, vpt, fG, xs, adv, sig, clip,
+                                                                                  self.bound_coef)
                 vp2, vo2 = adam_step(vp, ga, vo, self.actor_lr, 1e-8)
                 vpt2 = jax.tree_util.tree_map(lambda a, b_: (1 - tau) * a + tau * b_, vpt, vp2)
-                # critic: bootstrap with one SDE sample of the reference actor at s'
-                _, a2 = sample_chain(vnet, vpt2, phi_s2, k2, sig)
-                (_, m), g = jax.value_and_grad(td_loss, argnums=1, has_aux=True)(net, p, tp, bb, h, cfg, a2)
+                if self.passenger:          # critic: Step 2 max backup, unchanged
+                    (_, m), g = jax.value_and_grad(td_loss, argnums=1, has_aux=True)(net, p, tp, bb, h, cfg)
+                else:                       # critic: bootstrap with one SDE sample of the reference actor at s'
+                    _, a2 = sample_chain(vnet, vpt2, phi_s2, k2, sig)
+                    (_, m), g = jax.value_and_grad(td_loss, argnums=1, has_aux=True)(net, p, tp, bb, h, cfg, a2)
                 p2, o2 = adam_step(p, g, o, cfg["lr"], cfg["eps"])
                 modal = jax.nn.one_hot(acts.reshape(B, G), self.A).sum(1).max(1).mean() / G   # chain agreement
                 m.update(h=h, adv_abs=jnp.abs(adv).mean(), modal=modal, **ma)
