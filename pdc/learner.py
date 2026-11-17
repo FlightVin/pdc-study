@@ -1,9 +1,9 @@
 """Packed value learners: every (arm, seed) learner of one game is updated in one compiled call.
 
-Arms with the same head structure form a family and are vmapped; per-learner settings (target type, lr, Adam eps,
-acting head, controls) are arrays. Spec: slurm-agentic-engineering/context/pdc-spec.md §2-§4.
+Arms share two head-superset families (pdc/nets.py) and are vmapped; per-learner settings (base head type, levels
+on/off, lr, Adam eps, acting head, controls) are arrays. Spec: slurm-agentic-engineering/context/pdc-spec.md §2-§4.
 """
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import jax
 import jax.numpy as jnp
@@ -18,41 +18,37 @@ TB1 = (6.25e-5, 1.5e-4)        # DQN+Adam (Tab. B.1)
 TB2 = (2.5e-4, 3.125e-4)       # C51 / two-hot / HL-Gauss (Tab. B.2, B.3)
 QR1 = (5e-5, 3.125e-4)         # QR-DQN-1 (Dabney et al. 2018)
 
-CAT_TWOHOT, CAT_HL, CAT_C51 = 0, 1, 2
+B_MSE, B_TWOHOT, B_HL, B_C51, B_QR = 0, 1, 2, 3, 4
 
 
 @dataclass(frozen=True)
 class Arm:
     name: str
-    base: str            # scalar | cat | qr
-    levels: str          # none | cat | qr
-    cat_type: int = 0    # for a cat base: twohot / hl / c51
-    lr: float = TB1[0]
-    eps: float = TB1[1]
-    act_rand: int = 0    # 0: base head acts; 1: random head (base + levels)
+    family: str          # C | Q
+    base: int            # B_* above
+    has_lev: int
+    lr: float
+    eps: float
+    act_rand: int = 0    # 0: base head acts; 1: random head among base + 4 levels
     level_sg: int = 0    # control: stop-gradient between level heads and trunk
     dup: int = 0         # control: every level gets the level-1 target (l1x4)
 
-    @property
-    def family(self):
-        return (self.base, self.levels)
 
-
-def _pdc(base, lev, act, **kw):
-    b = ("scalar", 0, TB1) if base == "mse" else ("cat", CAT_HL, TB2)
-    name = f"pdc-{base}-{lev}-{act}" + kw.pop("suffix", "")
-    return Arm(name, b[0], "cat" if lev == "c51" else "qr", b[1], b[2][0], b[2][1], int(act == "rand"), **kw)
+def _pdc(base, lev, act, suffix="", **kw):
+    b, (lr, eps) = (B_MSE, TB1) if base == "mse" else (B_HL, TB2)
+    return Arm(f"pdc-{base}-{lev}-{act}{suffix}", "C" if lev == "c51" else "Q", b, 1, lr, eps,
+               int(act == "rand"), **kw)
 
 
 ARMS = {a.name: a for a in [
-    Arm("mse", "scalar", "none", 0, *TB1),
-    Arm("twohot", "cat", "none", CAT_TWOHOT, *TB2),
-    Arm("hlgauss", "cat", "none", CAT_HL, *TB2),
-    Arm("c51", "cat", "none", CAT_C51, *TB2),
-    Arm("qr", "qr", "none", 0, *QR1),
+    Arm("mse", "C", B_MSE, 0, *TB1),
+    Arm("twohot", "C", B_TWOHOT, 0, *TB2),
+    Arm("hlgauss", "C", B_HL, 0, *TB2),
+    Arm("c51", "C", B_C51, 0, *TB2),
+    Arm("qr", "Q", B_QR, 0, *QR1),
 ] + [_pdc(b, l, a) for b in ("mse", "hlg") for l in ("c51", "qr") for a in ("base", "rand")] + [
-    _pdc("mse", "c51", "base", level_sg=1, suffix="-sg"),
-    _pdc("mse", "c51", "base", dup=1, suffix="-l1x4"),
+    _pdc("mse", "c51", "base", "-sg", level_sg=1),
+    _pdc("mse", "c51", "base", "-l1x4", dup=1),
 ]}
 REQUIRED_ARMS = ["mse", "twohot", "hlgauss", "c51", "qr"] + [
     f"pdc-{b}-{l}-{a}" for b in ("mse", "hlg") for l in ("c51", "qr") for a in ("base", "rand")]
@@ -60,76 +56,64 @@ REQUIRED_ARMS = ["mse", "twohot", "hlgauss", "c51", "qr"] + [
 
 # ----------------------------------------------------------------------------- per-learner maths
 
-def head_means(out, cat_type):
-    """[H, B, A] means: index 0 = base, 1..L = levels. cat_type selects the base support (HL centres or atoms)."""
-    base = out["base"]
-    if base.shape[-1] == 1:
-        m0 = base[..., 0]
-    elif base.shape[-1] == LS.NATOMS:
-        sup = jnp.where(cat_type == CAT_HL, LS.HL_CENTRES, LS.ATOMS)
-        m0 = jax.nn.softmax(base) @ sup
-    else:
-        m0 = base.mean(-1)
-    ms = [m0]
+def head_means(out, base):
+    """[1 + L, B, A] means: index 0 = base head (chosen by `base`), 1..L = levels."""
+    sm = jax.nn.softmax(out["cat0"])
+    m_atoms, m_hl = sm @ LS.ATOMS, sm @ LS.HL_CENTRES
+    m_qr = out["qr0"].mean(-1) if "qr0" in out else out["q0"]
+    m0 = jnp.where(base == B_MSE, out["q0"],
+                   jnp.where(base == B_HL, m_hl, jnp.where(base == B_QR, m_qr, m_atoms)))
     lev = out["lev"]
-    if lev is not None:
-        lm = (jax.nn.softmax(lev) @ LS.ATOMS) if lev.shape[-1] == LS.NATOMS else lev.mean(-1)   # [B, L, A]
-        ms += [lm[:, k] for k in range(lev.shape[1])]
-    return jnp.stack(ms)
+    lm = (jax.nn.softmax(lev) @ LS.ATOMS) if lev.shape[-1] == LS.NATOMS else lev.mean(-1)    # [B, L, A]
+    return jnp.concatenate([m0[None], jnp.moveaxis(lm, 1, 0)], 0)
 
 
 def td_loss(net, params, tparams, batch, h, cfg):
-    """Sum of all head losses for one learner, mean over the batch. h: head index that picks a' (0 = base)."""
+    """Sum of the arm's head losses for one learner, mean over the batch. h: head that picks a' (0 = base)."""
     s, a, r, d, s2 = batch["s"], batch["a"], batch["r"], batch["d"], batch["s2"]
     B = s.shape[0]
     bi = jnp.arange(B)
-    tout = net.apply(tparams, s2)
-    tout = jax.tree_util.tree_map(jax.lax.stop_gradient, tout)
-    mt = head_means(tout, cfg["cat_type"])                          # [H, B, A]
+    base = cfg["base"]
+    tout = jax.tree_util.tree_map(jax.lax.stop_gradient, net.apply(tparams, s2))
+    mt = head_means(tout, base)                                     # [H, B, A]
     a2 = jnp.argmax(mt[h], axis=-1)                                 # bootstrap action from the acting head
     disc = GAMMA * (1.0 - d)
-    y = r + disc * mt[0][bi, a2]                                    # base target (scalar)
+    y = r + disc * mt[0][bi, a2]                                    # scalar target of the base head
 
     out = net.apply(params, s, cfg["level_sg"])
-    base = out["base"][bi, a]                                       # [B, W0]
-    W0 = base.shape[-1]
-    if W0 == 1:
-        lb = 0.5 * (base[:, 0] - y) ** 2
-    elif W0 == LS.NATOMS:
-        pn = jax.nn.softmax(tout["base"][bi, a2])                   # [B, K]
-        t_two = jax.vmap(LS.twohot)(y)
-        t_hl = jax.vmap(LS.hl_gauss)(y)
-        t_c51 = jax.vmap(LS.c51_target)(r, disc, pn)
-        ct = cfg["cat_type"]
-        tgt = jnp.where(ct == CAT_TWOHOT, t_two, jnp.where(ct == CAT_HL, t_hl, t_c51))
-        lb = jax.vmap(LS.cross_entropy)(tgt, base)
+    # base head losses (all computed; the arm's one is selected)
+    l_mse = 0.5 * (out["q0"][bi, a] - y) ** 2
+    cat = out["cat0"][bi, a]
+    t_cat = jnp.where(base == B_TWOHOT, jax.vmap(LS.twohot)(y),
+                      jnp.where(base == B_HL, jax.vmap(LS.hl_gauss)(y),
+                                jax.vmap(LS.c51_target)(r, disc, jax.nn.softmax(tout["cat0"][bi, a2]))))
+    l_cat = jax.vmap(LS.cross_entropy)(t_cat, cat)
+    lb = jnp.where(base == B_MSE, l_mse, l_cat)
+    if "qr0" in out:
+        T = r[:, None] + disc[:, None] * tout["qr0"][bi, a2]        # [B, M]
+        l_qr = jax.vmap(LS.quantile_huber)(out["qr0"][bi, a], T)
+        lb = jnp.where(base == B_QR, l_qr, lb)
+    # level heads
+    lev_a = out["lev"][bi, :, a]                                    # [B, L, W]
+    tlev = tout["lev"][bi, :, a2]                                   # [B, L, W]
+    L = lev_a.shape[1]
+    dup = cfg["dup"]
+    ll = jnp.zeros_like(lb)
+    if lev_a.shape[-1] == LS.NATOMS:
+        t1 = jax.vmap(LS.twohot)(y)                                 # level 1: sharp encoding of the base target
+        for k in range(L):
+            tk = t1 if k == 0 else jnp.where(dup > 0.5, t1,
+                                             jax.vmap(LS.c51_target)(r, disc, jax.nn.softmax(tlev[:, k - 1])))
+            ll = ll + jax.vmap(LS.cross_entropy)(tk, lev_a[:, k])
     else:
-        T = r[:, None] + disc[:, None] * tout["base"][bi, a2]       # [B, M]
-        lb = jax.vmap(LS.quantile_huber)(base, T)
-    loss = lb
-    lev = out["lev"]
-    if lev is not None:
-        L = lev.shape[1]
-        lev_a = lev[bi, :, a]                                       # [B, L, W]
-        tlev = tout["lev"][bi, :, a2]                               # [B, L, W]
-        dup = cfg["dup"]
-        if lev.shape[-1] == LS.NATOMS:
-            t1 = jax.vmap(LS.twohot)(y)                             # level 1: sharp encoding of the base target
-            ts = [t1]
-            for k in range(1, L):
-                tk = jax.vmap(LS.c51_target)(r, disc, jax.nn.softmax(tlev[:, k - 1]))
-                ts.append(jnp.where(dup > 0.5, t1, tk))
-            for k in range(L):
-                loss = loss + jax.vmap(LS.cross_entropy)(ts[k], lev_a[:, k])
-        else:
-            loss = loss + jax.vmap(LS.quantile_huber)(lev_a[:, 0], y[:, None])          # level 1: the sample y
-            for k in range(1, L):
-                Tk = r[:, None] + disc[:, None] * tlev[:, k - 1]
-                lk = jax.vmap(LS.quantile_huber)(lev_a[:, k], Tk)
-                l1 = jax.vmap(LS.quantile_huber)(lev_a[:, k], y[:, None])
-                loss = loss + jnp.where(dup > 0.5, l1, lk)
-    qsa = head_means(out, cfg["cat_type"])[0][bi, a]
-    return loss.mean(), dict(loss=loss.mean(), q=qsa.mean(), base_loss=lb.mean())
+        ll = ll + jax.vmap(LS.quantile_huber)(lev_a[:, 0], y[:, None])          # level 1: the sample y
+        for k in range(1, L):
+            lk = jax.vmap(LS.quantile_huber)(lev_a[:, k], r[:, None] + disc[:, None] * tlev[:, k - 1])
+            l1 = jax.vmap(LS.quantile_huber)(lev_a[:, k], y[:, None])
+            ll = ll + jnp.where(dup > 0.5, l1, lk)
+    loss = lb + jnp.where(cfg["has_lev"] == 1, ll, 0.0)
+    qsa = head_means(out, base)[0][bi, a]
+    return loss.mean(), dict(loss=loss.mean(), q=qsa.mean())
 
 
 def adam_step(params, grads, opt, lr, eps, b1=0.9, b2=0.999):
@@ -141,78 +125,86 @@ def adam_step(params, grads, opt, lr, eps, b1=0.9, b2=0.999):
     return params, dict(t=t, m=m, v=v)
 
 
+def build_stacks(frames, off, stack):
+    """frames [B, stack+1, 84, 84] (entries idx-stack+1 .. idx+1), off [B] -> s, s2 [B, 84, 84, stack] with
+    frames before the episode start zeroed (Dopamine convention)."""
+    k = jnp.arange(stack)
+    m_s = off[:, None] >= (stack - 1 - k)[None]
+    m_s2 = jnp.minimum(off + 1, stack - 1)[:, None] >= (stack - 1 - k)[None]
+    s = frames[:, :stack] * m_s[:, :, None, None].astype(jnp.uint8)
+    s2 = frames[:, 1:] * m_s2[:, :, None, None].astype(jnp.uint8)
+    return jnp.moveaxis(s, 1, -1), jnp.moveaxis(s2, 1, -1)
+
+
 # ----------------------------------------------------------------------------- packed families
 
-@dataclass
-class Family:
-    key: tuple
-    idx: list                      # global learner indices
-    arms: list
-    net: QNet = None
-    params: dict = None
-    tparams: dict = None
-    opt: dict = None
-    cfg: dict = field(default_factory=dict)
+CFG_KEYS = ("base", "has_lev", "lr", "eps", "act_rand", "level_sg", "dup")
+FLOAT_KEYS = ("lr", "eps", "level_sg", "dup")
 
 
 class Packed:
     """All learners of one job. learners: list of (arm_name, seed)."""
 
-    def __init__(self, learners, n_actions, obs_shape=(84, 84, 4)):
-        self.learners = learners
-        self.n = len(learners)
-        self.A = n_actions
-        fams = {}
-        for i, (an, sd) in enumerate(learners):
-            arm = ARMS[an]
-            fams.setdefault(arm.family, Family(arm.family, [], []))
-            fams[arm.family].idx.append(i)
-            fams[arm.family].arms.append(arm)
-        self.fams = list(fams.values())
-        dummy = jnp.zeros((1,) + obs_shape, jnp.uint8)
-        for f in self.fams:
-            f.net = QNet(n_actions, f.key[0], f.key[1], N_LEVELS)
-            keys = jnp.stack([jax.random.PRNGKey(learners[i][1]) for i in f.idx])   # same seed -> same trunk init
-            f.params = jax.vmap(lambda k: f.net.init(k, dummy))(keys)
-            f.tparams = f.params
-            zeros = jax.tree_util.tree_map(jnp.zeros_like, f.params)
-            f.opt = dict(t=jnp.zeros(len(f.idx), jnp.int32), m=zeros, v=zeros)
-            f.cfg = {k: jnp.array([getattr(a, k) for a in f.arms], jnp.float32 if k in ("lr", "eps") else jnp.int32)
-                     for k in ("cat_type", "lr", "eps", "act_rand", "level_sg", "dup")}
-            f.cfg["level_sg"] = f.cfg["level_sg"].astype(jnp.float32)
-            f.cfg["dup"] = f.cfg["dup"].astype(jnp.float32)
-            f.H = 1 + (N_LEVELS if f.key[1] != "none" else 0)
-        self._update = jax.jit(self._update_impl)
+    def __init__(self, learners, n_actions, stack=4):
+        self.learners, self.n, self.A, self.stack = learners, len(learners), n_actions, stack
+        self.fams = []
+        for fam in ("C", "Q"):
+            idx = [i for i, (an, _) in enumerate(learners) if ARMS[an].family == fam]
+            if not idx:
+                continue
+            arms = [ARMS[learners[i][0]] for i in idx]
+            net = QNet(n_actions, fam, N_LEVELS)
+            dummy = jnp.zeros((1, 84, 84, stack), jnp.uint8)
+            keys = jnp.stack([jax.random.PRNGKey(learners[i][1]) for i in idx])   # same seed -> same init
+            params = jax.vmap(lambda k: net.init(k, dummy))(keys)
+            zeros = jax.tree_util.tree_map(jnp.zeros_like, params)
+            cfg = {k: jnp.array([getattr(a, k) for a in arms], jnp.float32 if k in FLOAT_KEYS else jnp.int32)
+                   for k in CFG_KEYS}
+            self.fams.append(dict(name=fam, idx=np.array(idx), net=net, cfg=cfg, arms=arms,
+                                  H=np.array([1 + N_LEVELS * a.has_lev for a in arms])))
+            setattr(self, f"st_{fam}", dict(params=params, tparams=params,
+                                            opt=dict(t=jnp.zeros(len(idx), jnp.int32), m=zeros, v=zeros)))
+        self._update = jax.jit(self._update_impl, donate_argnums=(0,))
         self._act = jax.jit(self._act_impl)
         self._feat = jax.jit(self._feat_impl)
+        self._sync = jax.jit(lambda st: [dict(params=s["params"], tparams=s["params"], opt=s["opt"]) for s in st],
+                             donate_argnums=(0,))
 
-    # -- state as a pytree so jit can donate / carry it
     def state(self):
-        return [dict(params=f.params, tparams=f.tparams, opt=f.opt) for f in self.fams]
+        return [getattr(self, f"st_{f['name']}") for f in self.fams]
 
     def set_state(self, st):
         for f, s in zip(self.fams, st):
-            f.params, f.tparams, f.opt = s["params"], s["tparams"], s["opt"]
+            setattr(self, f"st_{f['name']}", s)
+
+    def n_heads(self):
+        out = np.zeros(self.n, np.int32)
+        for f in self.fams:
+            out[f["idx"]] = f["H"]
+        return out
 
     def _update_impl(self, st, batch, key):
-        """batch: dict of arrays with leading learner axis [n, B, ...] in global order."""
-        new, metrics = [], [None] * len(self.fams)
+        """batch (global learner order): frames [n,B,stack+1,84,84] u8, off [n,B], a [n,B], r [n,B], d [n,B]."""
+        new, metrics = [], []
         for fi, (f, s) in enumerate(zip(self.fams, st)):
-            ix = np.array(f.idx)
-            b = {k: v[ix] for k, v in batch.items()}
-            ks = jax.random.split(jax.random.fold_in(key, fi), len(f.idx))
-            H = f.H
+            ix = f["idx"]
+            fr, off = batch["frames"][ix], batch["off"][ix]
+            sb, s2b = jax.vmap(lambda x, o: build_stacks(x, o, self.stack))(fr, off)
+            b = dict(s=sb, s2=s2b, a=batch["a"][ix], r=batch["r"][ix], d=batch["d"][ix])
+            ks = jax.random.split(jax.random.fold_in(key, fi), len(ix))
+            H = jnp.asarray(f["H"])
+            net = f["net"]
 
-            def one(p, tp, o, bb, k, cfg):
-                h = jnp.where(cfg["act_rand"] == 1, jax.random.randint(k, (), 0, H), 0)
-                (l, m), g = jax.value_and_grad(td_loss, argnums=1, has_aux=True)(f.net, p, tp, bb, h, cfg)
+            def one(p, tp, o, bb, k, cfg, hmax):
+                h = jnp.where(cfg["act_rand"] == 1, jax.random.randint(k, (), 0, hmax), 0)
+                (_, m), g = jax.value_and_grad(td_loss, argnums=1, has_aux=True)(net, p, tp, bb, h, cfg)
                 p2, o2 = adam_step(p, g, o, cfg["lr"], cfg["eps"])
                 m["h"] = h
                 return p2, o2, m
 
-            p2, o2, m = jax.vmap(one)(s["params"], s["tparams"], s["opt"], b, ks, f.cfg)
+            p2, o2, m = jax.vmap(one)(s["params"], s["tparams"], s["opt"], b, ks, f["cfg"], H)
             new.append(dict(params=p2, tparams=s["tparams"], opt=o2))
-            metrics[fi] = m
+            metrics.append(m)
         return new, metrics
 
     def update(self, batch, key):
@@ -221,50 +213,42 @@ class Packed:
         return m
 
     def sync_targets(self):
-        for f in self.fams:
-            f.tparams = f.params
+        self.set_state(self._sync(self.state()))
 
     def _act_impl(self, st, obs, heads):
-        """obs [n, 84, 84, 4]; heads [n] int (acting head per learner). Returns greedy actions [n] and means."""
+        """obs [n, 84, 84, stack]; heads [n] (acting head per learner) -> greedy actions [n]."""
         acts = jnp.zeros((self.n,), jnp.int32)
         for f, s in zip(self.fams, st):
-            ix = np.array(f.idx)
+            ix = f["idx"]
+            net = f["net"]
 
-            def one(p, o, h, ct):
-                out = f.net.apply(p, o[None])
-                m = head_means(out, ct)[:, 0]                       # [H, A]
-                return jnp.argmax(m[jnp.minimum(h, f.H - 1)])
+            def one(p, o, h, base):
+                m = head_means(net.apply(p, o[None]), base)[:, 0]   # [H, A]
+                return jnp.argmax(m[h])
 
-            a = jax.vmap(one)(s["params"], obs[ix], heads[ix], f.cfg["cat_type"])
-            acts = acts.at[ix].set(a.astype(jnp.int32))
+            acts = acts.at[ix].set(jax.vmap(one)(s["params"], obs[ix], heads[ix], f["cfg"]["base"]).astype(jnp.int32))
         return acts
 
     def act(self, obs, heads):
         return self._act(self.state(), obs, heads)
 
     def _feat_impl(self, st, obs):
-        """obs [n, B, 84,84,4] -> phi [n, B, 512], all head means [n, H_max, B, A] (H padded to 5 with nan)."""
-        phis = [None] * self.n
-        means = [None] * self.n
+        """obs [n, B, 84,84,stack] -> phi [n, B, 512], head means [n, 1+L, B, A] (levels NaN where absent)."""
+        phis = jnp.zeros(obs.shape[:2] + (512,))
+        means = jnp.zeros((self.n, 1 + N_LEVELS, obs.shape[1], self.A))
         for f, s in zip(self.fams, st):
-            ix = np.array(f.idx)
+            ix = f["idx"]
+            net = f["net"]
 
-            def one(p, o, ct):
-                out = f.net.apply(p, o)
-                m = head_means(out, ct)
-                m = jnp.concatenate([m, jnp.full((1 + N_LEVELS - m.shape[0],) + m.shape[1:], jnp.nan)], 0)
+            def one(p, o, base, hl):
+                out = net.apply(p, o)
+                m = head_means(out, base)
+                m = jnp.where((jnp.arange(1 + N_LEVELS) < 1 + N_LEVELS * hl)[:, None, None], m, jnp.nan)
                 return out["phi"], m
 
-            ph, m = jax.vmap(one)(s["params"], obs[ix], f.cfg["cat_type"])
-            for j, i in enumerate(f.idx):
-                phis[i], means[i] = ph[j], m[j]
-        return jnp.stack(phis), jnp.stack(means)
+            ph, m = jax.vmap(one)(s["params"], obs[ix], f["cfg"]["base"], f["cfg"]["has_lev"])
+            phis, means = phis.at[ix].set(ph), means.at[ix].set(m)
+        return phis, means
 
     def features(self, obs):
         return self._feat(self.state(), obs)
-
-    def n_heads(self):
-        out = np.zeros(self.n, np.int32)
-        for f in self.fams:
-            out[f.idx] = f.H
-        return out

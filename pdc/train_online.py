@@ -56,18 +56,19 @@ def main():
     T = int(args.frames // 4)
     t0 = time.time()
 
-    env_seeds = [1 + 7919 * s for (_, s) in learners]                         # paired across arms
-    envs = Envs(args.game, env_seeds, sticky=args.sticky, stack=args.stack)
+    envs = Envs(args.game, len(arms), seeds, sticky=args.sticky, stack=args.stack)   # paired env seeds across arms
     A = envs.n_actions
-    agent = Packed(learners, A, obs_shape=(84, 84, args.stack))
+    agent = Packed(learners, A, stack=args.stack)
     rng = np.random.default_rng(12345 + 100 * seeds[0])
-    # per-learner streams seeded by the learner's seed only: arms with the same seed share exploration coin flips,
-    # random actions and replay draws (paired comparisons)
-    lrng = [np.random.default_rng(1000 + s) for (_, s) in learners]
-    rb = Replay(n, args.capacity, lrng)
+    # per-learner streams seeded by the learner's seed only, one stream per purpose, so that arms with the same seed
+    # share exploration coin flips and random actions (paired); head draws and replay draws have their own streams
+    lrng = [np.random.default_rng([1000, s]) for (_, s) in learners]           # exploration
+    hrng = [np.random.default_rng([2000, s]) for (_, s) in learners]           # acting-head draws (rand arms)
+    rrng = [np.random.default_rng([3000, s]) for (_, s) in learners]           # replay index draws
+    rb = Replay(n, args.capacity, rrng, stack=args.stack)
     H = agent.n_heads()
     act_rand = np.array([ARMS[a].act_rand for a, _ in learners])
-    heads = np.array([lrng[i].integers(0, H[i]) if act_rand[i] == 1 else 0 for i in range(n)], np.int32)
+    heads = np.array([hrng[i].integers(0, H[i]) if act_rand[i] == 1 else 0 for i in range(n)], np.int32)
     ep_off = np.zeros(n, np.int64)
     key = jax.random.PRNGKey(seeds[0])
 
@@ -131,7 +132,7 @@ def main():
                 episodes[i].append((t + 1, ret, ln, int(tr)))
             ep_off[ids] = 0
             for i in ids:
-                heads[i] = lrng[i].integers(0, H[i]) if act_rand[i] == 1 else 0
+                heads[i] = hrng[i].integers(0, H[i]) if act_rand[i] == 1 else 0
         ep_off[~done] += 1
         t += 1
         td = time.time()
@@ -147,8 +148,8 @@ def main():
             if t % 1000 == 0:
                 loss_acc = np.zeros(n)
                 for f, mm in zip(agent.fams, m):
-                    loss_acc[f.idx] = np.asarray(mm["loss"])
-                    q_acc[f.idx] = np.asarray(mm["q"])
+                    loss_acc[f["idx"]] = np.asarray(mm["loss"])
+                    q_acc[f["idx"]] = np.asarray(mm["q"])
                 losses.append((t, loss_acc.copy(), q_acc.copy()))
                 assert np.all(np.isfinite(loss_acc)), f"non-finite loss at t={t}"
             tf = time.time()
@@ -171,12 +172,12 @@ def main():
     # ---- checkpoint (parameters only; Step 4 probes read these)
     st = jax.device_get(agent.state())
     with open(os.path.join(args.ckpt, "params.pkl"), "wb") as f:
-        pickle.dump(dict(meta=meta, t=t, fams=[dict(key=fm.key, idx=fm.idx, arms=[a.name for a in fm.arms],
+        pickle.dump(dict(meta=meta, t=t, fams=[dict(name=fm["name"], idx=fm["idx"], arms=[a.name for a in fm["arms"]],
                                                     params=s["params"]) for fm, s in zip(agent.fams, st)]), f)
     dump(final=True)
 
     # ---- evaluation read: eps = 0.001, same acting rule, fresh episodes; records head means for F4
-    ev = run_eval(agent, args, learners, H, act_rand, rng, jnp)
+    ev = run_eval(agent, args, arms, seeds, learners, H, act_rand, hrng, jnp)
     with open(os.path.join(args.ckpt, "eval_trace.pkl"), "wb") as f:
         pickle.dump(ev["trace"], f)
     res = json.load(open(os.path.join(args.out, "curves.json")))
@@ -187,11 +188,12 @@ def main():
     print("done", flush=True)
 
 
-def run_eval(agent, args, learners, H, act_rand, rng, jnp):
+def run_eval(agent, args, arms, seeds, learners, H, act_rand, hrng, jnp):
     from pdc.envs import Envs
     n = len(learners)
-    envs = Envs(args.game, [100003 + 7919 * s for (_, s) in learners], sticky=args.sticky, stack=args.stack)
-    heads = np.where(act_rand == 1, rng.integers(0, H), 0).astype(np.int32)
+    rng = np.random.default_rng([4000, seeds[0]])
+    envs = Envs(args.game, len(arms), seeds, sticky=args.sticky, stack=args.stack, eval_mode=True)
+    heads = np.array([hrng[i].integers(0, H[i]) if act_rand[i] == 1 else 0 for i in range(n)], np.int32)
     rets = [[] for _ in range(n)]
     trace = [dict(m=[], a=[], r=[], ep=[]) for _ in range(n)]
     steps = np.zeros(n, np.int64)
@@ -215,7 +217,7 @@ def run_eval(agent, args, learners, H, act_rand, rng, jnp):
             if active[i]:
                 rets[i].append((ret, ln, int(tr)))
                 ep_id[i] += 1
-                heads[i] = rng.integers(0, H[i]) if act_rand[i] == 1 else 0
+                heads[i] = hrng[i].integers(0, H[i]) if act_rand[i] == 1 else 0
                 if len(rets[i]) >= args.eval_episodes:
                     active[i] = False
         active &= steps < args.eval_max_steps

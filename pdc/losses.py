@@ -17,9 +17,9 @@ KAPPA = 1.0
 
 def hl_gauss(y):
     """Paper App. A: probability of each bin under N(y, sigma^2), renormalised to [VMIN, VMAX].
-    y is clipped to [VMIN, VMAX] first (as two-hot is): far outside the range erf saturates and the paper's
-    formula gives 0/0. In training |y| <= 1 + 0.99 * 9.81 < 10.8, so the clip acts only in (10, 10.8]."""
-    y = jnp.clip(y, VMIN, VMAX)
+    No clip inside the training range: there |y| <= 1 + 0.99 * 9.804 = 10.71 and the formula is finite (paper code).
+    A guard clip at +-11 only prevents 0/0 (erf saturation) for inputs no training target can reach."""
+    y = jnp.clip(y, VMIN - 1.0, VMAX + 1.0)
     cdf = jax.scipy.special.erf((HL_EDGES - y) / (jnp.sqrt(2.0) * HL_SIGMA))
     return (cdf[1:] - cdf[:-1]) / (cdf[-1] - cdf[0])
 
