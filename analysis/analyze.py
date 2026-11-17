@@ -105,6 +105,7 @@ def main():
                         reads[mode] = dict(n=len(v), mean=float(np.mean(v)) if v else None)
                 tab[f"{g}/{a}"] = dict(n=len(xs), mean=float(np.mean(xs)) if xs else None, ci=boot_ci(xs),
                                        hns=hns(g, float(np.mean(xs))) if xs else None,
+                                       hns_ci=boot_ci([hns(g, x) for x in xs]),     # per game, over seeds
                                        eval_mean=float(np.mean(ev)) if ev else None, n_eval=len(ev), reads=reads,
                                        complete=sum(r["status"] == "complete" for r in A if r["game"] == g and r["arm"] == a))
         nums[f"{algo}_per_game"] = tab
