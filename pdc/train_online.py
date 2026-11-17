@@ -35,6 +35,11 @@ def main():
     ap.add_argument("--eval-max-steps", type=int, default=60000, help="cap on eval agent steps per learner")
     ap.add_argument("--bin", type=int, default=50000, help="agent steps per curve bin")
     ap.add_argument("--warmup", type=int, default=20000)
+    ap.add_argument("--algo", default="dqn", choices=["dqn", "flow"])
+    ap.add_argument("--sigma", type=float, default=0.3, help="flow SDE noise per Euler step")
+    ap.add_argument("--clip", type=float, default=0.2, help="PPO clip epsilon (flow)")
+    ap.add_argument("--actor-lr", type=float, default=1e-4)
+    ap.add_argument("--G", type=int, default=8, help="chains per state for the PPO advantages")
     args = ap.parse_args()
 
     import jax
@@ -42,7 +47,7 @@ def main():
     dev = jax.devices()[0]
     assert dev.platform == "gpu", f"no GPU in use: {jax.devices()}"           # babel-u9-20 fell back to CPU silently
     from pdc.envs import Envs
-    from pdc.learner import Packed, REQUIRED_ARMS, ARMS
+    from pdc.learner import Packed, FlowPacked, REQUIRED_ARMS, ARMS
     from pdc.replay import Replay
 
     arms = REQUIRED_ARMS if args.arms == "required" else args.arms.split(",")
@@ -58,7 +63,12 @@ def main():
 
     envs = Envs(args.game, len(arms), seeds, sticky=args.sticky, stack=args.stack)   # paired env seeds across arms
     A = envs.n_actions
-    agent = Packed(learners, A, stack=args.stack)
+    if args.algo == "flow":
+        agent = FlowPacked(learners, A, stack=args.stack, sigma=args.sigma, clip=args.clip, actor_lr=args.actor_lr,
+                           G=args.G)
+    else:
+        agent = Packed(learners, A, stack=args.stack)
+    akey = jax.random.PRNGKey(777 + seeds[0])
     rng = np.random.default_rng(12345 + 100 * seeds[0])
     # per-learner streams seeded by the learner's seed only, one stream per purpose, so that arms with the same seed
     # share exploration coin flips and random actions (paired); head draws and replay draws have their own streams
@@ -73,7 +83,8 @@ def main():
     key = jax.random.PRNGKey(seeds[0])
 
     meta = dict(game=args.game, arms=arms, seeds=seeds, learners=learners, n_actions=int(A), frames=args.frames,
-                agent_steps=T, capacity=args.capacity, sticky=args.sticky, stack=args.stack,
+                agent_steps=T, capacity=args.capacity, sticky=args.sticky, stack=args.stack, algo=args.algo,
+                sigma=args.sigma, clip=args.clip, actor_lr=args.actor_lr, G=args.G,
                 device=str(dev), git=os.environ.get("AE_SHA", "unknown"), job=os.environ.get("SLURM_JOB_ID", ""))
     episodes = [[] for _ in range(n)]           # (t_end, return, length, truncated)
     losses = []                                 # (t, mean loss per learner, mean q per learner)
@@ -100,7 +111,8 @@ def main():
         Q = np.array([l[2] for l in losses]) if losses else np.zeros((0, n))
         res = dict(meta=meta, t=int(t), status=status, elapsed_min=(time.time() - t0) / 60, timing=timing,
                    sps=t / max(1e-9, time.time() - t_loop), curves=curves,
-                   loss_t=[l[0] for l in losses][::4], loss=L[::4].round(5).tolist(), q=Q[::4].round(4).tolist())
+                   loss_t=[l[0] for l in losses][::4], loss=L[::4].round(5).tolist(), q=Q[::4].round(4).tolist(),
+                   actor=actor_log[::8])
         with open(os.path.join(args.out, "curves.json.tmp"), "w") as f:
             json.dump(res, f)
         os.replace(os.path.join(args.out, "curves.json.tmp"), os.path.join(args.out, "curves.json"))
@@ -111,11 +123,16 @@ def main():
     t = 0
     t_loop = time.time()
     loss_acc, q_acc, n_acc = np.zeros(n), np.zeros(n), 0
+    extra, actor_log = {}, []
     while t < T:
         eps = eps_at(t, warmup=args.warmup)
         ta = time.time()
         obs = envs.obs.copy()
-        greedy = np.asarray(agent.act(jnp.asarray(obs), jnp.asarray(heads)))
+        if args.algo == "flow":
+            akey, k = jax.random.split(akey)
+            greedy = np.asarray(agent.act(jnp.asarray(obs), jnp.asarray(heads), k, "sde"))   # SDE-N1 acting
+        else:
+            greedy = np.asarray(agent.act(jnp.asarray(obs), jnp.asarray(heads)))
         u = np.array([g.random() for g in lrng])
         ra = np.array([g.integers(0, A) for g in lrng])
         actions = np.where(u < eps, ra, greedy)
@@ -150,6 +167,12 @@ def main():
                 for f, mm in zip(agent.fams, m):
                     loss_acc[f["idx"]] = np.asarray(mm["loss"])
                     q_acc[f["idx"]] = np.asarray(mm["q"])
+                    if "ratio_dev" in mm:
+                        extra.setdefault("ratio_dev", np.zeros(n))[f["idx"]] = np.asarray(mm["ratio_dev"])
+                        extra.setdefault("clipfrac", np.zeros(n))[f["idx"]] = np.asarray(mm["clipfrac"])
+                        extra.setdefault("adv_abs", np.zeros(n))[f["idx"]] = np.asarray(mm["adv_abs"])
+                if extra:
+                    actor_log.append((t,) + tuple(extra[k3].round(5).tolist() for k3 in ("ratio_dev", "clipfrac", "adv_abs")))
                 losses.append((t, loss_acc.copy(), q_acc.copy()))
                 assert np.all(np.isfinite(loss_acc)), f"non-finite loss at t={t}"
             tf = time.time()
@@ -177,21 +200,26 @@ def main():
     dump(final=True)
 
     # ---- evaluation read: eps = 0.001, same acting rule, fresh episodes; records head means for F4
-    ev = run_eval(agent, args, arms, seeds, learners, H, act_rand, hrng, jnp)
-    with open(os.path.join(args.ckpt, "eval_trace.pkl"), "wb") as f:
-        pickle.dump(ev["trace"], f)
     res = json.load(open(os.path.join(args.out, "curves.json")))
-    res["eval"] = ev["summary"]
+    res["eval"] = {}
+    for mode in (["greedy"] if args.algo == "dqn" else ["sde", "ode", "bo8", "greedy"]):
+        ev = run_eval(agent, args, arms, seeds, learners, H, act_rand, hrng, jnp, mode)
+        with open(os.path.join(args.ckpt, f"eval_trace_{mode}.pkl"), "wb") as f:
+            pickle.dump(ev["trace"], f)
+        res["eval"][mode] = ev["summary"]
+        print(f"eval {mode} done", flush=True)
     res["status"] = status
     with open(os.path.join(args.out, "curves.json"), "w") as f:
         json.dump(res, f)
     print("done", flush=True)
 
 
-def run_eval(agent, args, arms, seeds, learners, H, act_rand, hrng, jnp):
+def run_eval(agent, args, arms, seeds, learners, H, act_rand, hrng, jnp, mode="greedy"):
+    import jax
     from pdc.envs import Envs
     n = len(learners)
     rng = np.random.default_rng([4000, seeds[0]])
+    ekey = jax.random.PRNGKey(4000 + seeds[0])
     envs = Envs(args.game, len(arms), seeds, sticky=args.sticky, stack=args.stack, eval_mode=True)
     heads = np.array([hrng[i].integers(0, H[i]) if act_rand[i] == 1 else 0 for i in range(n)], np.int32)
     rets = [[] for _ in range(n)]
@@ -202,7 +230,11 @@ def run_eval(agent, args, arms, seeds, learners, H, act_rand, hrng, jnp):
     while active.any():
         obs = envs.obs.copy()
         o = jnp.asarray(obs)
-        greedy = np.asarray(agent.act(o, jnp.asarray(heads)))
+        if args.algo == "flow":
+            ekey, k = jax.random.split(ekey)
+            greedy = np.asarray(agent.act(o, jnp.asarray(heads), k, mode))
+        else:
+            greedy = np.asarray(agent.act(o, jnp.asarray(heads)))
         _, means = agent.features(o[:, None])
         means = np.asarray(means)[:, :, 0]                                         # [n, 5, A]
         actions = np.where(rng.random(n) < 0.001, rng.integers(0, envs.n_actions, size=n), greedy)

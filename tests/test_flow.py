@@ -1,0 +1,71 @@
+"""Step 3 flow actor tests: chain log-probability, PPO ratio, samplers, FlowPacked update."""
+import numpy as np
+import jax
+import jax.numpy as jnp
+
+from pdc.flow import Velocity, sample_chain, chain_logprob, ppo_loss, K_STEPS
+
+
+def _setup(A=4, N=5, seed=0):
+    vnet = Velocity(A)
+    vp = vnet.init(jax.random.PRNGKey(seed), jnp.zeros((1, 512)), jnp.zeros((1, A)), 0.0)
+    vp = jax.tree_util.tree_map(lambda x: x + 0.05 * jax.random.normal(jax.random.PRNGKey(seed + 1), x.shape), vp)
+    f = jax.random.normal(jax.random.PRNGKey(seed + 2), (N, 512))
+    return vnet, vp, f
+
+
+def test_logprob_matches_bruteforce():
+    jax.config.update("jax_default_matmul_precision", "highest")
+    vnet, vp, f = _setup()
+    sig = 0.3
+    xs, acts = sample_chain(vnet, vp, f, jax.random.PRNGKey(5), sig)
+    assert xs.shape == (5, K_STEPS + 1, 4)
+    np.testing.assert_array_equal(np.asarray(acts), np.asarray(jnp.argmax(xs[:, -1], -1)))
+    lp = np.asarray(chain_logprob(vnet, vp, f, xs, sig))
+    xs_np = np.asarray(xs)
+    ref = np.zeros(5)
+    for i in range(K_STEPS - 1):
+        mu = xs_np[:, i] + np.asarray(vnet.apply(vp, f, xs[:, i], i / K_STEPS)) / K_STEPS
+        ref += (-0.5 * ((xs_np[:, i + 1] - mu) / sig) ** 2 - np.log(sig) - 0.5 * np.log(2 * np.pi)).sum(-1)
+    np.testing.assert_allclose(lp, ref / ((K_STEPS - 1) * 4), rtol=1e-5, atol=1e-5)
+    # the last step is deterministic
+    mu_last = xs[:, -2] + vnet.apply(vp, f, xs[:, -2], (K_STEPS - 1) / K_STEPS) / K_STEPS
+    np.testing.assert_allclose(np.asarray(xs[:, -1]), np.asarray(mu_last), atol=1e-5)
+    jax.config.update("jax_default_matmul_precision", "default")
+
+
+def test_ode_is_deterministic_given_x0_and_ratio_one():
+    vnet, vp, f = _setup()
+    a = sample_chain(vnet, vp, f, jax.random.PRNGKey(1), 0.0)[0]
+    b = sample_chain(vnet, vp, f, jax.random.PRNGKey(1), 0.0)[0]
+    np.testing.assert_array_equal(np.asarray(a), np.asarray(b))
+    xs, _ = sample_chain(vnet, vp, f, jax.random.PRNGKey(2), 0.3)
+    adv = jnp.asarray(np.random.default_rng(0).normal(size=5).astype(np.float32))
+    loss, m = ppo_loss(vnet, vp, vp, f, xs, adv, 0.3, 0.2)
+    assert float(m["ratio_dev"]) < 1e-6                 # identical actors -> ratio exactly 1
+    assert abs(float(loss) + float(adv.mean())) < 1e-5
+
+
+def test_ppo_gradient_raises_logprob_of_positive_advantage():
+    vnet, vp, f = _setup(N=64)
+    xs, _ = sample_chain(vnet, vp, f, jax.random.PRNGKey(3), 0.3)
+    adv = jnp.where(jnp.arange(64) < 32, 1.0, -1.0)
+    g = jax.grad(lambda p: ppo_loss(vnet, p, vp, f, xs, adv, 0.3, 0.2)[0])(vp)
+    vp2 = jax.tree_util.tree_map(lambda p, gg: p - 1e-2 * gg, vp, g)
+    d = chain_logprob(vnet, vp2, f, xs, 0.3) - chain_logprob(vnet, vp, f, xs, 0.3)
+    assert float(d[:32].mean()) > float(d[32:].mean())
+
+
+def test_flowpacked_update_and_reads():
+    from pdc.learner import FlowPacked
+    from tests.test_learner import _batch
+    learners = [("mse", 0), ("pdc-hlg-qr-rand", 0), ("qr", 0)]
+    ag = FlowPacked(learners, 4)
+    for step in range(6):
+        m = ag.update(_batch(3, seed=step), jax.random.PRNGKey(step))
+        for mm in m:
+            assert np.all(np.isfinite(np.asarray(mm["loss"])))
+    obs = jnp.asarray(np.random.default_rng(0).integers(0, 255, (3, 84, 84, 4), dtype=np.uint8))
+    for mode in ("sde", "ode", "bo8", "greedy"):
+        a = np.asarray(ag.act(obs, jnp.zeros(3, jnp.int32), jax.random.PRNGKey(0), mode))
+        assert a.shape == (3,) and a.min() >= 0 and a.max() < 4

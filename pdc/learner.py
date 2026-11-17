@@ -68,15 +68,16 @@ def head_means(out, base):
     return jnp.concatenate([m0[None], jnp.moveaxis(lm, 1, 0)], 0)
 
 
-def td_loss(net, params, tparams, batch, h, cfg):
-    """Sum of the arm's head losses for one learner, mean over the batch. h: head that picks a' (0 = base)."""
+def td_loss(net, params, tparams, batch, h, cfg, a2_ext=None):
+    """Sum of the arm's head losses for one learner, mean over the batch. h: head that picks a' (0 = base).
+    a2_ext: bootstrap actions given by an actor (Step 3); then a' is not the argmax of a head."""
     s, a, r, d, s2 = batch["s"], batch["a"], batch["r"], batch["d"], batch["s2"]
     B = s.shape[0]
     bi = jnp.arange(B)
     base = cfg["base"]
     tout = jax.tree_util.tree_map(jax.lax.stop_gradient, net.apply(tparams, s2))
     mt = head_means(tout, base)                                     # [H, B, A]
-    a2 = jnp.argmax(mt[h], axis=-1)                                 # bootstrap action from the acting head
+    a2 = jnp.argmax(mt[h], axis=-1) if a2_ext is None else a2_ext  # bootstrap action: acting head, or the actor
     disc = GAMMA * (1.0 - d)
     y = r + disc * mt[0][bi, a2]                                    # scalar target of the base head
 
@@ -252,3 +253,96 @@ class Packed:
 
     def features(self, obs):
         return self._feat(self.state(), obs)
+
+
+# ----------------------------------------------------------------------------- Step 3: flow actor on each critic
+
+class FlowPacked(Packed):
+    """Each learner = a Step 2 critic + an OGPO-style flow actor that reads stop-gradient critic features.
+    Per update (OGPO order): actor PPO step on G chains from the reference actor (EMA copy), EMA update, then the
+    critic step with a' = one SDE sample of the reference actor at s'. Spec §5."""
+
+    def __init__(self, learners, n_actions, stack=4, sigma=0.3, clip=0.2, actor_lr=1e-4, tau=0.05, G=8,
+                 own_trunk=False):
+        from pdc.flow import Velocity
+        super().__init__(learners, n_actions, stack)
+        self.sigma, self.clip, self.actor_lr, self.tau, self.G = sigma, clip, actor_lr, tau, G
+        self.vnet = Velocity(n_actions)
+        for f in self.fams:
+            keys = jnp.stack([jax.random.PRNGKey(10_000 + learners[i][1]) for i in f["idx"]])
+            vp = jax.vmap(lambda k: self.vnet.init(k, jnp.zeros((1, 512)), jnp.zeros((1, n_actions)), 0.0))(keys)
+            z = jax.tree_util.tree_map(jnp.zeros_like, vp)
+            st = getattr(self, f"st_{f['name']}")
+            st.update(vp=vp, vpt=vp, vopt=dict(t=jnp.zeros(len(f["idx"]), jnp.int32), m=z, v=z))
+        self._update = jax.jit(self._update_impl)
+        self._act = jax.jit(self._act_impl, static_argnums=(4,))
+        self._sync = jax.jit(lambda st: [dict(s, tparams=s["params"]) for s in st])
+
+    def _update_impl(self, st, batch, key):
+        from pdc.flow import sample_chain, ppo_loss
+        new, metrics = [], []
+        G, sig, clip, tau, vnet = self.G, self.sigma, self.clip, self.tau, self.vnet
+        for fi, (f, s) in enumerate(zip(self.fams, st)):
+            ix = f["idx"]
+            sb, s2b = jax.vmap(lambda x, o: build_stacks(x, o, self.stack))(batch["frames"][ix], batch["off"][ix])
+            b = dict(s=sb, s2=s2b, a=batch["a"][ix], r=batch["r"][ix], d=batch["d"][ix])
+            ks = jax.random.split(jax.random.fold_in(key, fi), len(ix))
+            H = jnp.asarray(f["H"])
+            net = f["net"]
+
+            def one(p, tp, o, vp, vpt, vo, bb, k, cfg, hmax):
+                kh, k1, k2 = jax.random.split(k, 3)
+                h = jnp.where(cfg["act_rand"] == 1, jax.random.randint(kh, (), 0, hmax), 0)
+                B = bb["s"].shape[0]
+                both = net.apply(p, jnp.concatenate([bb["s"], bb["s2"]], 0))
+                both = jax.tree_util.tree_map(jax.lax.stop_gradient, both)
+                phi_s, phi_s2 = both["phi"][:B], both["phi"][B:]
+                q_s = head_means(jax.tree_util.tree_map(lambda x: x[:B], both), cfg["base"])[h]     # [B, A]
+                # actor: G chains per state from the reference actor; advantages from head h
+                fG = jnp.repeat(phi_s, G, 0)
+                xs, acts = sample_chain(vnet, vpt, fG, k1, sig)
+                qa = q_s[jnp.repeat(jnp.arange(B), G), acts].reshape(B, G)
+                adv = (qa - qa.mean(1, keepdims=True)).reshape(-1)
+                (_, ma), ga = jax.value_and_grad(ppo_loss, argnums=1, has_aux=True)(vnet, vp, vpt, fG, xs, adv, sig, clip)
+                vp2, vo2 = adam_step(vp, ga, vo, self.actor_lr, 1e-8)
+                vpt2 = jax.tree_util.tree_map(lambda a, b_: (1 - tau) * a + tau * b_, vpt, vp2)
+                # critic: bootstrap with one SDE sample of the reference actor at s'
+                _, a2 = sample_chain(vnet, vpt2, phi_s2, k2, sig)
+                (_, m), g = jax.value_and_grad(td_loss, argnums=1, has_aux=True)(net, p, tp, bb, h, cfg, a2)
+                p2, o2 = adam_step(p, g, o, cfg["lr"], cfg["eps"])
+                m.update(h=h, adv_abs=jnp.abs(adv).mean(), **ma)
+                return p2, o2, vp2, vpt2, vo2, m
+
+            p2, o2, vp2, vpt2, vo2, m = jax.vmap(one)(s["params"], s["tparams"], s["opt"], s["vp"], s["vpt"],
+                                                       s["vopt"], b, ks, f["cfg"], H)
+            new.append(dict(params=p2, tparams=s["tparams"], opt=o2, vp=vp2, vpt=vpt2, vopt=vo2))
+            metrics.append(m)
+        return new, metrics
+
+    def _act_impl(self, st, obs, heads, key, mode):
+        """mode: 'sde' (SDE-N1, current actor), 'ode', 'bo8' (best of 8 SDE samples by head h), 'greedy' (argmax Q_h)."""
+        from pdc.flow import sample_chain
+        acts = jnp.zeros((self.n,), jnp.int32)
+        for fi, (f, s) in enumerate(zip(self.fams, st)):
+            ix = f["idx"]
+            net = f["net"]
+            ks = jax.random.split(jax.random.fold_in(key, fi), len(ix))
+
+            def one(p, vp, o, h, base, k):
+                out = net.apply(p, o[None])
+                q = head_means(out, base)[h, 0]                     # [A]
+                phi = out["phi"]
+                if mode == "greedy":
+                    return jnp.argmax(q)
+                if mode == "bo8":
+                    _, a8 = sample_chain(self.vnet, vp, jnp.repeat(phi, 8, 0), k, self.sigma)
+                    return a8[jnp.argmax(q[a8])]
+                _, a = sample_chain(self.vnet, vp, phi, k, self.sigma if mode == "sde" else 0.0)
+                return a[0]
+
+            a = jax.vmap(one)(s["params"], s["vp"], obs[ix], heads[ix], f["cfg"]["base"], ks)
+            acts = acts.at[ix].set(a.astype(jnp.int32))
+        return acts
+
+    def act(self, obs, heads, key=None, mode="sde"):
+        return self._act(self.state(), obs, heads, key, mode)
