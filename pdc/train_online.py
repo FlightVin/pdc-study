@@ -171,8 +171,10 @@ def main():
                         extra.setdefault("ratio_dev", np.zeros(n))[f["idx"]] = np.asarray(mm["ratio_dev"])
                         extra.setdefault("clipfrac", np.zeros(n))[f["idx"]] = np.asarray(mm["clipfrac"])
                         extra.setdefault("adv_abs", np.zeros(n))[f["idx"]] = np.asarray(mm["adv_abs"])
+                        extra.setdefault("modal", np.zeros(n))[f["idx"]] = np.asarray(mm["modal"])
                 if extra:
-                    actor_log.append((t,) + tuple(extra[k3].round(5).tolist() for k3 in ("ratio_dev", "clipfrac", "adv_abs")))
+                    actor_log.append((t,) + tuple(extra[k3].round(5).tolist()
+                                                  for k3 in ("ratio_dev", "clipfrac", "adv_abs", "modal")))
                 losses.append((t, loss_acc.copy(), q_acc.copy()))
                 assert np.all(np.isfinite(loss_acc)), f"non-finite loss at t={t}"
             tf = time.time()

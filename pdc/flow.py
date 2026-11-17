@@ -1,9 +1,13 @@
 """OGPO-style flow actor for discrete actions (Step 3, Design A). Spec: context/pdc-spec.md §5.
 
 Latent x in R^A; x_0 ~ N(0, I); K Euler steps of a velocity net v(f, x, t); action = argmax x_K.
-SDE sampling: x_{i+1} = x_i + v dt + sigma * eps_i for i < K-1; the last step is deterministic (as OGPO).
-Chain log-probability = sum_{i<K-1} log N(x_{i+1}; x_i + v_i dt, sigma^2 I), divided by (K-1)*A on both sides of
-every ratio (OGPO normalises by steps and action dims; it divides old and new by different constants, we do not).
+SDE sampling: mu_i = clip(x_i + v dt, -1, 1) (OGPO clips intermediate actions to [-1, 1]); x_{i+1} = mu_i + sigma eps_i
+for every step, including the last. OGPO keeps the last step deterministic; with argmax decoding and an unbounded or
+deterministic last step the flow collapses to a deterministic policy within ~2,000 updates, after which every chain
+at a state picks one action, all advantages are 0 and learning stops (gate run 11182680, 2026-11-17 01:00). The
+bounded mean plus noise on the last step keeps a stochastic-policy floor set by sigma (decision log 01:10).
+Chain log-probability = sum_{i<K} log N(x_{i+1}; mu_i, sigma^2 I), divided by K*A on both sides of every ratio
+(OGPO normalises by steps and action dims; it divides old and new by different constants, we do not).
 The log N(x_0; 0, I) term is identical under any two actors and cancels in every ratio, so it is omitted.
 """
 import jax
@@ -40,8 +44,8 @@ def sample_chain(vnet, vp, f, key, sigma, K=K_STEPS):
     dt = 1.0 / K
     xs = [x]
     for i in range(K):
-        mu = x + vnet.apply(vp, f, x, i / K) * dt
-        x = mu + sigma * eps[i] if i < K - 1 else mu
+        mu = jnp.clip(x + vnet.apply(vp, f, x, i / K) * dt, -1.0, 1.0)
+        x = mu + sigma * eps[i]
         xs.append(x)
     xs = jnp.stack(xs, 1)
     return xs, jnp.argmax(xs[:, -1], -1)
@@ -52,10 +56,10 @@ def chain_logprob(vnet, vp, f, xs, sigma, K=K_STEPS):
     A = xs.shape[-1]
     dt = 1.0 / K
     lp = 0.0
-    for i in range(K - 1):
-        mu = xs[:, i] + vnet.apply(vp, f, xs[:, i], i / K) * dt
+    for i in range(K):
+        mu = jnp.clip(xs[:, i] + vnet.apply(vp, f, xs[:, i], i / K) * dt, -1.0, 1.0)
         lp = lp + jnp.sum(-0.5 * ((xs[:, i + 1] - mu) / sigma) ** 2 - jnp.log(sigma) - 0.5 * jnp.log(2 * jnp.pi), -1)
-    return lp / ((K - 1) * A)
+    return lp / (K * A)
 
 
 def ppo_loss(vnet, vp, vp_ref, f, xs, adv, sigma, clip):

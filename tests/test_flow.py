@@ -24,14 +24,27 @@ def test_logprob_matches_bruteforce():
     lp = np.asarray(chain_logprob(vnet, vp, f, xs, sig))
     xs_np = np.asarray(xs)
     ref = np.zeros(5)
-    for i in range(K_STEPS - 1):
-        mu = xs_np[:, i] + np.asarray(vnet.apply(vp, f, xs[:, i], i / K_STEPS)) / K_STEPS
+    for i in range(K_STEPS):
+        mu = np.clip(xs_np[:, i] + np.asarray(vnet.apply(vp, f, xs[:, i], i / K_STEPS)) / K_STEPS, -1, 1)
         ref += (-0.5 * ((xs_np[:, i + 1] - mu) / sig) ** 2 - np.log(sig) - 0.5 * np.log(2 * np.pi)).sum(-1)
-    np.testing.assert_allclose(lp, ref / ((K_STEPS - 1) * 4), rtol=1e-5, atol=1e-5)
-    # the last step is deterministic
-    mu_last = xs[:, -2] + vnet.apply(vp, f, xs[:, -2], (K_STEPS - 1) / K_STEPS) / K_STEPS
-    np.testing.assert_allclose(np.asarray(xs[:, -1]), np.asarray(mu_last), atol=1e-5)
+    np.testing.assert_allclose(lp, ref / (K_STEPS * 4), rtol=1e-5, atol=1e-5)
     jax.config.update("jax_default_matmul_precision", "default")
+
+
+def test_policy_stays_stochastic_under_saturated_drift():
+    """With the mean pushed to a corner of [-1, 1]^A, sigma = 1 still leaves a non-greedy action probability."""
+    import flax
+    vnet, vp, f = _setup(N=2000)
+    big = jax.tree_util.tree_map(lambda x: x, vp)
+    big = flax.core.unfreeze(big) if hasattr(flax.core, "unfreeze") else big
+    last = sorted(big["params"].keys())[-1]
+    big["params"][last]["bias"] = jnp.array([1e3, -1e3, -1e3, -1e3])
+    big["params"][last]["kernel"] = jnp.zeros_like(big["params"][last]["kernel"])
+    _, a = sample_chain(vnet, big, f, jax.random.PRNGKey(0), 1.0)
+    frac = float((np.asarray(a) != 0).mean())
+    assert 0.05 < frac < 0.5, frac
+    _, a0 = sample_chain(vnet, big, f, jax.random.PRNGKey(0), 0.0)
+    assert np.all(np.asarray(a0) == 0)
 
 
 def test_ode_is_deterministic_given_x0_and_ratio_one():

@@ -310,7 +310,8 @@ class FlowPacked(Packed):
                 _, a2 = sample_chain(vnet, vpt2, phi_s2, k2, sig)
                 (_, m), g = jax.value_and_grad(td_loss, argnums=1, has_aux=True)(net, p, tp, bb, h, cfg, a2)
                 p2, o2 = adam_step(p, g, o, cfg["lr"], cfg["eps"])
-                m.update(h=h, adv_abs=jnp.abs(adv).mean(), **ma)
+                modal = jax.nn.one_hot(acts.reshape(B, G), self.A).sum(1).max(1).mean() / G   # chain agreement
+                m.update(h=h, adv_abs=jnp.abs(adv).mean(), modal=modal, **ma)
                 return p2, o2, vp2, vpt2, vo2, m
 
             p2, o2, vp2, vpt2, vo2, m = jax.vmap(one)(s["params"], s["tparams"], s["opt"], s["vp"], s["vpt"],
