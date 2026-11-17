@@ -164,11 +164,11 @@ class Packed:
                                   H=np.array([1 + N_LEVELS * a.has_lev for a in arms])))
             setattr(self, f"st_{fam}", dict(params=params, tparams=params,
                                             opt=dict(t=jnp.zeros(len(idx), jnp.int32), m=zeros, v=zeros)))
-        self._update = jax.jit(self._update_impl, donate_argnums=(0,))
+        self._update = jax.jit(self._update_impl)
         self._act = jax.jit(self._act_impl)
         self._feat = jax.jit(self._feat_impl)
         self._sync = jax.jit(lambda st: [dict(params=s["params"], tparams=s["params"], opt=s["opt"]) for s in st],
-                             donate_argnums=(0,))
+                             )
 
     def state(self):
         return [getattr(self, f"st_{f['name']}") for f in self.fams]
