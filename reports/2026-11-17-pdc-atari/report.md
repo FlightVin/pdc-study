@@ -17,17 +17,17 @@ frames, 5 seeds and 60 games.
 4. Linear probes do not show "better features" as one quantity: decodability of reward and of a life loss 5 steps
    ahead follows the score on two different state sets, while feature rank does not (final for these checkpoints).
 5. Step 3 has no result yet: the OGPO-style design (Design A) failed its gate, the pre-registered fallback
-   (Design B) is implemented with unit tests that run first in each job, and its jobs wait in the queue.
+   (Design B) passed its in-job unit tests, and its 39 Breakout runs started at 08:33–08:48 (no score yet).
 
 ## 2. What was run
 
 | step | games | seeds | frames | runs done / planned |
 |---|---|---|---|---|
-| 2 online, 13 arms | Breakout done; Qbert, Seaquest, Asterix queued | 3 | 5M | 39 / 156 |
-| 3 online, Design B, 13 arms | none started | 3 | 5M | 0 / 39 for Breakout; other games after |
+| 2 online, 13 arms | Breakout done; Qbert s0–s2 and Seaquest s2 running; rest queued | 3 | 5M | 39 / 156 (52 running) |
+| 3 online, Design B, 13 arms | Breakout running | 3 | 5M | 0 / 39 for Breakout (39 running); other games after |
 | 3 gate, Design A (mse critic) | Breakout, Pong | 1 | ≤ 5M | 4 runs, gate failed; not results |
 | 4 probes F1–F3 (2 state sets), F4 bias | Breakout, Step 2 checkpoints | 3 | — | 39 stack-4 + 18 stack-1 checkpoints |
-| 4 observability manipulation, 6 arms | Breakout | 3 | 5M | 18 / 36 (stack 1 done; no-sticky queued) |
+| 4 observability manipulation, 6 arms | Breakout | 3 | 5M | 18 / 36 (stack 1 done; no-sticky running) |
 | offline (paper Fig. 4 right) | — | — | — | deferred by A2, not run |
 
 Score: training-episode return over the last 10 % of frames, and a separate evaluation read (ε 0.001,
@@ -73,8 +73,10 @@ and Breakout did not learn (σ 0.5 flat at 3.5 after 0.5M agent steps; σ 1.0 at
 moved (deviation 0.0). Cause: the latent mean is clipped to [−1, 1]; at the bound, the chain log-probability does
 not depend on the actor, so the policy gradient is exactly zero. A unit test shows this. Following the
 pre-registered rule, the primary is now Design B: a PPO flow actor trains beside an unchanged Step 2 critic, on
-detached features, with a loss that pulls the pre-clip mean back inside the bound. Figure 4 (SDE-N1, ODE, best-of-8
-and greedy-Q reads) waits for these runs.
+detached features, with a loss that pulls the pre-clip mean back inside the bound. The Breakout runs started at 08:33–08:48.
+The in-job unit tests passed (7 of 7). By 0.6–0.8M frames the actor updates in every arm (probability-ratio deviation
+0.002–0.10) and at most 0.7 % of its pre-clip means lie outside the bound (partial). Figure 4 (SDE-N1, ODE,
+best-of-8 and greedy-Q reads) waits for these runs to finish.
 
 ## 5. Step 4 — partial observability and features (Breakout, final for Step 2 checkpoints)
 
@@ -123,7 +125,8 @@ One game cannot test the paper's 60-game order. These rows say only whether Brea
 
 ## 7. Limits
 
-- One game. No aggregate claim. Qbert, Seaquest and Asterix Step 2 have not started.
+- One game. No aggregate claim. Qbert Step 2 (3 seeds) and Seaquest seed 2 run; the other Seaquest and Asterix
+  seeds wait in the queue.
 - No Step 3 result. No offline result (deferred by A2).
 - Evaluation uses 5 episodes per seed; a 60k-step cap cut pdc-mse-c51-base seed 1 to 3 episodes.
 - Each probe-state set comes from one policy that is also a probed checkpoint (mse s0, hlgauss s0). The
@@ -134,14 +137,15 @@ One game cannot test the paper's 60-game order. These rows say only whether Brea
 
 ## 8. Coverage and forecast
 
-Our fair-share priority on the cluster is near zero, so our GPU jobs start only by backfill. No GPU job of ours has
-started since 01:05. A smaller or shorter job does not get an earlier start estimate (`sbatch --test-only`, 07:25).
+Our fair-share factor is near zero, but jobs on the `general` partition still rank high enough to start: four of
+ours started there between 08:33 and 08:52. They run at 85 agent steps per second per process (73 for the 18-learner
+manipulation process); a run is 1.25M agent steps (5M frames), so training takes 4.1–4.7 h, then evaluation.
 
-| milestone | target (A3) | forecast | slip |
+| milestone | target (A3) | forecast (at 09:25) | slip |
 |---|---|---|---|
-| Breakout complete (Step 3 13×3, manipulation, F1–F4 on Step 3) | 10:00 | ≥ 18 Nov 20:00 | ≥ 34 h |
-| Step 2 on all four games | 14:00 | ≥ 19 Nov | ≥ 34 h |
-| final report, audit, certification | open | ≥ 20 Nov | — |
+| Breakout complete (Step 3 13×3, manipulation, F1–F4 on Step 3) | 10:00 | ≈ 15:30 | ≈ +330 min |
+| Step 2 on all four games | 14:00 | ≈ 20:00 | ≈ +360 min |
+| final report, audit, certification (includes Step 3 on the other games) | open | ≈ 18 Nov 12:00 | — |
 
-The forecast rests on Slurm's start estimate for the Breakout Step 3 job (18 Nov 12:50), which has moved four
-times since submission (21:05 at 06:22).
+The Breakout forecast rests on measured speed. The other two assume that the remaining Seaquest and Asterix jobs get
+`general` lanes as ours free up (≈ 13:30–15:00); Slurm gives our `preempt` jobs no start estimate.
