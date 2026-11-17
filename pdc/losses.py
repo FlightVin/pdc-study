@@ -25,17 +25,12 @@ def hl_gauss(y):
 
 
 def project(x, p):
-    """C51 projection of the law sum_j p_j delta_{x_j} onto ATOMS. x, p: [K]. Clips x to [VMIN, VMAX]."""
+    """C51 projection of the law sum_j p_j delta_{x_j} onto ATOMS. x, p: [K]. Clips x to [VMIN, VMAX].
+    m_i = sum_j p_j max(0, 1 - |clip(x_j) - z_i| / dz)  (note 13, C51 equations). Dense form: no scatter on GPU."""
     dz = (VMAX - VMIN) / (NATOMS - 1)
     x = jnp.clip(x, VMIN, VMAX)
-    b = (x - VMIN) / dz
-    lo = jnp.clip(jnp.floor(b), 0, NATOMS - 2)
-    w = b - lo                                         # in [0, 1]; at VMAX lo = 49, w = 1
-    lo = lo.astype(jnp.int32)
-    out = jnp.zeros(NATOMS, jnp.float32)
-    out = out.at[lo].add(p * (1.0 - w))
-    out = out.at[lo + 1].add(p * w)
-    return out
+    w = jnp.maximum(0.0, 1.0 - jnp.abs(x[:, None] - ATOMS[None, :]) / dz)      # [K, NATOMS]
+    return p @ w
 
 
 def twohot(y):

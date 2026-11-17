@@ -1,10 +1,12 @@
 """Microbenchmark (dev tool): time of one packed update and one act call for n learners."""
 import sys, time
 import jax, jax.numpy as jnp, numpy as np
+import functools
 import pdc.nets as N
+import pdc.learner as Lm
 from pdc.learner import Packed, REQUIRED_ARMS
 conv, S = sys.argv[1], int(sys.argv[2])
-N.QNet.conv = conv
+Lm.QNet = functools.partial(N.QNet, conv=conv)
 learners = [(a, s) for s in range(S) for a in REQUIRED_ARMS]
 ag = Packed(learners, 4)
 n = len(learners)
