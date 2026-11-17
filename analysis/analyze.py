@@ -140,19 +140,24 @@ def main():
         try:
             from rliable import library as rly, metrics
             seeds = sorted({r["seed"] for r in A})
+            # only games where every arm has every seed enter the aggregate (a partial game would drop every arm)
+            full = [g for g in games if all(any((r["game"], r["arm"], r["seed"]) == (g, a, s) and
+                                                r["score_last10"] is not None for r in A)
+                                            for a in ARMS for s in seeds)]
             sc = {}
             for a in ARMS:
-                M = np.full((len(seeds), len(games)), np.nan)
+                M = np.full((len(seeds), len(full)), np.nan)
                 for r in A:
-                    if r["arm"] == a and r["score_last10"] is not None:
-                        M[seeds.index(r["seed"]), games.index(r["game"])] = hns(r["game"], r["score_last10"])
-                if not np.isnan(M).any():
+                    if r["arm"] == a and r["score_last10"] is not None and r["game"] in full:
+                        M[seeds.index(r["seed"]), full.index(r["game"])] = hns(r["game"], r["score_last10"])
+                if full and not np.isnan(M).any():
                     sc[a] = M
             if sc:
+                games_all, games = games, full
                 agg = lambda x: np.array([metrics.aggregate_iqm(x), metrics.aggregate_optimality_gap(x)])
-                pt, ci = rly.get_interval_estimates(sc, agg, reps=2000)
+                pt, ci = rly.get_interval_estimates(sc, agg, reps=2000, random_state=np.random.RandomState(0))  # seeded: reproducible CIs
                 nums[f"{algo}_aggregate"] = dict(games=games, seeds=seeds, label=("one game only" if len(games) == 1
-                                                 else f"{len(games)} games"),
+                                                 else f"{len(games)} games: " + ", ".join(games)),
                                                  **{a: dict(iqm=float(pt[a][0]), iqm_ci=ci[a][:, 0].tolist(),
                                                             og=float(pt[a][1]), og_ci=ci[a][:, 1].tolist()) for a in sc})
                 fig, axes = plt.subplots(1, 2, figsize=(9, 0.32 * len(sc) + 1.2))
@@ -172,6 +177,7 @@ def main():
                 fig.tight_layout()
                 fig.savefig(os.path.join(out, f"fig1_aggregate_{algo}.png"), dpi=130)
                 plt.close(fig)
+                games = games_all
         except ImportError:
             pass
         # PDC factor effects (Fig 3): paired differences in HNS, same game and seed
@@ -192,19 +198,33 @@ def main():
                         if x0 and x1 and x0[0] is not None and x1[0] is not None:
                             d.append(hns(g, x1[0]) - hns(g, x0[0]))
             fac[name] = dict(n_pairs=len(d), mean=float(np.mean(d)) if d else None, ci=boot_ci(d))
+            for g in games:                                    # per game: HNS scales differ by orders of magnitude
+                dg = [hns(g, x1[0]) - hns(g, x0[0]) for lo, hi in pairs for s in sorted({r["seed"] for r in A})
+                      for x0 in [[r["score_last10"] for r in A if (r["arm"], r["game"], r["seed"]) == (lo, g, s)]]
+                      for x1 in [[r["score_last10"] for r in A if (r["arm"], r["game"], r["seed"]) == (hi, g, s)]]
+                      if x0 and x1 and x0[0] is not None and x1[0] is not None]
+                fac[f"{name} | {g}"] = dict(n_pairs=len(dg), mean=float(np.mean(dg)) if dg else None, ci=boot_ci(dg),
+                                            n_pos=int(sum(v > 0 for v in dg)))
         nums[f"{algo}_factors"] = fac
-        fig, ax = plt.subplots(figsize=(7, 2.6)); style(ax)
-        names = list(fac)
-        for i, nm in enumerate(names):
-            f = fac[nm]
-            if f["mean"] is None:
-                continue
-            ax.plot(f["ci"], [i, i], color=INK2, lw=4, solid_capstyle="round")
-            ax.plot([f["mean"]], [i], "o", color="white", ms=5, mec=INK, mew=0.9)
-        ax.axvline(0, color=INK, lw=0.8)
-        ax.set_yticks(range(len(names))); ax.set_yticklabels([f"{n} (n={fac[n]['n_pairs']})" for n in names], fontsize=8)
-        ax.set_xlabel("paired difference in human-normalised score", fontsize=8)
-        fig.tight_layout(); fig.savefig(os.path.join(out, f"fig3_factors_{algo}.png"), dpi=130); plt.close(fig)
+        # Fig 3: one panel per game (pooling across games would let the game with the largest HNS scale dominate)
+        base = [n for n in fac if " | " not in n]
+        fig, axes = plt.subplots(1, len(games), figsize=(5.2 * len(games) + 1.6, 2.6), squeeze=False,
+                                 gridspec_kw=dict(width_ratios=[1.4] + [1] * (len(games) - 1)))
+        for gi, g in enumerate(games):
+            ax = axes[0, gi]; style(ax)
+            for i, nm in enumerate(base):
+                f = fac[f"{nm} | {g}"]
+                if f["mean"] is None:
+                    continue
+                ax.plot(f["ci"], [i, i], color=INK2, lw=4, solid_capstyle="round")
+                ax.plot([f["mean"]], [i], "o", color="white", ms=5, mec=INK, mew=0.9)
+            ax.axvline(0, color=INK, lw=0.8)
+            ax.set_yticks(range(len(base)))
+            ax.set_yticklabels([f"{n.split(' (pdc')[0].replace('acting head', 'head')} (n={fac[n + ' | ' + g]['n_pairs']})" for n in base] if gi == 0 else
+                               [f"n={fac[n + ' | ' + g]['n_pairs']}" for n in base], fontsize=7.5)
+            ax.set_title(g, fontsize=9); ax.set_xlabel("paired difference in HNS", fontsize=8)
+        fig.tight_layout(); fig.subplots_adjust(left=max(fig.subplotpars.left, 0.12))
+        fig.savefig(os.path.join(out, f"fig3_factors_{algo}.png"), dpi=130); plt.close(fig)
         if algo == "passenger" and games:
             fig_reads(plt, A, games, out, nums)
     fig_f4(plt, std, out, nums)
