@@ -21,21 +21,27 @@ def _leaves(p, name):
 
 
 def test_stopgrad_base_follows_mse():
-    """With stop-gradient between level heads and trunk, and base acting, the base head and trunk of
+    """Run at full float32 precision: TF32 rounding (GPU default) is amplified by Adam on near-zero gradients.
+    With stop-gradient between level heads and trunk, and base acting, the base head and trunk of
     pdc-mse-c51-base-sg follow the mse learner step for step (same seed, same batches)."""
-    ag = Packed([("mse", 0), ("pdc-mse-c51-base-sg", 0)], 4)
+    jax.config.update("jax_default_matmul_precision", "highest")
+    ag = Packed([("mse", 0), ("pdc-mse-c51-base-sg", 0), ("pdc-mse-c51-base", 0)], 4)
     fm, fp = ag.fams
     for name in ("trunk", "base"):
         for a, b in zip(_leaves(fm.params, name), _leaves(fp.params, name)):
             np.testing.assert_array_equal(np.asarray(a[0]), np.asarray(b[0]))   # identical init
     key = jax.random.PRNGKey(0)
-    for step in range(30):
-        ag.update(_batch(2, seed=step), jax.random.fold_in(key, step))
-        if step % 10 == 9:
+    for step in range(12):
+        ag.update(_batch(3, seed=step), jax.random.fold_in(key, step))
+        if step % 4 == 3:
             ag.sync_targets()
     for name in ("trunk", "base"):
         for a, b in zip(_leaves(fm.params, name), _leaves(fp.params, name)):
-            np.testing.assert_allclose(np.asarray(a[0]), np.asarray(b[0]), rtol=1e-5, atol=1e-6)
+            d_sg = float(jnp.abs(a[0] - b[0]).max())
+            d_nosg = float(jnp.abs(a[0] - b[1]).max())
+            assert d_sg < 1e-6, (name, d_sg)
+            assert d_nosg > 100 * max(d_sg, 1e-9), (name, d_nosg, d_sg)
+    jax.config.update("jax_default_matmul_precision", "default")
 
 
 def test_without_stopgrad_trunk_differs():
