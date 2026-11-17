@@ -14,8 +14,8 @@ frames, 5 seeds and 60 games.
    lower it in 6 of 6 and inflate the value estimate (final, one game).
 3. The base-head loss is the largest PDC factor (HL-Gauss over MSE: +1.28 human-normalised score, 95 % interval
    0.99–1.58); the acting head has no detectable effect (final, one game).
-4. Linear probes do not show "better features" as one quantity: return decodability is flat across arms that score
-   19 to 65, while decodability of a life loss 5 steps ahead follows the score (final for these checkpoints).
+4. Linear probes do not show "better features" as one quantity: decodability of reward and of a life loss 5 steps
+   ahead follows the score on two different state sets, while feature rank does not (final for these checkpoints).
 5. Step 3 has no result yet: the OGPO-style design (Design A) failed its gate, the pre-registered fallback
    (Design B) is implemented with unit tests that run first in each job, and its jobs wait in the queue.
 
@@ -26,7 +26,7 @@ frames, 5 seeds and 60 games.
 | 2 online, 13 arms | Breakout done; Qbert, Seaquest, Asterix queued | 3 | 5M | 39 / 156 |
 | 3 online, Design B, 13 arms | none started | 3 | 5M | 0 / 39 for Breakout; other games after |
 | 3 gate, Design A (mse critic) | Breakout, Pong | 1 | ≤ 5M | 4 runs, gate failed; not results |
-| 4 probes F1–F3, F4 bias | Breakout, Step 2 checkpoints | 3 | — | 39 stack-4 + 18 stack-1 checkpoints |
+| 4 probes F1–F3 (2 state sets), F4 bias | Breakout, Step 2 checkpoints | 3 | — | 39 stack-4 + 18 stack-1 checkpoints |
 | 4 observability manipulation, 6 arms | Breakout | 3 | 5M | 18 / 36 (stack 1 done; no-sticky queued) |
 | offline (paper Fig. 4 right) | — | — | — | deferred by A2, not run |
 
@@ -76,8 +76,8 @@ and greedy-Q reads) waits for these runs.
 ## 5. Step 4 — partial observability and features (Breakout, final for Step 2 checkpoints)
 
 ![](figures/fig_probes_Breakout-dqn-k4-st0.25.png)
-*Figure 5. Held-out R² of ridge probes on the 512-d features, and effective rank (srank), per arm and seed, on one
-shared set of 6,000 states.*
+*Figure 5. Held-out R² of ridge probes on the 512-d features, and effective rank (srank), per arm and seed, on
+6,000 states of the mse seed-0 policy (the weak set).*
 
 ![](figures/fig_f4_bias.png)
 *Figure 6. Value bias (predicted value minus realised discounted clipped return) on evaluation episodes, per seed.*
@@ -85,9 +85,14 @@ shared set of 6,000 states.*
 ![](figures/fig_manip_Breakout.png)
 *Figure 7. Evaluation return with a 4-frame stack versus a 1-frame stack, both with sticky actions, mean of 3 seeds.*
 
-- **F1 return probe** is flat (R² 0.34–0.39) for every arm except pdc-mse-c51-* (0.21–0.24), which also score lowest.
-- **Life loss 5 steps ahead** follows score: 0.66–0.71 for arms with eval return ≥ 39, 0.47 for mse, 0.52 for c51.
-- **srank** does not follow score: pdc-hlg-qr-* score 53–56 with srank about 155 and 46–48 % dead units.
+- **Two state sets.** The probes ran on states of a weak policy (mse, seed 0) and of a strong one (hlgauss, seed 0).
+  Rank correlations below are Spearman ρ across the 13 arms, against eval return, on the weak / strong set.
+- **Reward and life loss 5 steps ahead** follow score on both sets (reward ρ 0.93 / 0.97; life loss ρ 0.84 / 0.95).
+  Life-loss R²: 0.66–0.71 for arms with eval return ≥ 39 and 0.47 for mse on the weak set.
+- **F1 return probe** depends on the state set: flat on the weak set (R² 0.34–0.39, ρ 0.32), rising with score on
+  the strong set (ρ 0.62), and the arm order differs between sets (ρ 0.30). In both sets pdc-mse-c51-base is lowest.
+- **srank** does not follow score (ρ 0.08 / 0.09): pdc-hlg-qr-* score 53–56 with srank about 155 and 46–48 %
+  dead units. A RAM probe failed on the strong set (negative R² for every arm) and is not used.
 - **F4**: pdc-mse-c51-base overestimates value in every seed (+2.64, +4.10, +3.27); pdc-mse-c51-rand also
   (+1.30, +1.94, +0.24). Every other arm lies within −0.6 to +0.6, except one seed of pdc-hlg-qr-rand (+1.29).
 - **Frame stack 1** (ball velocity hidden): every arm drops to eval return 5–12. HL-Gauss still leads mse (11.9 vs
@@ -118,8 +123,8 @@ One game cannot test the paper's 60-game order. These rows say only whether Brea
 - One game. No aggregate claim. Qbert, Seaquest and Asterix Step 2 have not started.
 - No Step 3 result. No offline result (deferred by A2).
 - Evaluation uses 5 episodes per seed; a 60k-step cap cut pdc-mse-c51-base seed 1 to 3 episodes.
-- Probe states come from one weak policy (mse seed 0, return 12–19), so late-game states are missing. The
-  executed-action probe favours that reference arm and is not compared.
+- Each probe-state set comes from one policy that is also a probed checkpoint (mse s0, hlgauss s0). The
+  executed-action probe favours the reference arm and is not compared.
 - The C51-level inflation has no tested cause. The stop-gradient control that separates "trunk shaped by the
   levels" from other causes is queued and held behind the minimum runs.
 - Not audited. The audit (§10 of the project plan) runs before the final report.
