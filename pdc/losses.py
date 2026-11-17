@@ -16,7 +16,10 @@ KAPPA = 1.0
 
 
 def hl_gauss(y):
-    """Paper App. A: probability of each bin under N(y, sigma^2), renormalised to [VMIN, VMAX]."""
+    """Paper App. A: probability of each bin under N(y, sigma^2), renormalised to [VMIN, VMAX].
+    y is clipped to [VMIN, VMAX] first (as two-hot is): far outside the range erf saturates and the paper's
+    formula gives 0/0. In training |y| <= 1 + 0.99 * 9.81 < 10.8, so the clip acts only in (10, 10.8]."""
+    y = jnp.clip(y, VMIN, VMAX)
     cdf = jax.scipy.special.erf((HL_EDGES - y) / (jnp.sqrt(2.0) * HL_SIGMA))
     return (cdf[1:] - cdf[:-1]) / (cdf[-1] - cdf[0])
 

@@ -7,11 +7,19 @@ import pytest
 from pdc import losses as LS
 
 
-@pytest.mark.parametrize("y", [-9.7, -3.21, 0.0, 0.13, 4.4, 9.5])
+@pytest.mark.parametrize("y", [-8.9, -3.21, 0.0, 0.13, 4.4, 8.9])
 def test_hlgauss_mean_inside(y):
     p = LS.hl_gauss(jnp.float32(y))
     assert abs(float(p.sum()) - 1) < 1e-5
     assert abs(float(p @ LS.HL_CENTRES) - y) < 2e-3
+
+
+def test_hlgauss_mean_near_edge_is_pulled_inward():
+    """Property of the paper's truncated encoding (recorded in the deviation table, not a bug): within ~3 sigma
+    (0.9) of an edge the encoded mean is biased inward. Measured: |bias| < 0.12 for |y| in [9, 10]."""
+    for y in [9.3, 9.5, 9.7, 10.0, -9.5, -10.0]:
+        m = float(LS.hl_gauss(jnp.float32(y)) @ LS.HL_CENTRES)
+        assert abs(m) < abs(y) and abs(m - y) < 0.3, (y, m)
 
 
 def test_hlgauss_edge_and_outside():
