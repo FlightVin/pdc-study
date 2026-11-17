@@ -133,7 +133,9 @@ One game cannot test the paper's 60-game order. These rows say only whether Brea
   executed-action probe favours the reference arm and is not compared.
 - The C51-level inflation has no tested cause. The stop-gradient control that separates "trunk shaped by the
   levels" from other causes is queued and held behind the minimum runs.
-- Not audited. The audit (§10 of the project plan) runs before the final report.
+- Not audited. At 09:50 a separate script, which does not import the analysis code, recomputed the §3 table,
+  the pair counts, the factor means, F4 and Figure 7 from the result files; all matched. The full audit runs before
+  the final report.
 
 ## 8. Coverage and forecast
 
