@@ -13,7 +13,7 @@ to come. Online runs only (A2). Reduced-scale replication: 5M frames and 3 seeds
    C51 levels on an MSE base lower the score in 6 of 6 seed pairs on both games (final, two games).
 3. In Step 3 (Design B, Breakout) the flow actor scores what its critic's greedy policy scores (mean difference
    −0.7, ρ 0.93 across arms), so a better critic gives a better flow actor by the same margin (final, one game).
-4. Better features are not one quantity: on Breakout, decodability of reward and of a life loss 5 steps ahead follows
+4. Better features are not one quantity: on Breakout (Step 2 and Step 3 critics), decodability of reward and of a life loss 5 steps ahead follows
    score while feature rank does not; the HL-Gauss lead over MSE shrinks from 40 to 4 points with a 1-frame stack
    and grows to 62 points without sticky actions (final, one game).
 5. Over the two complete games, PDC on an HL-Gauss base and HL-Gauss rank highest (IQM of HNS 0.95–1.07), but this
@@ -26,7 +26,7 @@ to come. Online runs only (A2). Reduced-scale replication: 5M frames and 3 seeds
 | 2 online, 13 arms, 5M frames | Breakout, Qbert done; Seaquest s2 done, s0–s1 running; Asterix running | 3 | 91 / 156 |
 | 3 online, Design B, 13 arms | Breakout done; Qbert s0–s1 running; Seaquest, Asterix after | 3 | 39 / 156 |
 | 3 gate, Design A | Breakout, Pong | 1 | 4 runs, gate failed; not results |
-| 4 probes F1–F3 (2 state sets), F4 | Breakout Step 2 done; Breakout Step 3 queued | 3 | 39 + 18 checkpoints |
+| 4 probes F1–F3 (2 state sets), F4 | Breakout Step 2 and Step 3 done | 3 | 78 + 18 checkpoints |
 | 4 observability manipulation, 6 arms | Breakout (stack 1; no sticky actions) | 3 | 36 / 36 |
 | offline (paper Fig. 4 right) | — | — | deferred by A2, not run |
 
@@ -111,7 +111,7 @@ critic's greedy action — mean of 3 seeds.*
 - **Limit.** In Design B the actor neither acts nor supplies targets. This does not test the OGPO setting, where the
   actor's data and targets shape the critic.
 
-## 5. Step 4 — partial observability and features (Breakout; final for Step 2 checkpoints)
+## 5. Step 4 — partial observability and features (Breakout, final)
 
 ![](figures/fig_probes_Breakout-dqn-k4-st0.25.png)
 *Figure 4. Held-out R² of ridge probes on the 512-d features, and effective rank (srank), per arm and seed, on
@@ -124,9 +124,9 @@ for Step 2 on each game present (Seaquest: one seed) and Step 3 on Breakout.*
 ![](figures/fig_manip_Breakout.png)
 *Figure 6. Breakout evaluation return of six arms under three observation conditions, mean of 3 seeds.*
 
-- **Probes** (as in interim 1; states of a weak and a strong policy). Reward and life loss 5 steps ahead follow
-  score on both sets (Spearman ρ across arms 0.84–0.97); feature rank does not (ρ 0.08 / 0.09); the return probe F1
-  depends on the state set (ρ 0.32 / 0.62).
+- **Probes** on Step 2 and (new) Step 3 critics, states of a weak and a strong policy. Reward and life loss 5 steps
+  ahead follow score on both sets (Spearman ρ across arms 0.84–0.97 Step 2; 0.92–0.93 Step 3); feature rank does
+  not (ρ −0.01 to 0.09); the return probe F1 depends on the state set (ρ 0.23–0.62).
 - **Value bias (F4).** pdc-mse-c51-base overestimates value in every seed on both games (Breakout +2.6 to +4.1,
   Qbert +4.4 to +5.5; Step 3 Breakout +1.9 to +3.7), and is the most biased arm in each. Other arms: Breakout
   −0.6 to +1.9; Qbert −0.5 to +3.0, in line with the repeated-path evaluation.
@@ -171,9 +171,7 @@ packed processes took 3.9–4.6 h today (qbert-b 08:53–12:49; s3-breakout-b 08
 
 | milestone | target (A3) | forecast (at 13:30) | slip |
 |---|---|---|---|
-| Breakout complete (Step 3 probes F1–F3 still to run; CPU job waits for a slot) | 10:00 | ≈ 15:30 if it starts by 14:30 | ≈ +330 min |
+| Breakout complete | 10:00 | done 13:47 | +227 min |
 | Step 2 on all four games | 14:00 | ≈ 17:30–18:00 | ≈ +210 to +240 min |
-| Step 3 on the other three games (5 jobs; 1 running since 13:29, 4 after Step 2) | — | ≈ 22:30 | — |
+| Step 3 on the other three games (5 jobs; 1 running since 13:29, 4 after Step 2; assumes ≤ 30 min lane hand-over) | — | ≈ 22:30 | — |
 | final report, audit, certification | open | ≈ 18 Nov 06:00 | — |
-
-The Step 3 forecast assumes each lane passes to the next job within 30 minutes.
