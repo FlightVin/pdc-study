@@ -7,6 +7,12 @@ Human-normalised score (HNS) = (score - random) / (human - random), with random 
 (2020), Agent57, Table H.1 (the same values as Mnih et al. 2015 for these games).
 Aggregates (IQM, optimality gap) use rliable with 95 % stratified bootstrap intervals over seeds x games, and are
 computed only over the games present; a one-game aggregate is labelled as such.
+Step 2 = algo "dqn"; Step 3 = algo "passenger" (Design B, primary since 2026-11-17 02:35); algo "flow" (Design A
+gate runs) is listed in numbers.json["runs"] but never enters a table or figure.
+Without --partial-ok, tables and figures use only runs with status "complete"; with it, partial runs enter and
+every table row carries its complete count.
+Also: F4 value accuracy from eval traces (fig_f4), probes F1-F3 from results/*/probes-*.json (fig_probes), and the
+observability manipulation (fig_manip: stack 4 + sticky vs stack 1 + sticky vs stack 4 without sticky).
 """
 import glob
 import json
@@ -70,14 +76,16 @@ def style(ax):
 
 def main():
     root, out = sys.argv[1], sys.argv[2]
+    partial_ok = "--partial-ok" in sys.argv[3:]
     os.makedirs(out, exist_ok=True)
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     runs = [r for r in load(root) if r["game"] != "Pong"]
-    std = [r for r in runs if r["stack"] == 4 and r["sticky"] == 0.25]
-    nums = dict(runs=[{k: v for k, v in r.items() if k != "bin_mean"} for r in runs])
-    for algo in ("dqn", "flow"):
+    use = [r for r in runs if r["algo"] in ("dqn", "passenger") and (partial_ok or r["status"] == "complete")]
+    std = [r for r in use if r["stack"] == 4 and r["sticky"] == 0.25]
+    nums = dict(partial_ok=partial_ok, runs=[{k: v for k, v in r.items() if k != "bin_mean"} for r in runs])
+    for algo in ("dqn", "passenger"):
         A = [r for r in std if r["algo"] == algo]
         games = sorted({r["game"] for r in A})
         if not A:
@@ -89,9 +97,15 @@ def main():
                 xs = [r["score_last10"] for r in A if r["game"] == g and r["arm"] == a and r["score_last10"] is not None]
                 ev = [r.get("eval_greedy" if algo == "dqn" else "eval_sde") for r in A if r["game"] == g and r["arm"] == a]
                 ev = [x for x in ev if x is not None]
+                reads = {}
+                if algo == "passenger":                    # Step 3: the four reads, SDE-N1 primary
+                    for mode in ("sde", "ode", "bo8", "greedy"):
+                        v = [r.get(f"eval_{mode}") for r in A if r["game"] == g and r["arm"] == a]
+                        v = [x for x in v if x is not None]
+                        reads[mode] = dict(n=len(v), mean=float(np.mean(v)) if v else None)
                 tab[f"{g}/{a}"] = dict(n=len(xs), mean=float(np.mean(xs)) if xs else None, ci=boot_ci(xs),
                                        hns=hns(g, float(np.mean(xs))) if xs else None,
-                                       eval_mean=float(np.mean(ev)) if ev else None, n_eval=len(ev),
+                                       eval_mean=float(np.mean(ev)) if ev else None, n_eval=len(ev), reads=reads,
                                        complete=sum(r["status"] == "complete" for r in A if r["game"] == g and r["arm"] == a))
         nums[f"{algo}_per_game"] = tab
         # learning curves per game (Fig 8): two panels per game
@@ -187,9 +201,136 @@ def main():
         ax.set_yticks(range(len(names))); ax.set_yticklabels([f"{n} (n={fac[n]['n_pairs']})" for n in names], fontsize=8)
         ax.set_xlabel("paired difference in human-normalised score", fontsize=8)
         fig.tight_layout(); fig.savefig(os.path.join(out, f"fig3_factors_{algo}.png"), dpi=130); plt.close(fig)
+        if algo == "passenger" and games:
+            fig_reads(plt, A, games, out, nums)
+    fig_f4(plt, std, out, nums)
+    fig_probes(plt, root, out, nums)
+    fig_manip(plt, use, out, nums)
     with open(os.path.join(out, "numbers.json"), "w") as f:
         json.dump(nums, f, indent=1, default=float)
     print(f"runs={len(runs)} written to {out}")
+
+
+def arm_color(a):
+    if a in STANDALONE:
+        return COL[a], "-"
+    return COL["lev-c51" if "-c51-" in a else "lev-qr"], ("-" if a.endswith("base") else "--")
+
+
+def _dots(plt, ax, rows, yname):
+    """rows: list of (label, values per seed). Seed values as small dots, mean as an open circle."""
+    for i, (lab, vals) in enumerate(rows):
+        c, _ = arm_color(lab) if lab in ARMS else (INK2, "-")
+        vals = [v for v in vals if v is not None and np.isfinite(v)]
+        if not vals:
+            continue
+        ax.plot(vals, [i] * len(vals), "o", color=c, ms=3.5, alpha=0.8)
+        ax.plot([np.mean(vals)], [i], "o", color="white", ms=6, mec=INK, mew=0.9)
+    ax.set_yticks(range(len(rows))); ax.set_yticklabels([r[0] for r in rows], fontsize=7.5)
+    ax.set_title(yname, fontsize=8.5, color=INK)
+
+
+def fig_reads(plt, A, games, out, nums):
+    """Step 3: the four reads per arm (SDE-N1 primary), mean over seeds, one panel per game."""
+    modes = ("sde", "ode", "bo8", "greedy")
+    fig, axes = plt.subplots(1, len(games), figsize=(5.2 * len(games), 0.3 * len(ARMS) + 1.4), squeeze=False)
+    for gi, g in enumerate(games):
+        ax = axes[0, gi]; style(ax)
+        for i, a in enumerate(ARMS):
+            for k, (mode, mk) in enumerate(zip(modes, ("o", "s", "^", "x"))):
+                v = [r.get(f"eval_{mode}") for r in A if r["game"] == g and r["arm"] == a]
+                v = [x for x in v if x is not None]
+                if v:
+                    ax.plot([np.mean(v)], [i + (k - 1.5) * 0.15], mk, color=INK if mode == "sde" else INK2,
+                            ms=5 if mode == "sde" else 4, mfc="none" if mode != "sde" else INK,
+                            label=(mode.upper() if mode != "sde" else "SDE-N1") if i == 0 else None)
+        ax.set_yticks(range(len(ARMS))); ax.set_yticklabels(ARMS, fontsize=7.5)
+        ax.set_title(f"{g}: Step 3 eval reads (mean over seeds)", fontsize=9)
+        ax.set_xlabel("eval return", fontsize=8)
+        ax.legend(fontsize=7, frameon=False)
+    fig.tight_layout(); fig.savefig(os.path.join(out, "fig_s3_reads.png"), dpi=130); plt.close(fig)
+
+
+def fig_f4(plt, std, out, nums):
+    """F4: value bias (head 0 minus realised discounted return) on eval traces, per arm and seed, per algo/game."""
+    keys = sorted({(r["algo"], r["game"]) for r in std if r.get("f4_greedy") or r.get("f4_sde")})
+    if not keys:
+        return
+    tab = {}
+    fig, axes = plt.subplots(1, len(keys), figsize=(4.6 * len(keys), 0.3 * len(ARMS) + 1.4), squeeze=False)
+    for ki, (algo, g) in enumerate(keys):
+        mode = "greedy" if algo == "dqn" else "sde"
+        rows = []
+        for a in ARMS:
+            v = [r[f"f4_{mode}"][0]["bias"] for r in std if (r["algo"], r["game"], r["arm"]) == (algo, g, a)
+                 and r.get(f"f4_{mode}")]
+            rows.append((a, v))
+            tab[f"{algo}/{g}/{a}"] = dict(n=len(v), bias_mean=float(np.mean(v)) if v else None, bias=v)
+        ax = axes[0, ki]; style(ax); _dots(plt, ax, rows, f"{g} ({algo}): F4 value bias, eval read {mode}")
+        ax.axvline(0, color=INK, lw=0.8); ax.set_xlabel("bias (value - discounted return)", fontsize=8)
+    nums["f4"] = tab
+    fig.tight_layout(); fig.savefig(os.path.join(out, "fig_f4_bias.png"), dpi=130); plt.close(fig)
+
+
+def fig_probes(plt, root, out, nums):
+    """F1-F3 from results/*/probes-*.json (latest probe version per checkpoint wins: files sorted by expid)."""
+    rows = {}
+    for f in sorted(glob.glob(os.path.join(root, "*", "probes-*.json"))):
+        if os.path.basename(os.path.dirname(f)) == "pdc-p-breakout":     # v1: rejected (log 2026-11-17 05:51)
+            continue
+        for r in json.load(open(f)):
+            rows[(r["game"], r["algo"], r["arm"], r["seed"], r["stack"], r["sticky"])] = r
+    if not rows:
+        return
+    R = list(rows.values())
+    cols = [("F1_return_r2", "F1 return R²"), ("F2_rew_next5_r2", "reward 5 ahead R²"),
+            ("F2_life_next5_r2", "life loss 5 ahead R²"), ("F3_srank", "srank (F3)")]
+    groups = sorted({(r["game"], r["algo"], r["stack"], r["sticky"]) for r in R})
+    nums["probes"] = {}
+    for (g, algo, k, st) in groups:
+        S = [r for r in R if (r["game"], r["algo"], r["stack"], r["sticky"]) == (g, algo, k, st)]
+        arms = [a for a in ARMS if any(r["arm"] == a for r in S)]
+        fig, axes = plt.subplots(1, len(cols), figsize=(3.2 * len(cols), 0.3 * len(arms) + 1.4), squeeze=False)
+        for ci, (key, nm) in enumerate(cols):
+            ax = axes[0, ci]; style(ax)
+            rows_ = [(a, [r[key] for r in S if r["arm"] == a]) for a in arms]
+            _dots(plt, ax, rows_, nm)
+            if ci:
+                ax.set_yticklabels([])
+        tag = f"{g}-{algo}-k{k}-st{st}"
+        fig.suptitle(f"{g} ({algo}, stack {k}, sticky {st}): probes on the same {len(S) and 'probe'} states", fontsize=9)
+        fig.tight_layout(); fig.savefig(os.path.join(out, f"fig_probes_{tag}.png"), dpi=130); plt.close(fig)
+        nums["probes"][tag] = {a: {key: float(np.mean([r[key] for r in S if r["arm"] == a])) for key, _ in cols}
+                               | dict(n=sum(r["arm"] == a for r in S)) for a in arms}
+
+
+def fig_manip(plt, use, out, nums):
+    """Observability manipulation (dqn): eval return per arm under stack 4 + sticky 0.25 (standard),
+    stack 1 + sticky 0.25 and stack 4 + sticky 0, for the arms run in every condition present."""
+    D = [r for r in use if r["algo"] == "dqn"]
+    conds = [(4, 0.25), (1, 0.25), (4, 0.0)]
+    games = sorted({r["game"] for r in D if (r["stack"], r["sticky"]) != (4, 0.25)})
+    nums["manipulation"] = {}
+    for g in games:
+        present = [c for c in conds if any((r["game"], r["stack"], r["sticky"]) == (g,) + c for r in D)]
+        arms = [a for a in ARMS if all(any((r["game"], r["arm"], r["stack"], r["sticky"]) == (g, a) + c for r in D)
+                                       for c in present)]
+        fig, ax = plt.subplots(figsize=(6.5, 0.32 * len(arms) + 1.4)); style(ax)
+        tab = {}
+        for ci, (c, mk) in enumerate(zip(present, ("o", "s", "^"))):
+            for i, a in enumerate(arms):
+                v = [r.get("eval_greedy") for r in D if (r["game"], r["arm"], r["stack"], r["sticky"]) == (g, a) + c]
+                v = [x for x in v if x is not None]
+                if v:
+                    ax.plot([np.mean(v)], [i + (ci - 1) * 0.18], mk, color=[INK, "#2a78d6", "#eb6834"][ci], ms=5,
+                            label=f"stack {c[0]}, sticky {c[1]}" if i == 0 else None)
+                    tab[f"{a}/k{c[0]}-st{c[1]}"] = dict(n=len(v), eval_mean=float(np.mean(v)))
+        ax.set_yticks(range(len(arms))); ax.set_yticklabels(arms, fontsize=8)
+        ax.set_xlabel("eval return (mean over seeds)", fontsize=8)
+        ax.set_title(f"{g}: observability manipulation (Step 2 agents)", fontsize=9)
+        ax.legend(fontsize=7, frameon=False)
+        fig.tight_layout(); fig.savefig(os.path.join(out, f"fig_manip_{g}.png"), dpi=130); plt.close(fig)
+        nums["manipulation"][g] = tab
 
 
 if __name__ == "__main__":
