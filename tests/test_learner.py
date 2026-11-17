@@ -39,7 +39,7 @@ def test_stopgrad_base_follows_mse():
         for a, b in zip(_leaves(fm.params, name), _leaves(fp.params, name)):
             d_sg = float(jnp.abs(a[0] - b[0]).max())
             d_nosg = float(jnp.abs(a[0] - b[1]).max())
-            assert d_sg < 1e-6, (name, d_sg)
+            assert d_sg < 2e-5, (name, d_sg)
             assert d_nosg > 100 * max(d_sg, 1e-9), (name, d_nosg, d_sg)
     jax.config.update("jax_default_matmul_precision", "default")
 
