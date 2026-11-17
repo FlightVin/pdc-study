@@ -119,14 +119,35 @@ def build(args):
     print(json.dumps(out["meta"]))
 
 
-def ridge_r2(X, y, tr, te, lam=1.0):
-    mu, sd = X[tr].mean(0), X[tr].std(0) + 1e-6
-    Xs = (X - mu) / sd
-    Xtr = np.c_[Xs[tr], np.ones(tr.sum())]
-    w = np.linalg.solve(Xtr.T @ Xtr + lam * np.eye(Xtr.shape[1]), Xtr.T @ y[tr])
-    pred = np.c_[Xs[te], np.ones(te.sum())] @ w
-    ss = ((y[te] - y[te].mean()) ** 2).sum()
-    return float(1 - ((y[te] - pred) ** 2).sum() / ss) if ss > 0 else float("nan"), pred
+def _fit(Xtr, ytr, lam):
+    A = np.c_[Xtr, np.ones(len(Xtr))]
+    reg = lam * np.eye(A.shape[1]); reg[-1, -1] = 0.0
+    return np.linalg.solve(A.T @ A + reg, A.T @ ytr)
+
+
+def ridge_r2(X, y, tr, te, ep=None, lams=(0.1, 1.0, 10.0, 100.0, 1000.0, 10000.0)):
+    """Ridge probe. Units with negligible training variance are dropped; features are standardised on the training
+    split; the penalty is chosen on the last 25 % of the training episodes, then refit on all training data.
+    Returns held-out R^2 (multi-output: mean over outputs) and the test predictions."""
+    sd = X[tr].std(0); keep = sd > 1e-4
+    if keep.sum() == 0:
+        return float("nan"), np.zeros((te.sum(),) + y.shape[1:])
+    Xs = (X[:, keep] - X[tr][:, keep].mean(0)) / sd[keep]
+    tr_i = np.nonzero(tr)[0]
+    if ep is not None:
+        e_tr = np.unique(ep[tr_i]); n_fit = max(1, int(round(0.75 * len(e_tr))))
+        fit_m = np.isin(ep[tr_i], e_tr[:n_fit])
+    else:
+        fit_m = np.arange(len(tr_i)) < int(0.75 * len(tr_i))
+    fi, vi = tr_i[fit_m], tr_i[~fit_m]
+
+    def score(w, idx):
+        pred = np.c_[Xs[idx], np.ones(len(idx))] @ w
+        ss = ((y[idx] - y[idx].mean(0)) ** 2).sum(0)
+        r2 = 1 - ((y[idx] - pred) ** 2).sum(0) / np.where(ss > 0, ss, np.nan)
+        return float(np.nanmean(r2)) if np.any(ss > 0) else float("nan"), pred
+    best = max(lams, key=lambda l: np.nan_to_num(score(_fit(Xs[fi], y[fi], l), vi)[0], nan=-1e9)) if len(vi) else 1.0
+    return score(_fit(Xs[tr_i], y[tr_i], best), np.nonzero(te)[0])
 
 
 def srank(phi, delta=0.01):
@@ -155,17 +176,18 @@ def evaluate(args):
                 X = phis[j].astype(np.float64)
                 r = dict(ckpt=ckp, game=ck["meta"]["game"], algo=ck["meta"].get("algo", "dqn"), arm=arm, seed=seed,
                          t=ck["t"], stack=stack, sticky=ck["meta"]["sticky"])
-                r["F1_return_r2"] = ridge_r2(X, P["G"], tr, te)[0]
+                r["F1_return_r2"] = ridge_r2(X, P["G"], tr, te, P["ep"])[0]
                 for k in (1, 5, 20):
-                    r[f"F2_rew_next{k}_r2"] = ridge_r2(X, P[f"rew_next{k}"], tr, te)[0]
-                    r[f"F2_life_next{k}_r2"] = ridge_r2(X, P[f"life_next{k}"], tr, te)[0]
+                    r[f"F2_rew_next{k}_r2"] = ridge_r2(X, P[f"rew_next{k}"], tr, te, P["ep"])[0]
+                    r[f"F2_life_next{k}_r2"] = ridge_r2(X, P[f"life_next{k}"], tr, te, P["ep"])[0]
                 Y = np.eye(A)[P["exe"]]
-                _, pr = ridge_r2(X, Y, tr, te)
-                r["F2_exec_action_acc"] = float((pr.argmax(1) == P["exe"][te]).mean())
+                _, pr = ridge_r2(X, Y, tr, te, P["ep"])
+                yt = P["exe"][te]; pa = pr.argmax(1)
+                r["F2_exec_action_acc"] = float((pa == yt).mean())
+                r["F2_exec_action_bal_acc"] = float(np.mean([(pa[yt == c] == c).mean() for c in np.unique(yt)]))
                 r["F2_exec_action_majority"] = float(np.bincount(P["exe"][te], minlength=A).max() / te.sum())
                 ram = P["ram"].astype(np.float64); var = ram[tr].std(0) > 0
-                r2s = [ridge_r2(X, ram[:, b], tr, te)[0] for b in np.nonzero(var)[0]]
-                r["F2_ram_mean_r2"] = float(np.nanmean(r2s)) if r2s else float("nan")
+                r["F2_ram_mean_r2"] = ridge_r2(X, ram[:, var], tr, te, P["ep"])[0] if var.any() else float("nan")
                 r["F2_ram_n_bytes"] = int(var.sum())
                 r["F3_srank"] = srank(X)
                 r["F3_dead_frac"] = float((X.max(0) <= 0).mean())
