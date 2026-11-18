@@ -317,3 +317,160 @@ path is identical at d4591eb, 7eedb0f, 8d0355b, 33f1e9a, 3043ca5 and 8dc18cf, ex
 | A4-rule4-share | 07:24 rule: share of reported gap left at each equal lr stated per game | addendum A4 states shares: False; recomputed Breakout +5%/+59%, Qbert -84%/+101%, Seaquest +3%/+75%, Asterix -120%/+185% | mismatch |
 | A5-audit-ref | first audit: 114 items, 112 match, 2 rounding mismatches, 5 objections | pass-1 counts line present=True; objections 5 | match |
 | A5-nodes | every control run on another node than its Step 2 pairs | same-node pairs []; unresolved [] | match |
+
+## Pass 3
+
+Purpose: check the parts of the addendum that changed since pass 2. These are A6, the four new A1 rows and the A1
+text, the Purpose and Main point sentences, the last A4 bullet, and the 48 new manifest rows. Auditor: independent
+pass, 2026-11-18 12:54 EST. Script: `audit/audit_addendum_2026-11-18_pass3.py` (stdlib + numpy). It reads
+`curves.json` by its `meta`, both manifests, `LEDGER.jsonl`, `DECISIONS.md`, job `tail.log`, git (read-only), and
+Slurm (`ae slurm sacct` and `sinfo`, read-only). Values are compared at the addendum's precision, from unrounded data.
+
+### Result (pass 3)
+
+Counts (script): items 94, match 93, mismatch 0, cannot verify 1.
+
+No number, count, share, label or citation in the pass-3 scope is wrong.
+
+| id | addendum | evidence | verdict |
+|---|---|---|---|
+| A1-reg-before-submit | the A6 rule was registered before the runs | DECISIONS heading 09:23 (minute precision); commit 624ffe0 09:23:30; first submit 09:23:42 EST; first start 09:27:47; the 09:24 log entry cites "DECISIONS 09:24" | cannot verify |
+
+The rule predates every job start and all data. Its order against the first submission (same minute) cannot be
+shown to the second.
+
+Notes on scope:
+- References: 48 runs (4 PDC base arms × 4 games × 3 seeds), each found once by `meta`. Qbert seed 0 is in
+  `pdc-s4m-breakout-ns`; Seaquest seed 2 is in `pdc-s3-breakout-b`. The 48 new runs are each found once.
+- The `-tb1`/`-tb2` arms are defined at 624ffe0 by the existing `_pdc` pairing plus an override (`tb=`). The
+  8dc18cf → 624ffe0 code diff is 7 lines in `pdc/learner.py`, all in `_pdc` and `ARMS`.
+- The 30 older manifest rows are identical, field by field, to the manifest committed in 624ffe0.
+- Reference nodes in `manifest.csv` agree with `sacct` of the reference jobs.
+
+### Objections (pass 3)
+
+1. **The `avx512f` sentence in A6 reads as if the pairs are matched on CPU features; they are not.** All 48 new runs
+   ran on `avx512f` nodes, but 20 of the 48 reference runs did not (`sinfo` features): every Breakout reference
+   (babel-w5-32 seeds 0–1, babel-v5-20 seed 2) and Asterix seeds 0–1 (babel-w5-16). So 10 of the 24 pairs in each
+   A6 comparison cross CPU feature sets. A5 names only babel-w5-16, so "the limits in A5 apply" understates this.
+   (The `sinfo` feature list is an admin label; it may not list every CPU flag.)
+2. **"Depends on the lr" on three of four games overstates what A6 shows.** The reported 6-pair base gain already
+   failed the 5/6 rule on Qbert (4/6) and Asterix (3/6); report §1 item 2 says "not clearly" there. A reported gain
+   that disappears at MSE's learning rate is shown only on Breakout. On Qbert and Asterix the gain at HL-Gauss's
+   learning rate (5/6, 6/6) is clearer than as reported, which is a different finding.
+3. **The Main point's "behaves the same way" and "15 of 24" hide the split by level type.** At MSE's learning rate
+   all 12 C51 wins come against `pdc-mse-c51-base`, the arm A2 shows is damaged by its level gradients. On the QR
+   pairs the HL-Gauss base wins only 3 of 12. A6 says this in a bullet, but the Main point does not. The game pattern
+   also differs: in A4 only Breakout meets the rule at both rates; in A6 only Seaquest does.
+4. **The "as reported" column is a subset of the report's numbers.** It uses only the base-acting arms (6 pairs per
+   game, 19/24). Report §1 item 2 counts 12 pairs per game with the `-rand` arms (recomputed 12/12, 9/12, 12/12,
+   8/12). Label the column "reported runs, base-acting arms" or state the subset once.
+5. **Shares above 100 % need one sentence.** Seaquest (104 %) and Asterix (134 %) mean that the MSE base at lr 2.5e-4
+   scores below the MSE base at its own lr. A reader can misread them as rounding or as more than the whole effect.
+   The pooled share also adds C51 gaps (driven by `pdc-mse-c51-base`) to QR gaps.
+6. **"The higher learning rate does not remove that overestimate" is weak on Breakout.** There `pdc-mse-c51-base-tb2`
+   reads +1.78 to +2.73, below `pdc-mse-c51-base` (+2.64 to +4.10) and close to the highest other Breakout arm
+   (`pdc-mse-c51-rand`, +1.94). The claim holds clearly on Qbert, Seaquest and Asterix (+5.37 to +10.83).
+7. **The audit paragraph at the end of the addendum is stale.** "The pass-2 fixes were not re-audited" and the lack
+   of any A6 audit are no longer true after this pass; update it with these counts.
+
+### Item table (pass 3, script output)
+
+| id | addendum | recomputed | verdict |
+|---|---|---|---|
+| R-refs | each reference (arm, game, seed) once: dqn, stack 4, sticky 0.25 PDC base runs (48) | found 48/48, missing [], duplicates [] | match |
+| R-new | each new (arm, game, seed) once among pdc-x-lrp runs (48) | found 48/48, missing [], duplicates [] | match |
+| R-qbert-s0 | Qbert seed 0 reference sits in pdc-s4m-breakout-ns (meta, not folder) | pdc-s4m-breakout-ns | match |
+| R-setting | references and new runs complete; new runs stack 4, sticky 0.25, 5M frames | True | match |
+| R-f4head | value bias read from f4[0] (head 0 = base head) | True | match |
+| A6-Breakout-rep | Breakout as reported 6/6, +40.2 | 6/6, +40.22 | match |
+| A6-Breakout-lo-n | Breakout at lr 6.25e-5 3/6 (C51 3, QR 0) | 3/6 (C51 3, QR 0) | match |
+| A6-Breakout-lo-mean | Breakout at lr 6.25e-5 mean +5.3 | +5.30 | match |
+| A6-Breakout-lo-share | Breakout at lr 6.25e-5 share 13 % | +13.2 % | match |
+| A6-Breakout-hi-n | Breakout at lr 2.5e-4 6/6 | 6/6 | match |
+| A6-Breakout-hi-mean | Breakout at lr 2.5e-4 mean +18.7 | +18.71 | match |
+| A6-Breakout-hi-share | Breakout at lr 2.5e-4 share 47 % | +46.5 % | match |
+| A6-Breakout-label | Breakout rule label 'depends on the lr' (5/6 rule) | depends on the lr | match |
+| A6-Qbert-rep | Qbert as reported 4/6, +391.7 | 4/6, +391.70 | match |
+| A6-Qbert-lo-n | Qbert at lr 6.25e-5 4/6 (C51 3, QR 1) | 4/6 (C51 3, QR 1) | match |
+| A6-Qbert-lo-mean | Qbert at lr 6.25e-5 mean -38.2 | -38.17 | match |
+| A6-Qbert-lo-share | Qbert at lr 6.25e-5 share -10 % | -9.7 % | match |
+| A6-Qbert-hi-n | Qbert at lr 2.5e-4 5/6 | 5/6 | match |
+| A6-Qbert-hi-mean | Qbert at lr 2.5e-4 mean +365.3 | +365.27 | match |
+| A6-Qbert-hi-share | Qbert at lr 2.5e-4 share 93 % | +93.3 % | match |
+| A6-Qbert-label | Qbert rule label 'depends on the lr' (5/6 rule) | depends on the lr | match |
+| A6-Seaquest-rep | Seaquest as reported 6/6, +1324.3 | 6/6, +1324.26 | match |
+| A6-Seaquest-lo-n | Seaquest at lr 6.25e-5 5/6 (C51 3, QR 2) | 5/6 (C51 3, QR 2) | match |
+| A6-Seaquest-lo-mean | Seaquest at lr 6.25e-5 mean +76.0 | +76.04 | match |
+| A6-Seaquest-lo-share | Seaquest at lr 6.25e-5 share 6 % | +5.7 % | match |
+| A6-Seaquest-hi-n | Seaquest at lr 2.5e-4 6/6 | 6/6 | match |
+| A6-Seaquest-hi-mean | Seaquest at lr 2.5e-4 mean +1370.9 | +1370.94 | match |
+| A6-Seaquest-hi-share | Seaquest at lr 2.5e-4 share 104 % | +103.5 % | match |
+| A6-Seaquest-label | Seaquest rule label 'gain at equal lr' (5/6 rule) | gain at equal lr | match |
+| A6-Asterix-rep | Asterix as reported 3/6, +430.5 | 3/6, +430.48 | match |
+| A6-Asterix-lo-n | Asterix at lr 6.25e-5 3/6 (C51 3, QR 0) | 3/6 (C51 3, QR 0) | match |
+| A6-Asterix-lo-mean | Asterix at lr 6.25e-5 mean +129.9 | +129.90 | match |
+| A6-Asterix-lo-share | Asterix at lr 6.25e-5 share 30 % | +30.2 % | match |
+| A6-Asterix-hi-n | Asterix at lr 2.5e-4 6/6 | 6/6 | match |
+| A6-Asterix-hi-mean | Asterix at lr 2.5e-4 mean +578.0 | +577.99 | match |
+| A6-Asterix-hi-share | Asterix at lr 2.5e-4 share 134 % | +134.3 % | match |
+| A6-Asterix-label | Asterix rule label 'depends on the lr' (5/6 rule) | depends on the lr | match |
+| A6-all-rep | all: as reported 19/24 | 19/24 | match |
+| A6-all-lo | all: at lr 6.25e-5 15/24 | 15/24 | match |
+| A6-all-hi | all: at lr 2.5e-4 23/24 | 23/24 | match |
+| A6-all-label | all: rule label 'depends on the lr' (20/24 rule) | depends on the lr | match |
+| A6-b-only-sea | only Seaquest meets the rule at both rates | ['Seaquest'] | match |
+| A6-b-sea-6 | Seaquest gap at MSE's lr is 6 % of the reported gap | 5.7 % | match |
+| A6-b-c51qr | at MSE's lr HL-Gauss base wins 12/12 C51 pairs, 3/12 QR pairs | C51 12/12, QR 3/12 | match |
+| A6-b-lowest | pdc-mse-c51-base scores lowest on all four games (Step 2) | {'Breakout': ('pdc-mse-c51-base', 13), 'Qbert': ('pdc-mse-c51-base', 13), 'Seaquest': ('pdc-mse-c51-base', 13), 'Asterix': ('pdc-mse-c51-base', 13)} | match |
+| A6-b-overest | pdc-mse-c51-base overestimates value on all four games (bias > 0, 12 runs) | min +2.64, 12/12 > 0 | match |
+| A6-b-tb2-bias | pdc-mse-c51-base-tb2 value bias +1.8 to +10.8 (12 runs) | +1.778 to +10.830 (12 runs, 12 > 0) | match |
+| A6-b-ast-qr | Asterix reported QR gap negative (-257.4) | -257.39 (C51 +1118.35) | match |
+| A6-b-eval | eval reads: as reported 19/24, lr 6.25e-5 17/24, lr 2.5e-4 19/24 | 19/24, 17/24, 19/24 | match |
+| A6-b-3of4 | joint effect (label 'depends on the lr') on three of four games | 3/4 | match |
+| A6-rep12 | report §1 item 2: 12/12 Breakout and Seaquest, 9/12 Qbert, 8/12 Asterix (12 pairs incl. -rand) | {'Breakout': 12, 'Qbert': 9, 'Seaquest': 12, 'Asterix': 8} | match |
+| A6-pairing | each PDC base used its own lr: MSE base 6.25e-5/1.5e-4 (TB1), HL-Gauss base 2.5e-4/3.125e-4 (TB2) | commits ['33f1e9a', '7eedb0f', '8d0355b', 'd4591eb']+624ffe0: pairing line and TB1/TB2 identical = True | match |
+| A6-newarms | new arms: pdc-mse-L-base-tb2 at TB2, pdc-hlg-L-base-tb1 at TB1 | code at 624ffe0: True | match |
+| A4-last | A4 last bullet: PDC base factor has the same lr pairing as mse/hlgauss; A6 tests it | mse=TB1, hlgauss=TB2 and PDC pairing line present: True | match |
+| A6-norand | the -rand arms were not re-run (lrp jobs hold only the four new arms) | {('pdc-mse-c51-base-tb2', 'pdc-mse-qr-base-tb2', 'pdc-hlg-c51-base-tb1', 'pdc-hlg-qr-base-tb1')} | match |
+| A6-rule | registered rule DECISIONS 09:23: 5/6 per game, 20/24 overall, both comparisons | entry found=True, text has 5/6, 20/24, both=True | match |
+| A6-rule-labels | labels in A6 follow the registered wording | three labels in entry=True | match |
+| A6-share-reg | per-game share of the reported base gap registered with the rule | 'share of the reported base gap' in entry=True | match |
+| A1-pdc-x-lrp-breakout-job | pdc-x-lrp-breakout job 11199408 | ledger ['11199408'], meta ['11199408'] | match |
+| A1-pdc-x-lrp-breakout-sha | pdc-x-lrp-breakout commit 624ffe0 | ledger ['624ffe0'], meta ['624ffe0'] | match |
+| A1-pdc-x-lrp-breakout-end | pdc-x-lrp-breakout ended 12:19 | 2026-11-18T12:19:23 | match |
+| A1-pdc-x-lrp-breakout-arms | pdc-x-lrp-breakout arms pdc-mse-{c51,qr}-base-tb2, pdc-hlg-{c51,qr}-base-tb1; seeds 0, 1, 2 | [('pdc-mse-c51-base-tb2', 'pdc-mse-qr-base-tb2', 'pdc-hlg-c51-base-tb1', 'pdc-hlg-qr-base-tb1')] [(0, 1, 2)] | match |
+| A1-pdc-x-lrp-breakout-pool | pdc-x-lrp-breakout `general` pool | part=general | match |
+| A1-pdc-x-lrp-qbert-job | pdc-x-lrp-qbert job 11199429 | ledger ['11199429'], meta ['11199429'] | match |
+| A1-pdc-x-lrp-qbert-sha | pdc-x-lrp-qbert commit 624ffe0 | ledger ['624ffe0'], meta ['624ffe0'] | match |
+| A1-pdc-x-lrp-qbert-end | pdc-x-lrp-qbert ended 12:24 | 2026-11-18T12:24:50 | match |
+| A1-pdc-x-lrp-qbert-arms | pdc-x-lrp-qbert arms pdc-mse-{c51,qr}-base-tb2, pdc-hlg-{c51,qr}-base-tb1; seeds 0, 1, 2 | [('pdc-mse-c51-base-tb2', 'pdc-mse-qr-base-tb2', 'pdc-hlg-c51-base-tb1', 'pdc-hlg-qr-base-tb1')] [(0, 1, 2)] | match |
+| A1-pdc-x-lrp-qbert-pool | pdc-x-lrp-qbert `general` pool | part=general | match |
+| A1-pdc-x-lrp-seaquest-job | pdc-x-lrp-seaquest job 11199430 | ledger ['11199430'], meta ['11199430'] | match |
+| A1-pdc-x-lrp-seaquest-sha | pdc-x-lrp-seaquest commit 624ffe0 | ledger ['624ffe0'], meta ['624ffe0'] | match |
+| A1-pdc-x-lrp-seaquest-end | pdc-x-lrp-seaquest ended 12:44 | 2026-11-18T12:44:03 | match |
+| A1-pdc-x-lrp-seaquest-arms | pdc-x-lrp-seaquest arms pdc-mse-{c51,qr}-base-tb2, pdc-hlg-{c51,qr}-base-tb1; seeds 0, 1, 2 | [('pdc-mse-c51-base-tb2', 'pdc-mse-qr-base-tb2', 'pdc-hlg-c51-base-tb1', 'pdc-hlg-qr-base-tb1')] [(0, 1, 2)] | match |
+| A1-pdc-x-lrp-seaquest-pool | pdc-x-lrp-seaquest `general` pool | part=general | match |
+| A1-pdc-x-lrp-asterix-job | pdc-x-lrp-asterix job 11199431 | ledger ['11199431'], meta ['11199431'] | match |
+| A1-pdc-x-lrp-asterix-sha | pdc-x-lrp-asterix commit 624ffe0 | ledger ['624ffe0'], meta ['624ffe0'] | match |
+| A1-pdc-x-lrp-asterix-end | pdc-x-lrp-asterix ended 12:28 | 2026-11-18T12:28:44 | match |
+| A1-pdc-x-lrp-asterix-arms | pdc-x-lrp-asterix arms pdc-mse-{c51,qr}-base-tb2, pdc-hlg-{c51,qr}-base-tb1; seeds 0, 1, 2 | [('pdc-mse-c51-base-tb2', 'pdc-mse-qr-base-tb2', 'pdc-hlg-c51-base-tb1', 'pdc-hlg-qr-base-tb1')] [(0, 1, 2)] | match |
+| A1-pdc-x-lrp-asterix-pool | pdc-x-lrp-asterix `general` pool | part=general | match |
+| A1-78reads | all 78 reads have 5 episodes | 78 control reads, (n_eval, len) set {(5, 5)} | match |
+| A1-refsha | paired Step 2 runs at d4591eb, 7eedb0f, 8d0355b, 33f1e9a (PDC base references) | ['33f1e9a', '7eedb0f', '8d0355b', 'd4591eb'] | match |
+| A1-dqnpath-624 | dqn path unchanged at 624ffe0; diff touches only new arm entries | code files ['pdc/learner.py']; 7 changed lines, all in _pdc/ARMS = True | match |
+| A1-reg-0923 | A6 rule registered at DECISIONS 09:23 | heading ['2026-11-18 09:23'] | match |
+| A1-reg-before-start | rule registered before the runs started | heading 09:23 < first start 2026-11-18T09:27:47 | match |
+| A1-reg-before-submit | rule predates the first submission | first submit 09:23:42 EST, commit 2026-11-18 09:23:30 -0500; heading has minute precision; log/2026-11.md 09:24 cites 'DECISIONS 09:24' | cannot verify |
+| M-count | manifest: 78 rows = 30 older + 48 new | 78 = 30 + 48 | match |
+| M-old-same | the 30 older rows unchanged (vs. manifest committed in 624ffe0) | committed 30 rows; identical=True | match |
+| M-nodup | one row per run, no duplicate (arm, game, seed) | duplicates [] | match |
+| M-new-keys | new rows cover exactly the 48 new runs | missing [], extra [] | match |
+| M-new-fields | 48 new rows agree with curves.json, ledger and sacct (state, node, start, end, restarts) | 48/48 rows clean; problems [] | match |
+| A6-avx | all 48 runs ran on nodes with avx512f | ['babel-m5-20', 'babel-o5-16', 'babel-o9-32']: ['babel-m5-20', 'babel-o5-16', 'babel-o9-32'] | match |
+| A6-othernode | each new run on another node than its Step 2 pair (manifest node) | reference nodes resolved=True; same-node pairs [] | match |
+| R-refnodes-sacct | reference manifest nodes agree with sacct of their jobs | disagreements [] | match |
+| MP-15-23 | Main point: HL-Gauss base wins 15/24 at MSE's lr, 23/24 at its own | 15/24, 23/24 | match |
+| P-a6-games | Purpose: A6 covers all four games | ['Asterix', 'Breakout', 'Qbert', 'Seaquest'] | match |
+
+Counts: items 94, match 93, mismatch 0, cannot verify 1

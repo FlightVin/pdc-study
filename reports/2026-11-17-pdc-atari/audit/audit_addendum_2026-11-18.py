@@ -5,7 +5,7 @@ Prints a markdown item table and the verdict counts."""
 import csv, json, os, subprocess, sys
 import numpy as np
 
-ROOT = "/Users/USER/Desktop/Research/pdc-study"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 WS = os.path.join(ROOT, "slurm-agentic-engineering")
 RES = os.path.join(WS, "results")
 REP = os.path.join(ROOT, "reports/2026-11-17-pdc-atari")
