@@ -49,6 +49,9 @@ ARMS = {a.name: a for a in [
 ] + [_pdc(b, l, a) for b in ("mse", "hlg") for l in ("c51", "qr") for a in ("base", "rand")] + [
     _pdc("mse", "c51", "base", "-sg", level_sg=1),
     _pdc("mse", "c51", "base", "-l1x4", dup=1),
+    # control for confound C1 (lr follows the base loss): each base loss with the other base's lr and eps
+    Arm("mse-tb2", "C", B_MSE, 0, *TB2),
+    Arm("hlgauss-tb1", "C", B_HL, 0, *TB1),
 ]}
 REQUIRED_ARMS = ["mse", "twohot", "hlgauss", "c51", "qr"] + [
     f"pdc-{b}-{l}-{a}" for b in ("mse", "hlg") for l in ("c51", "qr") for a in ("base", "rand")]

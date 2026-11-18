@@ -152,3 +152,17 @@ def test_env_truncation_is_not_termination():
             seen = True
             break
     assert seen
+
+
+def test_lr_swap_arms_config():
+    """C1 control: mse-tb2 and hlgauss-tb1 differ from mse and hlgauss only in lr and eps, in the real packed cfg."""
+    names = ["mse", "mse-tb2", "hlgauss", "hlgauss-tb1"]
+    ag = Packed([(a, 0) for a in names], 4)
+    f, _ = _fam(ag, "C")
+    cfg = {k: np.asarray(v) for k, v in f["cfg"].items()}
+    assert [ag.learners[i][0] for i in f["idx"]] == names
+    np.testing.assert_allclose(cfg["lr"], [6.25e-5, 2.5e-4, 2.5e-4, 6.25e-5], rtol=1e-6)
+    np.testing.assert_allclose(cfg["eps"], [1.5e-4, 3.125e-4, 3.125e-4, 1.5e-4], rtol=1e-6)
+    assert list(cfg["base"]) == [B_MSE, B_MSE, ARMS["hlgauss"].base, ARMS["hlgauss"].base]
+    for k in ("has_lev", "act_rand", "level_sg", "dup"):
+        assert not cfg[k].any(), k
