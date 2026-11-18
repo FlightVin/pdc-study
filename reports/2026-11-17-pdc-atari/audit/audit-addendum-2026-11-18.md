@@ -165,3 +165,155 @@ Notes on scope:
 | A3-rule-eval | rule on eval: no clear attribution | mixed / no clear attribution | match |
 | A3-rule-eval-n | eval gap at lr 6.25e-5 holds in 2/3 | 2/3 | match |
 | A3-rule-train-n | training: 3/3 at both lr | 3/3, 3/3 | match |
+
+# Pass 2 (four-game version)
+
+Purpose: check the new and reworded parts of the four-game addendum. Auditor: independent pass, 2026-11-18 09:09 EST.
+Script: `audit/audit_addendum_2026-11-18_pass2.py` (stdlib + numpy). Step 2 references were selected from
+`results/*/**/curves.json` (game, stack 4, sticky 0.25, algo `dqn`, arms include `mse` and `hlgauss`, `pdc-x-*`
+excluded). Each (arm, game, seed) occurs once. Qbert s0 comes from `pdc-s4m-breakout-ns`, Seaquest s2 from
+`pdc-s3-breakout-b`, Asterix s2 from `pdc-s2-asterix-c`.
+
+## Result (pass 2)
+
+Counts (pass 2): items 103, match 100, mismatch 2, cannot verify 1
+
+| id | addendum | correct |
+|---|---|---|
+| A1 registration time | "07:25 for the four-game rule" | The DECISIONS heading is `2026-11-18 07:24`. The rule was still written before the submissions (DECISIONS.md mtime 07:24:43; ledger submits 07:25:10–07:25:29 EST). |
+| A4 four-game rule | applied | Not fully as written. The 07:24 rule says "the share of the reported gap left at each equal lr is stated per game". A4 gives no shares. Recomputed (training, lr 6.25e-5 / lr 2.5e-4): Breakout +5 % / +59 %, Qbert −84 % / +101 %, Seaquest +3 % / +75 %, Asterix −120 % / +185 %. The pass/fail verdict (5/12, 12/12 → fails) is correct. |
+
+Cannot verify: the `-sg` unit test. `tests/test_learner.py::test_stopgrad_base_follows_mse` (3043ca5) exists. It
+asserts that the trunk and base head match `mse` within 2e-5 after 12 updates at "highest" matmul precision. The test
+was not run (rules). The production code sets no matmul precision, so production runs use the default precision.
+
+Verified and correct: all A4 cells (20 means, 20 seed counts), the pair totals, eval totals 8/12, 4/12 and 10/12,
+Qbert `mse-tb2` eval (75, 2,825), "loses 3/3 on Qbert and Asterix", "MSE 9/12; lowers MSE on Asterix in 2/3",
+the unregistered best-of-two-lr 12/12, per-game 05:25 verdicts (Breakout "loss", the rest "no clear
+attribution"), A5 (no control run shares a node with its pairs), the A2 margins (8.6–10.1, 12.0–18.2), the noise
+values, the interaction (+19.0), the new job IDs, commit, end times, `general` pool, and the 30 reads of 5 episodes. The `dqn`
+path is identical at d4591eb, 7eedb0f, 8d0355b, 33f1e9a, 3043ca5 and 8dc18cf, except for the two new arm entries.
+
+## Objections (pass 2)
+
+1. **The four-game rule omits a required output.** State the per-game shares (table above). They show the point
+   better than the means: at lr 6.25e-5 almost nothing of the gap is left on Breakout and Seaquest (+5 %, +3 %), and
+   it reverses on Qbert and Asterix.
+2. **"Loses 3/3 on Qbert and Asterix" needs the noise caveat.** Asterix s1 is −11.3 and Seaquest s0 is −7.3.
+   The addendum states that these games have no noise measurement. One of the Asterix "losses" can be noise.
+   Qbert (−66 to −770) is clearer.
+3. **"Qbert's eval read is unusable for ranking … as in the report" overstates the report.** The report says the
+   read "agrees poorly" with training return (ρ 0.55). It does not call it unusable.
+4. **A5 hardware caveat is incomplete.** The Asterix Step 2 references s0 and s1 ran on babel-w5-16, the node
+   without `avx512f`. Its controls ran on babel-m5-20. The CPU-feature caveat applies to Asterix pairs too, not only
+   to the stop-gradient job.
+5. **A5's audit sentence is now stale.** "The rewording after the audit was not re-audited" is no longer true after
+   this pass. Update it with these counts.
+
+## Item table (pass 2, script output)
+
+| id | claim | recomputed | verdict |
+|---|---|---|---|
+| R-refs | each (arm, game, seed) once among references and controls | missing [], duplicates [] | match |
+| R-setting | all runs complete, 5M frames (1.25M agent steps) | True | match |
+| A1-manifest-rows | manifest has 30 rows | 30 | match |
+| A1-pdc-x-ctrl-breakout-job | pdc-x-ctrl-breakout job 11183210 | 11183210 | match |
+| A1-pdc-x-ctrl-breakout-sha | pdc-x-ctrl-breakout commit 3043ca5 | 3043ca5 | match |
+| A1-pdc-x-ctrl-breakout-end | pdc-x-ctrl-breakout ended 06:05 | 06:05 | match |
+| A1-pdc-x-ctrl-breakout-arms | pdc-x-ctrl-breakout arms ['pdc-mse-c51-base-sg', 'pdc-mse-c51-base-l1x4'], seeds 0-2 | ['pdc-mse-c51-base-sg', 'pdc-mse-c51-base-l1x4'] [0, 1, 2] | match |
+| A1-pdc-x-ctrl-breakout-pool | pdc-x-ctrl-breakout `general` pool | part=general | match |
+| A1-pdc-x-lr-breakout-job | pdc-x-lr-breakout job 11198573 | 11198573 | match |
+| A1-pdc-x-lr-breakout-sha | pdc-x-lr-breakout commit 8dc18cf | 8dc18cf | match |
+| A1-pdc-x-lr-breakout-end | pdc-x-lr-breakout ended 07:19 | 07:19 | match |
+| A1-pdc-x-lr-breakout-arms | pdc-x-lr-breakout arms ['mse-tb2', 'hlgauss-tb1'], seeds 0-2 | ['mse-tb2', 'hlgauss-tb1'] [0, 1, 2] | match |
+| A1-pdc-x-lr-breakout-pool | pdc-x-lr-breakout `general` pool | part=general | match |
+| A1-pdc-x-lr-qbert-job | pdc-x-lr-qbert job 11198959 | 11198959 | match |
+| A1-pdc-x-lr-qbert-sha | pdc-x-lr-qbert commit 8dc18cf | 8dc18cf | match |
+| A1-pdc-x-lr-qbert-end | pdc-x-lr-qbert ended 08:44 | 08:44 | match |
+| A1-pdc-x-lr-qbert-arms | pdc-x-lr-qbert arms ['mse-tb2', 'hlgauss-tb1'], seeds 0-2 | ['mse-tb2', 'hlgauss-tb1'] [0, 1, 2] | match |
+| A1-pdc-x-lr-qbert-pool | pdc-x-lr-qbert `general` pool | part=general | match |
+| A1-pdc-x-lr-seaquest-job | pdc-x-lr-seaquest job 11198960 | 11198960 | match |
+| A1-pdc-x-lr-seaquest-sha | pdc-x-lr-seaquest commit 8dc18cf | 8dc18cf | match |
+| A1-pdc-x-lr-seaquest-end | pdc-x-lr-seaquest ended 08:52 | 08:52 | match |
+| A1-pdc-x-lr-seaquest-arms | pdc-x-lr-seaquest arms ['mse-tb2', 'hlgauss-tb1'], seeds 0-2 | ['mse-tb2', 'hlgauss-tb1'] [0, 1, 2] | match |
+| A1-pdc-x-lr-seaquest-pool | pdc-x-lr-seaquest `general` pool | part=general | match |
+| A1-pdc-x-lr-asterix-job | pdc-x-lr-asterix job 11198961 | 11198961 | match |
+| A1-pdc-x-lr-asterix-sha | pdc-x-lr-asterix commit 8dc18cf | 8dc18cf | match |
+| A1-pdc-x-lr-asterix-end | pdc-x-lr-asterix ended 09:04 | 09:04 | match |
+| A1-pdc-x-lr-asterix-arms | pdc-x-lr-asterix arms ['mse-tb2', 'hlgauss-tb1'], seeds 0-2 | ['mse-tb2', 'hlgauss-tb1'] [0, 1, 2] | match |
+| A1-pdc-x-lr-asterix-pool | pdc-x-lr-asterix `general` pool | part=general | match |
+| A1-30reads | all 30 control reads have 5 episodes | 30 reads, set {(5, 5)} | match |
+| A1-refsha | reference commits d4591eb, 7eedb0f, 8d0355b, 33f1e9a | 33f1e9a,7eedb0f,8d0355b,d4591eb | match |
+| A1-dqnpath | dqn path same in d4591eb/7eedb0f/8d0355b/33f1e9a/3043ca5/8dc18cf | nets/losses/replay no diff=True; head_means..Packed identical=True; dqn branch lines identical=True; pre-existing ARMS identical=True | match |
+| A1-reg-0525 | Breakout rule at DECISIONS 05:25 | heading present=True | match |
+| A1-reg-0725 | four-game rule at DECISIONS 07:25 | 07:25 heading present=False; heading is 07:24=True | mismatch |
+| A1-reg-before | four-game rule registered before the runs | heading 07:24; ledger submits (UTC) ['2026-11-18T12:25:10Z', '2026-11-18T12:25:20Z', '2026-11-18T12:25:29Z'] = 07:25:10-07:25:29 EST | match |
+| A2-tab-base-s1 | pdc-mse-c51-base s1 training 10.7 (fixed) | 10.746 | match |
+| A2-sg-margin-train | -sg beats base by 8.6 to 10.1 (train) | 8.56 to 10.09; per seed [9.06, 8.56, 10.09] | match |
+| A2-sg-margin-eval | -sg beats base by 12.0 to 18.2 (eval) | 12.00 to 18.20; per seed [12.0, 14.0, 18.2] | match |
+| A2-noise-train | -sg - mse noise (train) [-2.5, -0.3, 2.0] | [-2.54, -0.26, 2.0] | match |
+| A2-noise-eval | -sg - mse noise (eval) [-3.0, -3.8, 6.2] | [-3.0, -3.8, 6.2] | match |
+| A2-unittest | -sg base head follows mse step for step in float32 (unit test) | tests referencing level_sg at 3043ca5: 3043ca5:tests/test_learner.py (test not run) | cannot verify |
+| A3-fix-s1 | Breakout hlgauss - hlgauss-tb1 s1 training +34.6 (fixed) | +34.650 | match |
+| A3-noise | lr 6.25e-5 gap +1.1 to +2.4 vs noise -2.5 to +2.0 | +1.05 to +2.41 | match |
+| A3-interaction | HL-Gauss gains more from higher lr than MSE, by about 19 (Breakout training) | +19.03 | match |
+| A4-Breakout-rep-mean | Breakout rep mean +35.1 | +35.12 | match |
+| A4-Breakout-rep-n | Breakout rep 3/3 | 3/3 | match |
+| A4-Breakout-loss_lo-mean | Breakout loss_lo mean +1.7 | +1.73 | match |
+| A4-Breakout-loss_lo-n | Breakout loss_lo 3/3 | 3/3 | match |
+| A4-Breakout-loss_hi-mean | Breakout loss_hi mean +20.8 | +20.76 | match |
+| A4-Breakout-loss_hi-n | Breakout loss_hi 3/3 | 3/3 | match |
+| A4-Breakout-lr_mse-mean | Breakout lr_mse mean +14.4 | +14.37 | match |
+| A4-Breakout-lr_mse-n | Breakout lr_mse 3/3 | 3/3 | match |
+| A4-Breakout-lr_hl-mean | Breakout lr_hl mean +33.4 | +33.39 | match |
+| A4-Breakout-lr_hl-n | Breakout lr_hl 3/3 | 3/3 | match |
+| A4-Qbert-rep-mean | Qbert rep mean +486.9 | +486.89 | match |
+| A4-Qbert-rep-n | Qbert rep 3/3 | 3/3 | match |
+| A4-Qbert-loss_lo-mean | Qbert loss_lo mean -410.6 | -410.64 | match |
+| A4-Qbert-loss_lo-n | Qbert loss_lo 0/3 | 0/3 | match |
+| A4-Qbert-loss_hi-mean | Qbert loss_hi mean +490.6 | +490.59 | match |
+| A4-Qbert-loss_hi-n | Qbert loss_hi 3/3 | 3/3 | match |
+| A4-Qbert-lr_mse-mean | Qbert lr_mse mean -3.7 | -3.70 | match |
+| A4-Qbert-lr_mse-n | Qbert lr_mse 2/3 | 2/3 | match |
+| A4-Qbert-lr_hl-mean | Qbert lr_hl mean +897.5 | +897.53 | match |
+| A4-Qbert-lr_hl-n | Qbert lr_hl 3/3 | 3/3 | match |
+| A4-Seaquest-rep-mean | Seaquest rep mean +1299.4 | +1299.38 | match |
+| A4-Seaquest-rep-n | Seaquest rep 3/3 | 3/3 | match |
+| A4-Seaquest-loss_lo-mean | Seaquest loss_lo mean +39.7 | +39.65 | match |
+| A4-Seaquest-loss_lo-n | Seaquest loss_lo 2/3 | 2/3 | match |
+| A4-Seaquest-loss_hi-mean | Seaquest loss_hi mean +972.6 | +972.56 | match |
+| A4-Seaquest-loss_hi-n | Seaquest loss_hi 3/3 | 3/3 | match |
+| A4-Seaquest-lr_mse-mean | Seaquest lr_mse mean +326.8 | +326.83 | match |
+| A4-Seaquest-lr_mse-n | Seaquest lr_mse 3/3 | 3/3 | match |
+| A4-Seaquest-lr_hl-mean | Seaquest lr_hl mean +1259.7 | +1259.73 | match |
+| A4-Seaquest-lr_hl-n | Seaquest lr_hl 3/3 | 3/3 | match |
+| A4-Asterix-rep-mean | Asterix rep mean +193.9 | +193.90 | match |
+| A4-Asterix-rep-n | Asterix rep 3/3 | 3/3 | match |
+| A4-Asterix-loss_lo-mean | Asterix loss_lo mean -232.5 | -232.45 | match |
+| A4-Asterix-loss_lo-n | Asterix loss_lo 0/3 | 0/3 | match |
+| A4-Asterix-loss_hi-mean | Asterix loss_hi mean +358.2 | +358.21 | match |
+| A4-Asterix-loss_hi-n | Asterix loss_hi 3/3 | 3/3 | match |
+| A4-Asterix-lr_mse-mean | Asterix lr_mse mean -164.3 | -164.31 | match |
+| A4-Asterix-lr_mse-n | Asterix lr_mse 1/3 | 1/3 | match |
+| A4-Asterix-lr_hl-mean | Asterix lr_hl mean +426.4 | +426.36 | match |
+| A4-Asterix-lr_hl-n | Asterix lr_hl 3/3 | 3/3 | match |
+| A4-total-rep | rep pairs > 0: 12/12 | 12/12 | match |
+| A4-total-loss_lo | loss_lo pairs > 0: 5/12 | 5/12 | match |
+| A4-total-loss_hi | loss_hi pairs > 0: 12/12 | 12/12 | match |
+| A4-total-lr_mse | lr_mse pairs > 0: 9/12 | 9/12 | match |
+| A4-total-lr_hl | lr_hl pairs > 0: 12/12 | 12/12 | match |
+| A4-rule-Breakout | Breakout 05:25 rule (training): loss | loss | match |
+| A4-rule-Qbert | Qbert 05:25 rule (training): mixed | mixed | match |
+| A4-rule-Seaquest | Seaquest 05:25 rule (training): mixed | mixed | match |
+| A4-rule-Asterix | Asterix 05:25 rule (training): mixed | mixed | match |
+| A4-rule4 | four-game rule (>=10/12 both loss comparisons) fails | 5/12 and 12/12 -> fails | match |
+| A4-b-lr | higher lr helps HL-Gauss 12/12, MSE 9/12; lowers MSE on Asterix 2/3 | 12/12, 9/12, Asterix 2/3 | match |
+| A4-b-lose | at MSE lr, HL-Gauss loses 3/3 on Qbert and Asterix | Qbert 3/3, Asterix 3/3 | match |
+| A4-b-best | HL-Gauss (own lr) beats MSE at better of two lr 12/12 (unregistered) | 12/12 | match |
+| A4-eval-rep | eval rep 8/12 | 8/12 | match |
+| A4-eval-loss_lo | eval loss_lo 4/12 | 4/12 | match |
+| A4-eval-loss_hi | eval loss_hi 10/12 | 10/12 | match |
+| A4-qbert-eval | Qbert mse-tb2 eval 75 (s1), 2,825 (s2) | [580.0, 75.0, 2825.0] | match |
+| A4-rule4-share | 07:24 rule: share of reported gap left at each equal lr stated per game | addendum A4 states shares: False; recomputed Breakout +5%/+59%, Qbert -84%/+101%, Seaquest +3%/+75%, Asterix -120%/+185% | mismatch |
+| A5-audit-ref | first audit: 114 items, 112 match, 2 rounding mismatches, 5 objections | pass-1 counts line present=True; objections 5 | match |
+| A5-nodes | every control run on another node than its Step 2 pairs | same-node pairs []; unresolved [] | match |
