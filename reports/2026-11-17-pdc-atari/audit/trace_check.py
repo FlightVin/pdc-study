@@ -19,7 +19,7 @@ import numpy as np
 from scipy.stats import trim_mean
 
 RANDOM = {"Breakout": 1.7, "Qbert": 163.9, "Seaquest": 68.4, "Asterix": 210.0}
-HUMAN = {"Breakout": 30.5, "Qbert": 13455.0, "Seaquest": 42054.7, "Asterix": 7127.7}
+HUMAN = {"Breakout": 30.5, "Qbert": 13455.0, "Seaquest": 42054.7, "Asterix": 8503.3}  # was 7127.7 (Alien), fixed 2026-11-18
 ARMS = ["mse", "twohot", "hlgauss", "c51", "qr"] + [f"pdc-{b}-{l}-{a}" for b in ("mse", "hlg")
                                                    for l in ("c51", "qr") for a in ("base", "rand")]
 GAMES = ["Breakout", "Qbert", "Seaquest", "Asterix"]

@@ -75,3 +75,30 @@ Pass A also found the two "criterion-dependent" §6 cells (R4 on Breakout and on
   part of the report.
 - No learning-rate control for the base-loss factor (confound C1, D10).
 - Asterix evaluation reads (5 episodes) are too noisy for the decision rule in the manipulation (D13).
+
+## 6. Revision A4 (2026-11-18, owner amendment A4)
+
+The owner asked for a task section (§2.1), explanations for a reader new to Atari, redrawn Figures 2 and 4 (now 4
+and 6), and `pomdp-analysis.md` merged into §5. An independent sub-agent audited the changed parts
+(`audit/audit-revision-a4.md`, scripts `audit_revision_a4.py`, `audit_revision_a4_pass2.py`).
+
+| pass | object | items | match | mismatch | cannot verify |
+|---|---|---|---|---|---|
+| A4-1 | §2.1, §5.1, Figures 1–4 and 6 and their text, renumbering, header | 104 | 92 | 6 | 6 |
+| A4-2 | the fixes, and every HNS-based number after the correction below | 46 | 43 | 2 | 1 |
+
+**Error found in the audited original.** `analysis/analyze.py` used 7,127.7 as the Asterix human score; that is
+Alien's. The correct value is 8,503.3 (Badia et al. 2020; DeepMind DQN Zoo `atari_data.py`). Passes A–D did not find
+it: their scripts (`audit_recompute.py`, `audit_recheck_0355.py`, `audit_final_recompute.py`,
+`audit_finalpass_0401.py`) and `trace_check.py` copied the constant from the analysis code instead of an outside
+source. Those scripts are kept as records of what was checked; `trace_check.py` now has the correct value. Every
+Asterix HNS was 1.199 times too large and every four-game IQM too high; raw scores, pair signs and pair counts were
+not affected. Numbers in this file that came from HNS (for example "9–49×" in §2) describe the report before the
+correction; the corrected value is 11–49×.
+
+**Snapshots.** `partial-0600/` and `partial-0630/` are interim snapshots kept as history; their `numbers.json` uses
+the old Asterix value.
+
+**Not checked.** The pass-2 fixes (the `c51` support wording, the P-a life-loss wording, and four objections: Figure
+3 named in the header, the §3 IQM bullet, §9, the snapshot note). The action names in §2.1. The audit does not prove
+that the report has no errors.

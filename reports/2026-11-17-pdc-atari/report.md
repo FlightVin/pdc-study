@@ -1,6 +1,12 @@
 # Distributional and pseudo-distributional critics on Atari — FINAL REPORT
 
-Status: **final, data as of 03:38 EST, 2026-11-18**. Replaces interim 2. Online only (A2).
+Status: **final, data as of 03:38 EST, 2026-11-18**. Replaces interim 2. Online only (A2). Revised 2026-11-18 on the
+owner's request (amendment A4): §2.1 (tasks, network, training) and §5.1 (formerly `pomdp-analysis.md`) added,
+Figures 1–2 new, Figures 4 and 6 redrawn, figures renumbered; Figure 3 shows corrected values. The revision's audit
+found an error in the original: the Asterix human reference score was 7,127.7 (Alien's) instead of 8,503.3. It is
+corrected: every Asterix HNS is divided by 1.199, so every four-game IQM is lower and every optimality gap higher. No
+pair count, arm order stated in the text or conclusion changes. The report now exceeds the PROJECT §9 limits (10
+figures, about 3,200 words outside tables). Control runs made after this report: `addendum-2026-11-18.md`.
 Reduced-scale replication: 4 games, 5M frames, 3 seeds (the paper: 60 games, 200M frames, 5 seeds). Audit:
 `audit.md`; deviations: `deviations.md`; every run: `manifest.csv`; per-game tables: `tables.md`.
 
@@ -38,24 +44,134 @@ level loss, acting head: base head or a random head). Score: training return ove
 separate evaluation read uses ε 0.001 and 5 episodes. HNS: (score − random) / (human − random). Offline learning
 (the paper's Fig. 4, right) was deferred on the owner's instruction (A2) and was not run.
 
+### 2.1 The tasks, the network and the training
+
+This section explains the setting for a reader who does not know the Atari benchmark. Its numbers come from the code,
+from the environment (`analysis/task_frames.py`, job `pdc-task-frames`) or from the cited papers.
+
+**The benchmark.** The Arcade Learning Environment (ALE) runs original Atari 2600 games in an emulator. An agent
+sees the screen, presses one joystick input at a time, and receives the points that the game awards. Nothing else
+about the game is given: the agent must learn from pixels and points alone. Since DQN (Mnih et al. 2015) the ALE
+has been the standard test of value-based deep reinforcement learning. This study uses four games.
+
+![](figures/fig_tasks.png)
+*Figure 1. The four games at agent step 100 of a random-policy episode. Left: the colour screen. Right: the four gray
+84×84 frames that form one network input, oldest first, made by the same environment code as in
+training.*
+
+| game | goal | actions (count from the environment; names from the ALE documentation) | lives | points per agent step seen in random play (times seen) | random-play episode: mean length, mean score |
+|---|---|---|---|---|---|
+| Breakout | Move a paddle to bounce a ball into rows of bricks; each brick hit scores. A missed ball costs a life. | 4: no-op, fire (launch the ball), right, left | 5 | 1 (173), 4 (2) | 214 steps, 2 points |
+| Qbert | Hop across a pyramid of cubes and turn every cube top to the target colour. Falling off or meeting an enemy costs a life. | 6: no-op, fire, up, right, left, down (one hop each) | 4 | 25 (340), 300 (4), 325 (2) | 334 steps, 174 points |
+| Seaquest | Steer a submarine, shoot sharks and enemy submarines, pick up divers, and surface before the oxygen runs out. | 18: no-op, fire, 8 directions, and the 8 directions with fire | 4 | 20 (166) | 556 steps, 91 points |
+| Asterix | Move across eight lanes and collect the objects that pass; touching a harmful object costs a life. | 9: no-op and 8 directions | 3 | 50 (394), 100 (1) | 274 steps, 271 points |
+
+Random play here means a uniform random action at every step for 20,000 agent steps per game. Its mean scores (1.9,
+174, 91, 271) are near the published random scores used for HNS below (1.7, 163.9, 68.4, 210.0), which DQN Zoo
+describes as starting each episode after 1 to 30 no-op actions. Better play reaches other point values; Breakout's
+top rows, for example, give 7 points.
+
+**States, actions and rewards as the agent sees them.**
+- **Observation (state input).** 4 × 84 × 84 numbers, each 0–255. Each frame is the screen in gray, resized to
+  84 × 84, and is the pixel-wise maximum of the last two emulator frames. The network sees the four most recent
+  frames, so it can see motion. At an episode start the missing frames are zeros.
+- **Action.** One of the game's legal inputs (the minimal action set, table above). The chosen action is applied
+  for 4 emulator frames (frame skip 4): one agent step is 4 frames, and 5M frames are 1.25M agent steps. With
+  probability 0.25 at each emulator frame, the emulator repeats the previous action instead ("sticky actions",
+  Machado et al. 2018). This makes the outcome of an action random and prevents the agent from replaying one fixed
+  action sequence.
+- **Reward.** The points scored during the 4 frames. For learning, each reward is clipped to [−1, 1], so every
+  scoring event counts about the same. Reported scores use the unclipped points.
+- **Episode.** An episode ends when the last life is lost, or after 27,000 agent steps (108,000 frames, 30 minutes
+  of play). Losing a life does not end the episode.
+- **Objective.** Maximise the expected discounted sum of clipped rewards, with discount γ = 0.99 per agent step.
+
+**Is the task an MDP?** The game runs on a deterministic emulator; the only randomness is the sticky-action rule's
+random generator. Their full state (emulator memory, registers and that generator) would make the game a Markov
+decision process (MDP): the next state would depend only on the current state and action.
+The agent does not see that state. It sees four recent frames, which do not show hidden timers, the random state
+that decides enemy spawns, or which action the sticky-action rule actually executed. The task is therefore a
+partially observed MDP. The four-frame stack makes it close to Markov for motion: on Breakout, the ball's direction
+needs at least two frames. Sticky actions add real randomness. §5.1 lists what stays hidden in each game and what
+that predicts; §5.2 tests it by giving the agent one frame instead of four.
+
+![](figures/fig_network.png)
+*Figure 2. The network. A shared convolutional trunk turns the input into 512 features; one output head per arm
+turns the features into predicted returns for every action.*
+
+**The network.** Every arm uses the same trunk: the convolutional network of DQN (Mnih et al. 2015), three
+convolution layers and one dense layer, with 512 features at the end. The arms differ only in the output head and
+its loss:
+
+| arm | output per action | loss |
+|---|---|---|
+| `mse` | one number: the predicted return | squared error to the target return |
+| `twohot` | 51 probabilities on fixed returns −10, −9.6, …, +10 | cross-entropy to a target that puts all mass on the two points next to the target return |
+| `hlgauss` | 51 probabilities on 51 equal bins that span −10 to +10 (centres −9.8, …, +9.8) | cross-entropy to a Gaussian histogram around the target return (σ = 0.75 bin widths) |
+| `c51` | 51 probabilities on the same 51 points as `twohot` | cross-entropy to the next state's predicted distribution, scaled by γ, shifted by the reward and projected back onto the 51 points |
+| `qr` | 200 quantiles of the return | quantile regression (Huber, κ = 1) to 200 target samples |
+| `pdc-*` | a base head (`mse` or HL-Gauss) and 4 level heads (C51 or QR) on the same trunk | base loss, plus level 1 fitted to the base's target and each higher level fitted to the level below it |
+
+The agent acts on the mean of its acting head: the predicted mean return of each action. `rand` arms draw the
+acting head at random from the base and the four levels at each episode start.
+
+**Training (the same for every arm except the learning rate; Castro et al. 2018 Dopamine settings, paper Tab.
+B.1–B.3).** The agent plays and stores every transition (input, action, reward, next input) in a replay memory of the
+last 1,000,000 transitions. It explores with ε-greedy actions: a random action with probability ε. ε is 1.0 for the
+first 20,000 agent steps, then falls linearly to 0.01 at step 270,000 and stays there. Learning starts after 20,000
+agent steps. Every 4 agent steps, the agent samples 32 transitions and takes one Adam step. The target is the reward
+plus γ times the value of the next state, read from a target network: a copy of the network that is refreshed every
+8,000 agent steps. Learning rates follow the base loss: 6.25e-5 for MSE bases, 2.5e-4 for HL-Gauss, two-hot and C51,
+5e-5 for QR. Each run lasts 1.25M agent steps (5M frames), about 1/40 of the paper's 200M frames. Arms with the same
+seed see the same environment random stream, so their scores pair by seed. For speed, many learners share one GPU (in
+most Step 2 jobs, the 13 arms of one seed per process, two processes per GPU); each keeps its own network, memory and
+random stream, so the algorithm is unchanged.
+
+**How runs are scored.** The *score* of a run is its training return: the mean game score of the episodes in the last
+10 % of training (ε = 0.01). A separate *evaluation read* plays 5 episodes after training with ε = 0.001. Game scores
+differ by orders of magnitude between games (Breakout tens of points, Seaquest hundreds to thousands), so results
+across games use the **human-normalised score**, HNS = (score − random) / (human − random). HNS 0 is the score of the
+reference random policy; HNS 1 is that of the reference human player. The reference scores are those tabled by Badia
+et al. (2020); DeepMind's DQN Zoo uses the same values:
+
+| | Breakout | Qbert | Seaquest | Asterix |
+|---|---|---|---|---|
+| random | 1.7 | 163.9 | 68.4 | 210.0 |
+| human | 30.5 | 13,455.0 | 42,054.7 | 8,503.3 |
+
+At 5M frames every arm is far below human level on Qbert, Seaquest and Asterix (best mean HNS 0.11, 0.05 and 0.18).
+On Breakout, 8 of the 13 arms pass human level (best 2.19).
+
 ## 3. Step 2 — critic arms
 
 ![](figures/fig1_aggregate_dqn.png)
-*Figure 1. IQM and optimality gap of HNS over 4 games × 3 seeds, 95 % stratified bootstrap intervals.*
+*Figure 3. Aggregate score of each arm over 4 games × 3 seeds (12 runs): interquartile mean (IQM) of HNS, left,
+higher is better; optimality gap, right, lower is better; bars are 95 % stratified bootstrap intervals.*
+
+How to read Figure 3. Each run's score becomes an HNS (§2.1), so 12 numbers describe an arm. The **IQM** sorts
+these 12 numbers, drops the lowest 3 and the highest 3, and averages the middle 6. It is less sensitive than the
+mean to one extreme game and less noisy than the median. The **optimality gap** is the mean amount by which the
+runs fall short of human level: the mean of max(0, 1 − HNS). A run at or above human level adds 0. The **interval**
+comes from a stratified bootstrap: 2,000 times, redraw the 3 seeds of each game with replacement and recompute the
+statistic; the bar holds the middle 95 % of the results. Overlapping bars mean the data do not clearly separate the arms.
+These are the methods of Agarwal et al. (2021, `rliable`), now standard for Atari results with few seeds. Here the
+3 runs that the IQM drops at the top are the 3 Breakout runs for every arm, so the IQM in effect ranks the arms
+on Qbert, Seaquest and Asterix.
 
 | comparison (training return) | Breakout | Qbert | Seaquest | Asterix |
 |---|---|---|---|---|
 | HL-Gauss > MSE, seeds | 3/3 | 3/3 | 3/3 | 3/3 |
 | C51 > MSE, seeds | 0/3 | 2/3 | 0/3 | 0/3 |
 | QR > MSE, seeds | 3/3 | 1/3 | 2/3 | 2/3 |
-| HL-Gauss base − MSE base, HNS (pairs > 0) | +1.28 (12/12) | +0.040 (9/12) | +0.032 (12/12) | +0.054 (8/12) |
+| HL-Gauss base − MSE base, HNS (pairs > 0) | +1.28 (12/12) | +0.040 (9/12) | +0.032 (12/12) | +0.045 (8/12) |
 | C51 levels on MSE base lower the score, pairs | 6/6 | 6/6 | 6/6 | 6/6 |
-| random head − base head, HNS (pairs > 0) | +0.038 (6/12) | +0.024 (10/12) | +0.002 (8/12) | +0.055 (11/12) |
+| random head − base head, HNS (pairs > 0) | +0.038 (6/12) | +0.024 (10/12) | +0.002 (8/12) | +0.046 (11/12) |
 | best / worst arm | pdc-hlg-c51-rand / pdc-mse-c51-base | pdc-hlg-qr-rand / pdc-mse-c51-base | pdc-hlg-c51-base / pdc-mse-c51-base | pdc-hlg-c51-rand / pdc-mse-c51-base |
 
-- The four highest arms by IQM (0.145–0.161) are `pdc-hlg-c51-rand`, `pdc-hlg-qr-rand`, `hlgauss` and
-  `pdc-mse-qr-rand`; their intervals overlap. `pdc-mse-c51-base` is lowest (0.021). The HL-Gauss HNS on
-  Breakout is 9–49 times its HNS on the other games, so the aggregate weights games unequally.
+- The four highest arms by IQM (0.128–0.143) are `pdc-hlg-c51-rand`, `pdc-hlg-qr-rand`, `hlgauss` and
+  `pdc-mse-qr-rand`; their intervals overlap. `pdc-mse-c51-base` is lowest (0.019). The HL-Gauss HNS on
+  Breakout is 11–49 times its HNS on the other games. The IQM drops these Breakout runs, so it ranks the arms on
+  Qbert, Seaquest and Asterix; Breakout's results are in the table above and in Figure 4.
 - The random acting head helps on Qbert and Asterix only.
 - QR levels beat C51 levels on an MSE base in 6 of 6 pairs on every game; on an HL-Gauss base C51 levels beat QR
   levels in 6 of 6 on Breakout, Seaquest and Asterix (Qbert 3 of 6).
@@ -63,10 +179,22 @@ separate evaluation read uses ε 0.001 and 5 episodes. HNS: (score − random) /
   direction. Fewer is "no clear effect".
 
 ![](figures/fig3_factors_dqn.png)
-*Figure 2. Paired differences in HNS (same game and seed) for each PDC factor, per game, 95 % bootstrap intervals.*
+*Figure 4. Effect of each PDC design choice, one game per row. Each dot is one pair of runs that differ in that
+choice only, with the same game and seed: HNS of the first-named variant minus HNS of the second. Open circle: mean
+over pairs; grey bar: its 95 % bootstrap interval; label: pairs above zero.*
+
+How to read Figure 4. A PDC arm combines three choices: the base loss (MSE or HL-Gauss), the level loss (C51 or QR)
+and the acting head (base or random). A row compares the two values of one choice and pools the other choices: the
+base-loss row has 12 pairs per game (2 level losses × 2 acting heads × 3 seeds). Dot colour shows one pooled choice:
+the level loss in rows 1, 4 and 5, the base in rows 2 and 3. A row whose colours fall on opposite sides of zero shows
+an effect that depends on that choice. Example: on Breakout and Seaquest, QR levels beat C51 levels on an MSE base
+(blue) and lose on an HL-Gauss base (orange). The last two rows compare a PDC arm with its plain base arm (6 pairs: 2
+level losses × 3 seeds). Each game has its own x scale: on the base-loss row, the mean difference on Breakout is 28
+to 40 times that on the other games. By this report's rule (above), a choice has an effect on a game when at least 10
+of 12 (or 5 of 6) pairs fall on one side of zero.
 
 ![](figures/fig8_curves_dqn.png)
-*Figure 3. Step 2 training return against frames, mean of 3 seeds, per game and arm group.*
+*Figure 5. Step 2 training return against frames, mean of 3 seeds, per game and arm group.*
 
 ## 4. Step 3 — flow actor
 
@@ -75,8 +203,10 @@ froze at the bound of its latent mean. The primary is Design B: a PPO flow actor
 beside an unchanged Step 2 critic, and the critic acts. The actor is measured by its evaluation read (SDE-N1).
 
 ![](figures/fig_s3_reads.png)
-*Figure 4. Step 3 evaluation reads per arm — flow actor SDE-N1 (primary), ODE, best-of-8, and the critic's greedy
-action — mean of 3 seeds, 5 episodes each.*
+*Figure 6. Step 3 evaluation reads per arm, two games per row; mean of 3 seeds, 5 episodes each. Filled circle:
+the flow actor's action from one noisy sample (SDE-N1, primary). Square: the same flow without noise (ODE).
+Triangle: 8 noisy samples, of which the critic picks the one it values most (best-of-8). Cross: the critic's own
+greedy action.*
 
 | | Breakout | Qbert | Seaquest | Asterix |
 |---|---|---|---|---|
@@ -90,19 +220,49 @@ action — mean of 3 seeds, 5 episodes each.*
 
 ## 5. Step 4 — partial observability and features
 
+### 5.1 Where the input does not determine the state, and what that predicts
+
+This analysis was written before any Step 2 result was seen (formerly `pomdp-analysis.md`, committed
+2026-11-17 00:32, 8d0355b). The agent sees the four most recent preprocessed frames (§2.1). Anything this input does
+not determine is hidden, and the task is then a partially observed MDP (POMDP) rather than an MDP.
+
+| hidden quantity | why it is hidden | games most affected |
+|---|---|---|
+| velocity | one frame shows positions only; the stack shows motion over the last 12 emulator frames | Breakout (ball direction and speed; the ball's speed-up is shown only through motion) |
+| the executed action | with sticky actions (probability 0.25 per emulator frame) the emulator may repeat the previous action; only its effect, such as the paddle's shift, appears later | all |
+| timers and random state | enemy spawns come from emulator memory that the screen does not show | Seaquest, Asterix |
+| time in the episode | the 27,000-step limit is not observed; targets keep the bootstrap at the limit, so it is not treated as a terminal | agents that stall |
+| point values | learning uses rewards clipped to [−1, 1]: Breakout's 1-, 4- and 7-point bricks all count as +1 | all; the critic values clipped reward, the score is unclipped |
+
+Flicker matters little: each frame is the maximum of two emulator frames, which removes most sprites drawn on
+alternate frames. Qbert moves in discrete hops, so a single frame carries more of its state.
+
+None of the agents has a learned memory: the input is a fixed four-frame window. A critic's loss can then change how
+the network organises information that is in the window, but not what information is available. A distributional
+critic can represent the spread of returns that hidden variables cause, but an agent that acts on the mean reads one
+number (project notes, note 13 §7.1, case "input insufficient and fixed"). Three predictions followed:
+
+| prediction | test | outcome (this report) |
+|---|---|---|
+| P-a. No critic makes a variable outside the window decodable (the executed action beyond its visible effect; future life loss) | probes (§5.2) | not tested directly: the executed-action probe favoured the arm whose policy made the probe states, so it was not compared; the RAM probe failed; life loss 5 steps ahead is decodable but tracks score only on Breakout and Seaquest (§5.2), and was not compared with a within-window baseline |
+| P-b. With a 1-frame stack all critics lose velocity equally; no critic gains on `mse` (R7) | manipulation, stack 1 | disagrees on both games tested (§6) |
+| P-c. Without sticky actions HL-Gauss's lead over MSE disappears (paper Fig. 15) | manipulation, no sticky actions | Breakout disagrees (the lead grows); on Asterix the lead reverses on training return (−175.9, 0/3 seeds) and the evaluation read does not confirm it (§5.2, §6) |
+
+### 5.2 Probes, value bias and the observability manipulation
+
 ![](figures/fig_probes_Breakout-dqn-k4-st0.25.png)
-*Figure 5. Breakout (lead game) Step 2 probe scores per arm on probe-state set v2, one dot per seed and a circle for
+*Figure 7. Breakout (lead game) Step 2 probe scores per arm on probe-state set v2, one dot per seed and a circle for
 the mean (the table below covers all four games and both sets).*
 
 ![](figures/fig_f4_bias.png)
-*Figure 6. Value bias (predicted value minus realised discounted clipped return) on evaluation episodes, per seed.*
+*Figure 8. Value bias (predicted value minus realised discounted clipped return) on evaluation episodes, per seed.*
 
 ![](figures/fig_manip_Breakout.png)
-*Figure 7. Breakout: training return (left) and evaluation read (right) of six arms under three observation
+*Figure 9. Breakout: training return (left) and evaluation read (right) of six arms under three observation
 conditions, mean of 3 seeds.*
 
 ![](figures/fig_manip_Asterix.png)
-*Figure 8. Asterix, same layout as Figure 7.*
+*Figure 10. Asterix, same layout as Figure 9.*
 
 | probe (Spearman ρ across arms with score; state set v2 / v3) | Breakout | Qbert¹ | Seaquest | Asterix |
 |---|---|---|---|---|
@@ -142,7 +302,7 @@ Step 2 checkpoints. ¹ Qbert against training return, because its greedy read ag
 | C51 > MSE | paper; R1 | disagrees | unclear (2/3) | disagrees | disagrees |
 | two-hot last of the four paper arms | paper; R1 | disagrees | disagrees | disagrees | disagrees |
 | QR ≈ C51 | R2 | QR higher (3/3) | ≈ (1/3) | QR higher (3/3) | QR higher (3/3) |
-| HL-Gauss base − MSE base ≈ HL-Gauss − MSE | R3 | agrees (1.28 vs 1.22) | agrees (0.040 vs 0.037) | agrees (0.032 vs 0.031) | larger (0.054 vs 0.028) |
+| HL-Gauss base − MSE base ≈ HL-Gauss − MSE | R3 | agrees (1.28 vs 1.22) | agrees (0.040 vs 0.037) | agrees (0.032 vs 0.031) | larger (0.045 vs 0.023) |
 | C51 levels ≈ QR levels | R4 | disagrees: sign depends on base | disagrees on MSE base | disagrees: sign depends on base | disagrees: sign depends on base |
 | random head ≤ base head | R5 | agrees (6/12) | disagrees (10/12) | agrees (8/12) | disagrees (11/12) |
 | `pdc-mse-*-base` ≈ MSE | R6 | disagrees | disagrees | disagrees | disagrees |
@@ -175,5 +335,12 @@ against 10:00); Step 2 on all games at 18:56 (+296 min against 14:00); Step 3 co
 Independent sub-agents audited this report (`audit.md`) with code that does not import the analysis code. They made
 357 checks against raw result files, checked every run against the ledger and Slurm, every caption, and the
 deviations tied to results (D11–D13, E2, E4); every mismatch found was fixed. Not checked: learner and simulator
-code, every number, the other deviations. Open: x-ctrl, the
-learning-rate confound (C1), Asterix evaluation noise. The audit does not prove that the report has no errors.
+code, every number, the other deviations. Open: x-ctrl, the learning-rate confound (C1), Asterix evaluation noise
+(x-ctrl and C1 are answered in `addendum-2026-11-18.md`).
+
+Revision A4 (2026-11-18): an independent sub-agent checked the revised parts in two passes
+(`audit/audit-revision-a4.md`). Pass 1: 104 items, 92 match, 6 mismatch, 6 cannot verify. It found the wrong Asterix
+human score, which the earlier passes had copied from the analysis code. Every HNS-based number was then recomputed.
+Pass 2 (the fixes and the corrected numbers): 46 items, 43 match, 2 mismatch, 1 cannot verify. The pass-2 fixes (two
+wording errors, four objections) were not re-audited. The action names in §2.1 come from the ALE documentation and
+were not checked against the environment. The audit does not prove that the report has no errors.

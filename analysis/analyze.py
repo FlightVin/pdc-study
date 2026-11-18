@@ -22,7 +22,7 @@ import sys
 import numpy as np
 
 RANDOM = {"Breakout": 1.7, "Qbert": 163.9, "Seaquest": 68.4, "Asterix": 210.0, "Pong": -20.7}
-HUMAN = {"Breakout": 30.5, "Qbert": 13455.0, "Seaquest": 42054.7, "Asterix": 7127.7, "Pong": 14.6}
+HUMAN = {"Breakout": 30.5, "Qbert": 13455.0, "Seaquest": 42054.7, "Asterix": 8503.3, "Pong": 14.6}   # Asterix 8503.3 (was 7127.7 = Alien, fixed 2026-11-18)
 STANDALONE = ["mse", "twohot", "hlgauss", "c51", "qr"]
 PDC = [f"pdc-{b}-{l}-{a}" for b in ("mse", "hlg") for l in ("c51", "qr") for a in ("base", "rand")]
 ARMS = STANDALONE + PDC
@@ -187,7 +187,7 @@ def main():
         except ImportError:
             pass
         # PDC factor effects (Fig 3): paired differences in HNS, same game and seed
-        fac = {}
+        fac, pair_d = {}, {}
         for name, pairs in {
             "base loss (hlg - mse)": [(f"pdc-mse-{l}-{a}", f"pdc-hlg-{l}-{a}") for l in ("c51", "qr") for a in ("base", "rand")],
             "level loss (qr - c51)": [(f"pdc-{b}-c51-{a}", f"pdc-{b}-qr-{a}") for b in ("mse", "hlg") for a in ("base", "rand")],
@@ -211,26 +211,56 @@ def main():
                       if x0 and x1 and x0[0] is not None and x1[0] is not None]
                 fac[f"{name} | {g}"] = dict(n_pairs=len(dg), mean=float(np.mean(dg)) if dg else None, ci=boot_ci(dg),
                                             n_pos=int(sum(v > 0 for v in dg)))
+                pair_d[f"{name} | {g}"] = [(hns(g, x1[0]) - hns(g, x0[0]), lo, hi) for lo, hi in pairs
+                                           for s in sorted({r["seed"] for r in A})
+                                           for x0 in [[r["score_last10"] for r in A if (r["arm"], r["game"], r["seed"]) == (lo, g, s)]]
+                                           for x1 in [[r["score_last10"] for r in A if (r["arm"], r["game"], r["seed"]) == (hi, g, s)]]
+                                           if x0 and x1 and x0[0] is not None and x1[0] is not None]
         nums[f"{algo}_factors"] = fac
-        # Fig 3: one panel per game (pooling across games would let the game with the largest HNS scale dominate)
+        # Fig 3: one row per game (pooling across games would let the game with the largest HNS scale dominate).
+        # Each row: one small dot per pair (same game and seed), the mean as an open circle, the 95 % bootstrap
+        # interval over pairs as a bar. Every row has its own x scale, because HNS gaps differ by 10-100x by game.
         base = [n for n in fac if " | " not in n]
-        fig, axes = plt.subplots(1, len(games), figsize=(5.2 * len(games) + 1.6, 2.6), squeeze=False,
-                                 gridspec_kw=dict(width_ratios=[1.4] + [1] * (len(games) - 1)))
-        for gi, g in enumerate(games):
-            ax = axes[0, gi]; style(ax)
+        LAB = {"base loss (hlg - mse)": "base loss: HL-Gauss base − MSE base",
+               "level loss (qr - c51)": "level loss: QR levels − C51 levels",
+               "acting head (rand - base)": "acting head: random head − base head",
+               "levels on MSE base (pdc-mse-*-base - mse)": "adding levels to MSE: pdc-mse-*-base − mse",
+               "levels on HL base (pdc-hlg-*-base - hlgauss)": "adding levels to HL-Gauss: pdc-hlg-*-base − hlgauss"}
+        def tag(nm, lo, hi):     # colour each pair by the factor that the row pools over
+            if nm.startswith(("level loss", "acting head")):
+                return "pair on an MSE base (rows 2-3)" if "-mse-" in hi else "pair on an HL-Gauss base (rows 2-3)"
+            return "pair with C51 levels (rows 1, 4, 5)" if "-c51-" in hi else "pair with QR levels (rows 1, 4, 5)"
+        TAGC = {"pair on an MSE base (rows 2-3)": COL["mse"], "pair on an HL-Gauss base (rows 2-3)": "#eb6834",
+                "pair with C51 levels (rows 1, 4, 5)": COL["lev-c51"], "pair with QR levels (rows 1, 4, 5)": COL["lev-qr"]}
+        order = [g for g in ("Breakout", "Qbert", "Seaquest", "Asterix") if g in games] + \
+                [g for g in games if g not in ("Breakout", "Qbert", "Seaquest", "Asterix")]
+        fig, axes = plt.subplots(len(order), 1, figsize=(8.6, 2.15 * len(order) + 0.8), squeeze=False)
+        for gi, g in enumerate(order):
+            ax = axes[gi, 0]; style(ax)
             for i, nm in enumerate(base):
                 f = fac[f"{nm} | {g}"]
                 if f["mean"] is None:
                     continue
-                ax.plot(f["ci"], [i, i], color=INK2, lw=4, solid_capstyle="round")
-                ax.plot([f["mean"]], [i], "o", color="white", ms=5, mec=INK, mew=0.9)
-            ax.axvline(0, color=INK, lw=0.8)
+                y = len(base) - 1 - i
+                ax.plot(f["ci"], [y, y], color="#b9b8b3", lw=6, solid_capstyle="round")
+                for v, lo, hi in pair_d[f"{nm} | {g}"]:
+                    ax.plot([v], [y], "o", color=TAGC[tag(nm, lo, hi)], ms=3.4, alpha=0.85)
+                ax.plot([f["mean"]], [y], "o", color="white", ms=6.5, mec=INK, mew=1.0)
+            ax.axvline(0, color=INK, lw=0.9)
             ax.set_yticks(range(len(base)))
-            ax.set_yticklabels([f"{n.split(' (pdc')[0].replace('acting head', 'head')} (n={fac[n + ' | ' + g]['n_pairs']})" for n in base] if gi == 0 else
-                               [f"n={fac[n + ' | ' + g]['n_pairs']}" for n in base], fontsize=7.5)
-            ax.set_title(g, fontsize=9); ax.set_xlabel("paired difference in HNS", fontsize=8)
-        fig.tight_layout(); fig.subplots_adjust(left=max(fig.subplotpars.left, 0.12))
-        fig.savefig(os.path.join(out, f"fig3_factors_{algo}.png"), dpi=130); plt.close(fig)
+            ax.set_yticklabels([f"{LAB.get(n, n)}  ({fac[n + ' | ' + g]['n_pos']}/{fac[n + ' | ' + g]['n_pairs']} > 0)"
+                                for n in reversed(base)], fontsize=8)
+            ax.set_ylim(-0.6, len(base) - 0.4)
+            ax.set_title(g, fontsize=10, color=INK, loc="left", fontweight="bold")
+            ax.set_xlabel("paired difference in HNS (right of 0: the first-named variant scores higher)", fontsize=8,
+                          color=INK2)
+        from matplotlib.lines import Line2D
+        hs = [Line2D([], [], ls="", marker="o", color=c, ms=5, label=k) for k, c in TAGC.items()]
+        hs += [Line2D([], [], ls="", marker="o", mfc="white", mec=INK, ms=7, label="mean over pairs"),
+               Line2D([], [], color="#b9b8b3", lw=6, label="95 % bootstrap interval of the mean")]
+        fig.legend(handles=hs, loc="lower center", ncol=3, fontsize=7.5, frameon=False, columnspacing=1.2)
+        fig.tight_layout(h_pad=1.2, rect=(0, 0.045, 1, 1))
+        fig.savefig(os.path.join(out, f"fig3_factors_{algo}.png"), dpi=150); plt.close(fig)
         if algo == "passenger" and games:
             fig_reads(plt, A, games, out, nums)
     fig_f4(plt, std, out, nums)
@@ -263,9 +293,16 @@ def _dots(plt, ax, rows, yname):
 def fig_reads(plt, A, games, out, nums):
     """Step 3: the four reads per arm (SDE-N1 primary), mean over seeds, one panel per game."""
     modes = ("sde", "ode", "bo8", "greedy")
-    fig, axes = plt.subplots(1, len(games), figsize=(5.2 * len(games), 0.3 * len(ARMS) + 1.4), squeeze=False)
+    games = [g for g in ("Breakout", "Qbert", "Seaquest", "Asterix") if g in games] + \
+            [g for g in games if g not in ("Breakout", "Qbert", "Seaquest", "Asterix")]
+    names = {"sde": "actor, SDE-N1 (primary)", "ode": "actor, ODE (no noise)", "bo8": "actor, best-of-8",
+             "greedy": "critic, greedy action"}
+    nr = (len(games) + 1) // 2
+    fig, axes = plt.subplots(nr, 2, figsize=(11, (0.3 * len(ARMS) + 1.6) * nr), squeeze=False)
+    for ax in axes.ravel()[len(games):]:
+        ax.set_visible(False)
     for gi, g in enumerate(games):
-        ax = axes[0, gi]; style(ax)
+        ax = axes[gi // 2, gi % 2]; style(ax)
         for i, a in enumerate(ARMS):
             for k, (mode, mk) in enumerate(zip(modes, ("o", "s", "^", "x"))):
                 v = [r.get(f"eval_{mode}") for r in A if r["game"] == g and r["arm"] == a]
@@ -273,13 +310,14 @@ def fig_reads(plt, A, games, out, nums):
                 if v:
                     ax.plot([np.mean(v)], [i + (k - 1.5) * 0.15], mk, color=INK if mode == "sde" else INK2,
                             ms=5 if mode == "sde" else 4, mfc="none" if mode != "sde" else INK,
-                            label=(mode.upper() if mode != "sde" else "SDE-N1") if i == 0 else None)
-        ax.set_yticks(range(len(ARMS))); ax.set_yticklabels(ARMS, fontsize=7.5)
+                            label=names[mode] if (i == 0 and gi == 0) else None)
+        ax.set_yticks(range(len(ARMS))); ax.set_yticklabels(ARMS if gi % 2 == 0 else [], fontsize=8)
+        ax.invert_yaxis()
         ns = len({r["seed"] for r in A if r["game"] == g})
-        ax.set_title(f"{g}: Step 3 eval reads (mean of {ns} seed{'s' * (ns > 1)}, 5 episodes each)", fontsize=9)
-        ax.set_xlabel("eval return", fontsize=8)
-        ax.legend(fontsize=7, frameon=False)
-    fig.tight_layout(); fig.savefig(os.path.join(out, "fig_s3_reads.png"), dpi=130); plt.close(fig)
+        ax.set_title(f"{g} (mean of {ns} seed{'s' * (ns > 1)})", fontsize=10, loc="left", fontweight="bold")
+        ax.set_xlabel("evaluation return (game score, 5 episodes per read)", fontsize=8)
+    fig.legend(*axes[0, 0].get_legend_handles_labels(), loc="lower center", ncol=4, fontsize=8, frameon=False)
+    fig.tight_layout(rect=(0, 0.03, 1, 1)); fig.savefig(os.path.join(out, "fig_s3_reads.png"), dpi=150); plt.close(fig)
 
 
 def fig_f4(plt, std, out, nums):
