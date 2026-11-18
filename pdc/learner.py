@@ -34,8 +34,10 @@ class Arm:
     dup: int = 0         # control: every level gets the level-1 target (l1x4)
 
 
-def _pdc(base, lev, act, suffix="", **kw):
+def _pdc(base, lev, act, suffix="", tb=None, **kw):
     b, (lr, eps) = (B_MSE, TB1) if base == "mse" else (B_HL, TB2)
+    if tb is not None:          # C1 control: the other base's lr and eps
+        lr, eps = tb
     return Arm(f"pdc-{base}-{lev}-{act}{suffix}", "C" if lev == "c51" else "Q", b, 1, lr, eps,
                int(act == "rand"), **kw)
 
@@ -52,7 +54,8 @@ ARMS = {a.name: a for a in [
     # control for confound C1 (lr follows the base loss): each base loss with the other base's lr and eps
     Arm("mse-tb2", "C", B_MSE, 0, *TB2),
     Arm("hlgauss-tb1", "C", B_HL, 0, *TB1),
-]}
+] + [_pdc("mse", l, "base", "-tb2", tb=TB2) for l in ("c51", "qr")]
+  + [_pdc("hlg", l, "base", "-tb1", tb=TB1) for l in ("c51", "qr")]}
 REQUIRED_ARMS = ["mse", "twohot", "hlgauss", "c51", "qr"] + [
     f"pdc-{b}-{l}-{a}" for b in ("mse", "hlg") for l in ("c51", "qr") for a in ("base", "rand")]
 
