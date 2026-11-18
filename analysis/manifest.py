@@ -13,9 +13,11 @@ import os
 import sys
 
 ledger, root, sacct, out = sys.argv[1:5]
-L = {}
+L, OLD = {}, []
 for ln in open(ledger):
     r = json.loads(ln)
+    if r["expid"] in L:
+        OLD.append(L[r["expid"]])                       # an earlier submission of the same expid (superseded)
     L[r["expid"]] = r                                   # last submission of an expid is the one harvested
 S = {}
 for ln in open(sacct):
@@ -57,6 +59,16 @@ for expid, led in L.items():
                      status="", steps="", eval_modes="", slurm_state=j.get("state", ""),
                      resumes=j.get("restarts", ""), node=j.get("node", ""), start=j.get("start", ""),
                      end=j.get("end", ""), path="", used="no: " + why))
+for led in OLD:
+    if not led["expid"].startswith("pdc-"):
+        continue
+    j = S.get(led.get("jobid", ""), {})
+    rows.append(dict(arm="", game="", seed="", algo="", stack="", sticky="", expid=led["expid"], process="",
+                     jobid=led.get("jobid", ""), sha=led.get("sha", "")[:7], recipe=led.get("expsha", ""),
+                     status="", steps="", eval_modes="", slurm_state=j.get("state", ""),
+                     resumes=j.get("restarts", ""), node=j.get("node", ""), start=j.get("start", ""),
+                     end=j.get("end", ""), path="",
+                     used=f"no: superseded submission (Slurm {j.get('state', '') or 'unknown'}); a later job of this expid is listed"))
 with open(out, "w", newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=list(rows[0]))
     w.writeheader()
