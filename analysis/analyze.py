@@ -336,8 +336,9 @@ def fig_probes(plt, root, out, nums):
 
 
 def fig_manip(plt, use, out, nums):
-    """Observability manipulation (dqn): eval return per arm under stack 4 + sticky 0.25 (standard),
-    stack 1 + sticky 0.25 and stack 4 + sticky 0, for the arms run in every condition present."""
+    """Observability manipulation (dqn): per arm, training return (last 10 %) and eval read under stack 4 + sticky
+    0.25 (standard), stack 1 + sticky 0.25 and stack 4 + sticky 0, for the arms run in every condition present.
+    Also the per-seed hlgauss - mse gap in each condition, for both scores."""
     D = [r for r in use if r["algo"] == "dqn"]
     conds = [(4, 0.25), (1, 0.25), (4, 0.0)]
     games = sorted({r["game"] for r in D if (r["stack"], r["sticky"]) != (4, 0.25)})
@@ -346,21 +347,35 @@ def fig_manip(plt, use, out, nums):
         present = [c for c in conds if any((r["game"], r["stack"], r["sticky"]) == (g,) + c for r in D)]
         arms = [a for a in ARMS if all(any((r["game"], r["arm"], r["stack"], r["sticky"]) == (g, a) + c for r in D)
                                        for c in present)]
-        fig, ax = plt.subplots(figsize=(6.5, 0.32 * len(arms) + 1.4)); style(ax)
+        fig, axs = plt.subplots(1, 2, figsize=(9, 0.32 * len(arms) + 1.6), sharey=True)
         tab = {}
-        for ci, (c, mk) in enumerate(zip(present, ("o", "s", "^"))):
-            for i, a in enumerate(arms):
-                v = [r.get("eval_greedy") for r in D if (r["game"], r["arm"], r["stack"], r["sticky"]) == (g, a) + c]
-                v = [x for x in v if x is not None]
-                if v:
-                    ax.plot([np.mean(v)], [i + (ci - 1) * 0.18], mk, color=[INK, "#2a78d6", "#eb6834"][ci], ms=5,
-                            label=f"stack {c[0]}, sticky {c[1]}" if i == 0 else None)
-                    tab[f"{a}/k{c[0]}-st{c[1]}"] = dict(n=len(v), eval_mean=float(np.mean(v)))
-        ax.set_yticks(range(len(arms))); ax.set_yticklabels(arms, fontsize=8)
-        ax.set_xlabel("eval return (mean over seeds)", fontsize=8)
-        ax.set_title(f"{g}: observability manipulation (Step 2 agents)", fontsize=9)
-        ax.legend(fontsize=7, frameon=False)
-        fig.tight_layout(); fig.savefig(os.path.join(out, f"fig_manip_{g}.png"), dpi=130); plt.close(fig)
+        for ax, key, xl in zip(axs, ("score_last10", "eval_greedy"),
+                               ("training return, last 10 % (mean over seeds)", "eval read (mean over seeds)")):
+            style(ax)
+            for ci, (c, mk) in enumerate(zip(present, ("o", "s", "^"))):
+                for i, a in enumerate(arms):
+                    rs = [r for r in D if (r["game"], r["arm"], r["stack"], r["sticky"]) == (g, a) + c]
+                    v = [r.get(key) for r in rs if r.get(key) is not None]
+                    if v:
+                        ax.plot([np.mean(v)], [i + (ci - 1) * 0.18], mk, color=[INK, "#2a78d6", "#eb6834"][ci], ms=5,
+                                label=f"stack {c[0]}, sticky {c[1]}" if i == 0 else None)
+                        e = tab.setdefault(f"{a}/k{c[0]}-st{c[1]}", dict(n=len(v)))
+                        e["eval_mean" if key == "eval_greedy" else "train_mean"] = float(np.mean(v))
+            ax.set_xlabel(xl, fontsize=8)
+        for c in present:
+            ck = f"k{c[0]}-st{c[1]}"
+            by = {(r["arm"], r["seed"]): r for r in D if (r["game"], r["stack"], r["sticky"]) == (g,) + c}
+            seeds = sorted(s for (a, s) in by if a == "hlgauss" and ("mse", s) in by)
+            for key, nm in (("score_last10", "train"), ("eval_greedy", "eval")):
+                d = [by[("hlgauss", s)][key] - by[("mse", s)][key] for s in seeds]
+                tab[f"gap_hlgauss_mse/{ck}/{nm}"] = dict(per_seed=[float(x) for x in d], mean=float(np.mean(d)),
+                                                         n_pos=int(sum(x > 0 for x in d)), n=len(d))
+        axs[0].set_yticks(range(len(arms))); axs[0].set_yticklabels(arms, fontsize=8)
+        fig.suptitle(f"{g}: observability manipulation (Step 2 agents), 3 seeds", fontsize=9)
+        h, l = axs[0].get_legend_handles_labels()
+        fig.legend(h, l, loc="lower center", ncol=3, fontsize=7, frameon=False)
+        fig.tight_layout(rect=(0, 0.07, 1, 1)); fig.savefig(os.path.join(out, f"fig_manip_{g}.png"), dpi=130)
+        plt.close(fig)
         nums["manipulation"][g] = tab
 
 
