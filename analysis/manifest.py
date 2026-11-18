@@ -21,10 +21,12 @@ S = {}
 for ln in open(sacct):
     p = ln.strip().split("|")
     if len(p) == 6 and "." not in p[0]:
-        S[p[0]] = dict(state=p[1], node=p[2], start=p[3], end=p[4], restarts=p[5])
+        S[p[0]] = dict(state=p[1].split(" by ")[0], node=p[2], start=p[3], end=p[4], restarts=p[5])
 rows = []
-for f in sorted(glob.glob(os.path.join(root, "*", "*", "curves.json"))):
-    expid, tag = f.split(os.sep)[-3], f.split(os.sep)[-2]
+files = sorted(glob.glob(os.path.join(root, "*", "*", "curves.json"))) + sorted(glob.glob(os.path.join(root, "*", "curves.json")))
+for f in files:
+    rel = os.path.relpath(f, root).split(os.sep)
+    expid, tag = rel[0], (rel[1] if len(rel) == 3 else "-")
     r = json.load(open(f))
     m = r["meta"]
     led = L.get(expid, {})
@@ -34,7 +36,8 @@ for f in sorted(glob.glob(os.path.join(root, "*", "*", "curves.json"))):
                          stack=m.get("stack", 4), sticky=m["sticky"], expid=expid, process=tag,
                          jobid=led.get("jobid", ""), sha=led.get("sha", "")[:7], recipe=led.get("expsha", ""),
                          status=r["status"], steps=r.get("t", ""),
-                         eval_modes="+".join(sorted((r.get("eval") or {}).keys())),
+                         eval_modes=("+".join(sorted(r["eval"])) if isinstance(r.get("eval"), dict) else
+                                     "list (old format)" if r.get("eval") else ""),
                          slurm_state=j.get("state", ""), resumes=j.get("restarts", ""), node=j.get("node", ""),
                          start=j.get("start", ""), end=j.get("end", ""), path=os.path.relpath(f, root)))
         x = rows[-1]                                    # used in the report only if complete and Step 2 or Step 3
@@ -42,6 +45,18 @@ for f in sorted(glob.glob(os.path.join(root, "*", "*", "curves.json"))):
                      else "no: " + ("canary game" if x["game"] == "Pong" else
                                     "Design A gate (algo flow)" if x["algo"] == "flow" else
                                     f"status {x['status']}, Slurm {x['slurm_state'] or 'unknown'}"))
+seen = {x["expid"] for x in rows}                       # ledger experiments that produced no training run
+for expid, led in L.items():
+    if not expid.startswith("pdc-") or expid in seen:
+        continue
+    j = S.get(led.get("jobid", ""), {})
+    why = ("probe job: writes probes-*.json, no training run" if expid.startswith("pdc-p-") else
+           f"no harvested run, Slurm {j.get('state', '') or 'unknown'}")
+    rows.append(dict(arm="", game="", seed="", algo="", stack="", sticky="", expid=expid, process="",
+                     jobid=led.get("jobid", ""), sha=led.get("sha", "")[:7], recipe=led.get("expsha", ""),
+                     status="", steps="", eval_modes="", slurm_state=j.get("state", ""),
+                     resumes=j.get("restarts", ""), node=j.get("node", ""), start=j.get("start", ""),
+                     end=j.get("end", ""), path="", used="no: " + why))
 with open(out, "w", newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=list(rows[0]))
     w.writeheader()
