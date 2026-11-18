@@ -1,6 +1,6 @@
 # Deviations from the paper and from PROJECT.md
 
-DRAFT 2026-11-18 00:26. Final version ships with the final report. Each row gives what differs, why, and where it is recorded.
+Final, 2026-11-18 (data as of 03:38). Companion to report.md. Each row gives what differs, why, and where it is recorded.
 
 ## From the paper's protocol
 
@@ -26,8 +26,9 @@ DRAFT 2026-11-18 00:26. Final version ships with the final report. Each row give
 | # | Deviation | Reason | Effect | Record |
 |---|---|---|---|---|
 | D10 | Confound C1: the learning rate follows the base loss (`mse` base: lr 6.25e-5, ε 1.5e-4; `hlg` base: lr 2.5e-4, ε 3.125e-4). | Paper tables B.1 and B.2; PROJECT §5. | The base-loss factor (hlg base vs mse base) mixes the loss and the learning rate. No lr-sensitivity run was done. | context/pdc-spec.md line 44–45 |
-| D11 | Evaluation: ε 0.001, 5 episodes per read, with a step cap per read. 811 of 816 reads have 5 episodes; 5 reads have 3–4 (all C51-level or c51 arms; listed in FINDINGS 23:23). | Time per read. | Those 5 means use fewer episodes. No reported number changes. | FINDINGS 2026-11-17 23:23 |
-| D12 | Second game for the frame-stack / sticky-action manipulation is Asterix. It was submitted late (22:44), after the gap in the P4 minimum was found. | P4 minimum asks for the manipulation on 2 games. | — | DECISIONS 2026-11-17 22:45 |
+| D11 | Evaluation: ε 0.001, 5 episodes per read, with a step cap per read. 847 of 852 reads have 5 episodes; 5 reads have 3–4, all greedy reads of C51-level or c51 arms: 2 of the 780 Step 2 and Step 3 reads (Breakout Step 2, Seaquest Step 3) and 3 of the 72 manipulation reads (Breakout, 1-frame stack). Listed in FINDINGS 23:23. | Time per read. | Those 5 means use fewer episodes. No reported number changes. | FINDINGS 2026-11-17 23:23 |
+| D12 | Second game for the frame-stack / sticky-action manipulation is Asterix. It was submitted late (22:33 EST, ledger), after the gap in the P4 minimum was found, and completed 2026-11-18 03:38. | P4 minimum asks for the manipulation on 2 games. | — | DECISIONS 2026-11-17 22:45 |
+| D13 | The manipulation is stated on training return (last 10 %); the eval read is shown beside it in Figures 7–8. This choice was made after the Asterix eval reads were seen. | Asterix eval reads (5 episodes) give per-seed HL-Gauss − MSE gaps from −500 to +570 in the standard condition; no condition passes the decision rule on eval. | Breakout: none (both scores 3/3 in every condition). Asterix: same sign of the mean gap on both scores in each condition; only training return passes the decision rule. | DECISIONS 2026-11-18 03:41 |
 
 ## Execution
 
@@ -36,4 +37,4 @@ DRAFT 2026-11-18 00:26. Final version ships with the final report. Each row give
 | E1 | Mixed GPU hardware (L40S, L40, A6000, A100). | Slurm placement. | Arms of one seed share a process, so paired comparisons share hardware. Seeds can differ in hardware. Node per run: manifest.csv. | log 2026-11-17 14:22 |
 | E2 | Runs of one game come from different jobs and commits. Step 2 training code is identical in d4591eb, 7eedb0f and 8d0355b (only pdc/probes.py differs). Seaquest s2 (Step 2, packed with Breakout Step 3 s2) and Asterix s2 (Step 2) ran in 33f1e9a; its diff (7eedb0f..33f1e9a) touches pdc/flow.py and pdc/probes.py, and in pdc/learner.py and pdc/train_online.py only `FlowPacked` and the flow/passenger branches, so the `dqn` path is unchanged (checked 2026-11-18 00:26). Step 3 training code is identical from 9054027 to 82f910a (only pdc/probes.py differs). | Lane packing. | None: the training code of each step is the same for all its runs. | DECISIONS 2026-11-17 08:44; `git diff --stat` 2026-11-18 00:26 |
 | E3 | Probe jobs for Qbert, Seaquest and Asterix ran on a `general` GPU node with CPU forced (`CUDA_VISIBLE_DEVICES=` empty). | The CPU queue gave no start estimate. | None: same computation. | DECISIONS 2026-11-18 00:24 |
-| E4 | Cancelled runs are not results: pdc-s3-gate2 (Design A gate, harvested as gate evidence only), pdc-canary-pong-s3, pdc-s3-gate, pdc-s2-sqax-c, pdc-s3-gate-g, pdc-s3-canary-b. | Replaced or redundant. | Excluded from every figure. Marked in manifest.csv. | ae status; DECISIONS |
+| E4 | Cancelled runs are not results: pdc-s3-gate2 (Design A gate, harvested as gate evidence only), pdc-canary-pong-s3, pdc-s3-gate, pdc-s2-sqax-c, pdc-s3-gate-g, pdc-s3-canary-b. | Replaced or redundant. | Excluded from every figure. Each has a manifest.csv row with `used` = no and the reason. | ae status; DECISIONS |

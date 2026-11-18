@@ -1,177 +1,179 @@
-# Distributional and pseudo-distributional critics on Atari — INTERIM REPORT 2
+# Distributional and pseudo-distributional critics on Atari — FINAL REPORT
 
-Status: **interim 2 (due 14:00), results as of 13:49 EST, 2026-11-17**; replaces interim 1 (commit f28d3b5). Each number is **final** (its
-runs are complete) or **partial**. Numbers and figures are traced to the result files (§7); the full audit is still
-to come. Online only (A2). Reduced-scale replication: 5M frames, 3 seeds, not 200M frames, 5 seeds, 60 games.
+Status: **final, data as of 03:38 EST, 2026-11-18**. Replaces interim 2. Online only (A2).
+Reduced-scale replication: 4 games, 5M frames, 3 seeds (the paper: 60 games, 200M frames, 5 seeds). Audit:
+`audit.md`; deviations: `deviations.md`; every run: `manifest.csv`; per-game tables: `tables.md`.
 
-## 1. Answer in five sentences
+## 1. Answer
 
-1. On Breakout and Qbert, HL-Gauss beats the squared-error (MSE) critic in every seed; C51 does not beat MSE on
-   Breakout and is unclear on Qbert (final, two games).
-2. In a pseudo-distributional critic (PDC: a scalar base head plus level heads that share the trunk), the base-head
-   loss has the largest effect on both games (HL-Gauss over MSE base: +1.28 HNS on Breakout, +0.040 on Qbert), and
-   C51 levels on an MSE base lower the score in 6 of 6 seed pairs on both games (final, two games).
-3. In Step 3 (Design B, Breakout) the flow actor scores what its critic's greedy policy scores (mean difference
-   −0.7, ρ 0.93 across arms), so a better critic gives a better flow actor by the same margin (final, one game).
-4. Better features are not one quantity: on Breakout (Step 2 and Step 3 critics), decodability of reward and of a life loss 5 steps ahead follows
-   score while feature rank does not; the HL-Gauss lead over MSE shrinks from 40 to 4 points with a 1-frame stack
-   and grows to 62 points without sticky actions (final, one game).
-5. Over the two complete games, PDC on an HL-Gauss base and HL-Gauss rank highest (IQM of HNS 0.95–1.07), but this
-   aggregate mostly reflects Breakout; Seaquest and Asterix are running.
+1. HL-Gauss beats the squared-error (MSE) critic in 12 of 12 game–seed pairs and C51 beats it in 2 of 12, so on
+   these four games the paper's HL-Gauss result holds and its C51 result does not.
+2. In a pseudo-distributional critic (PDC: a scalar base head plus four level heads on one trunk), an HL-Gauss base
+   beats an MSE base on Breakout and Seaquest (12 of 12 pairs each) but not clearly on Qbert (9/12) or Asterix
+   (8/12), and the level loss depends on the base: on an MSE base, C51 levels lower the score in 24 of 24 pairs,
+   QR levels raise it in 21 of 24, and `pdc-mse-c51-base` overestimates value on every game.
+3. A flow actor trained beside each critic (Step 3, Design B) keeps most of the critic ranking (Spearman ρ 0.70–0.98
+   with the Step 2 order): HL-Gauss beats MSE in 12 of 12 pairs and `pdc-mse-c51-base` is lowest on every game.
+4. Better features are not one quantity: how well the features predict reward 5 steps ahead rises with score on all
+   four games (weakly on Qbert and Seaquest), while feature rank rises with score on Qbert, Seaquest and Asterix but
+   not on Breakout.
+5. Observability gives no general answer: a 1-frame stack shrinks the HL-Gauss lead over MSE on Breakout (35 → 3.5)
+   but widens it on Asterix (194 → 793), and without sticky actions the lead grows on Breakout (53) but reverses on
+   Asterix (MSE ahead in 3 of 3 seeds); these are training returns; the Asterix evaluation means point the same way but
+   meet the seed rule for neither change.
 
 ## 2. What was run
 
-| step | games | seeds | runs done / planned |
+| step | games | arms × seeds | runs |
 |---|---|---|---|
-| 2 online, 13 arms, 5M frames | Breakout, Qbert done; Seaquest s2 done, s0–s1 running; Asterix running | 3 | 91 / 156 |
-| 3 online, Design B, 13 arms | Breakout done; Qbert s0–s1 running; Seaquest, Asterix after | 3 | 39 / 156 |
-| 3 gate, Design A | Breakout, Pong | 1 | 4 runs, gate failed; not results |
-| 4 probes F1–F3 (2 state sets), F4 | Breakout Step 2 and Step 3 done | 3 | 78 + 18 checkpoints |
-| 4 observability manipulation, 6 arms | Breakout (stack 1; no sticky actions) | 3 | 36 / 36 |
-| offline (paper Fig. 4 right) | — | — | deferred by A2, not run |
+| 2: critic only | Breakout, Qbert, Seaquest, Asterix | 13 × 3 | 156 / 156 |
+| 3: flow actor beside the critic (Design B) | same 4 | 13 × 3 | 156 / 156 |
+| 3 gate: actor in the loop (Design A) | Breakout, Pong | 1 learner × 4 | failed gate; not results |
+| 4: probes F1–F3 (2 probe-state sets), value bias F4 | same 4, Steps 2 and 3 | 13 × 3 | 312 checkpoints |
+| 4: observability manipulation | Breakout, Asterix | 6 × 3 × 2 conditions per game | 72 / 72 |
+| offline (paper Fig. 4 right) | — | — | not run (A2) |
 
-Score: training-episode return over the last 10 % of frames (primary), and a separate evaluation read (ε 0.001,
-5 episodes). Human-normalised score (HNS) uses the random and human scores of Badia et al. (2020).
+Arms: `mse`, `twohot`, `hlgauss`, `c51`, `qr`, and eight PDC arms `pdc-{mse,hlg}-{c51,qr}-{base,rand}` (base loss,
+level loss, acting head: base head or a random head). Score: training return over the last 10 % of frames; a
+separate evaluation read uses ε 0.001 and 5 episodes. HNS: (score − random) / (human − random). Offline learning
+(the paper's Fig. 4, right) was deferred on the owner's instruction (A2) and was not run.
 
-## 3. Step 2 — the paper's arms plus quantile and PDC critics
-
-### Breakout (final)
-
-| arm | mean HNS [95 % CI] | eval return | arm | mean HNS [95 % CI] | eval return |
-|---|---|---|---|---|---|
-| pdc-hlg-c51-rand | 2.19 [1.98, 2.55] | 64.7 | pdc-mse-qr-rand | 1.18 [1.04, 1.36] | 39.3 |
-| pdc-hlg-c51-base | 2.11 [2.02, 2.24] | 59.6 | pdc-mse-qr-base | 1.06 [1.01, 1.11] | 27.6 |
-| pdc-hlg-qr-base | 2.02 [1.99, 2.07] | 56.1 | qr | 0.74 [0.71, 0.79] | 28.2 |
-| hlgauss | 1.83 [1.72, 1.89] | 63.2 | mse | 0.61 [0.55, 0.67] | 23.3 |
-| pdc-hlg-qr-rand | 1.79 [1.73, 1.84] | 53.0 | c51 | 0.53 [0.43, 0.62] | 19.5 |
-| twohot | 1.75 [1.71, 1.81] | 47.3 | pdc-mse-c51-rand | 0.48 [0.43, 0.56] | 15.5 |
-| | | | pdc-mse-c51-base | 0.28 [0.26, 0.31] | 8.3 |
-
-- HL-Gauss and two-hot beat MSE in every seed; C51 does not (0.53 vs 0.61).
-- **Base loss** dominates: hlg-base minus mse-base, +1.28 HNS [0.99, 1.58], 12 of 12 pairs.
-- **Levels on an MSE base** split by level loss: quantile levels raise the score in 6 of 6 seed pairs; C51 levels
-  lower it in 6 of 6 and inflate the value estimate (§5). On an HL-Gauss base both level losses help a little
-  (+0.23 [0.13, 0.36]).
-- **Acting head** (rand − base): +0.04 [−0.10, 0.18]. No effect detected.
-
-### Qbert (final)
-
-| arm | training return | HNS | arm | training return | HNS |
-|---|---|---|---|---|---|
-| pdc-hlg-qr-rand | 1657 | 0.112 | pdc-hlg-qr-base | 1072 | 0.068 |
-| hlgauss | 1447 | 0.097 | pdc-mse-qr-base | 1020 | 0.064 |
-| pdc-hlg-c51-rand | 1448 | 0.097 | mse | 960 | 0.060 |
-| pdc-mse-qr-rand | 1300 | 0.085 | qr | 923 | 0.057 |
-| twohot | 1214 | 0.079 | c51 | 896 | 0.055 |
-| pdc-hlg-c51-base | 1135 | 0.073 | pdc-mse-c51-rand | 487 | 0.024 |
-| | | | pdc-mse-c51-base | 404 | 0.018 |
-
-- HL-Gauss beats MSE in 3 of 3 seeds; two-hot and C51 in 2 of 3; QR in 1 of 3. At 5M frames every arm is below
-  12 % of the human score.
-- **Base loss** again has the largest effect: +0.040 HNS [0.019, 0.062], 9 of 12 pairs.
-- **C51 levels on an MSE base** lower the score in 6 of 6 pairs, as on Breakout; pdc-mse-c51-base is the lowest arm
-  in every seed. Quantile levels on an MSE base raise it in 5 of 6.
-- Unlike Breakout, the random acting head helps (+0.024 [0.007, 0.040], 10 of 12 pairs), and levels on an HL-Gauss
-  base lower the score (−0.026 [−0.044, −0.010], 1 of 6 pairs above 0).
-- The Qbert evaluation read does not rank arms: near-greedy play repeats one path (mse seed 2: 475–500 in all 5
-  episodes; training return 622).
-
-### Across games (Breakout and Qbert, 3 seeds each; partial for the study)
+## 3. Step 2 — critic arms
 
 ![](figures/fig1_aggregate_dqn.png)
-*Figure 1. IQM and optimality gap of HNS over Breakout and Qbert (6 runs per arm), 95 % stratified bootstrap
-intervals.*
+*Figure 1. IQM and optimality gap of HNS over 4 games × 3 seeds, 95 % stratified bootstrap intervals.*
 
-pdc-hlg-* and HL-Gauss rank highest (IQM 0.95–1.07), pdc-mse-c51-* lowest (0.14–0.23). Weak evidence:
-Breakout HNS is 10–30 times Qbert HNS for the same arm, so the IQM mostly reflects Breakout and the optimality gap
-mostly reflects Qbert. Seaquest seed 2 (partial) has the same top and bottom: pdc-hlg-c51-base 2732 and HL-Gauss
-1766 training return, mse 357, pdc-mse-c51-base 182.
+| comparison (training return) | Breakout | Qbert | Seaquest | Asterix |
+|---|---|---|---|---|
+| HL-Gauss > MSE, seeds | 3/3 | 3/3 | 3/3 | 3/3 |
+| C51 > MSE, seeds | 0/3 | 2/3 | 0/3 | 0/3 |
+| QR > MSE, seeds | 3/3 | 1/3 | 2/3 | 2/3 |
+| HL-Gauss base − MSE base, HNS (pairs > 0) | +1.28 (12/12) | +0.040 (9/12) | +0.032 (12/12) | +0.054 (8/12) |
+| C51 levels on MSE base lower the score, pairs | 6/6 | 6/6 | 6/6 | 6/6 |
+| random head − base head, HNS (pairs > 0) | +0.038 (6/12) | +0.024 (10/12) | +0.002 (8/12) | +0.055 (11/12) |
+| best / worst arm | pdc-hlg-c51-rand / pdc-mse-c51-base | pdc-hlg-qr-rand / pdc-mse-c51-base | pdc-hlg-c51-base / pdc-mse-c51-base | pdc-hlg-c51-rand / pdc-mse-c51-base |
+
+- The four highest arms by IQM (0.145–0.161) are `pdc-hlg-c51-rand`, `pdc-hlg-qr-rand`, `hlgauss` and
+  `pdc-mse-qr-rand`; their intervals overlap. `pdc-mse-c51-base` is lowest (0.021). The HL-Gauss HNS on
+  Breakout is 9–49 times its HNS on the other games, so the aggregate weights games unequally.
+- The random acting head helps on Qbert and Asterix only.
+- QR levels beat C51 levels on an MSE base in 6 of 6 pairs on every game; on an HL-Gauss base C51 levels beat QR
+  levels in 6 of 6 on Breakout, Seaquest and Asterix (Qbert 3 of 6).
+- Rule for "beats", "helps" and "agrees" in this report: at least 3 of 3 seeds, 5 of 6 or 10 of 12 pairs in one
+  direction. Fewer is "no clear effect".
 
 ![](figures/fig3_factors_dqn.png)
-*Figure 2. Paired differences in HNS (same game and seed) for each PDC factor, one panel per game (Seaquest: one
-seed, partial), 95 % bootstrap intervals over pairs.*
+*Figure 2. Paired differences in HNS (same game and seed) for each PDC factor, per game, 95 % bootstrap intervals.*
 
-## 4. Step 3 — flow actor (Breakout, final; other games running)
+![](figures/fig8_curves_dqn.png)
+*Figure 3. Step 2 training return against frames, mean of 3 seeds, per game and arm group.*
 
-Design A (the actor acts and bootstraps the critic, as in OGPO) failed its gate: the actor never moved (a unit test
-shows a zero policy gradient at the bound on the latent mean). The primary is the pre-registered Design B: a PPO flow
-actor trains beside an unchanged Step 2 critic, on detached features; the critic acts.
+## 4. Step 3 — flow actor
+
+Design A (the actor acts and supplies the critic's targets, as in OGPO) failed its pre-registered gate: the actor
+froze at the bound of its latent mean. The primary is Design B: a PPO flow actor trains on detached critic features
+beside an unchanged Step 2 critic, and the critic acts. The actor is measured by its evaluation read (SDE-N1).
 
 ![](figures/fig_s3_reads.png)
-*Figure 3. Breakout Step 3: four evaluation reads per arm — flow actor SDE-N1 (primary), ODE, best-of-8, and the
-critic's greedy action — mean of 3 seeds.*
+*Figure 4. Step 3 evaluation reads per arm — flow actor SDE-N1 (primary), ODE, best-of-8, and the critic's greedy
+action — mean of 3 seeds, 5 episodes each.*
 
-- **The flow actor reproduces its critic's greedy policy.** SDE-N1 minus greedy is −0.7 on average over 39 runs
-  (16 of 39 above 0). The arm order of SDE-N1 matches greedy (Spearman ρ 0.93), ODE (0.96) and best-of-8 (0.90).
-- **The critic effects carry over.** On SDE-N1, HL-Gauss, two-hot and QR beat MSE in 3 of 3 seeds (HL-Gauss 52.0
-  vs MSE 18.3); C51 in 2 of 3. C51 levels on an MSE base lower SDE-N1 in 5 of 6 pairs; QR levels raise it in 6 of 6.
-  pdc-hlg-c51-base is highest (91.8; one seed 128.4).
-- **The Step 3 critics replicate Step 2.** Base loss +1.35 HNS [1.07, 1.64] (Step 2: +1.28); the arm order of
-  SDE-N1 matches the Step 2 greedy order (ρ 0.89).
-- **Limit.** In Design B the actor neither acts nor supplies targets. This does not test the OGPO setting, where the
-  actor's data and targets shape the critic.
+| | Breakout | Qbert | Seaquest | Asterix |
+|---|---|---|---|---|
+| SDE-N1 − critic greedy (mean over 39 runs) | −0.7 | +284.5 | −53.3 | +24.4 |
+| Spearman ρ, SDE-N1 vs greedy arm order | 0.93 | 0.55 | 0.94 | 0.61 |
+| HL-Gauss > MSE on SDE-N1, seeds | 3/3 | 3/3 | 3/3 | 3/3 |
+| ρ, Step 3 SDE-N1 vs Step 2 training order | 0.93 | 0.70 | 0.98 | 0.84 |
 
-## 5. Step 4 — partial observability and features (Breakout, final)
+- The actor keeps its critic's ranking on Breakout and Seaquest. On Qbert the greedy read is a weak reference (§7). On Asterix the actor ranks HL-Gauss above MSE in 3 of 3 seeds and the critic's greedy read ranks
+  MSE above HL-Gauss in 3 of 3 (5 episodes per read).
+
+## 5. Step 4 — partial observability and features
 
 ![](figures/fig_probes_Breakout-dqn-k4-st0.25.png)
-*Figure 4. Held-out R² of ridge probes on the 512-d features, and effective rank (srank), per arm and seed, on
-6,000 states of the mse seed-0 policy.*
+*Figure 5. Breakout (lead game) Step 2 probe scores per arm on probe-state set v2, one dot per seed and a circle for
+the mean (the table below covers all four games and both sets).*
 
 ![](figures/fig_f4_bias.png)
-*Figure 5. Value bias (predicted value minus realised discounted clipped return) on evaluation episodes, per seed,
-for Step 2 on each game present (Seaquest: one seed) and Step 3 on Breakout.*
+*Figure 6. Value bias (predicted value minus realised discounted clipped return) on evaluation episodes, per seed.*
 
 ![](figures/fig_manip_Breakout.png)
-*Figure 6. Breakout evaluation return of six arms under three observation conditions, mean of 3 seeds.*
+*Figure 7. Breakout: training return (left) and evaluation read (right) of six arms under three observation
+conditions, mean of 3 seeds.*
 
-- **Probes** on Step 2 and (new) Step 3 critics, states of a weak and a strong policy. Reward and life loss 5 steps
-  ahead follow score on both sets (Spearman ρ across arms 0.84–0.97 Step 2; 0.92–0.93 Step 3); feature rank does
-  not (ρ −0.01 to 0.09); the return probe F1 depends on the state set (ρ 0.23–0.62).
-- **Value bias (F4).** pdc-mse-c51-base overestimates value in every seed on both games (Breakout +2.6 to +4.1,
-  Qbert +4.4 to +5.5; Step 3 Breakout +1.9 to +3.7), and is the most biased arm in each. Other arms: Breakout
-  −0.6 to +1.9; Qbert −0.5 to +3.0, in line with the repeated-path evaluation.
-- **Observability manipulation** (Figure 6). With a 1-frame stack (ball velocity hidden) every arm drops to 5–12
-  and the HL-Gauss lead over mse falls from 40 to 4 points. Without sticky actions (no repeated-action noise) the
-  lead grows: HL-Gauss 92.9 and pdc-hlg-c51-base 100.3 against mse 31.3. The HL-Gauss gain does not depend on
-  sticky-action noise; most of it needs the velocity in the frame stack. This agrees with prediction P-b of
-  `pomdp-analysis.md`.
+![](figures/fig_manip_Asterix.png)
+*Figure 8. Asterix, same layout as Figure 7.*
 
-## 6. Agreement with the paper and with the pre-registered predictions
+| probe (Spearman ρ across arms with score; state set v2 / v3) | Breakout | Qbert¹ | Seaquest | Asterix |
+|---|---|---|---|---|
+| reward 5 steps ahead R² | +0.93 / +0.97 | +0.50 / +0.65 | +0.41 / +0.91 | +0.76 / +0.84 |
+| life loss 5 steps ahead R² | +0.84 / +0.95 | +0.41 / +0.26 | +0.60 / +0.72 | −0.13 / −0.10 |
+| feature rank (srank) | +0.08 / +0.09 | +0.66 / +0.63 | +0.91 / +0.86 | +0.56 / +0.52 |
 
-| claim | paper / prediction | Breakout (final) | Qbert (final) |
-|---|---|---|---|
-| HL-Gauss > MSE | paper: yes | agrees (3/3 seeds) | agrees (3/3 seeds) |
-| C51 > MSE | paper: yes; R1 | disagrees (0.53 vs 0.61) | unclear (2/3 seeds; 896 vs 960) |
-| Two-hot last of the four paper arms | paper: yes; R1 | disagrees (second)¹ | disagrees (second) |
-| QR ≈ C51 | R2 | disagrees: QR > C51 | agrees (923 vs 896; 1/3 seeds) |
-| hlg-base − mse-base ≈ HL-Gauss − MSE | R3 | agrees (+1.28 vs 1.22) | agrees (+0.040 vs 0.037) |
-| C51 levels ≈ QR levels | R4 | disagrees on MSE base | disagrees (QR − C51 +0.030 [0.005, 0.054]) |
-| rand ≤ base | R5 | agrees (no difference) | disagrees (rand > base, 10/12) |
-| pdc-mse-*-base ≈ mse | R6 | disagrees | disagrees (C51 levels lower the score) |
-| no critic gains under stack 1 | R7 | disagrees: the lead shrinks from 40 to 4 points | not run |
+Step 2 checkpoints. ¹ Qbert against training return, because its greedy read agrees poorly with it (ρ 0.55).
 
-Two games cannot test the paper's 60-game order. These rows say only whether each game points the same way.
-¹ Correction to interim 1, which said "third": two-hot (1.75) is second of the four paper arms, after HL-Gauss.
+- **Probes.** Reward 5 steps ahead rises with score on every game; the weakest cells are Qbert and Seaquest v2. Feature rank does not on Breakout but does on
+  Seaquest and Asterix, and on Qbert, Seaquest and Asterix in Step 3 (ρ 0.51–0.93). The return probe F1 changes order with the probe
+  states.
+- **Value bias (F4).** In Step 2, `pdc-mse-c51-base` overestimates value in every seed on every game (Breakout +2.6
+  to +4.1, Qbert +4.4 to +5.5, Seaquest +8.4 to +9.7, Asterix +6.4 to +7.4); every other arm stays within −0.9 to
+  +4.2. Step 3 (actor's evaluation episodes) shows the same pattern: +1.9 to +9.2 against −2.4 to +4.2.
+- **Manipulation.** Score: training return (deviation D13).
+
+| HL-Gauss − MSE (seeds > 0) | Breakout | Asterix |
+|---|---|---|
+| stack 4, sticky 0.25 (standard) | +35.1 (3/3) | +193.9 (3/3) |
+| stack 1, sticky 0.25 | +3.5 (3/3) | +793.0 (3/3) |
+| stack 4, no sticky actions | +53.1 (3/3) | −175.9 (0/3) |
+
+- Breakout, 1-frame stack (ball velocity hidden): every arm drops to 4.6–11.6.
+- Asterix, 1-frame stack: MSE drops in 2 of 3 seeds (mean 1424 → 1063) and HL-Gauss rises in 3 of 3 (1618 → 1856).
+  Without sticky actions both rise in 3 of 3 seeds, MSE more (1424 → 1926) than HL-Gauss (1618 → 1750).
+- The evaluation read agrees on Breakout (3/3 in each condition). On Asterix it does not confirm the training
+  result: without sticky actions HL-Gauss leads on evaluation in 2 of 3 seeds, and with a 1-frame stack its
+  evaluation mean falls (1967 → 1517); see D13.
+- `pdc-mse-c51-base` is lowest in every condition on both games.
+
+## 6. Agreement with the paper and the registered predictions
+
+| claim | source | Breakout | Qbert | Seaquest | Asterix |
+|---|---|---|---|---|---|
+| HL-Gauss > MSE | paper | agrees | agrees | agrees | agrees |
+| C51 > MSE | paper; R1 | disagrees | unclear (2/3) | disagrees | disagrees |
+| two-hot last of the four paper arms | paper; R1 | disagrees | disagrees | disagrees | disagrees |
+| QR ≈ C51 | R2 | QR higher (3/3) | ≈ (1/3) | QR higher (3/3) | QR higher (3/3) |
+| HL-Gauss base − MSE base ≈ HL-Gauss − MSE | R3 | agrees (1.28 vs 1.22) | agrees (0.040 vs 0.037) | agrees (0.032 vs 0.031) | larger (0.054 vs 0.028) |
+| C51 levels ≈ QR levels | R4 | disagrees: sign depends on base | disagrees on MSE base | disagrees: sign depends on base | disagrees: sign depends on base |
+| random head ≤ base head | R5 | agrees (6/12) | disagrees (10/12) | agrees (8/12) | disagrees (11/12) |
+| `pdc-mse-*-base` ≈ MSE | R6 | disagrees | disagrees | disagrees | disagrees |
+| under a 1-frame stack no critic gains relative to MSE | R7 | disagrees: `pdc-mse-c51-base` gains 3/3 (−9.5 → −3.4, near the floor); HL-Gauss lead shrinks 3/3 (35 → 3.5) | not run | not run | disagrees: HL-Gauss gains 3/3 (+194 → +793) |
+| HL-Gauss loses its lead without sticky actions | paper Fig. 15; R7 | disagrees: lead grows (3/3) | not run | not run | agrees on training return (MSE ahead 3/3); evaluation 1/3 |
+
+Four games cannot test the paper's 60-game ranking. Each cell says only whether one game points the same way.
 
 ## 7. Limits
 
-- Two complete games; Seaquest has 1 of 3 seeds, Asterix none. Figure 1 mostly reflects Breakout.
-- Evaluation uses 5 episodes per seed (3 for pdc-mse-c51-base Breakout seed 1: 60k-step cap); on Qbert it does
-  not rank arms.
-- Each probe-state set comes from one probed policy (mse s0, hlgauss s0). The C51-level value inflation has no
-  tested cause; its stop-gradient control is held behind the minimum runs.
-- Not audited. A trace check at 13:29 recomputed the means, pair counts, factor means, IQM, F4 and manipulation
-  values from `curves.json` with a script that does not import the analysis code. It is not the audit; the full
-  audit, by an independent sub-agent, runs before the final report.
+- Offline learning was deferred on the owner's instruction (A2) and was not run.
+- 4 games, 5M frames (1.25M agent steps), 3 seeds: early-training results. Rankings can change with more training.
+- The base-loss factor is confounded with the learning rate (C1); no learning-rate control was run.
+- Evaluation uses 5 episodes; 5 of 852 reads have 3–4, because of the evaluation step cap. Qbert's greedy read
+  agrees poorly with its training return (ρ 0.55).
+- Step 3 tests a passenger actor (Design B) that neither acts nor supplies targets, not the OGPO loop. The actor differs from OGPO's (deviations D8, D9).
+- The cause of the C51-level value inflation is not tested; its stop-gradient control (`pdc-x-ctrl-breakout`) was
+  held behind the minimum runs and released at 03:44. It is not part of this report.
+- The manipulation score (training return) was chosen after the Asterix evaluation reads were seen (D13).
+- Each probe-state set comes from one policy (MSE seed 0, HL-Gauss seed 0).
 
 ## 8. Coverage and forecast
 
-Coverage is in §2. The three remaining Step 2 jobs started on `general` at 12:57, 13:03 and 13:24. A job of two
-packed processes took 3.9–4.6 h today (qbert-b 08:53–12:49; s3-breakout-b 08:48–13:24).
+All PROJECT §6 minimums are met: P1 (156/156), P3 (156/156), P4 (analysis, F1–F4 on both steps, manipulation on 2
+games). Extensions not run (x-ctrl released 03:44). Deadlines: Breakout complete at 13:47 (+227 min
+against 10:00); Step 2 on all games at 18:56 (+296 min against 14:00); Step 3 complete at 01:00.
 
-| milestone | target (A3) | forecast (at 13:30) | slip |
-|---|---|---|---|
-| Breakout complete | 10:00 | done 13:47 | +227 min |
-| Step 2 on all four games | 14:00 | ≈ 17:30–18:00 | ≈ +210 to +240 min |
-| Step 3 on the other three games (5 jobs; 1 running since 13:29, 4 after Step 2; assumes ≤ 30 min lane hand-over) | — | ≈ 22:30 | — |
-| final report, audit, certification | open | ≈ 18 Nov 06:00 | — |
+## 9. Certification
+
+Independent sub-agents audited this report (`audit.md`) with code that does not import the analysis code. They made
+357 checks against raw result files, checked every run against the ledger and Slurm, every caption, and the
+deviations tied to results (D11–D13, E2, E4); every mismatch found was fixed. Not checked: learner and simulator
+code, every number, the other deviations. Open: x-ctrl, the
+learning-rate confound (C1), Asterix evaluation noise. The audit does not prove that the report has no errors.
