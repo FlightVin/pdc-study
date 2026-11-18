@@ -176,8 +176,10 @@ def main():
                         ax.plot(ci[a][:, k], [i, i], color=c, lw=5, solid_capstyle="round", alpha=0.85)
                         ax.plot([pt[a][k]], [i], "o", color="white", ms=4, mec=INK, mew=0.8)
                     ax.set_yticks(range(len(order))); ax.set_yticklabels(order if k == 0 else [], fontsize=8)
-                    ax.set_title(f"{nm} ({len(seeds)} seeds)" if len(games) == 1 else
-                                 f"{nm} ({nums[f'{algo}_aggregate']['label']}, {len(seeds)} seeds)", fontsize=9)
+                    ax.set_title(nm, fontsize=9)
+                step = "Step 2, training return" if algo == "dqn" else "Step 3 runs, training return (the critic acts; the actor is in fig_s3_reads)"
+                fig.suptitle(f"{step}\n{nums[f'{algo}_aggregate']['label']}, {len(seeds)} seeds, 95 % bootstrap CI",
+                             fontsize=9)
                 fig.tight_layout()
                 fig.savefig(os.path.join(out, f"fig1_aggregate_{algo}.png"), dpi=130)
                 plt.close(fig)
