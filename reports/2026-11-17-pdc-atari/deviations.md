@@ -1,6 +1,6 @@
 # Deviations from the paper and from PROJECT.md
 
-DRAFT 2026-11-18 00:40. Final version ships with the final report. Each row gives what differs, why, and where it is recorded.
+DRAFT 2026-11-18 00:26. Final version ships with the final report. Each row gives what differs, why, and where it is recorded.
 
 ## From the paper's protocol
 
@@ -34,6 +34,6 @@ DRAFT 2026-11-18 00:40. Final version ships with the final report. Each row give
 | # | Deviation | Reason | Effect | Record |
 |---|---|---|---|---|
 | E1 | Mixed GPU hardware (L40S, L40, A6000, A100). | Slurm placement. | Arms of one seed share a process, so paired comparisons share hardware. Seeds can differ in hardware. Node per run: manifest.csv. | log 2026-11-17 14:22 |
-| E2 | Runs of one game come from different jobs and commits. Step 2 training code is identical in d4591eb, 7eedb0f and 8d0355b (only pdc/probes.py differs). Seaquest s2 (Step 2) ran in 33f1e9a, packed with Breakout Step 3 s2; its diff (7eedb0f..33f1e9a) changes only `FlowPacked` in pdc/learner.py and the flow/passenger branches of pdc/train_online.py, so the `dqn` path is unchanged (checked 2026-11-18 00:38). Step 3 training code is identical from 9054027 to 82f910a (only pdc/probes.py differs). | Lane packing. | None: the training code of each step is the same for all its runs. | DECISIONS 2026-11-17 08:44; `git diff --stat` 2026-11-18 00:35 |
+| E2 | Runs of one game come from different jobs and commits. Step 2 training code is identical in d4591eb, 7eedb0f and 8d0355b (only pdc/probes.py differs). Seaquest s2 (Step 2) ran in 33f1e9a, packed with Breakout Step 3 s2; its diff (7eedb0f..33f1e9a) changes only `FlowPacked` in pdc/learner.py and the flow/passenger branches of pdc/train_online.py, so the `dqn` path is unchanged (checked 2026-11-18 00:26). Step 3 training code is identical from 9054027 to 82f910a (only pdc/probes.py differs). | Lane packing. | None: the training code of each step is the same for all its runs. | DECISIONS 2026-11-17 08:44; `git diff --stat` 2026-11-18 00:26 |
 | E3 | Probe jobs for Qbert, Seaquest and Asterix ran on a `general` GPU node with CPU forced (`CUDA_VISIBLE_DEVICES=` empty). | The CPU queue gave no start estimate. | None: same computation. | DECISIONS 2026-11-18 00:24 |
 | E4 | Cancelled runs are not results: pdc-s3-gate2 (Design A gate, harvested as gate evidence only), pdc-canary-pong-s3, pdc-s3-gate, pdc-s2-sqax-c, pdc-s3-gate-g, pdc-s3-canary-b. | Replaced or redundant. | Excluded from every figure. Marked in manifest.csv. | ae status; DECISIONS |
