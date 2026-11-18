@@ -156,7 +156,10 @@ def main():
             if sc:
                 games_all, games = games, full
                 agg = lambda x: np.array([metrics.aggregate_iqm(x), metrics.aggregate_optimality_gap(x)])
-                pt, ci = rly.get_interval_estimates(sc, agg, reps=2000, random_state=np.random.RandomState(0))  # seeded: reproducible CIs
+                # rliable's StratifiedBootstrap draws its indices with the global np.random.choice
+                # (rliable/library.py:117) and ignores random_state there, so seed the global state too.
+                np.random.seed(0)
+                pt, ci = rly.get_interval_estimates(sc, agg, reps=2000, random_state=np.random.RandomState(0))
                 nums[f"{algo}_aggregate"] = dict(games=games, seeds=seeds, label=("one game only" if len(games) == 1
                                                  else f"{len(games)} games: " + ", ".join(games)),
                                                  **{a: dict(iqm=float(pt[a][0]), iqm_ci=ci[a][:, 0].tolist(),
