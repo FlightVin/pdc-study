@@ -2,6 +2,7 @@
 
 Usage: python manifest.py <ledger.jsonl> <results_root> <sacct.txt> <out.csv>
 sacct.txt: output of `sacct -n -P -X -j <ids> -o JobID,State,NodeList,Start,End` (one line per job).
+Column `used` says whether the run enters the report and, if not, why.
 Every run row carries the job's node, so hardware differences (L40S, L40, A6000) can be checked per result.
 """
 import csv
@@ -34,6 +35,11 @@ for f in sorted(glob.glob(os.path.join(root, "*", "*", "curves.json"))):
                      eval_modes="+".join(sorted((r.get("eval") or {}).keys())),
                      slurm_state=j.get("state", ""), node=j.get("node", ""), start=j.get("start", ""),
                      end=j.get("end", ""), path=os.path.relpath(f, root)))
+    x = rows[-1]                                        # used in the report only if complete and Step 2 or Step 3
+    x["used"] = ("yes" if x["status"] == "complete" and x["algo"] in ("dqn", "passenger") and x["game"] != "Pong"
+                 else "no: " + ("canary game" if x["game"] == "Pong" else
+                                "Design A gate (algo flow)" if x["algo"] == "flow" else
+                                f"status {x['status']}, Slurm {x['slurm_state'] or 'unknown'}"))
 with open(out, "w", newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=list(rows[0]))
     w.writeheader()
