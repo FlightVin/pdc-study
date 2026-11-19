@@ -180,6 +180,64 @@ on Qbert, Seaquest and Asterix.
 - Rule for "beats", "helps" and "agrees" in this report: at least 3 of 3 seeds, 5 of 6 or 10 of 12 pairs in one
   direction. Fewer is "no clear effect".
 
+**Choosing a PDC variant: a decision tree.** The table and Figure 4 pool each PDC choice over the other two. The tree
+in Figure 3a asks the three choices in order instead, so each comparison holds the earlier choices fixed. It answers
+two questions for each base loss: do C51 or QR levels give the higher score, and does a random acting head beat the
+base head? The main result: the best level loss depends on the base loss, and the acting head has no clear effect
+except where it replaces the base head of an MSE base with C51 levels.
+
+![](figures/fig_pdc_tree.png)
+*Figure 3a. Decision tree for the eight PDC arms, Step 2 training return (HNS). Each box compares two variants on
+pairs of runs with the same game and seed, and counts the pairs where the first-named variant scores higher. Small
+line: the count per game (B Breakout, Q Qbert, S Seaquest, A Asterix). Green: the first-named variant wins by this
+report's rule; red: it loses; grey: no clear effect. p: exact two-sided sign test over all pairs of the box. Italic:
+what the counts support.*
+
+How to read Figure 3a. Start at the top and follow one branch down. Level 1 compares the two base losses (48 pairs:
+2 level losses × 2 heads × 4 games × 3 seeds). Level 2 fixes the base loss (24 pairs). Level 3 fixes the base and
+the level loss (12 pairs, 3 per game). The sign test asks how likely the count is if each variant wins a pair with
+probability ½. With 3 pairs it can never reach p < 0.05 (3 of 3 gives p = 0.25), so one game's count at level 3 is
+weak evidence alone. The test treats pairs as independent; pairs that share a game and seed are not fully
+independent, so the p-values are approximate.
+
+Mean difference per pair, in game points (training return, last 10 %), with the pairs above zero. HNS is a linear
+rescaling per game, so the signs and counts are the same in HNS.
+
+| comparison | all games (p) | Breakout | Qbert | Seaquest | Asterix |
+|---|---|---|---|---|---|
+| HL-Gauss base: C51 − QR levels | 21/24 (< 0.001) | +7.0 (6/6) | −72.8 (3/6) | +1164.7 (6/6) | +305.1 (6/6) |
+| MSE base: C51 − QR levels | 0/24 (< 0.001) | −21.2 (0/6) | −715.1 (0/6) | −187.3 (0/6) | −807.6 (0/6) |
+| HL-Gauss base: random − base head | 16/24 (0.15) | −2.3 (1/6) | +448.6 (5/6) | +91.1 (4/6) | +326.9 (6/6) |
+| … with C51 levels | 7/12 (0.77) | +2.2 (1/3) | +312.7 (2/3) | −70.2 (1/3) | +243.8 (3/3) |
+| … with QR levels | 9/12 (0.15) | −6.7 (0/3) | +584.6 (3/3) | +252.5 (3/3) | +410.0 (3/3) |
+| MSE base: random − base head | 19/24 (0.007) | +4.5 (5/6) | +181.3 (5/6) | +39.0 (4/6) | +436.0 (5/6) |
+| … with C51 levels | 12/12 (< 0.001) | +5.6 (3/3) | +83.0 (3/3) | +128.6 (3/3) | +616.0 (3/3) |
+| … with QR levels | 7/12 (0.77) | +3.4 (2/3) | +279.5 (2/3) | −50.6 (1/3) | +256.0 (2/3) |
+
+What Figure 3a and the table show:
+- **On an HL-Gauss base, C51 levels beat QR levels** in 21 of 24 pairs (6 of 6 on Breakout, Seaquest and Asterix).
+  Qbert shows no clear effect (3 of 6). The result holds with either acting head (base head 11 of 12, random head
+  10 of 12).
+- **On an MSE base, QR levels beat C51 levels in every pair** (24 of 24, every game, either head). So the better
+  level loss depends on the base loss.
+- **On an HL-Gauss base, the random head beats the base head in 16 of 24 pairs: no clear effect.** The direction
+  depends on the game. The random head wins on Asterix (6 of 6) and Qbert (5 of 6) and loses on Breakout (1 of 6;
+  with QR levels 0 of 3, −6.7 points). Seaquest shows no clear effect (4 of 6).
+- **On an MSE base, the random head beats the base head in 19 of 24 pairs** (sign test p = 0.007, but below this
+  report's 20-of-24 share). The gain comes from the C51 levels (12 of 12). With QR levels there is no clear effect
+  (7 of 12). The base head of `pdc-mse-c51-base` overestimates value on every game (§5.2, Figure 8). A random head
+  acts with that head in only 1 of 5 episodes, which may explain the gain; this was not tested.
+- The path that the counts support is HL-Gauss base → C51 levels → either head. It ends at `pdc-hlg-c51-base` and
+  `pdc-hlg-c51-rand`, the best arms on Seaquest, Breakout and Asterix.
+
+Limits of the tree. Each base used its own learning rate. At MSE's learning rate the HL-Gauss base wins only 15 of 24
+base-acting pairs (addendum A6), so level 1 depends on the learning rate. Within one base, all compared arms share one
+learning rate; whether the level and head results hold at another learning rate is untested. With the evaluation read
+(ε 0.001) instead of training return, the MSE-base results are the same (C51 − QR 0 of 24; random − base head with C51
+levels 11 of 12). The HL-Gauss-base results are weaker: C51 − QR levels 17 of 24 (p = 0.06), random − base head 15 of 24.
+The Qbert evaluation read ranks arms poorly (§5.2, footnote 1). The script `analysis/pdc_heads.py` computes every count
+here (output `figures/pdc_tree.json`).
+
 ![](figures/fig3_factors_dqn.png)
 *Figure 4. Effect of each PDC design choice, one game per row. Each dot is one pair of runs that differ in that
 choice only, with the same game and seed: HNS of the first-named variant minus HNS of the second. Open circle: mean
@@ -464,5 +522,6 @@ Pass 2 (the fixes and the corrected numbers): 46 items, 43 match, 2 mismatch, 1 
 wording errors, four objections) were not re-audited. The action names in §2.1 come from the ALE documentation and
 were not checked against the environment. Later changes on 2026-11-18 (Figures 5 and 8
 redrawn, the §5.1 velocity row, the §5.2 explanations) state numbers that I checked by script against the analysis
-output, but the sub-agent did not audit them.
+output, but the sub-agent did not audit them. The same holds for the decision tree added to §3 on 2026-11-19
+(Figure 3a and its table, from `analysis/pdc_heads.py`; its pair means were checked against `numbers.json`).
 The audit does not prove that the report has no errors.
