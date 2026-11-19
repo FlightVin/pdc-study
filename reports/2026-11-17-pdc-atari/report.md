@@ -20,9 +20,11 @@ Reduced-scale replication: 4 games, 5M frames, 3 seeds (the paper: 60 games, 200
    QR levels raise it in 21 of 24, and `pdc-mse-c51-base` overestimates value on every game.
 3. A flow actor trained beside each critic (Step 3, Design B) keeps most of the critic ranking (Spearman ρ 0.70–0.98
    with the Step 2 order): HL-Gauss beats MSE in 12 of 12 pairs and `pdc-mse-c51-base` is lowest on every game.
-4. Better features are not one quantity: how well the features predict reward 5 steps ahead rises with score on all
-   four games (weakly on Qbert and Seaquest), while feature rank rises with score on Qbert, Seaquest and Asterix but
-   not on Breakout.
+4. No single feature measurement explains the score differences. Across the 13 arms, how well the features predict
+   reward 5 steps ahead tracks score on all four games with one probe-state set (ρ 0.65–0.97), but with the other set
+   it is at chance level on Qbert and Seaquest. Feature rank tracks score on Seaquest and Qbert, is at chance level on
+   Asterix, and does not track it on Breakout. These are correlations; they do not show that better features cause
+   higher scores (§5.2).
 5. Observability gives no general answer: a 1-frame stack shrinks the HL-Gauss lead over MSE on Breakout (35 → 3.5)
    but widens it on Asterix (194 → 793), and without sticky actions the lead grows on Breakout (53) but reverses on
    Asterix (MSE ahead in 3 of 3 seeds); these are training returns; the Asterix evaluation means point the same way but
