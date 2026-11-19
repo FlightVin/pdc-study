@@ -331,7 +331,14 @@ def fig_f4(plt, std, out, nums):
     if not keys:
         return
     tab = {}
-    fig, axes = plt.subplots(1, len(keys), figsize=(4.6 * len(keys), 0.3 * len(ARMS) + 1.4), squeeze=False)
+    # one row per game (report order), Step 2 left and Step 3 right, one x scale per row
+    order = ("Breakout", "Qbert", "Seaquest", "Asterix")
+    gs = [g for g in order if any(k[1] == g for k in keys)] + sorted({k[1] for k in keys} - set(order))
+    al = [a for a in ("dqn", "passenger") if any(k[0] == a for k in keys)]
+    fig, axes = plt.subplots(len(gs), len(al), figsize=(5.5 * len(al), (0.22 * len(ARMS) + 1.0) * len(gs)),
+                             squeeze=False)
+    for ax in axes.ravel():
+        ax.set_visible(False)
     for ki, (algo, g) in enumerate(keys):
         mode = "greedy" if algo == "dqn" else "sde"
         rows = []
@@ -340,8 +347,15 @@ def fig_f4(plt, std, out, nums):
                  and r.get(f"f4_{mode}")]
             rows.append((a, v))
             tab[f"{algo}/{g}/{a}"] = dict(n=len(v), bias_mean=float(np.mean(v)) if v else None, bias=v)
-        ax = axes[0, ki]; style(ax); _dots(plt, ax, rows, f"{g} ({algo}): F4 value bias, eval read {mode}")
-        ax.axvline(0, color=INK, lw=0.8); ax.set_xlabel("bias (value - discounted return)", fontsize=8)
+        ax = axes[gs.index(g), al.index(algo)]; ax.set_visible(True); style(ax)
+        _dots(plt, ax, rows, f"{g}, " + ("Step 2: critic acts (greedy read)" if algo == "dqn" else
+                                         "Step 3: actor acts (SDE-N1 read)" if algo == "passenger" else algo))
+        ax.axvline(0, color=INK, lw=0.8); ax.set_xlabel("value bias (predicted value − discounted return)", fontsize=8)
+    for gi in range(len(gs)):
+        vis = [ax for ax in axes[gi] if ax.get_visible()]
+        lo = min(ax.get_xlim()[0] for ax in vis); hi = max(ax.get_xlim()[1] for ax in vis)
+        for ax in vis:
+            ax.set_xlim(lo, hi)
     nums["f4"] = tab
     fig.tight_layout(); fig.savefig(os.path.join(out, "fig_f4_bias.png"), dpi=130); plt.close(fig)
 

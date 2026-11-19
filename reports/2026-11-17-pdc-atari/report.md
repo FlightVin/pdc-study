@@ -271,7 +271,10 @@ number (project notes, note 13 §7.1, case "input insufficient and fixed"). Thre
 the mean (the table below covers all four games and both sets).*
 
 ![](figures/fig_f4_bias.png)
-*Figure 8. Value bias (predicted value minus realised discounted clipped return) on evaluation episodes, per seed.*
+*Figure 8. Value bias (predicted value minus realised discounted clipped return) on evaluation episodes. One row
+per game. Left: Step 2, where the critic acts (greedy read). Right: Step 3, where the flow actor acts (SDE-N1
+read). The two panels of a row share one x scale. Dots: seeds; open circle: mean of 3 seeds. A positive bias means
+the critic predicts more return than the agent then receives.*
 
 ![](figures/fig_manip_Breakout.png)
 *Figure 9. Breakout: training return (left) and evaluation read (right) of six arms under three observation
