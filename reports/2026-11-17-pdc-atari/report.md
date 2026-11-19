@@ -269,22 +269,66 @@ number (project notes, note 13 §7.1, case "input insufficient and fixed"). Thre
 
 ### 5.2 Probes, value bias and the observability manipulation
 
+This section uses three tools. Each answers one question.
+
+| tool | question | where |
+|---|---|---|
+| probes | Do the networks of high-scoring arms carry more information about the game? | Figure 7 and the probe table |
+| value bias | Does the critic predict the return that the agent then receives? | Figure 8 |
+| observability manipulation | How does each arm cope when the input hides more, or when actions are executed exactly as chosen? | Figures 9–10 |
+
+**Probes: what they measure.** A probe tests what a trained network has learned to represent. The network stays
+frozen; only a small linear model is fitted on its output.
+
+1. **Probe states.** For each game, one reference agent (the Step 2 `mse` network of seed 0) plays 20 episodes with
+   ε = 0.05 and sticky actions. 6,000 of its states are sampled. Every arm is measured on these same states (set
+   v2). Set v3 repeats this with the `hlgauss` network of seed 0 as the reference agent; it plays better and reaches
+   later parts of each game.
+2. **Features.** Each trained Step 2 network (13 arms × 3 seeds) turns every probe state into its 512 features, the
+   trunk output of Figure 2.
+3. **Fit and score.** A ridge regression (a linear model with a penalty on large weights) predicts a target from the
+   features. It is fitted on 70 % of the reference episodes and scored by R² on the other 30 %. R² = 1 means the
+   features predict the target exactly through a linear map; R² = 0 means no better than always predicting the
+   average.
+
+The targets are:
+- **F1 return:** the discounted clipped return that the reference agent received from the state onward (a long
+  horizon).
+- **reward 5 ahead:** the clipped reward that the reference agent received in the next 5 agent steps.
+- **life loss 5 ahead:** whether the reference agent lost a life in the next 5 agent steps (0 or 1).
+
+**srank** (F3) is not a probe. It is the effective rank of the 6,000 × 512 feature matrix: the number of directions
+that hold 99 % of the sum of its singular values (Kumar et al. 2021). A low srank means the features vary along few independent
+directions. The idea behind all four measurements: if a critic loss gives better features, the arms that score
+higher should also measure higher.
+
 ![](figures/fig_probes_Breakout-dqn-k4-st0.25.png)
-*Figure 7. Breakout (lead game) Step 2 probe scores per arm on probe-state set v2, one dot per seed and a circle for
-the mean (the table below covers all four games and both sets).*
+*Figure 7. Breakout, Step 2: probe results on probe-state set v2. One row per arm, one panel per measurement, each
+panel with its own x scale. Dots: seeds; open circle: mean of 3 seeds. Further right means a better prediction (for
+srank, more directions).*
 
-![](figures/fig_f4_bias.png)
-*Figure 8. Value bias (predicted value minus realised discounted clipped return) on evaluation episodes. One row
-per game. Left: Step 2, where the critic acts (greedy read). Right: Step 3, where the flow actor acts (SDE-N1
-read). The two panels of a row share one x scale. Dots: seeds; open circle: mean of 3 seeds. A positive bias means
-the critic predicts more return than the agent then receives.*
+How to read Figure 7. Compare the order of the arms in each panel with their scores. On Breakout, `twohot`,
+`hlgauss` and the four `pdc-hlg-*` arms score highest (evaluation means 47–65). The two `pdc-mse-c51-*` arms score
+lowest (8 and 16). A measurement that tracks score puts the first group on the right and the second on the left.
 
-![](figures/fig_manip_Breakout.png)
-*Figure 9. Breakout: training return (left) and evaluation read (right) of six arms under three observation
-conditions, mean of 3 seeds.*
+What Figure 7 shows:
+- **Reward and life loss 5 steps ahead track score.** The high scorers reach R² 0.82–0.87 for reward and 0.66–0.71
+  for life loss. `mse` (score 23) reaches 0.79 and 0.47; `pdc-mse-c51-base` (score 8) reaches 0.62 and 0.45.
+- **The long-horizon probe F1 does not.** 11 of the 13 arms lie between 0.34 and 0.39, although their scores range
+  from 20 to 65. Only the two `pdc-mse-c51-*` arms are lower (0.21 and 0.24).
+- **srank does not.** `mse` has the highest srank (415) and scores 23. The two `pdc-hlg-qr-*` arms have the lowest
+  (153 and 157) and score 56 and 53.
 
-![](figures/fig_manip_Asterix.png)
-*Figure 10. Asterix, same layout as Figure 9.*
+So, on Breakout, the networks of high-scoring arms represent near-term events better: whether a brick will be hit or
+a life lost in the next 5 steps. They do not represent the long-run return of the reference agent better, and their
+features do not vary along more directions. This is a correlation across arms, not a cause. A better agent also
+trains on more varied states, so its better features can be a result of better play rather than its source. The
+probes cannot separate the two.
+
+**The probe table: all four games.** Each cell is the Spearman rank correlation ρ across the 13 arms between an arm's
+mean probe value and its mean score (evaluation read). ρ = +1 means the probe orders the arms exactly as the score
+does; ρ = 0 means no relation. With 13 arms, |ρ| below about 0.56 can arise by chance (two-sided 5 % level,
+permutation test). The two values in each cell are for probe-state sets v2 and v3.
 
 | probe (Spearman ρ across arms with score; state set v2 / v3) | Breakout | Qbert¹ | Seaquest | Asterix |
 |---|---|---|---|---|
@@ -294,13 +338,55 @@ conditions, mean of 3 seeds.*
 
 Step 2 checkpoints. ¹ Qbert against training return, because its greedy read agrees poorly with it (ρ 0.55).
 
-- **Probes.** Reward 5 steps ahead rises with score on every game; the weakest cells are Qbert and Seaquest v2. Feature rank does not on Breakout but does on
-  Seaquest and Asterix, and on Qbert, Seaquest and Asterix in Step 3 (ρ 0.51–0.93). The return probe F1 changes order with the probe
-  states.
-- **Value bias (F4).** In Step 2, `pdc-mse-c51-base` overestimates value in every seed on every game (Breakout +2.6
-  to +4.1, Qbert +4.4 to +5.5, Seaquest +8.4 to +9.7, Asterix +6.4 to +7.4); every other arm stays within −0.9 to
-  +4.2. Step 3 (actor's evaluation episodes) shows the same pattern: +1.9 to +9.2 against −2.4 to +4.2.
-- **Manipulation.** Score: training return (deviation D13).
+What the table shows:
+- **Reward 5 steps ahead** tracks score on every game with set v3 (ρ 0.65–0.97). With set v2 it is below the chance
+  level on Qbert (0.50) and Seaquest (0.41).
+- **Life loss 5 steps ahead** tracks score on Breakout and Seaquest (0.60–0.95), but not on Qbert (0.41 and 0.26) or
+  Asterix (−0.13 and −0.10).
+- **Feature rank** does not track score on Breakout (0.08 and 0.09). It does on Seaquest (0.91 and 0.86) and Qbert
+  (0.66 and 0.63); Asterix is at the chance level (0.56 and 0.52). On the Step 3 checkpoints it tracks score on Qbert,
+  Seaquest and Asterix (ρ 0.51–0.93).
+- **F1** (not in the table) changes its order of the arms when the probe states change from v2 to v3.
+
+No single feature measurement tracks score on all four games in both state sets. The probes therefore do not
+identify one feature property that explains why some critic losses score higher.
+
+**Value bias: what it measures.** On every state of the evaluation episodes, the value bias is the critic's predicted
+value of the action taken minus the discounted clipped return (γ = 0.99) that followed. The bias of a run is the mean
+over the states of its complete episodes. For a PDC arm the prediction comes from the base head. The unit is
+discounted clipped reward; with at most +1 per step, no return exceeds 100. A bias of 0 means the critic is right on
+average; a positive bias means it overestimates.
+
+![](figures/fig_f4_bias.png)
+*Figure 8. Value bias (predicted value minus realised discounted clipped return) on evaluation episodes. One row
+per game. Left: Step 2, where the critic acts (greedy read). Right: Step 3, where the flow actor acts (SDE-N1
+read). The two panels of a row share one x scale. Dots: seeds; open circle: mean of 3 seeds. A positive bias means
+the critic predicts more return than the agent then receives.*
+
+What Figure 8 shows:
+- In Step 2, `pdc-mse-c51-base` overestimates value in every seed on every game (Breakout +2.6 to +4.1, Qbert +4.4
+  to +5.5, Seaquest +8.4 to +9.7, Asterix +6.4 to +7.4). Every other arm stays within −0.9 to +4.2.
+- Step 3 (the actor's evaluation episodes) shows the same pattern: +1.9 to +9.2 against −2.4 to +4.2.
+- So C51 levels on an MSE base inflate the base head's values, and this arm also scores lowest on every game. On
+  Breakout, stopping the level gradients at the trunk removes both the inflation and the score loss (addendum A2):
+  the harm reaches the base head through the shared trunk.
+
+**Observability manipulation: what it is.** Six arms are trained again from the start (Step 2, 3 seeds, 5M frames)
+on Breakout and Asterix, in two changed conditions:
+- **stack 1:** the input is only the newest frame, so velocity is hidden (prediction P-b, §5.1);
+- **no sticky actions:** every action is executed as chosen, so the game responds to the agent without added
+  randomness (prediction P-c).
+
+The score is training return (deviation D13); the evaluation read is shown beside it.
+
+![](figures/fig_manip_Breakout.png)
+*Figure 9. Breakout: training return (left) and evaluation read (right) of six arms under three observation
+conditions, mean of 3 seeds. One row per arm. Black circle: standard input (stack 4, sticky actions); blue square:
+stack 1; orange triangle: no sticky actions. The distance between the markers of a row is the effect of the
+condition on that arm.*
+
+![](figures/fig_manip_Asterix.png)
+*Figure 10. Asterix, same layout as Figure 9.*
 
 | HL-Gauss − MSE (seeds > 0) | Breakout | Asterix |
 |---|---|---|
@@ -308,13 +394,22 @@ Step 2 checkpoints. ¹ Qbert against training return, because its greedy read ag
 | stack 1, sticky 0.25 | +3.5 (3/3) | +793.0 (3/3) |
 | stack 4, no sticky actions | +53.1 (3/3) | −175.9 (0/3) |
 
-- Breakout, 1-frame stack (ball velocity hidden): every arm drops to 4.6–11.6.
-- Asterix, 1-frame stack: MSE drops in 2 of 3 seeds (mean 1424 → 1063) and HL-Gauss rises in 3 of 3 (1618 → 1856).
-  Without sticky actions both rise in 3 of 3 seeds, MSE more (1424 → 1926) than HL-Gauss (1618 → 1750).
+What Figures 9 and 10 show:
+- **Breakout needs velocity.** With a 1-frame stack every arm drops to 4.6–11.6, and the HL-Gauss lead over MSE
+  shrinks from +35.1 to +3.5 (still 3 of 3 seeds).
+- **On Breakout, removing sticky actions helps the HL-Gauss arms most.** `hlgauss` rises from 54.5 to 77.6 and
+  `pdc-hlg-c51-base` from 62.6 to 98.5. The other four arms change by −0.5 to +5.1. The lead grows, against
+  prediction P-c.
+- **Asterix behaves the other way.** With a 1-frame stack MSE drops in 2 of 3 seeds (mean 1424 → 1063) and HL-Gauss
+  rises in 3 of 3 (1618 → 1856). Without sticky actions both rise in 3 of 3 seeds, MSE more (1424 → 1926) than
+  HL-Gauss (1618 → 1750), so the lead reverses.
 - The evaluation read agrees on Breakout (3/3 in each condition). On Asterix it does not confirm the training
   result: without sticky actions HL-Gauss leads on evaluation in 2 of 3 seeds, and with a 1-frame stack its
   evaluation mean falls (1967 → 1517); see D13.
 - `pdc-mse-c51-base` is lowest in every condition on both games.
+
+So the effect of observability on the HL-Gauss − MSE comparison depends on the game. These two games do not support
+a general claim that HL-Gauss gains because it copes better with partial observability.
 
 ## 6. Agreement with the paper and the registered predictions
 
@@ -365,6 +460,7 @@ Revision A4 (2026-11-18): an independent sub-agent checked the revised parts in 
 human score, which the earlier passes had copied from the analysis code. Every HNS-based number was then recomputed.
 Pass 2 (the fixes and the corrected numbers): 46 items, 43 match, 2 mismatch, 1 cannot verify. The pass-2 fixes (two
 wording errors, four objections) were not re-audited. The action names in §2.1 come from the ALE documentation and
-were not checked against the environment. Figure 5 was later redrawn with one y scale per row; the facts in its
-caption come from the same curves (checked by a script) but were not audited by the sub-agent.
+were not checked against the environment. Later changes on 2026-11-18 (Figures 5 and 8
+redrawn, the §5.1 velocity row, the §5.2 explanations) state numbers that I checked by script against the analysis
+output, but the sub-agent did not audit them.
 The audit does not prove that the report has no errors.
