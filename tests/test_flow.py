@@ -3,7 +3,7 @@ import numpy as np
 import jax
 import jax.numpy as jnp
 
-from pdc.flow import Velocity, sample_chain, chain_logprob, ppo_loss, K_STEPS
+from pdc_initial.flow import Velocity, sample_chain, chain_logprob, ppo_loss, K_STEPS
 
 
 def _setup(A=4, N=5, seed=0):
@@ -70,7 +70,7 @@ def test_ppo_gradient_raises_logprob_of_positive_advantage():
 
 
 def test_flowpacked_update_and_reads():
-    from pdc.learner import FlowPacked
+    from pdc_initial.learner import FlowPacked
     from tests.test_learner import _batch
     learners = [("mse", 0), ("pdc-hlg-qr-rand", 0), ("qr", 0)]
     ag = FlowPacked(learners, 4)
@@ -105,7 +105,7 @@ def test_bound_loss_gives_gradient_where_clip_kills_it():
 
 def test_passenger_critic_identical_to_packed():
     """Design B: the critic path equals Step 2 (Packed) given the same batches and keys; the actor moves."""
-    from pdc.learner import Packed, FlowPacked
+    from pdc_initial.learner import Packed, FlowPacked
     from tests.test_learner import _batch
     jax.config.update("jax_default_matmul_precision", "highest")
     learners = [("mse", 0), ("pdc-hlg-qr-rand", 0), ("pdc-mse-c51-rand", 1)]

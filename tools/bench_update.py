@@ -2,9 +2,9 @@
 import sys, time
 import jax, jax.numpy as jnp, numpy as np
 import functools
-import pdc.nets as N
-import pdc.learner as Lm
-from pdc.learner import Packed, REQUIRED_ARMS
+import pdc_initial.nets as N
+import pdc_initial.learner as Lm
+from pdc_initial.learner import Packed, REQUIRED_ARMS
 conv, S = sys.argv[1], int(sys.argv[2])
 Lm.QNet = functools.partial(N.QNet, conv=conv)
 learners = [(a, s) for s in range(S) for a in REQUIRED_ARMS]

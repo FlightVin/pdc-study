@@ -10,7 +10,7 @@ import jax
 import flax.linen as nn
 import jax.numpy as jnp
 
-from pdc.losses import NATOMS, NQUANT
+from pdc_initial.losses import NATOMS, NQUANT
 
 INIT = nn.initializers.xavier_uniform()   # Dopamine JAX NatureDQNNetwork
 

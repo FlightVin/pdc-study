@@ -7,6 +7,6 @@ Farebrother et al. (2024), "Stop Regressing" (arXiv 2403.03950), Figure 4. It ad
 critics, pseudo-distributional critics (PDC), an OGPO-style flow policy trained by PPO,
 and a study of the critics' features under Atari's partial observability.
 
-- `pdc/` — the JAX implementation (agents, losses, environments).
+- `src/pdc_initial/` — the JAX implementation (agents, losses, environments).
 - `tests/` — unit tests for every target and loss.
 - `reports/` — the reports.

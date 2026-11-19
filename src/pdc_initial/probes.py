@@ -39,8 +39,8 @@ def build(args):
     import cv2
     import jax
     import jax.numpy as jnp
-    from pdc.nets import QNet
-    from pdc.learner import head_means, ARMS
+    from pdc_initial.nets import QNet
+    from pdc_initial.learner import head_means, ARMS
     ck = pickle.load(open(args.ref_ckpt, "rb"))
     fam = [f for f in ck["fams"] if args.ref_arm in f["arms"]][0]
     j = fam["arms"].index(args.ref_arm)
@@ -163,7 +163,7 @@ def srank(phi, delta=0.01):
 
 def evaluate(args):
     import jax
-    from pdc.nets import QNet
+    from pdc_initial.nets import QNet
     P = pickle.load(open(args.probe, "rb"))
     eps_ = np.unique(P["ep"]); n_tr = int(round(0.7 * len(eps_)))
     tr = np.isin(P["ep"], eps_[:n_tr]); te = ~tr

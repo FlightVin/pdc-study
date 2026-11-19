@@ -1,7 +1,7 @@
 import numpy as np
 import jax
 import jax.numpy as jnp
-from pdc.nets import QNet
+from pdc_initial.nets import QNet
 
 
 def test_patchconv_equals_lax_conv():

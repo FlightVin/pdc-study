@@ -3,10 +3,10 @@ import numpy as np
 import jax
 import jax.numpy as jnp
 
-from pdc import losses as LS
-from pdc.learner import Packed, ARMS, REQUIRED_ARMS, td_loss, build_stacks, B_MSE
-from pdc.nets import QNet
-from pdc.replay import Replay
+from pdc_initial import losses as LS
+from pdc_initial.learner import Packed, ARMS, REQUIRED_ARMS, td_loss, build_stacks, B_MSE
+from pdc_initial.nets import QNet
+from pdc_initial.replay import Replay
 
 
 def _batch(n, B=32, A=4, seed=0, stack=4):
@@ -142,7 +142,7 @@ def test_replay_stacking_and_episode_boundaries():
 
 
 def test_env_truncation_is_not_termination():
-    from pdc.envs import Envs
+    from pdc_initial.envs import Envs
     e = Envs("Breakout", 2, [0, 1], max_steps=30)
     seen = False
     for _ in range(31):

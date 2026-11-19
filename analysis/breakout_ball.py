@@ -1,7 +1,7 @@
 """Breakout ball speed in the training environment (answers an owner question on report §5.1; run on a compute node).
 
 Usage: python analysis/breakout_ball.py <out_dir> [agent_steps]
-The environment is the training one (pdc.envs settings: sticky 0.25, frame skip 4, max-pool of the last 2 frames,
+The environment is the training one (pdc_initial.envs settings: sticky 0.25, frame skip 4, max-pool of the last 2 frames,
 minimal action set, no life-loss terminal) but in colour at the full 210x160 screen, as in analysis/task_frames.py.
 A scripted policy keeps the paddle under the ball, so the ball is hit many times (a random policy rarely hits it).
 The ball is the only object between the lowest brick row and the paddle; its centroid is measured there.
@@ -15,7 +15,7 @@ import sys
 
 import numpy as np
 
-from pdc.envs import ENV_SEED0, MAX_EP_STEPS
+from pdc_initial.envs import ENV_SEED0, MAX_EP_STEPS
 
 
 def main():

@@ -48,9 +48,9 @@ def main():
     import jax.numpy as jnp
     dev = jax.devices()[0]
     assert dev.platform == "gpu", f"no GPU in use: {jax.devices()}"           # babel-u9-20 fell back to CPU silently
-    from pdc.envs import Envs
-    from pdc.learner import Packed, FlowPacked, REQUIRED_ARMS, ARMS
-    from pdc.replay import Replay
+    from pdc_initial.envs import Envs
+    from pdc_initial.learner import Packed, FlowPacked, REQUIRED_ARMS, ARMS
+    from pdc_initial.replay import Replay
 
     arms = REQUIRED_ARMS if args.arms == "required" else args.arms.split(",")
     for a in arms:
@@ -224,7 +224,7 @@ def main():
 
 def run_eval(agent, args, arms, seeds, learners, H, act_rand, hrng, jnp, mode="greedy"):
     import jax
-    from pdc.envs import Envs
+    from pdc_initial.envs import Envs
     n = len(learners)
     rng = np.random.default_rng([4000, seeds[0]])
     ekey = jax.random.PRNGKey(4000 + seeds[0])

@@ -1,7 +1,7 @@
 """Probe regression tests (Step 4)."""
 import numpy as np
 
-from pdc.probes import ridge_r2
+from pdc_initial.probes import ridge_r2
 
 
 def test_almost_silent_unit_does_not_blow_up_heldout_r2():

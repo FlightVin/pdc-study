@@ -1,6 +1,6 @@
 """Packed value learners: every (arm, seed) learner of one game is updated in one compiled call.
 
-Arms share two head-superset families (pdc/nets.py) and are vmapped; per-learner settings (base head type, levels
+Arms share two head-superset families (src/pdc_initial/nets.py) and are vmapped; per-learner settings (base head type, levels
 on/off, lr, Adam eps, acting head, controls) are arrays. Spec: slurm-agentic-engineering/context/pdc-spec.md §2-§4.
 """
 from dataclasses import dataclass
@@ -9,8 +9,8 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-from pdc import losses as LS
-from pdc.nets import QNet
+from pdc_initial import losses as LS
+from pdc_initial.nets import QNet
 
 GAMMA = 0.99
 N_LEVELS = 4
@@ -273,7 +273,7 @@ class FlowPacked(Packed):
 
     def __init__(self, learners, n_actions, stack=4, sigma=0.3, clip=0.2, actor_lr=1e-4, tau=0.05, G=8,
                  own_trunk=False, passenger=False, bound_coef=0.0):
-        from pdc.flow import Velocity
+        from pdc_initial.flow import Velocity
         super().__init__(learners, n_actions, stack)
         self.sigma, self.clip, self.actor_lr, self.tau, self.G = sigma, clip, actor_lr, tau, G
         self.passenger, self.bound_coef = passenger, bound_coef
@@ -289,7 +289,7 @@ class FlowPacked(Packed):
         self._sync = jax.jit(lambda st: [dict(s, tparams=s["params"]) for s in st])
 
     def _update_impl(self, st, batch, key):
-        from pdc.flow import sample_chain, ppo_loss
+        from pdc_initial.flow import sample_chain, ppo_loss
         new, metrics = [], []
         G, sig, clip, tau, vnet = self.G, self.sigma, self.clip, self.tau, self.vnet
         for fi, (f, s) in enumerate(zip(self.fams, st)):
@@ -339,7 +339,7 @@ class FlowPacked(Packed):
 
     def _act_impl(self, st, obs, heads, key, mode):
         """mode: 'sde' (SDE-N1, current actor), 'ode', 'bo8' (best of 8 SDE samples by head h), 'greedy' (argmax Q_h)."""
-        from pdc.flow import sample_chain
+        from pdc_initial.flow import sample_chain
         acts = jnp.zeros((self.n,), jnp.int32)
         for fi, (f, s) in enumerate(zip(self.fams, st)):
             ix = f["idx"]

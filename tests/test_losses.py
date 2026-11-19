@@ -4,7 +4,7 @@ import jax
 import jax.numpy as jnp
 import pytest
 
-from pdc import losses as LS
+from pdc_initial import losses as LS
 
 
 @pytest.mark.parametrize("y", [-8.9, -3.21, 0.0, 0.13, 4.4, 8.9])

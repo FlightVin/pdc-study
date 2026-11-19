@@ -1,7 +1,7 @@
 """Task facts and example frames for the report's task section (run on a compute node, CPU only).
 
 Usage: python analysis/task_frames.py <out_dir> [steps]
-For each game it uses pdc.envs (the training environment: sticky 0.25, frame skip 4, 84x84 gray, max-pool,
+For each game it uses pdc_initial.envs (the training environment: sticky 0.25, frame skip 4, 84x84 gray, max-pool,
 stack 4, minimal action set) under a uniform random policy, and writes:
   <game>.npz : stack = the 84x84x4 network input at agent step SHOW_T, rgb = the 210x160 colour screen of an
                envpool twin (same seed, same actions, gray_scale off) at the same step
@@ -14,7 +14,7 @@ import sys
 
 import numpy as np
 
-from pdc.envs import ENV_SEED0, MAX_EP_STEPS, Envs, make_pool
+from pdc_initial.envs import ENV_SEED0, MAX_EP_STEPS, Envs, make_pool
 
 GAMES = ["Breakout", "Qbert", "Seaquest", "Asterix"]
 SHOW_T = 100
