@@ -8,7 +8,8 @@ corrected: every Asterix HNS is divided by 1.199, so every four-game IQM is lowe
 pair count, arm order stated in the text or conclusion changes. The report now exceeds the PROJECT §9 limits (10
 figures, about 3,200 words outside tables). Control runs made after this report: `addendum-2026-11-18.md`.
 Reduced-scale replication: 4 games, 5M frames, 3 seeds (the paper: 60 games, 200M frames, 5 seeds). Audit:
-`audit.md`; deviations: `deviations.md`; every run: `manifest.csv`; per-game tables: `tables.md`.
+`audit.md`; deviations: `deviations.md`; every run: `manifest.csv`; per-game tables: `tables.md`. Literature note on
+when TD, QR and C51 estimate values best (three papers, one table): [`distributional_td_regimes.md`](distributional_td_regimes.md).
 
 ## 1. Answer
 
