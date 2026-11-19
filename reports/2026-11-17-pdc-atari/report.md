@@ -244,11 +244,14 @@ not determine is hidden, and the task is then a partially observed MDP (POMDP) r
 
 | hidden quantity | why it is hidden | games most affected |
 |---|---|---|
-| velocity | one frame shows positions only; the stack shows motion over the last 12 emulator frames | Breakout (ball direction and speed; the ball's speed-up is shown only through motion) |
+| velocity, hidden only with a 1-frame stack (§6) | one frame shows positions only. The standard 4-frame stack shows motion: the last two frames give the current direction and speed, so velocity is not hidden. What the input does not show is when the speed will change next | Breakout. The ball's speed changes during play: per agent step it moves 4, 6 or 8 screen pixels vertically and 2 to 8 horizontally. It moved 8 pixels after the 4th to 7th counted paddle hits of a ball, and 4 or 6 at other times (the cause of each change was not checked). In the 84 × 84 input this is 1.6–3.2 and 1.1–4.2 pixels, enough to see (measured with a paddle-following policy, job `pdc-breakout-ball`, `figures/breakout_ball.json`) |
 | the executed action | with sticky actions (probability 0.25 per emulator frame) the emulator may repeat the previous action; only its effect, such as the paddle's shift, appears later | all |
 | timers and random state | enemy spawns come from emulator memory that the screen does not show | Seaquest, Asterix |
 | time in the episode | the 27,000-step limit is not observed; targets keep the bootstrap at the limit, so it is not treated as a terminal | agents that stall |
 | point values | learning uses rewards clipped to [−1, 1]: Breakout's 1-, 4- and 7-point bricks all count as +1 | all; the critic values clipped reward, the score is unclipped |
+
+Correction (2026-11-18): the pre-registered version of the velocity row (8d0355b) listed velocity as hidden without
+saying that this holds only with a 1-frame stack. The row above is corrected; predictions P-a to P-c are unchanged.
 
 Flicker matters little: each frame is the maximum of two emulator frames, which removes most sprites drawn on
 alternate frames. Qbert moves in discrete hops, so a single frame carries more of its state.
