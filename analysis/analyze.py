@@ -109,9 +109,11 @@ def main():
                                        eval_mean=float(np.mean(ev)) if ev else None, n_eval=len(ev), reads=reads,
                                        complete=sum(r["status"] == "complete" for r in A if r["game"] == g and r["arm"] == a))
         nums[f"{algo}_per_game"] = tab
-        # learning curves per game (Fig 8): two panels per game
-        fig, axes = plt.subplots(len(games), 3, figsize=(11, 2.6 * len(games)), squeeze=False)
-        for gi, g in enumerate(games):
+        # learning curves per game (Fig 8): three panels per game, in the report's game order; one y scale per row
+        cgames = [g for g in ("Breakout", "Qbert", "Seaquest", "Asterix") if g in games] + \
+                 [g for g in games if g not in ("Breakout", "Qbert", "Seaquest", "Asterix")]
+        fig, axes = plt.subplots(len(cgames), 3, figsize=(11, 2.6 * len(cgames)), squeeze=False)
+        for gi, g in enumerate(cgames):
             for pi, (title, arms) in enumerate([("Paper arms + QR", STANDALONE),
                                                  ("PDC, base = MSE", [p for p in PDC if "-mse-" in p] + ["mse"]),
                                                  ("PDC, base = HL-Gauss", [p for p in PDC if "-hlg-" in p] + ["hlgauss"])]):
@@ -133,7 +135,10 @@ def main():
                 ax.set_xlabel("frames (M)", fontsize=8, color=INK2)
                 if pi == 0:
                     ax.set_ylabel("training return", fontsize=8, color=INK2)
-                ax.legend(fontsize=6.5, frameon=False)
+                ax.legend(fontsize=6.5, frameon=False, loc="upper left")
+            lo = min(ax.get_ylim()[0] for ax in axes[gi]); hi = max(ax.get_ylim()[1] for ax in axes[gi])
+            for ax in axes[gi]:
+                ax.set_ylim(lo, hi)          # same y scale in every panel of a row (one game)
         fig.tight_layout()
         fig.savefig(os.path.join(out, f"fig8_curves_{algo}.png"), dpi=130)
         plt.close(fig)

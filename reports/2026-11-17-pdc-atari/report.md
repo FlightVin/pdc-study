@@ -194,7 +194,23 @@ to 40 times that on the other games. By this report's rule (above), a choice has
 of 12 (or 5 of 6) pairs fall on one side of zero.
 
 ![](figures/fig8_curves_dqn.png)
-*Figure 5. Step 2 training return against frames, mean of 3 seeds, per game and arm group.*
+*Figure 5. Step 2 training return against frames, mean of 3 seeds in bins of 0.2M frames. One row per game. The
+three panels of a row share one y scale, so curve heights compare across the row. Left: the paper's arms and QR.
+Middle: PDC arms on an MSE base, with `mse` as a thin line. Right: PDC arms on an HL-Gauss base, with `hlgauss` as a
+thin line. Green: C51 levels; purple: QR levels; solid: the base head acts; dashed: a random head acts.*
+
+What the curves show:
+- Training is not finished at 5M frames. In 43 of 52 curves, the return over 4.4–5.0M frames is more than 5 %
+  above the return over 3.4–4.0M frames. The scores in this report are early-training scores.
+- On Breakout, every curve stays near the random score (about 2 points) for the first 0.8M frames, while ε is
+  still high. ε reaches its floor of 0.01 at 1.08M frames.
+- `pdc-mse-c51-base` is the lowest curve on all four games. On Asterix it rises only from about 250 to 370.
+- On Seaquest, `mse`, `qr` and every MSE-base PDC arm stay below 500. `twohot`, `hlgauss` and the HL-Gauss-base
+  PDC arms rise to 980–2,240 (mean over 4.4–5.0M frames).
+- `hlgauss` ends above `mse` on all four games. This gap depends on the learning rate: at MSE's learning rate,
+  HL-Gauss wins only 5 of 12 seed pairs (addendum A4).
+- On Asterix, `hlgauss` peaks at 3.8M frames (1,952) and falls to about 1,630 over 4.4–5.0M frames. The order
+  of the arms on Asterix therefore depends on when training stops.
 
 ## 4. Step 3 — flow actor
 
@@ -343,4 +359,6 @@ Revision A4 (2026-11-18): an independent sub-agent checked the revised parts in 
 human score, which the earlier passes had copied from the analysis code. Every HNS-based number was then recomputed.
 Pass 2 (the fixes and the corrected numbers): 46 items, 43 match, 2 mismatch, 1 cannot verify. The pass-2 fixes (two
 wording errors, four objections) were not re-audited. The action names in §2.1 come from the ALE documentation and
-were not checked against the environment. The audit does not prove that the report has no errors.
+were not checked against the environment. Figure 5 was later redrawn with one y scale per row; the facts in its
+caption come from the same curves (checked by a script) but were not audited by the sub-agent.
+The audit does not prove that the report has no errors.
