@@ -24,10 +24,23 @@ Farebrother et al. 2024 ("Stop Regressing"), Figure 4: 4 games (Breakout, Qbert,
 4. No single feature measurement explains the score differences; the probes give correlations, not causes.
 5. The effect of observability on the HL-Gauss − MSE gap depends on the game (opposite on Breakout and Asterix).
 
-**Artifacts.** `../report.md` (final report), `../addendum-2026-11-18.md`, `../audit.md` and `../audit/`
-(audits), `../deviations.md`, `../PROJECT.md` (protocol and every owner amendment), `../initial_prompt.md`,
-`STATE.md` and `CHECKLIST.md` (the orchestrator's last state and plan, archived as they were). Local home paths in
-`PROJECT.md` and `initial_prompt.md` are shortened to `~` and `<notes-vault>`.
+**Artifacts.**
+- In `../`: `report.md` (final report), `addendum-2026-11-18.md`, `audit.md` and `audit/` (audits),
+  `deviations.md`, `PROJECT.md` (protocol and every owner amendment), `initial_prompt.md`. Local home paths in
+  `PROJECT.md` and `initial_prompt.md` are shortened to `~` and `<notes-vault>`.
+- Here, archived as the orchestrator left them: `STATE.md`, `CHECKLIST.md`, `FINDINGS.md` (append-only results
+  log), `DECISIONS.md` (dated decisions and reasons), `pdc-spec.md` (the head/target/loss spec that the code and
+  recipes cite as `context/pdc-spec.md`).
+- `exp-representative/`: 4 of the 43 run recipes: Step 2 (`pdc-s2-breakout-a.sh`), Step 3
+  (`pdc-s3-breakout-a.sh`), probes (`pdc-p-breakout.sh`), learning-rate control (`pdc-x-lr-breakout.sh`).
+- Not in git: the harvested run distillates (35 experiments, 9.1 MB) remain on Babel in `~/ae-pdc/results`;
+  checkpoints remain under `/data/user_data/$USER/pdc-study`. The analysis scripts (`analysis/analyze.py`,
+  `analysis/pdc_heads.py`) take that results folder as their first argument.
+
+**Rule for future PDC studies.** Keep every research artifact of a study (state, checklist, findings, decisions,
+representative recipes, handover) in that study's folder under `reports/` of this repository, as done here. The
+harness workspace (`slurm-agentic-engineering/`) is scratch: it was reset to a clean state on 2026-11-19 and holds
+no study record.
 
 **Code.** The study's package now lives at `src/pdc_initial/` (commit `cfa2d41`). Its tests were not re-run after
 the move and are not maintained.
