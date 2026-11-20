@@ -1,8 +1,8 @@
 # 00 — 1-D understanding: do critic heads learn the distributions they are meant to learn?
 
 **Status: open — runs of Part A (tabular, 5 variants; MLP on C) and Part B (measurements 1–3) are done and harvested;
-the MLP κ 0.01 control is running (p1d-a-mlp-C-k001g, job 11222923); the per-state reading of Part A (A1–A6), the MLP
-selection check, the rollout check (P1.7) and the audit are not done.** Updated 2026-11-20 05:25 EST. Phase 1 of 2
+the MLP κ 0.01 control and the rollout check (P1.7) are done; running: the Part A reading checks and the MLP
+step-size robustness runs (p1d-a-reading, job 11223046); not done: the per-state reading of A1–A6 and the audit.** Updated 2026-11-20 05:33 EST. Phase 1 of 2
 of study 2. **Deadline (Amendment H1): complete by Sunday 2026-11-22 12:00 EST (milestone M5); both reports by
 Monday 2026-11-23 11:00 EST.** Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §5. Source sketch (read-only):
@@ -126,8 +126,8 @@ is not yet audited.
 | P1.3 | heads, learners and tests | done | commit befc076; 33 tests |
 | P1.4 | canary (variant C, all heads, 20,000/40,000 updates) | done | p1d-a-tabg-C (job 11221390, commit 91967f9); led to the 200,000-update budget (§10) |
 | P1.5 | Part A, tabular, 5 variants, 200,000 updates (one extension to 400,000) | runs done; reading in progress | p1d-a-tab200 (job 11221576, commit 7447e41) |
-| P1.6 | Part A, MLP on variant C (H1 C7) | κ = 1 done; κ = 0.01 control running; selection check open | p1d-a-mlp-C (job 11221653, commit 8ff0f05); p1d-a-mlp-C-k001g (job 11222923) |
-| P1.7 | rollout check | not started | — |
+| P1.6 | Part A, MLP on variant C (H1 C7) | κ = 1 and κ = 0.01 done; step-size robustness runs running | p1d-a-mlp-C (job 11221653, commit 8ff0f05); p1d-a-mlp-C-k001g (job 11222923, commit 31c30f0); p1d-a-reading (job 11223046) |
+| P1.7 | rollout check | done | p1d-a-rollout (job 11222985, commit eba7ed5); §6.6 |
 | P1.8 | Part B, measurements 1, 2, 3 | done (registered sizes, no fallback) | p1d-b-m2 (job 11221702), p1d-b-m13 (job 11221703), commit 8ff0f05; analysis p1d-ab-analyze (job 11222806, commit 7b21caa) |
 | P1.9 | Phase 1 audit; report complete; due Sun 12:00 (M5) | not started | — |
 
@@ -136,8 +136,8 @@ is not yet audited.
 | block | done / planned |
 |---|---|
 | Part A, κ = 1 (9 learners × (8 step sizes × 3 selection seeds + 10 reporting seeds); tabular × 5 variants + MLP × variant C) | 1,836 / 1,836, plus the edge-extension step sizes |
-| Part A, κ = 0.01 control (QR, PDC MSE+QR L4 and L8) | tabular 510 / 510; MLP 0 / 102 (running) |
-| Part A rollout check (per variant, per state) | 0 / 5 variants |
+| Part A, κ = 0.01 control (QR, PDC MSE+QR L4 and L8) | tabular 510 / 510; MLP 102 / 102 |
+| Part A rollout check (5 variants × K ∈ {25, 100, 400} × 10 seeds) | 150 / 150 |
 | Part B measurement 1 (N ∈ {10, 20} × p ∈ {0.5, 0.7, 0.9, 0.99} × 10 seeds, 20,000 episodes; each run learns all k) | 80 / 80 |
 | Part B measurement 2 (16 configurations × 3 lengths × 3 temperatures × 30 seeds) | 4,320 / 4,320 |
 | Part B measurement 3 (B2a, B2b × 13 arm settings × 30 seeds) | 780 / 780 |
@@ -203,11 +203,33 @@ Figures `ladder_tabular_<V>_<learner>.png` (on the cluster; the variant C ladder
 in progress.
 
 ### 6.5 Per-state distances, MLP stage
-Runs at κ = 1 done (`p1d-ab-analyze/partA/mlpC200k/`); the κ = 0.01 control runs now. The end-point selection
-metric is non-monotone in the step size (DECISIONS 2026-11-20 02:59); the selection check is open.
+Runs at κ = 1 (`p1d-ab-analyze/partA/mlpC200k/`) and κ = 0.01 (`results/p1d-a-mlp-C-k001g/`) are done. Selection
+metric, seed mean of 10 (κ = 0.01): QR 0.0089, PDC MSE+QR L8 0.0076, PDC MSE+QR L4 0.065. The L4 value is bimodal:
+4 of 10 seeds at about 0.15 and 6 at 0.003–0.008; its step size (1.55e-3) lies next to an unstable one (4.2e-3:
+0.11 on the selection seeds). More generally, the end-point metric is noisy in the step size: several chosen step
+sizes are one-point dips (for example MLP HL-Gauss 0.0013 between 0.0059 and 0.0069). The robustness runs (all MLP
+learners at both neighbouring step sizes, 10 reporting seeds) show how much each result depends on that choice.
 
-### 6.6 Rollout check (estimation error at K = 100)
-Not run yet.
+### 6.6 Rollout check (estimation error at K = 100) (final)
+
+W1 and W2 between the empirical law of K Monte Carlo rollouts and the exact GT, per state; state mean over 20
+states, mean (SD) over 10 seeds. Source: `slurm-agentic-engineering/results/p1d-a-rollout/rollout/rollout_check.md`
+(job 11222985, commit eba7ed5). T: W1 only, laws clipped to the GT grid range.
+
+| variant | K = 25: W1 | K = 100: W1 (W2) | K = 400: W1 | learned C51 head, W1 (§6.3 tables) |
+|---|---|---|---|---|
+| D | 0.000 | 0.000 (0.000) | 0.000 | 0.000 |
+| C | 0.062 | 0.027 (0.121) | 0.013 | 0.039 |
+| S | 0.057 | 0.024 (0.077) | 0.014 | 0.025 |
+| G | 0.281 | 0.141 (0.183) | 0.073 | 0.063 |
+| T | 0.837 | 0.504 (–) | 0.291 | 0.259 |
+
+- The error falls as 1/√K for C, S and G (ratios between successive K: 1.7–2.3; 2.0 expected) and more slowly for T
+  (1.7), whose returns have heavy tails.
+- At K = 100 the rollout error is of the same size as the learned heads' errors in C and S, and larger than the
+  learned C51 head's error in G and T. A rollout-based diagnostic at K = 100 therefore cannot resolve head errors
+  below about these values; it can detect large shape errors (for example QR at κ = 1, MSE, HL-Gauss: W1 0.22–1.9),
+  not small ones. This bounds what the Atari diagnostic (project.md §6.7, K = 100) can show.
 
 ## 7. Results — Part B
 
