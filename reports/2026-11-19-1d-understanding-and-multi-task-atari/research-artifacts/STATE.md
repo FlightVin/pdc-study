@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-20 10:26 EST, review 11)
+# STATE — pdc-study, study 2 (updated 2026-11-20 11:29 EST, review 12)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -45,6 +45,7 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
 None.
 
 ## Next actions
-1. Harvest grid runs as they finish (first ≈ 13:30); select per anchor (select_lr.py); release finals at once.
+1. Harvest grid runs as they finish (first ≈ 13:10); select per anchor (select_lr.py); release finals at once.
+   c51-precond-lr1e-4 (preempted 10:15, pending) moves to general at ≈ 15:47; its selection ≈ 23:20 (DECISIONS 11:28).
 2. Phase 1 done (G1). Optional: Part B mechanism checks, only with the owner's go-ahead.
 3. Diagnostic: make_diag.sh + submit per anchor at its selection (preempt).

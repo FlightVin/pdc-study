@@ -130,14 +130,16 @@ HL-Gauss base, C51 levels beat QR levels.
 **H1 due times:** G2.1 Fri 14:00 (M1); G2.2–G2.4 and grid release Fri 20:00 (M2); grid ends and selection
 Sat 04:00–12:00 (M4); diagnostic Sun 24:00 (M6); finals Mon 06:00 (M7); report Mon 10:30 (M8); delivery Mon 11:00.
 
-**Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 0 / 18 complete (18 running: 8 `general`, 10
-`preempt`; + edge runs if selected); final 0 / 18; diagnostic 0 / 6 networks × 26 games.
+**Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 0 / 18 complete (17 running: 8 `general`, 9
+`preempt`; 1 preempted and waiting; + edge runs if selected); final 0 / 18; diagnostic 0 / 6 networks × 26 games.
 
-**Forecast (measured, 2026-11-20 09:25).** A 100k-step run trains at 2.6–2.96 joint steps/s on L40S/6000Ada and
-3.7–3.8 on A100 for anchors 1–4, and 1.98–2.12 for the PDC anchors; each evaluation takes about 30 min (§6), 4 per
-run. Last grid run per anchor (no further preemption): qr 17:41, hl 17:45, c51 18:10, pdc-hl-c51 18:22, c51-precond
-18:31, pdc-mse-qr 19:01 (all Fri). Finals: each anchor's 3 seeds start at its selection; forecast end anchors 1–4
-Sat ≈ 08:00–12:00, PDC Sat ≈ 16:00–20:00 (M7 is Mon 06:00). Diagnostic: Fri ≈ 22:00 – Sat 00:00 (M6 is Sun 24:00).
+**Forecast (measured, 2026-11-20 11:25).** A 100k-step run trains at 2.6–2.75 joint steps/s on L40S/6000Ada and
+3.8 on A100 for anchors 1–4, and 1.96–2.07 for the PDC anchors; each evaluation takes about 30 min (§6), 4 per
+run. Last grid run per anchor (no further preemption): hl 17:27, qr 17:41, c51 18:07, pdc-hl-c51 18:32, pdc-mse-qr
+19:06 (all Fri). c51-precond-lr1e-4 was preempted at 10:15 at step 42,996 (checkpoint kept) and waits for a GPU; it
+moves to the first free `general` slot (≈ 15:47), so the c51-precond selection is forecast at Fri ≈ 23:20. Finals:
+each anchor's 3 seeds start at its selection; forecast end hl, qr, c51 Sat ≈ 08:00–12:00, c51-precond Sat
+≈ 12:00–14:00, PDC Sat ≈ 16:00–20:00 (M7 is Mon 06:00). Diagnostic: Sat ≈ 00:30–03:30 (M6 is Sun 24:00).
 No §0.1 fallback is triggered.
 
 ## 6. Results — build, canaries and audits (final)
@@ -223,6 +225,8 @@ None yet.
 - Checkpoints are deleted during the study; the permanent record is W&B plus the harvested distillates.
 - Two grid runs on `preempt` were interrupted before their first checkpoint and restarted from step 0; the grid
   runs' log readers drop the rows of an aborted attempt (code before b362505 appended them).
+- c51-precond-lr1e-4 was preempted at 2026-11-20 10:15 and wrote a checkpoint (replay included) at step 42,996 in
+  the grace window; it restarts from that checkpoint (not yet restarted at 11:25).
 
 ### 10.3 Decisions and changes
 

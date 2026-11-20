@@ -369,3 +369,11 @@
   ladder: about 0.02 left of the diagonal, 0.06 on it, 0.04 to the coin, 0.1 at the coin). Rule for later audits:
   verify every finding, low ones included, before writing a fix. Certification text: report 00 §11. Phase 1 is done
   two days before M5 (Sun 12:00).
+- 2026-11-20 11:28 **Upside item 1: c51-precond-lr1e-4 goes to the first free general slot (c51-lr1e-4, ≈ 15:47).**
+  The run (11221992) has waited on preempt since 10:16 (Reason Priority; Slurm start estimate Sun 00:20). If it waits
+  until that estimate, c51-precond's selection moves to Sun ≈ 07:45, past M4 (Sat 12:00). On general from ≈ 15:47 it
+  ends ≈ 23:20 Fri (57k steps at 2.7 steps/s + 3 evaluations of 30 min). Alternative rejected: widen its preempt
+  constraint to L40/A6000 (excluded in DECISIONS for half the TF32 rate); even with a start now it ends ≈ 00:20 Sat,
+  and a start is not certain. A general move is possible only after a general run ends (8/8 running; one more pending
+  would breach the budget), so the watcher now fires when c51-lr1e-4 completes (event general-slot-free). If the run
+  starts on preempt before then, it stays there.

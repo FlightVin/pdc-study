@@ -91,6 +91,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       first learning line OK (2.02 sps) → released 02:59 after audit 2: 6 PDC general (11221633, 11221947–56), 12 preempt (11221958–94),
       c51-lr1e-4 moved to general (upside item 1). Keep moving pending preempt → general as slots free. O.
       04:10 hl-lr3e-5 started on preempt; hl-lr1e-4 preempted 04:09 at step 3,286 (no checkpoint), pending again.
+      10:15 c51-precond-lr1e-4 preempted at step 42,996 (checkpoint written, requeued); pending (Priority). Move it to general
+      when c51-lr1e-4 ends (≈ 15:47; watcher event general-slot-free) unless it started on preempt (DECISIONS 11:28). O.
 - [x] Fix: fresh restart (no checkpoint) appends to old logs: train.py truncate + test (b362505; DECISIONS 05:14). Finals at ≥ b362505. O.
 - [ ] Grid curve reader: keep only rows after the last step reset (grid runs keep the old behaviour). O.
 - [x] Grid health at 25k: eval 29–33 min (bounded by the 27k-step cap; FINDINGS 06:11); horizon ≥ 20 kept windows in 21–26/26 games per level;
