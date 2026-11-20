@@ -29,7 +29,7 @@ settings?
 - Network (owner decision): BRC's Atari network, not BroNet.
   Impala encoder (128, 256, 256) → 32-d learned task embedding (L2-normalised, owner decision) concatenated →
   LayerNorm → dense 512 with LayerNorm → dueling output. The encoder is shared by all games.
-- Training: AdamW, weight decay 1e-4; 3-step returns; ε 1.0 → 0.01 over 5,000 steps; random-shift augmentation;
+- Training: AdamW, weight decay 1e-4; 3-step returns (PDC levels: 1-step, §2); ε 1.0 → 0.01 over 5,000 steps; random-shift augmentation;
   full 18-action set; replay 100k transitions per game; Polyak target update τ = 5e-3 every step; batch 256.
   UTD 2 = 2 updates per joint step of all 26 games (each stored transition is sampled about 2 × 256 / 26 ≈ 20
   times).
@@ -58,6 +58,18 @@ settings?
 
 - All anchors share the encoder, task embedding, optimiser and data pipeline. Only the heads and losses differ.
 - L = 8 levels unless the grid chooses 4.
+- **PDC return horizon.**
+  - Levels: 1-step (owner decision, 2026-11-19). Level k is fitted to r + γ × (target net's level k − 1 at s′, a′),
+    so level k spans exactly k transitions, as in the draft. Level k is never trained on a k-step return. The
+    horizon check (§3 item 6) tests whether level 3 still learns the distribution of the 3-step target.
+  - Base: 3-step, like every other anchor (owner decision, 2026-11-19). The acting head of PDC then differs from
+    the other anchors only in its heads, not in its return horizon.
+- **PDC losses** (owner decision, 2026-11-19): weight 1 for every head; all head gradients reach the shared encoder,
+  as in the draft and the first study. Log the gradient norm of each head (§3 item 4). Reason: the first study
+  found that C51 levels can harm an MSE base through the encoder; the logs show whether that recurs.
+- **No MSE-alone anchor** (owner decision, 2026-11-19). The question is whether PDC helps in general, read from both
+  PDC anchors against all single-head anchors. So anchor 6's base is not run alone, and "do QR levels help an MSE
+  base" is not a question of this study.
 - The preconditioner is scaled by a fixed constant per atom count, so its gradient size matches plain C51. Then
   the same lr grid applies (unscaled, CᵀC amplifies a mean shift ~390× at 101 atoms).
 
@@ -67,17 +79,37 @@ settings?
    the edge: mean 9.73 at y = 10).
 2. Selection metric: IQM of human-normalised score over 26 games, last 10 % of training return, grid runs.
 3. Reported metric: IQM on fresh seeds with a stratified-bootstrap 95 % CI; per-game win counts; each anchor's
-   result at the shared lr 1e-4, read from the grid runs.
-4. Mechanism logs: per-task loss and gradient-norm spread, per-task value bias, task-embedding clusters.
+   result at the shared lr 1e-4, read from the grid runs. Report every anchor and every pairwise comparison
+   together; no comparison is singled out in advance (owner decision, 2026-11-19). The owner and the orchestrator
+   read the patterns together.
+4. Mechanism logs: per-task loss and gradient-norm spread, per-head gradient norm (PDC), per-task value bias,
+   task-embedding clusters.
    Value bias (owner decision): predicted value minus the realised discounted return of the same policy, in
    normalised units, per game, logged throughout training (not only at the end).
    In the analysis: (a) does any anchor's bias grow over training; (b) does it differ between games; (c) do the
    games where an anchor is biased upward match the games where it scores low. Uneven or growing bias is the
    condition for adding pessimism later, not before.
-5. Checkpoint and requeue built in (preempt GPUs; 2-day wall on general).
+5. Checkpoint and requeue built in (preempt GPUs; 2-day wall on general). Storage rules: §9.
+6. **PDC horizon check, during training** (owner request, 2026-11-19). Does level k learn the distribution of the
+   k-step target, although it is trained only on 1-step backups? Level 3 matters most: its law is the distribution
+   of the 3-step target r₀ + γr₁ + γ²r₂ + γ³·Q⁰(s₃, a₃).
+   - Probe set: per game, a fixed set of about 2,000 stored windows of L + 1 steps, drawn once from replay.
+   - At each evaluation, keep the windows whose stored actions after the first equal the current greedy actions
+     (on-policy windows), and record their share.
+   - For each kept window and each k ≤ L, compute the realised k-step target
+     y_k = Σ_(j<k) γʲ r_j + γᵏ · Q⁰_target(s_k, a_k).
+   - Evaluate level k's predicted CDF at y_k (randomised for the categorical levels). If level k has learned the
+     k-step law, these values are uniform on [0, 1] (the probability integral transform, PIT).
+   - Log per game and level: the KS distance of the PIT values from uniform, and the mean of (level-k mean − y_k).
+   - Limit: one realisation per state, so this checks calibration across states, not each state's shape. §7 checks
+     shape state by state.
 
 ## 4. Build (from scratch, fast), then four audits
 
+0. **Free storage (a planned step; do not carry it out before the build starts).** Delete the first study's
+   checkpoints under `/data/user_data/$USER/pdc-study` with a CPU job. Before deleting, record the folder's size
+   and file count. After deleting, update the first study's `research-artifacts/HANDOVER.md`, which says the
+   checkpoints remain there.
 1. Write all code from scratch in a new package. Do not import or adapt `src/pdc_initial/` or its tests; the
    old tests are not maintained. JAX, one jit-compiled update, all 26 games stepped as one envpool batch. Built
    for speed from the start (§8).
@@ -106,6 +138,9 @@ the centre, so all runs are independent and start together.
 
 - Total 28 runs. If the best lr is at an edge, add one lr further out for that anchor (a small second wave).
 - Each anchor takes the best value of each setting. This assumes the settings interact weakly; it is not tested.
+- Tie rule (owner decision, 2026-11-19), because each grid point has 1 seed: keep the centre value unless another
+  value beats it by more than a margin. Fix the margin before the grid starts, from the seed spread of the first
+  study, and record it.
 - Why these values: 101 atoms is BRC's setting, 51 is C51's and our first study's. 200 quantiles is QR-DQN's
   setting; 32 is cheaper, and Rowland et al. found 16 quantiles about as good as 128 (tabular).
 
@@ -139,7 +174,10 @@ state-conditioned, between GT and rollouts"); this is our reading of it.
 6. **Report.** Mean and spread over states, per game and anchor:
    - each head against the full-return GT;
    - each PDC level against its own level-k GT (did it learn its target?) and against the full-return GT (how
-     distributional is it? expected to fall as k grows).
+     distributional is it? expected to fall as k grows). Because levels use 1-step backups (§2), level k's GT is
+     exactly k steps, and level 3's GT is the distribution of the 3-step target. This is the state-by-state form of
+     the horizon check (§3 item 6). Read level 3 well if its W1 to its own GT is close to level 1's W1 to its own
+     GT (little is lost by composing three backups).
    HL-Gauss is judged on its mean only: its fixed blur is not meant to be a return distribution. MSE has no shape,
    so its W1 equals the mean absolute deviation of the returns around its value.
 7. **Cost.** About 200 states × 100 rollouts × 500 steps = 10M emulator steps per game per network; CPU jobs.
@@ -172,7 +210,30 @@ Regression guards:
 - A test that K packed runs give the same results as K single runs.
 - Each audit in §4 also reviews every speed-up against these guards.
 
-## 9. Cost (arithmetic, not measured; the canary replaces it)
+## 9. Storage, checkpoints and logging (owner decisions, 2026-11-19)
+
+**Log everything of value to wandb. This is imperative.** Checkpoints are deleted during the study (below), so
+wandb and the harvested distillates are the permanent record. Log, per run: the full configuration and commit SHA;
+per-game training and evaluation returns; losses and gradient norms per head and per game; value bias; the horizon
+check (§3 item 6); throughput and memory. Read the wandb API key from the environment on Babel; never write it into
+a recipe, a log or a file in git.
+
+**Sizes.** The replay buffer is the bulk of a checkpoint: about 18 GB per run. The network weights are small. At 32
+concurrent runs, one replay checkpoint each is about 590 GB, above the 500 GB of `/data/user_data`. So:
+
+1. **Replay checkpoints only where a run can be stopped:** runs on `preempt`, and runs longer than the 2-day wall on
+   `general`. Grid runs on `general` (6–12 h) write none. Compress the frames; the canary measures the compressed
+   size.
+2. **Only the latest checkpoint per run.** Delete the older one as soon as the new one is written and verified.
+3. **Log the data size every few hours:** a small CPU job records the usage of `/data/user_data/$USER` (only compute
+   nodes mount it).
+4. **When usage passes a threshold** (to fix before the grid, for example 400 GB), delete checkpoints of runs that
+   are finished and evaluated.
+5. **Grid runs:** delete all their checkpoints once the grid's evaluation is complete.
+6. **Final 500k runs:** delete the replay checkpoints when each run ends. Keeping the final network weights is
+   desirable but not required. Note: the §7 diagnostic needs them, so keep them until §7 has run, if space allows.
+
+## 10. Cost (arithmetic, not measured; the canary replaces it)
 
 Per run on one GPU: 6–12 h at 100k steps, 30–60 h at 500k steps. The account allows 8 `general` and 24
 `preempt` GPUs. Preempt jobs can be stopped and requeued, which adds delay.
