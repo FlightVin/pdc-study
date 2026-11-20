@@ -110,6 +110,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       requeued by Slurm → held, cancelled, harvested; c51-lr3e-4 → general 17:27 (DECISIONS 17:29). Next general slots:
       hl-lr3e-5, qr-lr3e-4, qr-lr1e-4, c51-precond-lr3e-5, then finals (PDC first). O.
 - [x] hl-lr1e-4 done 17:24 and harvested (4 of 18 grid runs done). O.
+- [x] pdc-mse-qr-lr1e-4 done 17:38 and harvested (5 of 18); hl-lr3e-5 → general 17:38. O.
 - [x] c51-lr1e-4 done 15:19 and harvested (3 of 18 grid runs done). O.
 - [x] Fix: fresh restart (no checkpoint) appends to old logs: train.py truncate + test (b362505; DECISIONS 05:14). Finals at ≥ b362505. O.
 - [x] First grid runs done and harvested: hl-lr3e-4 13:10, c51-lr3e-5 13:22 (status done, 100k, 4 evaluations). O.
