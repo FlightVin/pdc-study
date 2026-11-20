@@ -1,7 +1,7 @@
 # Next steps (sketch): PDC on a 1-D toy task with exact ground truth
 
-Status: rough plan discussed with the owner on 2026-11-19. Not started; no code, no runs. §8 adds a branching
-variant for the exploration question. Companion to
+Status: rough plan discussed with the owner on 2026-11-19. Not started; no code, no runs. §8 adds a second question: does the
+"explorer" reading of the professor's note do anything? Companion to
 [next_pdc_multi_task_atari_sketch.md](next_pdc_multi_task_atari_sketch.md), whose §7 runs the same measurements on
 Atari checkpoints.
 
@@ -137,58 +137,139 @@ Figures:
 
 **Open settings** (defaults above): N, c, R, γ, slip probability, noise sizes, the number of updates.
 
-## 8. Branching variant: the exploration question
+## 8. Second question: does the "explorer" reading of the professor's note do anything?
 
-Added 2026-11-19. Not started.
+Added 2026-11-19. Not started; no code, no runs. The background, both readings of the note, and the reasons for this
+design are in [initial-pondering-on-exploration.md](initial-pondering-on-exploration.md) (cited below as "the
+exploration note").
 
-**Purpose.** Test reading 1 of [initial-pondering-on-exploration.md](initial-pondering-on-exploration.md) where its
-assumptions hold: fixed transitions, real decision points, and a stochastic policy that samples next actions. Reading 1
-uses two action rules on an unchanged PDC critic:
-- the **explorer** takes the best of N candidate actions, scored by the mean of the top half of level k;
-- the **exploiter** takes the best of N candidate actions, scored by the base critic's mean Q⁰.
+### 8.1 What is tested
 
-The multi-task Atari study cannot test this cleanly (exploration note §8).
+Reading 1 of the note keeps the PDC critic unchanged and adds a second action rule. Both rules draw N candidate
+actions from the policy π and take the best one. They differ only in the score:
 
-**Task B (deceptive line).**
-- States 0, 1, …, 9 on a line. Two actions: left and right. Each move is fixed: one state in the chosen direction.
-- States 0 and 9 end the episode. Entering state 0 gives 0.1 (near and small). Entering state 9 gives 1 (far and
-  large). All other rewards are 0. Start at state 2. γ = 0.9. Step limit 30.
-- From the start, the near reward is worth γ·0.1 = 0.09 and the far reward γ⁶·1 = 0.53. A random agent reaches the
-  near end first most of the time.
+| rule | score of a candidate a at state s | job |
+|---|---|---|
+| exploiter | the base critic's mean, Q⁰(s, a) | evaluated; what OGPO does now |
+| explorer | the top-share mean of level k at (s, a): the mean of the best ½ of its probability mass | collects data |
 
-**Task B2 (choice or luck).** Two paths of equal length m (m = 3) start from one state. The safe path ends with
-reward 1. The coin path ends with reward 2 or 0, chance ½ each. Both paths have the same mean. Everything else is fixed.
+Three questions, cheapest first:
+1. Is the spread that the policy creates in a level large enough for a learned head to represent? Note 09 found it
+   below a third of an atom spacing.
+2. Does the explorer help? Two different benefits are separated: **discovery** (reaching a reward never seen
+   before) and **commitment** (moving the evaluated policy onto a good option it already knows).
+3. In a world with luck, does the explorer gamble, and does the "actions only" statistic prevent that?
 
-**Three measurements.**
+### 8.2 Why the chain tasks of §2 cannot test it
 
-1. **Spread check (policy evaluation, task B).**
-   - Fix the policy at "right with probability p" at every state, for p ∈ {0.5, 0.7, 0.9, 0.99}.
-   - Compute the exact law of level k for k ∈ {1, 2, 4, 8} by listing all 2ᵏ action paths (at most 256).
-   - Report per state: the standard deviation of level k, the gap between its top-half mean and its mean, and the W1
-     of each learned level to its exact law.
-   - Compare the gap with the atom spacing of the learned heads. Note 09 found the gap below a third of an atom
-     spacing in its setting. This step finds the p, atom count and depth at which the gap becomes resolvable.
-2. **Control (task B).**
-   - The critic trains as in the draft: a stochastic policy π = softmax(Q⁰ / T), with N sampled next actions in
-     the base target.
-   - Arms that collect data: exploiter; explorer at k ∈ {1, 2, 4, 8}; ε-greedy on Q⁰; a count bonus
-     β / √n(s, a) on Q⁰ (a true exploration baseline).
-   - Every arm is evaluated with the exploiter.
-   - Metrics: **discovery time** (episodes until state 9 is first reached); **commitment time** (episodes from
-     discovery until the evaluated policy reaches state 9 in at least 90 % of evaluation episodes); final return.
-3. **Choice or luck (task B2).**
-   - Compare two explorers: one reads level k directly; the other uses the action-only statistic (exploration note
-     §4.4, condition 1).
-   - Report the share of episodes that take the coin path.
+In §2 the policy always moves right, so it makes no choices, and every level's spread is luck from the coin or the
+noise. Reading 1 needs the opposite: fixed transitions, real choices, and a policy that is still undecided. The tasks
+below supply that.
 
-**Predictions** (hypotheses, fixed before any run).
+### 8.3 Tasks
 
-| measurement | prediction |
-|---|---|
-| 1 | The gap shrinks as p → 1 and grows with k. At p = 0.5 and k ≥ 2 it exceeds one atom spacing (101 atoms on the reachable range [0, 1], spacing 0.01). |
-| 2, discovery | The explorer is no faster than the exploiter, because the spread carries no information about an unseen reward. The count bonus is fastest. |
-| 2, commitment | The explorer commits faster than the exploiter when the gap is resolvable (measurement 1), and the advantage grows with k up to the distance to state 9. |
-| 3 | When k ≥ m, the explorer that reads the level directly prefers the coin path (gambling). The action-only explorer and the exploiter split about evenly, because the two paths tie. |
+**Task B, the deceptive line.**
+- States 0, 1, …, N − 1 on a line, N ∈ {10, 20, 40}. Two actions: left and right. Each move is fixed: one state in the
+  chosen direction.
+- States 0 and N − 1 end the episode. Entering state 0 gives 0.1 (near, small). Entering state N − 1 gives 1 (far,
+  large). All other rewards are 0. Start at state 2. γ = 0.99, so that the far end stays the better one on the
+  longest line (worth 0.99^(N−4) ≥ 0.69, against 0.099 for the near end). Step limit 4N.
+- A random walk from state 2 reaches the far end before the near end with probability 2 / (N − 1): 0.22, 0.11 and
+  0.05 for the three lengths. Once the agent has learned the near reward, it also prefers to go left. So discovery
+  gets harder quickly as N grows. This is the standard test of deep exploration.
+- Transitions are fixed, so in this task every level's spread comes from the policy's choices. The explorer's
+  optimism is therefore over choices only, as in the draft's world.
 
-**Cost.** Tabular, minutes of CPU per configuration, on `preempt_cpu_qos`. Same code as §7: environment, exact
-solver, heads and W1.
+**Task B2, choice or luck.** A fork with two paths of m = 3 steps each. All moves are fixed.
+- B2a: the safe path ends with reward 1; the coin path ends with 2 or 0, chance ½ each. Equal means.
+- B2b: the same, but the coin path pays 1.8 or 0. Its mean, 0.9, is lower, so taking it loses return.
+- After the fork every move is forced, so the only spread in the levels comes from the coin, which is luck. Level k
+  at the fork sees the coin only if k ≥ m, because the coin reward is the m-th reward.
+
+### 8.4 Agents
+
+All agents are tabular. They share one critic, trained as in the draft:
+- **Base Q⁰:** mean regression toward r + γ × (mean of the target Q⁰ over N = 4 next actions drawn from π).
+- **Levels 1 … 8:** categorical heads with 101 atoms on the reachable return range ([0, 1] for task B, [0, 2] for
+  B2), giving spacings of 0.01 and 0.02. Level k is fitted to r + γ × (samples of the target's level k − 1 at the
+  N next actions), with a C51 projection.
+- **Policy π:** softmax(Q⁰ / T). The temperature T sets how undecided the policy stays. It is the main dial for
+  question 1.
+
+**Rules that collect data** (every arm is evaluated with the exploiter, every 10 episodes, over 20 episodes):
+
+| arm | data-collecting rule | why it is included |
+|---|---|---|
+| exploiter | best of 4 on Q⁰ | the baseline: reading 1 with no explorer |
+| explorer, learned | best of 4 on the top-half mean of learned level k, k ∈ {1, 2, 4, 8} | reading 1 as it would be built |
+| explorer, oracle | the same, but on the **exact** level-k law for the current π and the current Q⁰, computed by listing all 2ᵏ action paths | separates "the idea does not work" from "the heads cannot learn it" |
+| explorer, actions only | best of 4 on U_k: a scalar chain with U₀ = Q⁰ and U_k fitted by mean regression to r + γ × (top-half mean of U_(k−1)(s′, ·) over π's actions) | the IQL-style statistic of the exploration note §4.4: upper statistic over actions, mean over the world |
+| ε-greedy | the exploiter with ε = 0.1 | a common, undirected baseline |
+| count bonus | best of 4 on Q⁰ + β / √n(s, a) | a true exploration bonus that shrinks with data; the reference for discovery |
+
+In task B, which has no luck, the "actions only" explorer and the level explorer both express optimism over choices.
+They are not identical for a share of ½: the top half of a k-step distribution is not the same as taking the top half
+at each step. They coincide as the share goes to 0, where both become the best k-step path. In task B2 they differ
+by design.
+
+### 8.5 Measurements
+
+1. **Spread check (task B, policy evaluation, no control).** Fix π to "right with probability p" at every state, with
+   p ∈ {0.5, 0.7, 0.9, 0.99}. For every state, action and k ∈ {1, 2, 4, 8}:
+   - compute the exact level-k law, and its gap = top-half mean − mean;
+   - train the learned levels on this fixed π, and report their W1 to the exact law and their learned gap.
+2. **Control (task B).** For each arm, line length and T, with 30 seeds:
+   - **discovery time:** episodes until state N − 1 is first reached;
+   - **commitment time:** episodes from discovery until the evaluated exploiter reaches state N − 1 in at least 90 %
+     of evaluation episodes;
+   - final return, and the explorer's gap at the visited states over training (this links measurement 2 to
+     measurement 1).
+3. **Choice or luck (task B2).** For the level explorer at k ∈ {1, 2, 4} (below and above m = 3), the actions-only
+   explorer and the exploiter: the share of episodes that take the coin path, and the return lost in B2b.
+
+### 8.6 The exact spread of task B (computed 2026-11-19; arithmetic, not a run)
+
+N = 10, γ = 0.99, π = "right with probability p". The table gives the median gap over all (state, action) pairs.
+
+| p | k = 1 | k = 2 | k = 4 | k = 8 |
+|---|---|---|---|---|
+| 0.5 | 0.089 | 0.089 | 0.132 | 0.181 |
+| 0.7 | 0.018 | 0.033 | 0.038 | 0.051 |
+| 0.9 | 0.002 | 0.005 | 0.009 | 0.009 |
+| 0.99 | 0.000 | 0.000 | 0.001 | 0.001 |
+
+The atom spacing is 0.01. So the gap is well above one spacing while the policy is undecided (p ≤ 0.7). It is at
+the spacing at p = 0.9 and lost at p = 0.99. Deeper levels have larger gaps. N = 20 gives the same pattern. The
+script is in the session scratchpad and will be rewritten in the package with the rest of the code.
+
+The consequence for the design: the explorer can act differently from the exploiter only early in training, or
+under a high temperature T. Measurement 2 therefore sweeps T ∈ {0.02, 0.05, 0.2} and records the gap over training.
+
+### 8.7 Predictions (fixed before any run)
+
+| measurement | prediction | reason |
+|---|---|---|
+| 1 | The learned gap matches the exact gap where the exact gap exceeds one atom spacing, and collapses below it. | §8.6 |
+| 2, discovery | Discovery time grows sharply with N for the exploiter, ε-greedy and every explorer. No explorer is faster than the exploiter; it may be slower. The count bonus is the fastest and grows slowly with N. | Before discovery, the only good option the levels know is the near end, so the explorer is drawn toward it. The spread carries no information about states never visited. |
+| 2, commitment | The oracle explorer commits faster than the exploiter at high T, with the advantage growing with k. The learned explorer matches the oracle only where the gap exceeds the atom spacing. At low T, no arm differs. | Commitment is where look-ahead over undecided choices helps; §8.6 bounds when the levels can represent it. |
+| 3 | For k < 3, every rule splits about evenly in B2a and prefers the safe path in B2b. For k ≥ 3, the level explorer prefers the coin path in both, and so loses return in B2b. The actions-only explorer behaves like the exploiter. | The level's spread contains the coin only when k ≥ m; the actions-only statistic averages the coin away. |
+
+### 8.8 How to read the outcomes
+
+| outcome | meaning | next step |
+|---|---|---|
+| the oracle and learned explorers both commit faster | reading 1 works in its ideal setting | test in a deterministic continuous-control task with a stochastic actor (exploration note §9, step 2) |
+| the oracle commits faster, the learned explorer does not | the idea works, but the heads cannot resolve the spread | finer atoms, deeper levels, or the actions-only statistic, which needs no atoms |
+| the oracle explorer does not commit faster | reading 1 gives nothing, even in its ideal setting | take the result to the professor before building more |
+| the level explorer prefers the coin path for k ≥ 3 | the level explorer gambles wherever there is luck | in a random world, use only the actions-only statistic |
+
+### 8.9 Settings and cost
+
+Defaults: N = 4 candidates; top share ½; T ∈ {0.02, 0.05, 0.2}; tabular step size 0.1; 2,000 episodes per run;
+30 seeds; β ∈ {0.01, 0.1} for the count bonus; target tables updated every 100 steps. All are open settings.
+
+Cost: about 6 arms × 4 depths × 3 lengths × 3 temperatures × 30 seeds, each a tabular run of seconds to minutes. Run
+as CPU jobs on Babel (`preempt_cpu_qos`). Shared code with §7: the environment framework, the exact solver, the heads
+and W1.
+
+Not covered here: function approximation and continuous actions. Those are step 2 of the exploration note §9.

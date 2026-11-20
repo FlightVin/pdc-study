@@ -50,6 +50,9 @@ The alternative (reading 2) puts an IQL expectile into the training target inste
       "distribution" mean a PDC level or the policy's action distribution? Is the optimism only in acting?
 - [ ] **Run the toy first** (1-D sketch §8, after go-ahead): the spread check, then the control comparison
       (discovery time and commitment time), then choice or luck (task B2).
+- [ ] **Review how the explorer toy tasks are sketched**, later:
+      [`next_1d_task_pdc_sketch.md`](next_1d_task_pdc_sketch.md) §8 (tasks, agents including an oracle explorer,
+      measurements, the exact spread table, predictions and how to read the outcomes).
 - [ ] **If the toy is positive:** test in a deterministic continuous-control task with a stochastic actor and a
       sparse reward (exploration note §9, step 2).
 - [ ] **Keep multi-task Atari for the six-critic comparison.** Do not use it as the first test of exploration. If it
