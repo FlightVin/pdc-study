@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-20 03:00 EST)
+# STATE — pdc-study, study 2 (updated 2026-11-20 04:38 EST, review 5)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -16,23 +16,30 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
   (≈ 13.7 h); GPU peak 25–32 GB, so one run per GPU. Diagnostic 7,400 agent steps/s with the real network.
 - Part A pilot (variant C, 20k/40k updates): GT exact (MC W1 ≤ 0.0018); 7 of 9 learners still falling 7–37 % at
   40k → tabular budget raised to 200k (DECISIONS 02:17). The 40k result is kept as a budget-sensitivity check.
+- Part A tabular at 200k (p1d-a-tab200, FINDINGS 04:37; selection-metric level only): GT MC passes for C, D, S, G;
+  T as registered (clipped check to rerun). D is learned exactly by all learners. R7 extension to 400k needed for
+  23 of 48 non-D runs (none on T). MSE stays at the low step-size edge on G and T. Quantile Huber κ = 1 leaves a
+  large floor (QR 0.22–0.75); κ 0.01 removes most of it (0.018–0.30).
 
 ## Uncertain
 - GPU budget: grid 100k ≈ 250 GPU-h + finals ≈ 250 + diagnostic ≈ 30 against ≈ 600 general GPU-h (8 GPUs,
-  Fri 02:30 – Mon 06:00); needs near-continuous packing unless preempt starts (estimate Sat 11:12).
+  Fri 02:30 – Mon 06:00); preempt started one run (04:10), another was preempted after 10 min.
 - Horizon check at high levels: few on-policy windows early in training (share 0.005 at levels ≥ 4 at 6k steps).
+- Part A: did the runs extended to 400k converge (0.9T→T)? Needs the npz on compute (analysis job).
 - Part A MLP stage: end-point selection metric is noisy (non-monotone curves); investigate before report 00.
 - Part B: B4 may fail for a mechanical reason (Q⁰ lock-in), mitigated by the 200-episode warm-up (R15).
+- Logging: a restart without a checkpoint duplicates early curve/episode rows (DECISIONS 04:33); fix before finals.
 
 ## Decisions (and why) — DECISIONS.md
 - Grid at 100k (released early); the 50k selection stays available from the same runs (no schedule depends on the
   total steps). PDC grid on general (critical path); anchors 1–4 on preempt, moved to general as slots free.
-- Part A on general under E3 (CPU queue gave no start); Part B on the CPU queue (cheap), E3 at 04:29 if no start.
+- Phase 1 CPU work on general under E3 (CPU queue gave no start): Part A (done), Part B m2 running, m13 and the
+  MLP κ 0.01 control held in the same slot; then the slot goes to the grid (DECISIONS 04:28).
 
 ## Blockers
-None. Grid released (M2 reached): 6 PDC on general, c51-lr1e-4 on general, 11 on preempt (pending).
+None. Grid (18 runs) running or pending; Phase 1 compute ends ≈ Fri 07:00.
 
 ## Next actions
-1. Move pending preempt grid runs to general as slots free; harvest each grid run at 25k (first evaluation) checks.
-2. Harvest p1d-a-tab200 and p1d-a-mlp-C; check convergence and edges; draft report 00 Part A (M3 Fri 24:00).
-3. Hourly reviews; E3 check for Part B at 04:29; move pending preempt grid runs to general as slots free.
+1. Part A analysis job on compute: analyze_partA from $S2/p1d/tab200_results + 400k convergence + T clipped check.
+2. Release m13 when m2 ends, then k001, then move pmt-grid-hl-lr1e-4 to general.
+3. Grid at 25k: evaluation time, horizon window counts; train.py log-truncation fix + test before finals.

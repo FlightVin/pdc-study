@@ -29,3 +29,14 @@
 - 2026-11-20 02:37 **`ae slurm squeue` with no arguments fails** ("squeue: error: Unrecognized option: ''"): the
   wrapper passes an empty argument when none is given. Workaround: `ssh babel 'squeue -u $USER ...'` (read-only) or
   `ae slurm squeue -u <user>`. Not fixed (harness change needs all four suites and the Babel self-tests; low value now).
+
+## 2026-11-20 04:29 Results over the harvest cap (p1d-a-tab200)
+- Symptom: `ae harvest p1d-a-tab200` refused: 6,139 KB > 2,048 KB cap (apparent size; `du -sk` without
+  `--apparent-size` shows more because /home uses 1 MB blocks).
+- Cause: the job wrote 60 report_*.npz arrays (5.3 MB) into $AE_RESULTS. They are analysis inputs, so they belong on
+  project storage.
+- Procedure used (cap unchanged): inside a running allocation of this study (`srun --jobid=<id> --overlap -n1 -c1`),
+  rsync the results folder to $S2/p1d/tab200_results/, compare md5 of every npz, then delete the npz from
+  ~/ae-pdc/results/<expid>/ (login node) and leave NPZ_MOVED.txt; harvest pulled 799 KB.
+- Rule: Part A/B recipes write arrays to $S2 directly and only JSON summaries to $AE_RESULTS.
+- Also: `ae logs` prints the remote home path; pipe it through the $USER sed before any text leaves the terminal.

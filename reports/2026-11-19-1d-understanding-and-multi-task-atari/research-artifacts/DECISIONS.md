@@ -91,7 +91,7 @@
   the zero start; to be re-checked against the edge flags of the random-start sweep). (5) Selection metric R5 as in
   project.md §5.2. (6) Supports: D/C/S ±1.5, G ±6 (GT outside mass 1.65e-6), T ±20 (outside 3.43e-3, recorded).
 - 2026-11-20 01:43 **Audit 1 (code vs spec; audits/2026-11-20-audit-1-code-vs-spec.md): 80 rows, 0 high, 4 medium.**
-  Resolutions: (36) Gbar floor = 1.0, not 1e-3 (set at 01:1x after the loop agent's SPEC-QUESTION; this entry was
+  Resolutions: (36) Gbar floor = 1.0, not 1e-3 (set between 01:10 and 01:19 after the loop agent's SPEC-QUESTION; this entry was
   missing): with Gbar = 0 after zero-return segments the spec's floor scaled rewards ×8,000; Atari rewards are integers,
   so a floor of 1 binds only while Gbar = 0. mta-spec §3 corrected. (10) Truncation: the replay never samples a window
   that reaches a truncation or reset, so the last 3 transitions of a truncated game are not trained on (≤ 3 of ≥ 27,000);
@@ -232,3 +232,28 @@
   evaluation of a PDC run then costs 9 evaluations; the measured evaluation time at the grid's 25k point decides
   whether the PDC final wall (22 h) needs raising before the finals are generated (make_finals.sh written,
   diff-checked against the grid recipe).
+- 2026-11-20 04:28 **E3 applied to the Phase 1 CPU jobs (project.md §5.6).** p1d-b-m2 (11221702) and p1d-b-m13
+  (11221703), submitted 02:29, and p1d-a-mlp-C-k001 (11222002), submitted 03:00, had no start and no start estimate on
+  preempt_cpu_qos. p1d-a-tab200 ended (COMPLETED, 2:08:23) and freed one general slot. m2 moved to general at 04:28:36
+  (66 s before its 2-hour trigger at 04:29:42; started 04:31 on babel-s5-32; its recipe sets JAX_PLATFORMS=cpu). m13
+  and k001 moved to general and HELD (not counted in the budget). Order for this one slot: m2 (≈ 1 h), then m13, then
+  k001, each released when the previous one ends; then pmt-grid-hl-lr1e-4 (upside item 1). Reason: all Phase 1
+  compute ends ≈ Fri 07:00, before general demand peaks at the finals release (Fri evening). Cost: one GPU idle for
+  ≈ 2.5 h, and hl-lr1e-4 starts on general ≈ 2.5 h later than it could (still ≈ 4 h before its preempt estimate 11:15).
+- 2026-11-20 04:29 **p1d-a-tab200 harvest: arrays moved to project storage.** The results were 6.1 MB, over the
+  2 MB cap (cap unchanged). The 60 report_*.npz arrays (5.3 MB) were copied to $S2/p1d/tab200_results/ (md5 of all 60
+  verified), then removed from the results folder (pointer NPZ_MOVED.txt there); 799 KB of JSON harvested.
+  analyze_partA reads JSON + npz, so it runs on compute from $S2/p1d/tab200_results/. Later Part A jobs write their
+  npz to $S2 directly.
+- 2026-11-20 04:33 **Logging defect found (pmt-grid-hl-lr1e-4 preempted at step 3,286, before its first
+  checkpoint).** A restart without a checkpoint appends to the old curve.jsonl and episodes.jsonl
+  (train.py _setup_logging truncates only when resumed). Effect: duplicate rows at steps < 10,000. Selection is not
+  affected (training return in steps ≥ 90,000). Action: (a) analysis readers keep only the rows after the last step
+  reset; (b) fix train.py before the finals are released (truncate the run's log files on a fresh start; test);
+  the training computation is unchanged by the fix.
+- 2026-11-20 04:36 **Variant T GT at 200k job: unclipped MC check 2/20 states fail (max W1 0.0133, bound ≈ 0.011),
+  as recorded at 23:53 for the unclipped law.** The registered rule for T is the [−10, 10] clipped check (DECISIONS
+  2026-11-19 23:53). The analysis job reruns that clipped check on this exact ground truth (gt200 T) and reports it.
+- 2026-11-20 04:36 **Upside item 2 (10 more grid settings) not launched.** A preempt start now is forecast ≥ 11:00
+  (our pending runs: 05:30–11:15), so a 100k run ends ≈ Sat 00:00–02:00, after the PDC selection (Fri ≈ 17:00–19:30)
+  and at or after the anchors 1–4 selection (Fri ≈ 21:00 – Sat 06:00). Reassess at each review.

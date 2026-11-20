@@ -1,4 +1,4 @@
-# CHECKLIST — study 2 (updated 2026-11-20 00:40 EST, review 1)
+# CHECKLIST — study 2 (updated 2026-11-20 04:39 EST, review 5)
 
 Legend: [x] done · [~] active · [!] blocked · [ ] pending. Owner: O = orchestrator; SA-x = sub-agent (verified by O).
 Deadlines from project.md §0.1 (H1): M1 Fri 14:00 · M2 Fri 20:00 · M3 Fri 24:00 · M4 Sat 04–12 · M5 Sun 12:00 ·
@@ -29,9 +29,12 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] Part A settings fixed (DECISIONS 01:00: random init, kappa 0.01 control, R7, ranges, supports). O.
 - [x] P1.4 canary: p1d-a-tab-C cancelled (no CPU start, E3 at 02:07) → p1d-a-tabg-C (11221390, general, 20k/40k). All 9 learners done; step sizes interior;
       7/9 extended to 40k and still falling 7–37 % over 36k→40k → budget raised to 200k (DECISIONS 02:17). Keep as budget-sensitivity check. O.
-- [~] GT jobs: full 10⁶-episode MC check per variant (5) → GT-vs-MC table. C passed (max W1 0.0018); D/S/G/T in p1d-a-tab200. O.
-- [~] P1.5 tabular sweeps + reporting seeds at 200k: C, D, S, G, T in ONE job p1d-a-tab200 (11221576, general, started 02:18) → harvest; check
-      convergence (did 200k extend to 400k? still falling?), edge step sizes, GT MC table; compare C at 40k vs 200k. O.
+- [x] GT jobs: full 10⁶-episode MC check per variant (5): C, D, S, G 20/20; T unclipped 18/20 as registered (FINDINGS 04:37). O.
+- [ ] T clipped [−10, 10] check rerun on gt200 T (in the analysis job). O.
+- [x] P1.5 tabular sweeps + reporting seeds at 200k: p1d-a-tab200 (11221576) COMPLETED 04:26, harvested (npz → $S2/p1d/tab200_results,
+      DECISIONS 04:29). Extensions to 400k 23/48 non-D runs; edges: MSE on G, T (FINDINGS 04:37). O.
+- [ ] P1.5b Analysis job on compute (recipe p1d-a-analyze): analyze_partA figures/tables from $S2/p1d/tab200_results; 0.9T→T drop at 400k
+      for extended runs; C at 40k vs 200k; T clipped check. Needs a general slot or CPU start. O.
 - [~] P1.6 MLP stage on C: p1d-a-mlp-C done + harvested (20k and 200k sweeps, report 200k). Metric NOT monotone (snapshot noise; DECISIONS 02:59)
       → investigate: metric averaged over the last tenth; lr stability on reporting seeds; then fix the MLP budget and selection, record. O.
 - [ ] P1.7 rollout check K = 100 (opt. 25, 400). O.
@@ -42,7 +45,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 ## 3. Phase 1 — Part B (1-D sketch §8; project.md §5.3) — built Sat, run Sat–Sun
 - [x] Code: task B, B2, tabular PDC critic (N = 4 next actions, 101 atoms), 6 arm types, oracle enumeration, actions-only U_k,
       evaluation; tests incl. reproduce §4.5 table to 3 decimals. SA-explore; 187ca78, 47 tests (R14 data-consistent oracle, R15 m3 warm-up).
-- [~] Part B jobs on CPU queue: p1d-b-m2 (11221702), p1d-b-m13 (11221703), submitted 02:29 → E3 to general if no start by 04:29. O.
+- [~] Part B jobs: E3 applied 04:28 (DECISIONS): p1d-b-m2 (11221702) RUNNING on general since 04:31; p1d-b-m13 (11221703) HELD on general,
+      release when m2 ends; then p1d-a-mlp-C-k001 (11222002, held); then the slot → pmt-grid-hl-lr1e-4. O.
 - [ ] Measurement 1 spread check (p ∈ {0.5, 0.7, 0.9, 0.99}); first reproduce §4.5 to 3 decimals. O.
 - [ ] Measurement 2 control: 16 configs × N {10, 20, 40} × T {0.02, 0.05, 0.2} × 30 seeds (fallback Sun 00:00: N {10, 20}, 10 seeds). O.
 - [ ] Measurement 3 B2a/B2b. O.
@@ -69,12 +73,15 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] Tie-rule margin 0.0087 HNS (DECISIONS 23:42; scripts/tie_margin.py, f59295c). O.
 - [x] Storage threshold 400 GB (DECISIONS 23:42). O.
 - [x] W&B naming + selection script tested on canary output (scripts/study2/select_lr.py, db0015b; DECISIONS 02:25). O.
-- [~] du-log CPU job pmt-dulog (11220757, submitted 01:01). O.
+- [~] du-log CPU job pmt-dulog (11220757, submitted 01:01; no start yet). Manual du via srun --overlap meanwhile. O.
 
 ## 7. Phase 2 — grid / final / diagnostic — G2.5–G2.7
 - [~] Grid: 6 anchors × lr {3e-5, 1e-4, 3e-4}, seed 0, 100k (18 runs). Canary pmt-grid-pdc-hl-c51-lr1e-4 (11221633, general) submitted 02:25 →
       first learning line OK (2.02 sps) → released 02:59 after audit 2: 6 PDC general (11221633, 11221947–56), 12 preempt (11221958–94),
       c51-lr1e-4 moved to general (upside item 1). Keep moving pending preempt → general as slots free. O.
+      04:10 hl-lr3e-5 started on preempt; hl-lr1e-4 preempted 04:09 at step 3,286 (no checkpoint), pending again.
+- [ ] Fix: fresh restart (no checkpoint) appends to old curve/episodes logs (DECISIONS 04:33). Reader dedupe for grid; train.py truncate
+      + test before finals (training computation unchanged). O.
 - [ ] Grid health at the first evaluation (25k): eval time, horizon window counts (< 20 kept → "too few"), sps per anchor. O.
 - [ ] Upside: 10 other grid settings on preempt if running at release. O.
 - [ ] Selection per anchor with tie rule (+ edge lr if best at edge) → release that anchor's finals at once (C8). O. (M4)
