@@ -79,6 +79,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [ ] Upside: 10 other grid settings on preempt if running at release. O.
 - [ ] Selection per anchor with tie rule (+ edge lr if best at edge) → release that anchor's finals at once (C8). O. (M4)
 - [ ] Finals: 6 × seeds 1–3 at 100k (18 runs); upside seeds 4–5, 200k target; per-head PDC eval. O. (M7 Mon 06:00)
+      Generator: copy make_grid.sh → make_finals.sh (seeds 1–3, selected lr, group pmt-final, --eval-all-heads for PDC,
+      constraint L40S|6000Ada|A100_80GB; DECISIONS 03:01). P1.6b MLP κ 0.01 control p1d-a-mlp-C-k001 (11222002, CPU) queued.
 - [ ] Diagnostic on 6 grid networks (seed 0, selected lr), 100 states/game, K = 100. O. (M6 Sun 24:00)
 - [ ] Storage rules: replay ckpts only for stoppable runs; latest only; delete grid ckpts after evaluation; keep 6 grid weights. O.
 

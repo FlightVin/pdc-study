@@ -210,3 +210,17 @@
   to investigate before report 00 (candidates, all within the spec's freedom to define the metric: average the
   metric over several points in the last tenth; check with the reporting seeds whether the chosen lr is stable).
   The report phase at 200k ran with the chosen lrs; kept as is until the investigation.
+- 2026-11-20 03:00 **MLP-stage κ = 0.01 control added (p1d-a-mlp-C-k001, CPU queue).** Evidence: tabular C at 40k, QR
+  W1 to the full-return GT 0.258 (κ 1) vs 0.054 (κ 0.01); pdc_mseqr_L4 0.085 vs 0.033. MLP QR at κ 1 is 0.27 at every
+  step size (flat), so κ 1 sets a floor (quantile Huber with κ larger than the return scale pulls the quantiles
+  toward the mean). Same control as the tabular stage. **MLP selection noise (first look):** for the mean-error
+  metrics (MSE, HL-Gauss) the metric moves by ±50–100 % between adjacent checkpoints and differs by less than the
+  seed spread across a wide range of step sizes; for C51/PDC/QR it plateaus over 1–2 decades of step size. So the
+  chosen step size is partly noise, but inside a flat region; whether this changes any Part A conclusion is checked
+  in the analysis (report the plateau, not only the chosen point).
+- 2026-11-20 03:01 **Grid runs may use L40S, 6000 Ada or A100-80GB (pending jobs updated: TresPerNode gres/gpu:1,
+  Features "L40S|6000Ada|A100_80GB"; exclude list kept).** Reason: 3 general and 12 preempt runs were pending
+  (Priority) for L40S only. The three types have similar TF32 tensor throughput (≈ 156–183 TFLOPS) and ≥ 48 GB; L40
+  and A6000 (≈ half the TF32 rate) stay excluded, because a PDC run there would exceed the 22 h wall. GPU type does
+  not change the algorithm; numerics differ at TF32 rounding level (smaller than seed spread). Each run's GPU type is
+  in its log (nvidia-smi line) and is reported. Finals will use the same constraint.
