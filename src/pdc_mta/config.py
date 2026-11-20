@@ -79,7 +79,7 @@ class Config:
     eval_every: int = 50_000           # evaluation at every multiple and at the end
     eval_games: int = 10               # games per task, eps = 0.001
     eval_max_steps: int = 27_000
-    eval_all_heads: bool = False       # PDC: also act with every level head
+    eval_all_heads: bool = False       # PDC: also act with every level head, at the final evaluation point only
     probe_windows: int = 2000          # horizon check: windows of L + 1 states per game (project.md §6.8)
     horizon_every: int = 0             # extra horizon-check points (joint steps; 0 = only at evaluation points)
     diag_every: int = 1000             # joint steps (2,000 updates): per-task loss and gradient norm

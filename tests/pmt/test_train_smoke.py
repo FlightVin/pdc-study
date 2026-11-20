@@ -398,6 +398,18 @@ def test_preemption_sigusr1_and_flag_file_then_resume(tmp_path):
     assert sorted(f for f in os.listdir(ck) if f.startswith("ckpt-")) == [f"ckpt-{s2 + 50:09d}"]
 
 
+def test_eval_all_heads_only_at_final_point(tmp_path):
+    """--eval-all-heads acts with every level head at the FINAL evaluation point only (project.md §6.6: "evaluate the
+    final networks once per head"); intermediate points evaluate the acting head only."""
+    cfg = make_cfg(steps=600, learning_starts=200, eval_every=300, eval_all_heads=True, eval_max_steps=30)
+    r = trainer(cfg, [0], tmp_path).run()
+    assert r["status"] == "done"
+    ev = read_jsonl(tmp_path / "out" / "s0-lr0.0001" / "eval.jsonl")
+    assert [e["step"] for e in ev] == [300, 600]
+    assert "heads" not in ev[0]
+    assert sorted(ev[1]["heads"]) == ["L1", "L2"] and all(len(h["mean"]) == 26 for h in ev[1]["heads"].values())
+
+
 # ============================================================================================ real anchors (opt-in)
 @pytest.mark.skipif(os.environ.get("PMT_REAL_ANCHOR") != "1", reason="set PMT_REAL_ANCHOR=1 to time real anchors")
 @pytest.mark.parametrize("anchor,fused", [("c51", True), ("c51", False), ("pdc_hl_c51", True)])

@@ -733,10 +733,12 @@ class Trainer:
 
     # ------------------------------------------------------------------------------------------ evaluation
     def evaluate(self, eval_index: int):
-        """10 games per task with eps = 0.001 (mta-spec §5), value bias (§6), and every level head if asked."""
+        """10 games per task with eps = 0.001 (mta-spec §5), value bias (§6), and, if asked, every level head at the
+        FINAL evaluation point only (project.md §6.6: "evaluate the final networks once per head"; at every point the
+        8 extra evaluations x 4 points would add hours to a PDC run; DECISIONS 2026-11-20 03:10)."""
         cfg = self.cfg
         heads = [None]
-        if cfg.eval_all_heads and cfg.pdc and self.specs is not None:
+        if cfg.eval_all_heads and cfg.pdc and self.specs is not None and self.step >= cfg.steps:
             heads += [s.name for s in self.specs[1:]]
         results = {}
         for head in heads:
