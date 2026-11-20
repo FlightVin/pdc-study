@@ -44,3 +44,10 @@
   commitment only at N 10 (oracle k 8 all T, success 0.20–0.40; learned k 2 at T 0.2, 0.23); none at N 20, 40. m3:
   lock-in to the safe path (exploiter coin share 0.03 B2a); oracle k 4 0.37 [0.30, 0.44] B2a, 0.18 B2b; learned
   falls with k (0.39, 0.19, 0.07); actions-only = exploiter. Readings in report 00 §7–§8 (provisional).
+- 2026-11-20  **p1d-a-reading**  COMPLETED  sha=170c08f4ea17a5b233503682b31801faee715bcf  job=11223049  results=slurm-agentic-engineering/results/p1d-a-reading/
+- 2026-11-20 05:58 **Part A reading checks and MLP step-size robustness (p1d-a-reading, job 11223049, commit 170c08f;
+  final).** A4: MSE W1 = MAD within 0.0015 in all variants. A2 (C): learned levels match γ^(10−s) / 0 within 0.099
+  (C51 levels; worst at the coin state) and 0.044 (κ 0.01 QR levels); κ 1 QR levels miss by up to 0.62. A6: at each
+  method's own best step size for the mean (3 seeds, many at the grid's low edge) QR beats MSE in C, S, T; MLP: away
+  from a stability edge the neighbouring step sizes change results by about ±30 % and keep the learner order; PDC
+  MSE+QR L4 κ 0.01 is stable at the lower neighbour (0.0058) and bimodal at the R5 choice (0.065). Report 00 §6.3–6.5.

@@ -301,3 +301,6 @@
 - 2026-11-20 05:36 **A6 control recipe written (exp/p1d-a-a6.sh), not submitted:** waits for a free general slot
   (DECISIONS 05:35). Ranges: mse 1e-4–0.03, c51 3e-3–1, pc51 0.01–3, qr 3e-4–0.1 (κ 1 and 0.01); 200,000 updates, edge and
   extension rules off; choose by mean error (scripts/study2/a6_select.py, de7f4a8).
+- 2026-11-20 05:57 **E3 slot returned to the grid: pmt-grid-hl-lr1e-4 (11221958) moved preempt → general** (hold,
+  Partition=general QOS=normal, release; Features L40S|6000Ada|A100_80GB kept); started 05:58 on babel-x9-32 (upside
+  item 1; its preempt estimate was 07:10 and it is the hl anchor's last run). general 8/8 grid.

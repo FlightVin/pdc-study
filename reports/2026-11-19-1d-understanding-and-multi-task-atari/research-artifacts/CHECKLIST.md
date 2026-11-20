@@ -35,7 +35,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       DECISIONS 04:29). Extensions to 400k 23/48 non-D runs; edges: MSE on G, T (FINDINGS 04:37). O.
 - [x] P1.5b Analysis job p1d-ab-analyze (11222806, 7b21caa; collect step done by hand, prefix bug): figures/tables, convergence
       (10/45 κ1 still > 5 % at T, mostly noise floor), T clipped 20/20, Part B summary. Harvested; report 00 §6.1–§6.2, §7 written. O.
-- [~] P1.5c Reading job p1d-a-reading (11223046): A2 per-state form, A4 MAD, A6 mean-error step sizes; MLP neighbour-lr robustness. O.
+- [x] P1.5c Reading job p1d-a-reading (11223049, 170c08f): A2, A4, A6 tables and MLP neighbour-lr robustness; report 00 §6.3–6.5 (df76625). O.
 - [ ] A6 control (DECISIONS 05:35): sweep with a lower lr range, choose by mean error on seeds 0–2, report 10 seeds; C/S/G/T × {C51, PC51,
       QR κ1, QR κ0.01, MSE}. Recipe exp/p1d-a-a6.sh + scripts/study2/a6_select.py (de7f4a8) ready; submit in the first free general slot. O.
 - [ ] Read A1–A6 per variant and the ladder figures; write report 00 §6.3–§6.5 and §8 Part A. O. (M3 Fri 24:00)
@@ -51,7 +51,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       evaluation; tests incl. reproduce §4.5 table to 3 decimals. SA-explore; 187ca78, 47 tests (R14 data-consistent oracle, R15 m3 warm-up).
 - [x] Part B jobs (E3, DECISIONS 04:28): p1d-b-m2 (11221702) done 04:40, p1d-b-m13 (11221703) done 04:51; both harvested. O.
 - [~] E3 slot sequence: k001 (CPU, cancelled 05:18, > 30× slower) → p1d-ab-analyze (done) → k001g (done) → p1d-a-rollout (done) →
-      p1d-a-reading (running) → then the slot goes to pmt-grid-hl-lr1e-4 (or the latest-estimate pending grid run). O.
+      p1d-a-reading (done 05:56) → pmt-grid-hl-lr1e-4 moved to general, running since 05:58 (DECISIONS 05:57). O.
 - [ ] Part B anomalies (log 05:15): commitment ≈ 0 (lock-in to the near reward); B2a exploiter 0.03 not 0.5; learned explorer's coin
       share falls with k while the oracle's rises. Test explanations (delta0 init lag; TD-noise spread) on the raw arrays before report 00. O.
 - [ ] Measurement 1 spread check (p ∈ {0.5, 0.7, 0.9, 0.99}); first reproduce §4.5 to 3 decimals. O.
