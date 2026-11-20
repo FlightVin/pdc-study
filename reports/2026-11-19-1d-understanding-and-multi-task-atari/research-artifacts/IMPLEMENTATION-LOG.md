@@ -59,3 +59,10 @@
   owner. A local pre-commit hook was attempted and refused by the permission system; not installed.
 - Rule: before every commit, run `git diff --cached -U0 | grep '^+' | grep -ci "$(whoami | cut -c1-8)"` and require 0.
   Write briefs with relative paths and a `<SCRATCH>` placeholder; give absolute paths only in the agent prompt.
+
+## 2026-11-20 10:26 First preemption after a checkpoint: save-in-grace works
+- pmt-grid-c51-precond-lr1e-4 (11221992, preempt) got the preemption notice at 10:15:13 at step ≈ 42,996. The
+  preamble did not self-requeue ("Slurm requeues after the grace window"); the trainer wrote
+  ckpt-000042996 (reason "preemption", with replay) in 22.4 s at 10:15:34; Slurm requeued the job at 10:15:59.
+  The run resumes at step 42,996 (no lost steps). Earlier preemptions (04:09, 05:32, 05:57) came before the first
+  10k checkpoint and restarted from step 0. Rule: none new; the §6.8 path is verified on a real preemption.
