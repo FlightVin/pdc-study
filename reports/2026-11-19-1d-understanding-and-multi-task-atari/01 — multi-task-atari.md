@@ -1,8 +1,8 @@
 # 01 — Multi-task Atari: classification, distributional and pseudo-distributional critics in one 26-game agent
 
 **Status: open — build, canaries and audits 1–3 done; the learning-rate grid (18 runs, 100k steps) is running
-(released 2026-11-20 02:25–02:59; 3 done, 11 running, 4 preempted and waiting for a `general` slot); the diagnostic
-passed its canary; no selection, final or diagnostic result yet.** Updated 2026-11-20 16:29 EST.
+(released 2026-11-20 02:25–02:59; 4 done, 10 running, 4 preempted and waiting for a `general` slot); the diagnostic
+passed its canary; no selection, final or diagnostic result yet.** Updated 2026-11-20 17:29 EST.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -135,17 +135,17 @@ of the 103 commits the file tree is byte-identical; the other 4 differ only in t
 **H1 due times:** G2.1 Fri 14:00 (M1); G2.2–G2.4 and grid release Fri 20:00 (M2); grid ends and selection
 Sat 04:00–12:00 (M4); diagnostic Sun 24:00 (M6); finals Mon 06:00 (M7); report Mon 10:30 (M8); delivery Mon 11:00.
 
-**Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 3 / 18 complete (11 running: 8 `general`, 3
+**Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 4 / 18 complete (10 running: 8 `general`, 2
 `preempt`; 4 preempted and waiting; + edge runs if selected); final 0 / 18; diagnostic 0 / 6 networks × 26 games.
 
-**Forecast (measured, 2026-11-20 16:27).** A 100k-step run trains at 2.6–2.75 joint steps/s on L40S/6000Ada and
+**Forecast (measured, 2026-11-20 17:28).** A 100k-step run trains at 2.6–2.75 joint steps/s on L40S/6000Ada and
 3.7–3.8 on A100 for anchors 1–4, and 2.0–2.09 for the PDC anchors; an evaluation takes 10–33 min (§6), 4 per run,
 and the forecast counts 30 min each (an upper bound). Selection per anchor (no further preemption): pdc-hl-c51
-18:23, c51 18:32, pdc-mse-qr 18:55, hl 19:28, qr 20:25, c51-precond 22:59 (all Fri). Five runs were preempted after
-a checkpoint; each restarts from it (c51-precond-lr1e-4 did at 15:24 on `general`, resuming at step 42,996 with its
-replay buffer); the other four (c51-lr3e-4, hl-lr3e-5, qr-lr3e-4, c51-precond-lr3e-5) take the next `general` slots,
-shortest first. Finals: the `preempt` partition gives this study no starts (640 jobs waiting at 16:27; Slurm
-estimates Sun 19:35 or later for our waiting jobs), so the plan is the 8 `general` GPUs alone: about 244 GPU-h of
+18:23, c51 18:30, pdc-mse-qr 18:56, hl 19:28, qr 20:25, c51-precond 22:58 (all Fri). Six runs were preempted after
+a checkpoint; each restarts from it (c51-precond-lr1e-4 at 15:24 and c51-lr3e-4 at 17:27, both on `general`); the
+other four (hl-lr3e-5, qr-lr3e-4, qr-lr1e-4, c51-precond-lr3e-5) take the next `general` slots in that order
+(DECISIONS 17:29). Finals: the `preempt` partition gives this study no starts (640 jobs waiting at 16:27; Slurm
+estimated Sun 19:35 or later for our waiting jobs), so the plan is the 8 `general` GPUs alone: about 244 GPU-h of
 finals against about 470 GPU-h from Fri evening to Mon 06:00, in three waves (PDC first), the last final ending Sun
 ≈ 11:00–12:00. Diagnostic: on `general` after the second final wave (Sat ≈ 23:00 – Sun ≈ 05:00; M6 is Sun 24:00).
 No §0.1 fallback is triggered.
@@ -231,13 +231,16 @@ None yet.
 - There is no MSE-alone anchor (owner decision), so the effect of QR levels on an MSE base is not isolated.
 - The diagnostic's GT comes from 100 rollouts per state (error about 1/√K), truncated at 500 steps (γ⁵⁰⁰ ≈ 0.007),
   under the network's own greedy policy. HL-Gauss is judged on its mean only.
+- hl-lr1e-4 completed at 2026-11-20 17:24 (step 100,000, final evaluation, DONE), but Slurm recorded the attempt as
+  PREEMPTED and requeued the job on `general` (cause unknown). The requeued job was cancelled before it restarted, so
+  its ledger state is CANCELLED; its results are complete (IMPLEMENTATION-LOG 17:29).
 - Checkpoints are deleted during the study; the permanent record is W&B plus the harvested distillates.
 - Two grid runs on `preempt` were interrupted before their first checkpoint and restarted from step 0; the grid
   runs' log readers drop the rows of an aborted attempt (code before b362505 appended them).
 - Five grid runs were preempted after they wrote a checkpoint (replay included) in the grace window:
   c51-precond-lr1e-4 at step 42,996 (2026-11-20 10:15), qr-lr3e-4 at step 83,227 (12:09), c51-precond-lr3e-5 at step
-  74,786 (14:29), hl-lr3e-5 at step 91,037 (14:39) and c51-lr3e-4 at step 95,444 (16:26). Each restarts from its
-  checkpoint (c51-precond-lr1e-4 resumed on `general` at 15:24 at step 42,996 with its replay buffer). qr-lr3e-4 may finish on an L40 or A6000 GPU (DECISIONS 12:28); the
+  74,786 (14:29), hl-lr3e-5 at step 91,037 (14:39), c51-lr3e-4 at step 95,444 (16:26) and qr-lr1e-4 at step 93,779
+  (16:29). Each restarts from its checkpoint (c51-precond-lr1e-4 resumed on `general` at 15:24 at step 42,996 with its replay buffer). qr-lr3e-4 may finish on an L40 or A6000 GPU (DECISIONS 12:28); the
   GPU type is in its log.
 
 ### 10.3 Decisions and changes

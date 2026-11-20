@@ -83,3 +83,14 @@
   (babel-x9-20, RTX 6000 Ada) at 15:24:16; log: "resumed from ckpt-000042996: step 42996, replay count 42996, replay
   restored True" at 15:24:44 (28 s after start). The first progress row after restart is step 43,000. Rule confirmed:
   a preempted grid or final run loses no training steps; only the queue wait.
+
+## 2026-11-20 17:29 — A `general` job recorded as PREEMPTED in the same second it completed
+- **Symptom.** pmt-grid-hl-lr1e-4 (11221958, `general`, QOS normal, babel-x9-32) logged `done: step 100000`, `PHASE
+  train -- ok` and `AE JOB END status=0` at 17:24:33. sacct shows that attempt as PREEMPTED, End 17:24:33, and the job
+  returned to PENDING (BeginTime) on `general`. ae-watch did not report it (PREEMPTED is not terminal for the watcher).
+- **Checks.** No `*** USR1` line in the log, so no preemption notice reached the preamble; the preamble self-requeues
+  only on USR1 near the walltime. `sacctmgr show qos` (17:27): no QOS lists `normal` in its Preempt column.
+  Cause: unknown.
+- **Action.** Held, verified DONE and 4 evaluation rows on Babel, cancelled, harvested (DECISIONS 17:29).
+- **Rule.** After a `general` run ends, check its sacct state. If a job that wrote DONE is requeued, hold it, verify
+  DONE, cancel and harvest; do not let it take a general slot. Finals inherit this check.

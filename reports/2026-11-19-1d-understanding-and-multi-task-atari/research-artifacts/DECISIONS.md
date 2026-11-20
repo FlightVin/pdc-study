@@ -463,3 +463,14 @@
   ahead of the c51 finals. Cost: c51 finals seeds 1–2 end ≈ 3 h later; the last final run still ends Sun ≈ 11:00–12:00
   (M7 Mon 06:00). Benefit: §7.4 results by Sat ≈ 02:00 instead of Sat afternoon, which leaves time for its audit
   before M5 (Sun 12:00).
+- 2026-11-20 17:29 **hl-lr1e-4 requeue cancelled after completion; c51-lr3e-4 → general; slot order revised.**
+  hl-lr1e-4 finished at 17:24:31 (step 100,000, final evaluation, DONE, `AE JOB END status=0`), but sacct records the
+  attempt as PREEMPTED at 17:24:33 and Slurm requeued it on `general` (IMPLEMENTATION-LOG 17:29). A rerun only skips
+  finished phases, needs a general slot that the budget cannot give, and `ae harvest` takes only terminal jobs, so I
+  held it, cancelled it (11221958) and harvested it (DONE and 4 evaluation rows checked on Babel first). FINDINGS shows
+  it as CANCELLED; the run is complete. Its freed slot went to c51-lr3e-4 (hold, Partition=general QOS=normal, release
+  17:26; running 17:27:59). qr-lr1e-4 was preempted at 16:29:27 at step 93,779 (checkpoint kept), so four runs wait.
+  Next general slots: hl-lr3e-5 (≈ 1.6 h left), qr-lr3e-4 (≈ 2.4 h), qr-lr1e-4 (≈ 1.3 h), c51-precond-lr3e-5 (≈ 3.8 h).
+  Reason: hl-lr3e-5 alone completes the hl grid; the qr grid needs both qr runs, so its longer run goes first
+  (qr ≈ 20:25 against ≈ 20:28 shortest first); c51-precond-lr3e-5 ends before c51-precond-lr1e-4 (≈ 22:58) in either
+  order. Replaces the order of 16:28; the mechanism-check rule of 16:28 stands.

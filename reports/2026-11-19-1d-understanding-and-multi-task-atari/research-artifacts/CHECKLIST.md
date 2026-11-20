@@ -106,8 +106,10 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       Slot order: c51-lr1e-4 slot (≈ 15:21) → c51-precond-lr1e-4; hl-lr1e-4 slot (≈ 17:31) → qr-lr3e-4 if still pending. O.
       14:29 c51-precond-lr3e-5 (74,786) and 14:40 hl-lr3e-5 (91,037) preempted, checkpoints kept. 15:21 c51-precond-lr1e-4 → general
       (DECISIONS 15:21); started 15:24, resumed from ckpt-000042996 with replay (verified). 16:26 c51-lr3e-4 preempted at
-      step 95,444 (checkpoint kept). Next general slots (shortest first, DECISIONS 16:28): c51-lr3e-4, hl-lr3e-5,
-      qr-lr3e-4, c51-precond-lr3e-5, then finals (PDC first). O.
+      step 95,444 (checkpoint kept); 16:29 qr-lr1e-4 preempted at 93,779 (checkpoint kept). 17:24 hl-lr1e-4 done but
+      requeued by Slurm → held, cancelled, harvested; c51-lr3e-4 → general 17:27 (DECISIONS 17:29). Next general slots:
+      hl-lr3e-5, qr-lr3e-4, qr-lr1e-4, c51-precond-lr3e-5, then finals (PDC first). O.
+- [x] hl-lr1e-4 done 17:24 and harvested (4 of 18 grid runs done). O.
 - [x] c51-lr1e-4 done 15:19 and harvested (3 of 18 grid runs done). O.
 - [x] Fix: fresh restart (no checkpoint) appends to old logs: train.py truncate + test (b362505; DECISIONS 05:14). Finals at ≥ b362505. O.
 - [x] First grid runs done and harvested: hl-lr3e-4 13:10, c51-lr3e-5 13:22 (status done, 100k, 4 evaluations). O.
