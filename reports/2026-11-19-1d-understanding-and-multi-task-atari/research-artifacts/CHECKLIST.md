@@ -1,0 +1,82 @@
+# CHECKLIST — study 2 (updated 2026-11-19 23:45 EST, review 0)
+
+Legend: [x] done · [~] active · [!] blocked · [ ] pending. Owner: O = orchestrator; SA-x = sub-agent (verified by O).
+Deadlines from project.md §0.1 (H1): M1 Fri 14:00 · M2 Fri 20:00 · M3 Fri 24:00 · M4 Sat 04–12 · M5 Sun 12:00 ·
+M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
+
+## 0. Non-negotiable owner instructions (project.md §0, H0, H1)
+- [x] Hourly review scheduled (cron 9eedf91f, :07; first fire 00:26). Re-create after any restart (§8.3). O.
+- [ ] Budget every submission: ≤ 8 general / ≤ 24 preempt GPUs, ≤ 30 CPU cores (preempt_cpu_qos), standby included. O.
+- [ ] Never touch other projects' jobs/dirs; never delete `~/ae-pdc/results/pdc-*`; vault/OGPO read-only; sketches read-only.
+- [ ] Standing rules: no unexecuted work as results; no forced positives; no "done" while jobs run; privacy (no name/
+      email/keys in logs or external requests; sanitise $USER in harvested files).
+- [ ] Every research artifact under reports/2026-11-19-…/research-artifacts/, mirrored at each review; commit + push.
+- [ ] Deadline Mon 11:00 holds; apply §0.1 fallbacks at their triggers; preempt/spare speed by the upside rule.
+
+## 1. Start-up (project.md §2) — P1.0 / G2.0 (part)
+- [x] `bin/ae paths`; PROJECT.md symlink; required reading in full (log 23:30). O.
+- [x] venv2 + scripts/env_study2.sh + scripts/study2/{build_venv2.sh, startup_checks.py, devrun.sh} (commits faec574, 9ab94ff). O.
+- [x] Start-up checks: envpool 26/26, ale-py 26/26 + clone/restore, W&B ok, JAX GPU (devrun, 23:2x). O.
+- [x] p1d-env (11219851) cancelled: superseded by the same checks on the standby (DECISIONS 23:31). O.
+- [ ] Re-measure limits once (sacctmgr/scontrol) → CARD "Verified" table. O.
+- [ ] IMPLEMENTATION-LOG entry with venv2 versions (done 23:40) — mirror. O.
+
+## 2. Phase 1 — Part A (1-D sketch §1–§7; project.md §5.2) — due M3 (tabular), M5 (all)
+- [~] P1.1 `src/pdc_wdist/` + tests (point masses, coin, Gaussians, scipy W1, W2 brute force, inequalities, speed). SA-wdist.
+- [~] P1.2 `src/pdc_toy1d/{chain,gt,gt_run}.py` + tests (closed forms D/C, GT mean = V, level-k identity A2, MC rule, T outside mass). SA-chain.
+- [ ] P1.3 heads + tabular learners (9 learners) + MLP (variant C) + driver + tests (projection, HL edge bias, PC51 direction,
+      QR vs reference, convergence on D, PDC level 1 on C). SA-p1d-learn (brief after P1.1–P1.2).
+- [ ] Fix in DECISIONS before the first sweep: selection metric (R5), step-size ranges, supports per variant (R8/R3). O.
+- [ ] P1.4 canary job (one variant × all heads × 2 seeds) → read first result file. O.
+- [ ] GT jobs: full 10⁶-episode MC check per variant (5) → GT-vs-MC table. O.
+- [ ] P1.5 tabular sweeps + reporting seeds: C, D, S, G, T (expids p1d-a-<V>-tab). O.
+- [ ] P1.6 MLP stage on C (p1d-a-C-mlp). O.
+- [ ] P1.7 rollout check K = 100 (opt. 25, 400). O.
+- [ ] Figures: distance vs state per variant; PDC ladders (to full GT and to own target). O/SA.
+- [ ] Predictions A1–A6 marked with evidence in report 00. O.
+- [ ] Optional controls (only if time): two-path control; PDC with 3-step base. O decides.
+
+## 3. Phase 1 — Part B (1-D sketch §8; project.md §5.3) — built Sat, run Sat–Sun
+- [ ] Code: task B, B2, tabular PDC critic (N = 4 next actions, 101 atoms), 6 arm types, oracle enumeration, actions-only U_k,
+      evaluation; tests incl. reproduce §4.5 table to 3 decimals. SA-p1d-explore.
+- [ ] Measurement 1 spread check (p ∈ {0.5, 0.7, 0.9, 0.99}). O.
+- [ ] Measurement 2 control: 16 configs × N {10, 20, 40} × T {0.02, 0.05, 0.2} × 30 seeds (fallback Sun 00:00: N {10, 20}, 10 seeds). O.
+- [ ] Measurement 3 B2a/B2b. O.
+- [ ] Predictions B1–B4 marked; outcome table read. O.
+
+## 4. Phase 1 close — G1 (due M5 Sun 12:00)
+- [ ] Report 00 complete (coverage, predictions, interpretation, limitations); audit by a sub-agent (recompute sample); certification. O/SA-audit.
+- [ ] Log "G1 passed"; mirror; push.
+
+## 5. Phase 2 — build (project.md §6.1–§6.3) — G2.0–G2.3, due M1/M2
+- [x] mta-spec.md v1 (research-artifacts). O.
+- [ ] Storage step 0: inventory (sizes, counts) → delete `$PROJ_DATA/ckpt/` only → record → update first-study HANDOVER.md. O (Fri morning).
+- [~] Heads/net/losses/reference/atari_refs + tests (every target vs reference; PC51 gradient; double Q; GPU update time). SA-heads.
+- [~] Envs/replay/train/logging/checkpoint + tests (stack rebuild, n-step masking, stratified batch, Ḡ, resume determinism). SA-loop.
+- [ ] Integration: real anchors in the loop; real-config test per anchor (agent.md rule); K-packed == K single test. O.
+- [ ] Horizon check + value-bias hooks verified on a short run. O.
+- [ ] §6.7 diagnostic code: ale-py states + equivalence test vs envpool frames; rollouts; GT per level k; pdc_wdist measures. SA-diag.
+- [ ] Canary: 6 × 1 h (one per anchor) → time/update, env time, GPU util, memory, K = 1/2(/4) throughput, ckpt size;
+      read first metric line of each. O. → re-forecast; apply fallback "> 16 h per packed 100k run → grid 50k".
+- [ ] Audits 1–3 by separate sub-agents (code vs spec; tests; protocol vs BRC + Atari-100k incl. HNS refs) → dated files;
+      fix + re-verify. Audit 4 = C51 canary curve vs BRC Table 5 / published numbers, recorded. SA-audit ×3, O.
+
+## 6. Phase 2 — before the grid (§6.4) — G2.4, due M2 Fri 20:00
+- [ ] Tie-rule margin from first-study Step 2 seed spread (procedure §6.4.1) → DECISIONS. O.
+- [ ] Storage threshold (default 400 GB) → DECISIONS. O.
+- [ ] W&B naming + selection script tested on canary output. O.
+- [ ] du-log CPU job every 3 h (`$PROJ_DATA/study2/du-log/`). O.
+
+## 7. Phase 2 — grid / final / diagnostic — G2.5–G2.7
+- [ ] Grid: 6 anchors × lr {3e-5, 1e-4, 3e-4}, seed 0, 100k (18 runs; general 16 slots + 2 → preempt/80 GB/queue). Release M2. O.
+- [ ] Upside: 10 other grid settings on preempt if running at release. O.
+- [ ] Selection per anchor with tie rule (+ edge lr if best at edge) → release that anchor's finals at once (C8). O. (M4)
+- [ ] Finals: 6 × seeds 1–3 at 100k (18 runs); upside seeds 4–5, 200k target; per-head PDC eval. O. (M7 Mon 06:00)
+- [ ] Diagnostic on 6 grid networks (seed 0, selected lr), 100 states/game, K = 100. O. (M6 Sun 24:00)
+- [ ] Storage rules: replay ckpts only for stoppable runs; latest only; delete grid ckpts after evaluation; keep 6 grid weights. O.
+
+## 8. Phase 2 close — G2.8 (due M8 Mon 10:30)
+- [ ] Report 01: every anchor and every pairwise comparison (IQM + CI, per-game wins, lr-1e-4 view), horizon check,
+      value bias, mechanism logs, diagnostic; limitations; decisions. O.
+- [ ] Final audit (sub-agent recomputation) + certification; manifests p1d/pmt; mirror; push. O/SA-audit.
+- [ ] Deliver both reports Mon 11:00 with a short message (coverage, results, open items). O.

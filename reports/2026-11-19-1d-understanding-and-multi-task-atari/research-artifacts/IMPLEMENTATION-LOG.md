@@ -1,0 +1,17 @@
+# IMPLEMENTATION-LOG — study 2
+
+- 2026-11-19 23:25 **venv2.** Built with `scripts/study2/build_venv2.sh` on standby 11219885 (babel-w5-28, L40 46 GB).
+  Installed: Python 3.11.17, jax 0.5.3 (cuda12), flax 0.10.4, optax 0.2.4, chex, envpool 0.8.4, numpy 1.26.4,
+  scipy 1.17.1, ale-py 0.12.1, rliable, pandas, matplotlib, pytest, wandb 0.31.1, opencv-python-headless. Full freeze:
+  `$PROJ_DATA/study2/venv2-freeze.txt`. envpool prints a gymnasium migration warning on import (harmless).
+- 2026-11-19 23:2x **Start-up checks** (`scripts/study2/startup_checks.py`): envpool 26/26 games, 18 actions each;
+  ale-py 26/26 ROMs, cloneState/restoreState ok; `wandb.login(verify=True)` ok (output suppressed); `jax.devices()` =
+  [CudaDevice(id=0)].
+- 2026-11-19 23:2x **Dev loop.** `scripts/study2/devrun.sh <name> '<cmd>'` rsyncs the working tree to
+  `~/ae-pdc/work/dev-<name>/` and runs the command with `srun --jobid=<standby> --overlap -n1 -c N` on the running
+  `ae-pdc-dbg-gen` standby; the GPU is visible inside the step. `PROJ_DATA` listing at 23:2x: ckpt, probes, uv-cache,
+  uv-python, venv; /data/user_data 173 G used of 500 G.
+- 2026-11-19 23:3x `ae slurm squeue` with no arguments fails ("Unrecognized option"); pass arguments (e.g. `-u $USER`)
+  or use `ae status`.
+- 2026-11-19 23:31 The account name appears in `df`/`du` paths and uv logs: sanitise with `sed s/$USER/USER/g` before
+  any output is harvested or committed.
