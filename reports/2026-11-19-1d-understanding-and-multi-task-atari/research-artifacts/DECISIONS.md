@@ -502,3 +502,9 @@
   slot. Anchors 1–4 finals and the diagnostics fill wave 2 (Sat ≈ 06:45–16:00). Reason: PDC finals are the longest
   (≈ 16–19.5 h with the 9-head final evaluation), so they start first; the c51 chain (edge run then finals) ends Sat
   ≈ 19:00 in any case.
+- 2026-11-20 18:57 **pdc-mse-qr selected: lr 1e-4; finals and diagnostic released (C8).** select_lr.py (IQM HNS,
+  training return, last 10 %): 3e-5 0.2385, 1e-4 0.2622, 3e-4 0.1568; the centre is best. Released at eab48d9:
+  pmt-final-pdc-mse-qr-s1..s3 (11228941, 11228943, 11228944) and pmt-diag-pdc-mse-qr (11228945), all on preempt;
+  recipes equal to pdc-hl-c51's except the anchor (diff-checked). Finals-family check: pdc-hl-c51 s1 (L40S, started
+  18:47) wrote curve rows to step 2,000 by 18:55, so the family is released. pdc-hl-c51 s2 moved to the general slot
+  of pdc-mse-qr-lr3e-4 (18:56). The slot plan of 18:28 stands.

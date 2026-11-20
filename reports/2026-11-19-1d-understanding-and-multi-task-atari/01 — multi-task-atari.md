@@ -1,9 +1,9 @@
 # 01 — Multi-task Atari: classification, distributional and pseudo-distributional critics in one 26-game agent
 
 **Status: open — build, canaries and audits 1–3 done; the learning-rate grid (18 runs, 100k steps) is running
-(released 2026-11-20 02:25–02:59; 11 done, 7 running; c51's best value is at the grid edge, so a c51 run at lr 1e-3
-was added and runs); pdc-hl-c51 is selected (lr 1e-4) and its 3 final runs and diagnostic are released (waiting for
-`general` slots); no final or diagnostic result yet.** Updated 2026-11-20 18:29 EST.
+(released 2026-11-20 02:25–02:59; 13 done, 5 running; c51's best value is at the grid edge, so a c51 run at lr 1e-3
+was added and runs); pdc-hl-c51 and pdc-mse-qr are selected (lr 1e-4 each) and their final runs and diagnostics are
+released (pdc-hl-c51 seed 1 runs since 18:47; the rest wait for `general` slots); no final or diagnostic result yet.** Updated 2026-11-20 18:57 EST.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -136,14 +136,14 @@ of the 103 commits the file tree is byte-identical; the other 4 differ only in t
 **H1 due times:** G2.1 Fri 14:00 (M1); G2.2–G2.4 and grid release Fri 20:00 (M2); grid ends and selection
 Sat 04:00–12:00 (M4); diagnostic Sun 24:00 (M6); finals Mon 06:00 (M7); report Mon 10:30 (M8); delivery Mon 11:00.
 
-**Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 11 / 18 complete (7 running on `general`) + edge
-runs 0 / 1 (c51 lr 1e-3, running on `general` since 18:26); selected 1 / 6 (pdc-hl-c51: lr 1e-4); final 0 / 18
-(3 released); diagnostic 0 / 6 networks × 26 games.
+**Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 13 / 18 complete (5 running on `general`) + edge
+runs 0 / 1 (c51 lr 1e-3, running on `general` since 18:26); selected 2 / 6 (pdc-hl-c51 and pdc-mse-qr: lr 1e-4);
+final 0 / 18 (6 released, 1 running); diagnostic 0 / 6 networks × 26 games.
 
 **Forecast (measured, 2026-11-20 18:25).** A 100k-step run trains at 2.6–2.75 joint steps/s on L40S/6000Ada and
 3.7–3.8 on A100 for anchors 1–4, and 2.0–2.09 for the PDC anchors; an evaluation takes 10–33 min (§6), 4 per run,
 and the forecast counts 30 min each (an upper bound). Selection per anchor (no further preemption): pdc-hl-c51
-done 18:26, pdc-mse-qr 18:58, hl 19:05, qr 20:21, c51-precond 22:57 (all Fri), and c51 Sat ≈ 03:50–06:45: c51's grid
+done 18:26, pdc-mse-qr done 18:56, hl 19:05, qr 20:21, c51-precond 22:57 (all Fri), and c51 Sat ≈ 03:50–06:45: c51's grid
 put its best value at the edge (IQM HNS 0.540 at 3e-4 against 0.463 at 1e-4), so the §6.5 edge rule adds lr 1e-3
 for c51, and that run takes the next `general` slot (DECISIONS 18:10). Any anchor whose best value is an edge adds
 one such run. Six runs were preempted after
