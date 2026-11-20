@@ -33,9 +33,9 @@ fixed policy), ``--n-cand N`` (measurements 2 and 3: N >= 4 training candidates,
 evaluation keeps 4). A non-default option requires ``--tag T``: every output file name then ends in ``_T`` and
 ``meta`` holds the tag and every option value. ``--tag`` may also mark a run that changes only existing options (for
 example ``--warmup``). Without a tag, file names and every registered array and ``meta`` field stay as before; the
-compact files of measurements 2 and 3 gain new arrays (``choice_mean``; m2 ``choice_run_blocks``; m3 ``q_gap_fork``,
-``coin_count_block`` and, for the learned arm with a warm-up, ``warm_w1`` and ``warm_w1_model``), and raw files hold
-every array that ``run_control`` returns.
+compact files of measurements 2 and 3 gain new arrays (``choice_mean``; m2 ``choice_run_blocks``; m3
+``disagree_mean``, ``q_gap_fork``, ``coin_count_block`` and, for the learned arm with a warm-up, ``warm_w1`` and
+``warm_w1_model``), and raw files hold every array that ``run_control`` returns.
 """
 from __future__ import annotations
 
@@ -385,7 +385,8 @@ def measure3(args) -> None:
             V = out["choice_block"].shape[1]
             other = [b for b in range(t.n_actions) if b != t.coin_action and t.valid[t.start, b]][0]
             qs = out["q_snap"]
-            mech = dict(choice_mean=out["choice_block"].reshape(P, n, -1).mean(1).astype(f32),
+            mech = dict(disagree_mean=out["disagree_block"].reshape(P, n, -1).mean(1).astype(f32),
+                        choice_mean=out["choice_block"].reshape(P, n, -1).mean(1).astype(f32),
                         q_gap_fork=(qs[:, :, t.start, t.coin_action] - qs[:, :, t.start, other]).reshape(P, n, V)
                         .astype(f32),
                         coin_count_block=block_sums(coin.astype(np.int16), ag.EVAL_EVERY, V).reshape(P, n, V))
