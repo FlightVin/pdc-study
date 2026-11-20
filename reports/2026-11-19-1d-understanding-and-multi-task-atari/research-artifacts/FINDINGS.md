@@ -25,3 +25,5 @@
   (3) Step size still at the grid edge after the extension: MSE on G and T (low edge, 9.8e-4); D only at numerical
   zero. (4) Quantile Huber κ: κ 0.01 lowers the QR metric from 0.247 → 0.019 (C), 0.223 → 0.018 (S),
   0.461 → 0.038 (G), 0.753 → 0.302 (T); same direction for pdc_mseqr L4/L8 (C 0.069 → 0.011, 0.122 → 0.017).
+- 2026-11-20  **p1d-b-m2**  COMPLETED  sha=8ff0f054732f738bbc8af5b5763280820a6ef074  job=11221702  results=slurm-agentic-engineering/results/p1d-b-m2/
+- 2026-11-20  **p1d-b-m13**  COMPLETED  sha=8ff0f054732f738bbc8af5b5763280820a6ef074  job=11221703  results=slurm-agentic-engineering/results/p1d-b-m13/

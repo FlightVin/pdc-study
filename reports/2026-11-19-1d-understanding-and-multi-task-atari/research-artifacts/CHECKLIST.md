@@ -45,8 +45,11 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 ## 3. Phase 1 — Part B (1-D sketch §8; project.md §5.3) — built Sat, run Sat–Sun
 - [x] Code: task B, B2, tabular PDC critic (N = 4 next actions, 101 atoms), 6 arm types, oracle enumeration, actions-only U_k,
       evaluation; tests incl. reproduce §4.5 table to 3 decimals. SA-explore; 187ca78, 47 tests (R14 data-consistent oracle, R15 m3 warm-up).
-- [~] Part B jobs: E3 applied 04:28 (DECISIONS): p1d-b-m2 (11221702) RUNNING on general since 04:31; p1d-b-m13 (11221703) HELD on general,
-      release when m2 ends; then p1d-a-mlp-C-k001 (11222002, held); then the slot → pmt-grid-hl-lr1e-4. O.
+- [x] Part B jobs (E3, DECISIONS 04:28): p1d-b-m2 (11221702) done 04:40, p1d-b-m13 (11221703) done 04:51; both harvested. O.
+- [~] Same slot: p1d-a-mlp-C-k001 (11222002) running since 04:52 → p1d-ab-analyze (11222806, held; Part A + Part B analysis) → then
+      the slot goes to pmt-grid-hl-lr1e-4 (or the latest-estimate pending grid run). O.
+- [ ] Part B anomalies (log 05:15): commitment ≈ 0 (lock-in to the near reward); B2a exploiter 0.03 not 0.5; learned explorer's coin
+      share falls with k while the oracle's rises. Test explanations (delta0 init lag; TD-noise spread) on the raw arrays before report 00. O.
 - [ ] Measurement 1 spread check (p ∈ {0.5, 0.7, 0.9, 0.99}); first reproduce §4.5 to 3 decimals. O.
 - [ ] Measurement 2 control: 16 configs × N {10, 20, 40} × T {0.02, 0.05, 0.2} × 30 seeds (fallback Sun 00:00: N {10, 20}, 10 seeds). O.
 - [ ] Measurement 3 B2a/B2b. O.
@@ -80,8 +83,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       first learning line OK (2.02 sps) → released 02:59 after audit 2: 6 PDC general (11221633, 11221947–56), 12 preempt (11221958–94),
       c51-lr1e-4 moved to general (upside item 1). Keep moving pending preempt → general as slots free. O.
       04:10 hl-lr3e-5 started on preempt; hl-lr1e-4 preempted 04:09 at step 3,286 (no checkpoint), pending again.
-- [ ] Fix: fresh restart (no checkpoint) appends to old curve/episodes logs (DECISIONS 04:33). Reader dedupe for grid; train.py truncate
-      + test before finals (training computation unchanged). O.
+- [x] Fix: fresh restart (no checkpoint) appends to old logs: train.py truncate + test (b362505; DECISIONS 05:14). Finals at ≥ b362505. O.
+- [ ] Grid curve reader: keep only rows after the last step reset (grid runs keep the old behaviour). O.
 - [ ] Grid health at the first evaluation (25k): eval time, horizon window counts (< 20 kept → "too few"), sps per anchor. O.
 - [ ] Upside: 10 other grid settings on preempt if running at release. O.
 - [ ] Selection per anchor with tie rule (+ edge lr if best at edge) → release that anchor's finals at once (C8). O. (M4)

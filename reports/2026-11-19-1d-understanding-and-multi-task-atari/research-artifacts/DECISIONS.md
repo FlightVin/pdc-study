@@ -257,3 +257,13 @@
 - 2026-11-20 04:36 **Upside item 2 (10 more grid settings) not launched.** A preempt start now is forecast ≥ 11:00
   (our pending runs: 05:30–11:15), so a 100k run ends ≈ Sat 00:00–02:00, after the PDC selection (Fri ≈ 17:00–19:30)
   and at or after the anchors 1–4 selection (Fri ≈ 21:00 – Sat 06:00). Reassess at each review.
+- 2026-11-20 05:14 **Logging fix committed (b362505): a fresh start truncates the run's curve/episodes/eval files.**
+  Test test_fresh_start_drops_the_lines_of_an_aborted_attempt fails without the fix (stale line kept) and passes
+  with it; with the 4 resume/evaluation smoke tests: 5 passed (L40S, 408 s). The test uses a 3,000-per-game replay:
+  the default 18.3 GB buffer ran out of GPU memory after earlier in-process tests (as audit 2 row 56). The grid runs
+  keep their commits (36ba683, db0015b); the finals run at ≥ b362505. Training is unchanged, so grid and finals stay
+  comparable. Grid curves: the analysis reader keeps only the rows after the last step reset.
+- 2026-11-20 04:52 **p1d-ab-analyze (11222749) FAILED in phase conv** on its own self-check: float32 npz state means
+  vs float64 JSON differ by ≈ 1e-8 relative; tolerance was 1e-9. Fixed (7b21caa, tolerance 1e-5, largest difference
+  printed); resubmitted as 11222806 after k001 (phases stage and partA already done on $S2 are skipped). The free
+  slot went to p1d-a-mlp-C-k001 (released 04:52, started on babel-o9-24).
