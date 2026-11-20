@@ -143,14 +143,15 @@ def test_run_control_n_cand_16_draws_from_a_separate_stream():
 @pytest.mark.parametrize("kind,param", [("exploiter", 0), ("count", 0.1), ("learned", 4), ("oracle", 4),
                                         ("actions", 2)])
 def test_disagreement_never_exceeds_choice_share(kind, param):
-    """P2.0: an arm can differ from the exploiter only at a step whose candidates hold two distinct actions (after the
-    warm-up; epsilon-greedy is excluded because its random action ignores the candidates)."""
-    for t in (task_B(10), task_B2("a")):
-        for n_cand in (4, 16):
-            out = run_control(t, kind, param, 0.2, np.arange(3), n_episodes=60, warmup=20, n_cand=n_cand)
-            post = slice(2, None)                       # blocks of 10 episodes after the 20 warm-up episodes
-            assert np.all(out["disagree_block"][:, post] <= out["choice_block"][:, post]), (t.name, n_cand)
-            assert np.all((out["choice_block"] >= 0) & (out["choice_block"] <= 1))
+    """P2.0: an arm can differ from the exploiter only at a step whose candidates hold two distinct actions. This holds
+    in every block of a run without warm-up and in every block after the warm-up (warm-up actions are uniform, so
+    they can differ from the exploiter's choice without a choice among the candidates). Epsilon-greedy is excluded
+    for the same reason."""
+    for t, n_cand, W in ((task_B(10), 4, 20), (task_B(10), 16, 0), (task_B2("a"), 4, 0), (task_B2("a"), 16, 20)):
+        out = run_control(t, kind, param, 0.2, np.arange(3), n_episodes=60, warmup=W, n_cand=n_cand)
+        post = slice(W // 10, None)                     # blocks of 10 episodes after the warm-up
+        assert np.all(out["disagree_block"][:, post] <= out["choice_block"][:, post]), (t.name, n_cand, W)
+        assert np.all((out["choice_block"] >= 0) & (out["choice_block"] <= 1))
 
 
 def test_choice_share_is_zero_when_pi_has_one_action():
