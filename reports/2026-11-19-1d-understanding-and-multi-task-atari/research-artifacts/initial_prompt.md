@@ -20,6 +20,10 @@ You are **the only agent executing within my user scope** on the Babel account. 
 available `general` and `preempt` GPUs**: up to 8 on `general` and 24 on `preempt` at any time, standby included,
 subject to cluster policies. CPU work on `preempt_cpu_qos` stays at 30 cores in total.
 
+**Deadline: both reports, with an answer to every question, by Monday 2026-11-23, 11:00 EST** (Amendment H1,
+`project.md` §0.1). The plan fits it on the 8 `general` GPUs alone. Every `preempt` GPU that starts is upside: you
+assign it, and any spare speed, by the priority rule of §0.1, restoring the sketches' full scope step by step.
+
 **Start**
 1. Follow `CLAUDE.md` → `agent.md`. This is **not** a first run: the config exists and the harness is certified. Do
    not run the self-tests.
@@ -37,9 +41,11 @@ subject to cluster policies. CPU work on `preempt_cpu_qos` stays at 30 cores in 
    study folder. Then read the documents of `project.md` §3.
 6. Fill `state/STATE.md` and `state/CHECKLIST.md` from `project.md` §5 and §6. The checklist covers the full path
    to both completed reports: each step, test, control, audit and gate, with its evidence and its owner.
-7. Do the start-up checks of `project.md` §2.4, build the new environment (§2.3), then execute **Phase 1** (§5): the
-   1-D understanding program, Part A then Part B. Pass gate G1 (§5.4). Only then execute **Phase 2** (§6): the
-   multi-task Atari program, through its gates G2.0–G2.8.
+7. Work in the H1 order (§0.1): start the **Phase 2** build at once with parallel sub-agents (§6), and write the
+   shared W1/W2 library first; run **Phase 1** (§5: Part A, then Part B) on the CPUs and in the hours you wait for
+   GPU runs. Do the start-up checks (§2.4) and build the environment (§2.3) first. Hold the milestones M1–M9:
+   grid released Friday 20:00, Phase 1 complete Sunday 12:00, finals complete Monday 06:00, both reports Monday
+   11:00. Apply the §0.1 fallbacks when their triggers are met.
 
 **How to work**
 - Proceed autonomously until both reports are complete. Do not stop to ask whether to continue. When the evidence
@@ -82,9 +88,12 @@ settings the sketches leave to the build brief, recording each.
 limit. Tell me exactly what you need, and continue with all work that does not depend on the answer.
 
 **Deliver**
-- `00 — 1d-understanding.md`, kept current from the first result; complete, audited and certified at gate G1.
-- `01 — multi-task-atari.md`, kept current from the first result; complete, audited and certified at gate G2.8.
-- At each gate, a short message to me: what passed, the coverage, the main results, and the next step.
+- `00 — 1d-understanding.md`, kept current from the first result; complete, audited and certified at gate G1
+  (Sunday 2026-11-22, 12:00 EST).
+- `01 — multi-task-atari.md`, kept current from the first result; complete, audited and certified at gate G2.8;
+  both reports delivered by **Monday 2026-11-23, 11:00 EST**.
+- At each gate and milestone, a short message to me: what passed, the coverage, the main results, the forecast
+  against the deadline, and the next step.
 
 Begin now. Your first message to me should be one short status line after the bootstrap and the review schedule,
 not a question.

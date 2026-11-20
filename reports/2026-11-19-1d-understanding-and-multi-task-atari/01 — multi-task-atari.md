@@ -1,6 +1,7 @@
 # 01 — Multi-task Atari: classification, distributional and pseudo-distributional critics in one 26-game agent
 
-**Status: not started; blocked on gate G1** (Phase 1, `00 — 1d-understanding.md`). No code, no runs, no results.
+**Status: not started.** No code, no runs, no results. **Deadline (Amendment H1): complete by Monday 2026-11-23,
+11:00 EST.** Under H1 the build starts at once, in parallel with Phase 1; the schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
 [`../2026-11-17-pdc-atari/next_pdc_multi_task_atari_sketch.md`](../2026-11-17-pdc-atari/next_pdc_multi_task_atari_sketch.md).
@@ -22,7 +23,7 @@ With it:
   3-step target?
 - **Mechanism logs:** per-task loss and gradient spread, per-head gradient norms, per-task value bias, task-embedding
   clusters.
-- **Diagnostic:** on the final networks, state by state, W1 and W2 between each head's predicted return distribution
+- **Diagnostic:** on trained networks (H1: the 6 grid networks of seed 0 at the selected learning rates), state by state, W1 and W2 between each head's predicted return distribution
   and a rollout ground truth (the professor's suggestion: "W1 and W2, state-conditioned, between GT and rollouts").
 
 ## 2. Verified context
@@ -77,13 +78,13 @@ gradient norm of each head is logged.
 | build | storage step 0; code from scratch with slow reference tests; written spec `research-artifacts/mta-spec.md` | — |
 | canary | one 1-hour run per anchor; throughput, memory, packing, checkpoint size | 6 |
 | audits | code vs spec; tests; protocol vs BRC and Atari-100k; end to end vs BRC's C51 curve | 4 audit files |
-| grid | 100k steps, seed 0, one setting changed at a time around lr 1e-4, 101 atoms, 200 quantiles, 8 levels, σ/bin 0.75 | 28 (+ edge runs) |
-| final | 500k steps, 6 anchors × 5 fresh seeds, 100k readout, per-head PDC evaluation | 30 |
-| diagnostic | ~200 states per game, 100 rollouts each, W1/W2 per state for every head | 30 networks × 26 games |
+| grid (H1 C5) | 100k steps, seed 0, learning rate 3e-5 / 1e-4 / 3e-4 per anchor; centre values 101 atoms, 200 quantiles, 8 levels, σ/bin 0.75. Upside: the 10 other settings of the sketch | 18 (+ edge runs; up to 28) |
+| final (H1 C1, C8) | 100k steps, 6 anchors × 3 fresh seeds, each anchor released when its lr is selected, per-head PDC evaluation. Upside: seeds 4–5, a 200k target | 18 (up to 30) |
+| diagnostic (H1 C3) | the 6 grid networks of seed 0 at the selected lr; 100 states per game, 100 rollouts each; W1/W2 per state for every head. Upside: final networks, 200 states | 6 networks × 26 games |
 
 **Selection:** IQM of human-normalised score over 26 games, from the training return of the last 10 %. Tie rule:
 keep the centre value unless another beats it by more than a margin fixed before the grid.
-**Reporting:** IQM on the 5 final seeds with a stratified-bootstrap 95 % interval; per-game win counts; each
+**Reporting:** IQM on the final seeds (3 under H1) with a stratified-bootstrap 95 % interval; per-game win counts; each
 anchor's result at the shared lr 1e-4 from the grid.
 
 ## 4. Hypotheses and expectations
@@ -113,24 +114,28 @@ HL-Gauss base, C51 levels beat QR levels.
 
 | gate | condition | status |
 |---|---|---|
-| G1 | Phase 1 complete (`00 — 1d-understanding.md`) | not passed |
+| G1 | Phase 1 complete (`00 — 1d-understanding.md`); no longer gates this phase (H1) | not passed |
 | G2.0 | storage step 0 done; `venv2` verified on a GPU job | not started |
 | G2.1 | `mta-spec.md`; code and tests pass | not started |
 | G2.2 | six canaries read; throughput, memory, packing, checkpoint size recorded | not started |
-| G2.3 | four audits written; findings fixed and re-verified | not started |
+| G2.3 | audits 1–3 written, in parallel with the canaries (H1 C6; audit 4 inside the canary check); findings fixed | not started |
 | G2.4 | tie-rule margin, storage threshold, W&B naming, selection script fixed; grid released | not started |
 | G2.5 | grid complete; selection recorded | not started |
-| G2.6 | final 30 runs complete; per-head PDC evaluation | not started |
+| G2.6 | final runs complete (18 under H1); per-head PDC evaluation | not started |
 | G2.7 | diagnostic complete or recorded as partial | not started |
 | G2.8 | report complete, audited, certified | not started |
 
-**Coverage (runs done / planned):** canary 0 / 6; grid 0 / 28 (+ edge runs); final 0 / 30; diagnostic 0 / 30
-networks × 26 games.
+**H1 due times:** G2.1 Fri 14:00 (M1); G2.2–G2.4 and grid release Fri 20:00 (M2); grid ends and selection
+Sat 04:00–12:00 (M4); diagnostic Sun 24:00 (M6); finals Mon 06:00 (M7); report Mon 10:30 (M8); delivery Mon 11:00.
 
-**Forecast (arithmetic from the sketch, not measured; the canary replaces it).** Per run on one GPU: 6–12 h at
-100k steps, 30–60 h at 500k steps. With all 32 GPU slots: grid about 0.5 day, final 1.5–2.5 days, about 2–3 days
-after the build. `general` only: about 6–12 days. The diagnostic adds 7.8 × 10⁹ agent steps of rollouts (rate
-unmeasured).
+**Coverage (runs done / planned, H1 minimum):** canary 0 / 6; grid 0 / 18 (+ edge runs); final 0 / 18; diagnostic
+0 / 6 networks × 26 games.
+
+**Forecast (arithmetic, not measured; the canary replaces it).** One 100k-step run takes 6–12 h alone on a GPU
+and about 8–16 h with 2 runs per GPU. The H1 plan needs only the 8 `general` GPUs (16 run slots): one grid wave
+(Fri 20:00 → Sat 04:00–12:00) and one final wave (Sat → Sun night), with 5–15 h of slack before Mon 11:00. Every
+`preempt` GPU that starts adds breadth by the upside rule of project.md §0.1: full grid, seeds 4–5, the diagnostic
+on the final networks, a 200k target. The reduced diagnostic is 7.8 × 10⁸ agent steps of rollouts (rate unmeasured).
 
 ## 6. Results — build, canaries and audits
 
@@ -140,7 +145,7 @@ No results yet.
 
 No results yet.
 
-## 8. Results — final comparison (500k, 5 seeds)
+## 8. Results — final comparison (H1: 100k steps, 3 seeds; more under the upside rule)
 
 No results yet.
 
@@ -156,7 +161,7 @@ No results yet.
 ### 8.4 Horizon check
 No results yet.
 
-## 9. Results — diagnostic on the final networks (W1/W2 per state)
+## 9. Results — diagnostic on trained networks (W1/W2 per state)
 
 No results yet.
 
@@ -167,6 +172,11 @@ None yet.
 
 ### 10.2 Limitations (known before any run)
 
+- Under H1 the final comparison is at 100k steps with 3 seeds (the sketch: 500k, 5 seeds), unless the upside rule
+  restores seeds or steps. Intervals are wider, and nothing is learned about longer training.
+- Under H1 only the learning rate is tuned (unless the upside rule adds the other settings); atoms, quantiles, levels
+  and σ keep their centre values.
+- Under H1 the diagnostic uses one network per anchor (the grid's seed 0 at the selected lr), not the final seeds.
 - The grid uses 1 seed per point and changes one setting at a time; it assumes weak interactions between settings.
 - The tie-rule margin comes from the first study's seed spread, a different setting.
 - The BRC agent is rebuilt from the paper without its Atari code. Sticky actions (owner decision) may differ from
@@ -181,6 +191,7 @@ None yet.
 | date (EST) | decision or change | reason |
 |---|---|---|
 | 2026-11-19 22:58 | Report initialised at the handoff; defaults R-P1–R-P16 of project.md §11 apply until changed here | owner instruction H0 |
+| 2026-11-19 23:14 | Amendment H1: deadline Monday 11:00; build in parallel with Phase 1; learning-rate grid (18), finals at 100k × 3 seeds, diagnostic on the 6 grid networks; `preempt` GPUs and spare speed go to the upside list | owner instruction H1 (project.md §0.1) |
 
 ## 11. Audit and certification
 

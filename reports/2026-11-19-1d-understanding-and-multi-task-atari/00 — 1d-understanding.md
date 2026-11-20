@@ -1,7 +1,8 @@
 # 00 — 1-D understanding: do critic heads learn the distributions they are meant to learn?
 
 **Status: not started.** No code, no runs, no results. Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 1 of 2
-of study 2; Phase 2 (`01 — multi-task-atari.md`) starts only after gate G1. Definition of the work:
+of study 2. **Deadline (Amendment H1): complete by Sunday 2026-11-22 12:00 EST (milestone M5); both reports by
+Monday 2026-11-23 11:00 EST.** Under H1 this phase runs on the CPUs alongside the Phase 2 build. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §5. Source sketch (read-only):
 [`../2026-11-17-pdc-atari/next_1d_task_pdc_sketch.md`](../2026-11-17-pdc-atari/next_1d_task_pdc_sketch.md).
 
@@ -72,7 +73,8 @@ softmax temperature.
 - **Learners (9 per variant):** MSE, HL-Gauss, C51, preconditioned C51, QR; PDC (HL-Gauss base + C51 levels) and PDC
   (MSE base + QR levels), each with L = 4 and L = 8. One-step targets. Defaults: 101 atoms or bins, 200 quantiles,
   HL-Gauss σ = 0.75 bin widths.
-- **Stages:** tabular with plain SGD; then an MLP (2 hidden layers of width 64, LayerNorm, Adam).
+- **Stages:** tabular with plain SGD on all five variants; an MLP (2 hidden layers of width 64, LayerNorm, Adam) on
+  variant C only (H1 C7).
 - **Protocol:** about 20,000 updates; about 8 log-spaced step sizes per head, chosen on seeds 0–2; results on
   seeds 100–109.
 - **Measurements per state and head:** W1 and W2 to the full-return GT; for PDC levels also to their own level-k
@@ -118,24 +120,25 @@ softmax temperature.
 | P1.2 | environments, GT solver, level-k targets and tests; reproduce the task-B spread table | not started | — |
 | P1.3 | heads, learners and tests | not started | — |
 | P1.4 | canary (one variant × all heads × 2 seeds) | not started | — |
-| P1.5 | Part A, tabular (C, then D, S, G, T) | not started | — |
-| P1.6 | Part A, MLP | not started | — |
+| P1.5 | Part A, tabular (C, then D, S, G, T); due Fri 24:00 (M3) | not started | — |
+| P1.6 | Part A, MLP on variant C (H1 C7) | not started | — |
 | P1.7 | rollout check | not started | — |
-| P1.8 | Part B, measurements 1, 2, 3 | not started | — |
-| P1.9 | Phase 1 audit; report complete | not started | — |
+| P1.8 | Part B, measurements 1, 2, 3; built and run Sat–Sun (H1 C4) | not started | — |
+| P1.9 | Phase 1 audit; report complete; due Sun 12:00 (M5) | not started | — |
 
 **Coverage (runs done / planned).**
 
 | block | done / planned |
 |---|---|
-| Part A (5 variants × 9 learners × 2 stages × (8 step sizes × 3 selection seeds + 10 reporting seeds)) | 0 / 3,060 |
+| Part A (9 learners × (8 step sizes × 3 selection seeds + 10 reporting seeds) per variant and stage; tabular × 5 variants + MLP × variant C, H1) | 0 / 1,836 |
 | Part A rollout check (per variant, per state) | 0 / 5 variants |
 | Part B measurement 1 (spread check) | 0 / count fixed in DECISIONS at P1.8 |
-| Part B measurement 2 (16 configurations × 3 lengths × 3 temperatures × 30 seeds) | 0 / 4,320 |
+| Part B measurement 2 (16 configurations × 3 lengths × 3 temperatures × 30 seeds; H1 fallback if not started by Sun 00:00: N ∈ {10, 20}, 10 seeds = 960) | 0 / 4,320 |
 | Part B measurement 3 (B2a and B2b) | 0 / count fixed in DECISIONS at P1.8 |
 
-**Forecast.** Not yet measured. The sketch estimates minutes of CPU per configuration; the canary (P1.4) gives the
-first measured rate.
+**Forecast.** Not yet measured. The sketch estimates minutes of CPU per configuration, so computing is small; the
+H1 milestones (Part A tabular by Fri 24:00, the whole phase by Sun 12:00) are set by coding time and queue waits.
+The canary (P1.4) gives the first measured rate.
 
 ## 6. Results — Part A
 
@@ -182,6 +185,8 @@ diagnostic (rollout error, which heads can be judged on shape) and the PDC horiz
 - The chain is one tiny, hand-made task with one action. Part A is policy evaluation, not control.
 - Each variant uses one noise size and one slip probability. Results may change with other sizes.
 - Step sizes are chosen on 3 seeds; results use 10 other seeds.
+- Under H1 the small-network stage covers variant C only, so generalisation between states is tested only where the
+  randomness is the delayed coin.
 - The GT grid adds at most 0.005 to W1. For variant T, the finite grid and the finite head supports cut the tails;
   the cut mass is reported.
 - Several settings the sketch left open use defaults (project.md §11, R1–R9).
@@ -194,6 +199,7 @@ diagnostic (rollout error, which heads can be judged on shape) and the PDC horiz
 | date (EST) | decision or change | reason |
 |---|---|---|
 | 2026-11-19 22:58 | Report initialised at the handoff; defaults R1–R13 of project.md §11 apply until changed here | owner instruction H0 |
+| 2026-11-19 23:14 | Amendment H1: deadline Monday 11:00; this phase due Sunday 12:00; runs alongside the Phase 2 build; small-network stage on variant C only; Part B kept, with a reduced fallback | owner instruction H1 (project.md §0.1) |
 
 ## 11. Audit and certification
 

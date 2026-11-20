@@ -5,7 +5,8 @@ what you may use, the two research programs and their order, what is already kno
 and how to document it. It answers the start-up questions, so you do not ask the owner anything at start.
 
 Written 2026-11-19 (22:37 EST) by the first study's orchestrator, on the owner's instruction (Amendment H0 at the
-end, verbatim); checked by an independent review and corrected at 22:58 EST. All times are **EST (UTC−5)**. Take the clock from `date`.
+end, verbatim); checked by an independent review and corrected at 22:58 EST; amended by H1 (Monday deadline,
+§0.1) at 23:13 EST. All times are **EST (UTC−5)**. Take the clock from `date`.
 
 Companion files (all in `reports/2026-11-19-1d-understanding-and-multi-task-atari/`):
 
@@ -59,11 +60,12 @@ Rules:
 - **Other projects' jobs and files.** At 2026-11-19 22:24 EST `squeue -u $USER` listed 0 jobs. If a job that is not
   in this study's ledger appears, it is not yours: never cancel, hold, update or act on it. Other directories on
   Babel (`~/ae`, `~/ae-qis`, `~/projects/` other than `pdc-study`) are not yours: never write or delete there.
-- **Scope.** This study is the two programs of §5 and §6, in that order. Anything else needs the owner's go-ahead,
+- **Scope.** This study is the two programs of §5 and §6, scheduled as §0.1 says. Anything else needs the owner's go-ahead,
   for example: the exploration note's step 2 (continuous control), its reading 2 (an optimistic target), pessimism
   in Phase 2, new anchors or games.
-- **No deadlines are set.** Do not invent one. Forecast completion from measurements and state the forecast in each
-  hourly review and in both reports.
+- **Deadline (Amendment H1): both reports, with an answer to every question, by Monday 2026-11-23, 11:00 EST.**
+  Do not move it. §0.1 gives the plan that fits it; where §0.1 and §1–§6 differ, §0.1 holds. Forecast against it
+  at every hourly review and in both reports.
 
 **Standing rules from the owner (verbatim; they hold throughout):**
 - "never present proposed or unexecuted work as results"
@@ -73,6 +75,99 @@ Rules:
 - "Keep my name, email address and keys out of every external request and every log."
 - "The vault and the OGPO repo are read-only. Run nothing there."
 - "Do not move a deadline. Do not weaken a harness guard. Do not delete anything outside this project."
+
+### 0.1 Amendment H1 — every answer by Monday 2026-11-23, 11:00 EST
+
+The owner set the deadline on 2026-11-19 (Amendment H1 at the end, verbatim). The sketches' full plan needs about
+2–3 weeks on `general` GPUs, so H1 changes scope and order as below. Everything in this section overrides §1–§6
+where they differ.
+
+**Compute assumption.** The plan needs only the 8 `general` GPUs, run 2 per GPU (16 run slots), plus the 30 CPU
+cores. Every `preempt` GPU that starts is upside: it adds breadth (settings, seeds, diagnostic networks) and removes
+waiting, under the priority rule below. It cannot make one run finish sooner: a run's speed is set by its GPU.
+
+**Run-time basis.** The sketch's arithmetic gives 6–12 h for one 100k-step run alone on a GPU; with 2 runs per GPU
+each run takes about 1.3× longer (the first study measured 1.54× total throughput for 2 processes), so about 8–16 h.
+These numbers are not measured. A single compiled JAX step with replay on the GPU may well beat them; the canary
+(Friday afternoon) replaces them, and any gain goes to the upside list below.
+
+**Changes.**
+
+| id | change | replaces |
+|---|---|---|
+| C1 | **Final comparison at 100k agent steps per game, 3 fresh seeds (1–3): 18 runs.** | 500k steps, 5 seeds (§6.6) |
+| C2 | **Work by the critical path.** The Phase 2 build starts at once, by parallel sub-agents. Phase 1 runs on the CPUs and in the hours the agent waits for GPU runs. The W1/W2 library (`pdc_wdist`) comes first, because both phases use it. Priority for the agent's own attention: the Phase 2 critical path, then Phase 1 Part A, then Part B. Gate G1 still closes Phase 1, but no longer gates the start of Phase 2. | strict Phase 1 → Phase 2 order (§5.4, §6) |
+| C3 | **Diagnostic (§6.7) on the 6 grid networks of seed 0 at each anchor's selected learning rate;** 100 states per game, K = 100 rollouts. It runs Saturday–Sunday, off the critical path. | all 30 final networks, about 200 states |
+| C4 | **Part B stays in scope;** built and run Saturday–Sunday. Fallback if late: N ∈ {10, 20} and 10 seeds. | — |
+| C5 | **Grid: learning rate only,** 3e-5, 1e-4, 3e-4 × 6 anchors = 18 runs at 100k, seed 0. Centre values for atoms (101), quantiles (200), levels (8) and σ/bin (0.75). | the 28-run grid (§6.5) |
+| C6 | **Audits 1–3 run in parallel with the canaries;** the grid needs them passed and their findings fixed. Audit 4 (end to end against BRC's published curve) becomes part of the canary check: compare the C51 canary's early curve with the published one where comparable, and record the comparison. | audits as a separate stage (§6.3 step 4) |
+| C7 | **Part A: tabular stage on all five variants; small-network stage on variant C only.** | both stages on every variant (§5.2) |
+| C8 | **Release each anchor's final runs as soon as its learning rate is selected.** | release after the whole grid |
+
+**Schedule (EST).** Friday is 2026-11-20; Monday is 2026-11-23.
+
+| milestone | due | content |
+|---|---|---|
+| M1 | Fri 14:00 | Phase 2 code and reference tests pass; `pdc_wdist` and Phase 1 code in tests |
+| M2 | Fri 20:00 | canaries read (speed, memory, packing, checkpoint size); audits 1–3 passed; **grid released (G2.4)** |
+| M3 | Fri 24:00 | report 00 Part A (tabular, all variants) drafted from results |
+| M4 | Sat 04:00–12:00 | grid ends; each anchor's learning rate selected; **its final runs released at once (C8)** |
+| M5 | Sun 12:00 | Phase 1 complete: Part A small-network stage (variant C), Part B, report 00 audited (**G1**) |
+| M6 | Sun 24:00 | diagnostic on the 6 grid networks complete (G2.7) |
+| M7 | Mon 06:00 | final runs complete (G2.6); every job's time limit ends by then |
+| M8 | Mon 10:30 | report 01 complete and audited (G2.8), written as results arrive |
+| M9 | **Mon 11:00** | **both reports delivered** |
+
+Slack: about 5–15 hours, depending on the measured run speed.
+
+**Slot arithmetic.** The grid and the final each have 18 runs; `general` gives 16 slots. Place the 2 extra runs, in
+this order: on a `preempt` GPU if one is running; as a third run on a `general` GPU whose memory allows it (three
+replays need about 55 GB, so an 80 GB card); otherwise they start when the first slot frees, and the forecast says
+when they end. The diagnostic needs little GPU memory: run it on a `preempt` GPU if one is running, else beside the
+final runs on a `general` GPU (the canary checks the memory), with its emulators on that job's CPU cores.
+
+**Fallbacks (decided now; apply them when the trigger is met, and record it).**
+
+| trigger | action |
+|---|---|
+| the canary shows a 100k run with 2 per GPU takes more than 16 h | grid at 50k steps; finals stay at 100k |
+| grid not released by Sat 00:00 | grid at 50k steps |
+| finals not released by Sat 18:00 | 2 seeds instead of 3 |
+| Part B not started by Sun 00:00 | Part B at N ∈ {10, 20} with 10 seeds |
+| finals not complete by Mon 06:00 | report the completed seeds as final and the rest as partial; say so in report 01 |
+
+**Upside: the agent assigns spare capacity by this rule.** Whenever a `preempt` GPU starts, and at every hourly
+review, give free capacity to the highest item below whose forecast ends before Mon 06:00. Record each assignment
+in DECISIONS.
+1. Critical-path work that waits for a `general` slot: the 2 extra grid or final runs, and the diagnostic.
+2. The 10 remaining grid runs of §6.5 (51 atoms; 32 quantiles; 4 levels; σ/bin 0.5 and 1.0), only while they can
+   finish before the affected anchor's selection. If they do, selection uses them, as the sketch intends.
+3. Final seeds 4 and 5 for every anchor (back to the sketch's 5 seeds).
+4. The diagnostic on the final networks (seeds 1–3), up to 200 states per game.
+5. Spare speed on `general`: if the measured speed forecasts that the final runs reach 200k steps before Mon 06:00,
+   launch them with a 200k target. The 100k readout stays the main comparison and is reported in any case; the
+   longer segment is reported as an extension.
+
+Rules for `preempt` work: write compressed replay checkpoints and requeue (§6.8); keep critical-path runs on
+`general` when a `general` slot is free; never run one run in both pools; a run that cannot finish by Mon 06:00 is
+reported as partial.
+
+**What each question gets by Monday 11:00 (minimum; upside adds to it).**
+
+| question | minimum answer |
+|---|---|
+| Atari: how do the six critics compare? | 6 anchors, each at its tuned learning rate, 3 seeds at 100k; IQM of HNS with stratified-bootstrap 95 % intervals; per-game wins; each anchor at the shared lr 1e-4 from the grid |
+| Atari: does level k learn the k-step target? | the horizon check, logged throughout the grid and final runs |
+| Atari: per-state W1/W2 | 6 grid networks (seed 0, selected lr), 100 states per game, 100 rollouts each |
+| Atari: value bias and mechanism logs | logged throughout the grid and final runs |
+| 1-D Part A: does each head learn its distribution? | all 5 variants in the tabular stage; the small network on variant C; the rollout check |
+| 1-D Part B: does the explorer help? | measurements 1–3 (reduced to N ∈ {10, 20} and 10 seeds under the fallback) |
+
+**Superseded by H1:** "No deadlines are set"; §1.3 Phase 2 criteria 2–4 (now C5, C1, C3); §2.2 step 8; the order in
+§5 and §6 and the G1 condition "Start Phase 2 only when"; the small-network stage on D, S, G, T (§5.2); the audit
+timing of §6.3 step 4; the 28-run grid (§6.5, now upside item 2); 500k steps and 5 seeds (§6.6); the diagnostic's
+networks and states (§6.7, now C3 and upside item 4); the cost table of §6.9 as a plan (it remains the reference for
+the full scope).
 
 ---
 
@@ -93,7 +188,7 @@ Rules:
   distributional critics (C51, QR, preconditioned C51) and pseudo-distributional critics (PDC) compare, each with its
   own tuned settings?
 - With it: the PDC horizon check (does level 3 learn the 3-step target law from 1-step backups?), value-bias and
-  mechanism logs, and the per-state W1/W2 diagnostic on the final networks.
+  mechanism logs, and the per-state W1/W2 diagnostic on trained networks (H1 C3: the 6 grid networks).
 
 ### 1.3 Success criteria
 
@@ -106,10 +201,12 @@ Phase 1 is complete when all of these hold:
 4. The W1/W2 library and the rollout-error result are ready for reuse in Phase 2.
 
 Phase 2 is complete when all of these hold:
-1. The build passed its tests, the canaries and the four audits.
-2. The grid (28 runs, plus any edge runs) is complete; the selected settings are recorded with the tie rule applied.
-3. The final 30 runs are complete, with the 100k readout and the per-head PDC evaluation.
-4. The §6.7 diagnostic ran on the final networks, or its coverage is stated as partial with the reason.
+1. The build passed its tests, the canaries and the audits (H1 C6: audits 1–3, and audit 4 inside the canary check).
+2. The learning-rate grid (18 runs, H1 C5; up to 28 under the upside rule, plus any edge runs) is complete; the
+   selected settings are recorded with the tie rule applied.
+3. The final runs (6 anchors × 3 seeds at 100k, H1 C1; more under the upside rule) are complete, with the per-head
+   PDC evaluation.
+4. The §6.7 diagnostic ran on the 6 grid networks (H1 C3), or its coverage is stated as partial with the reason.
 5. `01 — multi-task-atari.md` reports every anchor and every pairwise comparison, and is audited and certified
    (§10).
 
@@ -144,7 +241,8 @@ Phase 2 is complete when all of these hold:
 6. Run `ae status` and `ae slurm squeue`. Re-measure the limits once with the card's `sacctmgr`/`scontrol`
    commands and update the card's "Verified on this account" table with the date.
 7. Do the start-up checks of §2.4 (CPU jobs; see §5.6 if the CPU queue stalls).
-8. Start Phase 1 (§5).
+8. Start the work in the H1 order (§0.1, C2): the Phase 2 build by parallel sub-agents and `pdc_wdist` at once;
+   Phase 1 on the CPUs alongside.
 
 ### 2.3 Configuration (values in `config.sh`; keep them)
 
@@ -302,7 +400,8 @@ a claim until audit 3); real throughput and memory of the multi-task agent; the 
 ## 5. Phase 1 — 1-D understanding
 
 Source: the 1-D sketch, all sections. Part A is sketch §1–§7. Part B is sketch §8. Run Part A first, then Part B.
-All Phase 1 work is CPU work.
+All Phase 1 work is CPU work. **H1:** Phase 1 runs alongside the Phase 2 build (C2); the small-network stage covers
+variant C only (C7); Phase 1 is due Sunday 2026-11-22 12:00 (M5).
 
 ### 5.1 Code
 
@@ -365,7 +464,7 @@ two PDC types at L = 4 and L = 8.
 **Two stages (sketch §4).**
 1. **Tabular:** one set of outputs per state; plain SGD (on values, logits or quantile values). Targets use the
    current table (no separate target table) unless DECISIONS records otherwise (R7).
-2. **Small network:** input s / 19; MLP with 2 hidden layers of width 64 and LayerNorm; one linear map per head;
+2. **Small network** (H1 C7: variant C only)**:** input s / 19; MLP with 2 hidden layers of width 64 and LayerNorm; one linear map per head;
    Adam; a target network copied every 100 updates (R7).
 
 **Training protocol (sketch §4; R5–R7).**
@@ -410,8 +509,9 @@ to show the 1/√K scaling.
 - PDC with a 3-step base (mirrors Phase 2's base) on variant C, to show whether the base horizon changes what the
   levels learn.
 
-**Run count (required):** 5 variants × 9 learners × 2 stages × (8 step sizes × 3 selection seeds + 10 reporting
-seeds) = 3,060 runs, each seconds to minutes.
+**Run count (required, H1):** 9 learners × (8 step sizes × 3 selection seeds + 10 reporting seeds) = 306 runs per
+variant and stage; tabular on 5 variants + small network on variant C = 6 × 306 = 1,836 runs, each seconds to
+minutes. (Both stages on every variant, the sketch's full scope, would be 3,060.)
 
 ### 5.3 Part B — does the explorer do anything? (sketch §8)
 
@@ -496,13 +596,14 @@ continuous actions are not part of Part B.
 | P1.8 | Part B: measurement 1, then 2, then 3 | result files; report 00 §B updated |
 | P1.9 | Phase 1 audit (§10); report 00 complete; predictions marked | dated audit file; push |
 
-**Gate G1 — transition to Phase 2.** Start Phase 2 only when all of these hold:
+**Gate G1 — Phase 1 complete** (H1: due Sunday 2026-11-22 12:00; it no longer gates the start of Phase 2). All of
+these must hold:
 1. P1.0–P1.9 are done; every planned run is complete or recorded as cut with its reason.
 2. Report 00 states coverage, every prediction's status, interpretations and limitations, and is not marked
    "complete" while any Phase 1 job runs.
 3. The Phase 1 audit file exists, and its findings are fixed and re-verified.
 4. `pdc_wdist` has passing tests and is documented for reuse.
-5. A dated log entry "G1 passed" lists the evidence; STATE and CHECKLIST show Phase 2 active.
+5. A dated log entry "G1 passed" lists the evidence; STATE and CHECKLIST show Phase 1 closed.
 
 If the owner defers Part B, G1 requires Part A only; record the deferral.
 
@@ -523,7 +624,8 @@ first study's rule). Training, tests and GT computation run on Babel only.
 
 ## 6. Phase 2 — multi-task Atari
 
-Source: the Atari sketch, all sections. Start Phase 2 only after gate G1 (§5.4).
+Source: the Atari sketch, all sections. **H1:** start the Phase 2 build at once, in parallel with Phase 1 (§0.1, C2);
+the schedule and the scope changes C1, C3, C5, C6, C8 of §0.1 apply to this section.
 
 ### 6.1 Setting (fixed for every anchor)
 
@@ -606,7 +708,8 @@ reconciliation of §11. Every brief and audit cites it.
 3. **Canary:** one 1-hour run per anchor (6 runs). Measure time per update, time in environment stepping, GPU
    utilisation, GPU and host memory, total throughput at K = 1, 2, 4 packed runs, and the compressed size of one
    replay checkpoint. Read each canary's first real metric line before releasing its run family.
-4. **Four audits before any grid run**, each by a separate sub-agent that did not write the code, each written to
+4. **Four audits before any grid run** (H1 C6: audits 1–3 run in parallel with the canaries; audit 4 becomes part
+   of the canary check), each by a separate sub-agent that did not write the code, each written to
    `research-artifacts/audits/<date>-audit-<n>-<topic>.md`:
    1. code against `mta-spec.md` (every equation);
    2. tests: coverage, and the fast path against the reference;
@@ -636,6 +739,9 @@ speed-up against the regression guards.
 
 ### 6.5 Grid (sketch §5): 100k steps, 1 seed, one wave
 
+**H1 (C5):** run the 18 learning-rate runs (first row); the other 10 runs are upside item 2 of §0.1. Release at M2
+(Fri 20:00). The fallbacks of §0.1 may set the grid to 50k steps.
+
 Centre: lr 1e-4, 101 atoms, 200 quantiles, 8 levels, HL-Gauss σ/bin 0.75. Each run changes one setting.
 
 | setting | values | anchors | runs |
@@ -646,24 +752,32 @@ Centre: lr 1e-4, 101 atoms, 200 quantiles, 8 levels, HL-Gauss σ/bin 0.75. Each 
 | levels | 4 (vs 8) | both PDC anchors | 2 |
 | σ/bin | 0.5, 1.0 (vs 0.75) | HL-Gauss; the chosen σ also applies to the PDC base | 2 |
 
-- 28 runs, grid seed 0. Release them together across the 32 GPU slots. If an anchor's best lr is at an edge, add
+- 28 runs in the sketch (18 under H1), grid seed 0. Release them together on the available slots (§0.1 slot
+  arithmetic). If an anchor's best lr is at an edge, add
   one lr further out for that anchor (a second, small wave).
 - Selection: per anchor and setting, the value with the best selection metric, subject to the tie rule: keep the
   centre value unless another value beats it by more than the margin. Each anchor takes the best value of each
   setting; this assumes weak interactions (not tested; say so in report 01).
 - Report each anchor's result at the shared lr 1e-4, read from the grid runs.
 
-### 6.6 Final comparison (sketch §6): 500k steps
+### 6.6 Final comparison (sketch §6; H1 C1: 100k steps, 3 seeds)
 
-- 6 anchors × 5 fresh seeds (default seeds 1–5) at the selected settings = 30 runs.
-- Each run records its score at 100k steps: the 100k comparison and the check against BRC's published C51 scores.
+- **H1:** 6 anchors × 3 fresh seeds (seeds 1–3) at the selected settings, 100k steps = 18 runs, each anchor released
+  as soon as its learning rate is selected (C8), all complete by Mon 06:00 (M7). Seeds 4–5 and a 200k target are
+  upside items 3 and 5 of §0.1. The sketch's full scope is 5 seeds at 500k (30 runs).
+- The 100k score is the main comparison and the check against BRC's published C51 scores.
 - PDC anchors: evaluate the final networks once per head (acting with the base, then each level).
-- **Reported metric (sketch §3 item 3):** IQM of HNS on the 5 fresh seeds with a stratified-bootstrap 95 % interval;
+- **Reported metric (sketch §3 item 3):** IQM of HNS on the fresh final seeds (3 under H1) with a stratified-bootstrap 95 % interval;
   per-game win counts; each anchor's result at the shared lr 1e-4, read from the grid runs. Report every anchor and
   every pairwise comparison together; no comparison is singled out in advance (owner decision).
-- Expected 30–60 h per run (arithmetic, §6.9): runs on `general` pass the 2-day wall and must checkpoint and requeue.
+- At 100k steps a run takes about 8–16 h at 2 per GPU (arithmetic, §0.1), well inside the 2-day wall; runs on
+  `preempt` still checkpoint and requeue (§6.8).
 
 ### 6.7 Diagnostic on the final networks (sketch §7)
+
+**H1 (C3):** run it on the 6 grid networks of seed 0 at each anchor's selected learning rate, with 100 states per
+game and K = 100, Saturday–Sunday (due M6, Sun 24:00). Extending it to the final networks and to 200 states is
+upside item 4 of §0.1. Keep the grid networks' weights until it has run. The sketch's full scope follows.
 
 Run once on the final 500k networks (all anchors, all 5 seeds).
 1. **States:** per game, about 200 states visited by the greedy policy; save the emulator state and the last 4
@@ -682,7 +796,8 @@ Run once on the final 500k networks (all anchors, all 5 seeds).
    level against its own level-k GT and against the full-return GT. Level 3 learned its target well if its W1 to its
    own GT is close to level 1's W1 to its own GT. Judge HL-Gauss on its mean only. MSE-type points: W1 equals the
    mean absolute deviation. Use the Phase 1 rollout-error result to state the estimation error (about 1/√K).
-8. **Cost (arithmetic, R-P7):** 200 × 100 × 500 = 10M agent steps per game per network; × 26 games × 30 networks
+8. **Cost (arithmetic, R-P7).** Under H1: 6 networks × 26 games × 100 states × 100 rollouts × 500 steps = 7.8 × 10⁸
+   agent steps. Full scope: 200 × 100 × 500 = 10M agent steps per game per network; × 26 games × 30 networks
    = 7.8 × 10⁹ agent steps, plus a network forward pass per step. Measure the rate on one game and one network
    first, then forecast. Run seeds 1–2 of every anchor first, so that a complete smaller result exists early;
    then the rest. Use batched GPU inference with many CPU cores per job if the measurement favours it.
@@ -720,12 +835,16 @@ checkpoints would be about 590 GB, above the 500 GB of `/data/user_data`.
 3. A small CPU job logs `du` of `/data/user_data/$USER` every 3 hours to `$PROJ_DATA/study2/du-log/` and a copy to
    `$AE_RESULTS`.
 4. Above the threshold (§6.4), delete checkpoints of runs that are finished and evaluated.
-5. Grid runs: delete all their checkpoints once the grid's evaluation is complete.
+5. Grid runs: delete their replay checkpoints once the grid's evaluation is complete. Keep the weights of the 6
+   seed-0 networks at the selected learning rates until §6.7 has run (H1 C3).
 6. Final runs: delete the replay checkpoints when each run ends. Keep the final network weights (small) until §6.7
    has run, if space allows; keeping them after that is desirable but not required.
 7. If (compressed size × concurrent runs) would pass the threshold, cap the number of concurrent checkpointing runs.
 
 ### 6.9 Cost and scheduling (sketch §10; arithmetic, not measured — the canary replaces it)
+
+**H1:** the plan in force is the `general`-only schedule of §0.1; this table is the reference for the sketch's full
+scope.
 
 Per run on one GPU: 6–12 h at 100k steps, 30–60 h at 500k steps.
 
@@ -740,15 +859,18 @@ throughput and `bin/ae-capacity`.
 
 ### 6.10 Gates of Phase 2
 
+Due times under H1 (§0.1): G2.1 by M1 (Fri 14:00); G2.2–G2.4 by M2 (Fri 20:00); G2.5 by M4 (Sat 12:00); G2.7 by M6
+(Sun 24:00); G2.6 by M7 (Mon 06:00); G2.8 by M8 (Mon 10:30). G2.0 comes first, on Friday morning.
+
 | gate | condition |
 |---|---|
 | G2.0 | storage step 0 done and recorded; `venv2` verified on a GPU job |
 | G2.1 | `mta-spec.md` written; code and tests pass (outputs in CHECKLIST) |
 | G2.2 | six canaries read; throughput, memory, packing K and checkpoint size recorded; cost table re-forecast |
-| G2.3 | four audits written; every finding fixed and re-verified |
+| G2.3 | audits 1–3 written (H1 C6; audit 4 inside the canary check); every finding fixed and re-verified |
 | G2.4 | §6.4 items fixed and recorded; grid released |
 | G2.5 | grid complete (and edge wave); selection recorded |
-| G2.6 | final 30 runs complete; per-head PDC evaluation done |
+| G2.6 | final runs complete (18 under H1, plus any upside seeds); per-head PDC evaluation done |
 | G2.7 | §6.7 diagnostic complete or recorded as partial |
 | G2.8 | report 01 complete, audited and certified (§10); not stated as done while any job runs |
 
@@ -804,8 +926,9 @@ throughput and `bin/ae-capacity`.
 ### 8.2 The procedure for this study
 
 Each review takes at most 10 minutes. Take the time from `date`.
-1. `date`; `bin/ae status`; `ae slurm squeue`. Compare with the current phase's gate table (§5.4 or §6.10) and with
-   your last forecast. State the slip in minutes for each open gate.
+1. `date`; `bin/ae status`; `ae slurm squeue`. Compare with the H1 schedule (§0.1, milestones M1–M9), the gate
+   tables (§5.4, §6.10) and your last forecast. State the slip in minutes for each open milestone. Apply any §0.1
+   fallback whose trigger is met, and assign spare or `preempt` capacity by the §0.1 upside rule; record both.
 2. **Reflect on direction.** Is the current work the highest open priority of the current phase? Does any result so
    far change the plan? Does any run family produce numbers that look wrong (a flat curve, two arms identical, a
    value outside its possible range, a W1 below its known floor, a NaN)? Investigate a surprise before launching
@@ -829,7 +952,9 @@ Each review takes at most 10 minutes. Take the time from `date`.
 - Create it at session start as a recurring scheduled task at minute 7 of every hour (`7 * * * *`), with this prompt:
 
   > HOURLY REVIEW (project.md §8.2). Take at most 10 minutes. 1) `date`; `bin/ae status`; `ae slurm squeue`;
-  > compare with the current phase's gates and your last forecast; state the slip per open gate. 2) Reflect on
+  > compare with the H1 schedule (project.md §0.1, M1–M9; deadline Mon 2026-11-23 11:00 EST), the gates and your
+  > last forecast; state the slip in minutes per open milestone; apply any §0.1 fallback whose trigger is met;
+  > assign spare or preempt capacity by the §0.1 upside rule; record both. 2) Reflect on
   > direction; investigate any wrong-looking numbers before launching more. 3) Budget: GPUs RUNNING +
   > PENDING-not-held ≤ 8 general / ≤ 24 preempt, CPU ≤ 30 cores on preempt_cpu_qos, standby included; no idle GPU
   > while a runnable job waits; renew standbys. 4) Phase 2: read the du log; apply the storage rules. 5) Re-forecast
@@ -1040,3 +1165,26 @@ shorthand in the reports.
 `general` (8) and `preempt` (24) GPU limits; the CPU limit of 30 cores (A3) is unchanged because H0 does not mention
 it. The hourly review resumes at once (§8). Phase 1 (the whole 1-D sketch, Parts A and B) precedes Phase 2; gate G1
 (§5.4) is the transition condition. H0 is the go-ahead for both programs; work beyond them still needs the owner.
+(The order and the transition condition are superseded by H1.)
+
+### Amendment H1 (owner, 2026-11-19, 23:05–23:10 EST) — every answer by Monday 11:00
+
+Verbatim, in order:
+
+> I need all tasks to be done by Monday night. What can we change?
+
+> Now, how would you change to prioritize all answers by Monday morning 11 AM then?
+
+> First tell me whether this plan only assumes access to general GPUs and whether we'll be faster if we get
+> pre-empt, and that the agent is to figure out how to prioritize tasks then?
+>
+> Go ahead. Be precise yet optimistic about compute.
+
+**Reading applied.** The deadline is Monday 2026-11-23, 11:00 EST, for both reports with an answer to every
+question. The plan (§0.1) assumes only the 8 `general` GPUs; `preempt` GPUs are upside, assigned by the agent with
+the §0.1 priority rule. The scope changes C1–C8 are those the orchestrator proposed and the owner approved with "Go
+ahead": final runs at 100k steps with 3 seeds; the Phase 2 build in parallel with Phase 1; the diagnostic on the grid
+networks; Part B kept; a learning-rate-only grid; audits in parallel with the canaries; the small-network stage on
+variant C only; per-anchor release of the final runs. The schedule M1–M9 and the fallbacks of §0.1 are part of H1.
+"Optimistic about compute": the measured speed and every `preempt` GPU go to the upside list, which restores the
+sketches' scope step by step (full grid, 5 seeds, diagnostic on the final networks, 200k steps).
