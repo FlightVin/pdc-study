@@ -166,3 +166,22 @@
   ladder) for that anchor. Tested on the 6 canary outputs (recomputed IQM equal) and 5 synthetic cases (margin
   ±0.0001 around 0.0087, NaN run, both edges). W&B naming checked: project pdc-study, group from --group, run name
   "<expid>-<anchor>-<setting>-s<seed>" (no personal data).
+- 2026-11-20 02:35 **Diagnostic adapter accepted (3fff4cf).** pmt-adapter: load_run rebuilds the network from the run's
+  saved config (canary c51 loads with its saved depth 2), restores online params, Ḡ as trained; 5 new tests; diag
+  suite 54 passed when the agent ran it and 54 passed when I re-ran it from the main tree (standby 11220258, 298 s).
+  Real-network rate (canary c51, Pong, 8 workers): 7,403 agent steps/s for rollouts, 5,074 for the whole pipeline;
+  2 games × 5 states × K = 20 diagnostic ran in 69 s. Pong at 6,000 steps has zero return spread (agent never
+  returns the ball): not a test of distributional accuracy. Worktree removed; standby 11220258 released.
+- 2026-11-20 02:35 **Grid canary passed its first learning line** (11221633, step 2,000: losses finite, replay/n_invalid 0,
+  GPU peak 31.6 GB on L40S). **The other 17 grid runs wait for audit 2** (H1 C6: "the grid needs [audits 1–3]
+  passed and their findings fixed"). The canary itself started before audit 2 reported; if audit 2 forces a code
+  change, it is cancelled and resubmitted at the fixed commit.
+- 2026-11-20 02:35 **Part B on the CPU queue (p1d-b-m2 11221702, 6 CPUs; p1d-b-m13 11221703, 3 CPUs; commit 8ff0f05).**
+  Timing on the standby (m2, N 20, T 0.05, 2 seeds, 2,000 episodes): exploiter 1.1 s, ε-greedy 1.2 s, count 1.3 s,
+  actions-only 2.1 s, learned 3.9 s, oracle 4.0 s; full Part B ≈ 1–2 core-hours. CPU queue start estimate
+  (--test-only, 02:28) Sat 14:15. E3 fallback to general if no start by 04:29 (2 h), as for Part A. H1 fallback
+  (N {10, 20}, 10 seeds) applies only if not started by Sun 00:00. Split into two jobs so each harvest stays under
+  the 2 MB cap.
+- 2026-11-20 02:35 **MLP stage (variant C) as one job p1d-a-mlp-C (11221653, general E3, commit 8ff0f05):** sweep at the
+  registered 20,000 updates (R7 rule on) AND at 200,000; report at 200,000. The budget used in report 00 is chosen
+  from these curves and recorded.

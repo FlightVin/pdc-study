@@ -32,7 +32,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [~] GT jobs: full 10⁶-episode MC check per variant (5) → GT-vs-MC table. C passed (max W1 0.0018); D/S/G/T in p1d-a-tab200. O.
 - [~] P1.5 tabular sweeps + reporting seeds at 200k: C, D, S, G, T in ONE job p1d-a-tab200 (11221576, general, started 02:18) → harvest; check
       convergence (did 200k extend to 400k? still falling?), edge step sizes, GT MC table; compare C at 40k vs 200k. O.
-- [ ] P1.6 MLP stage on C (p1d-a-C-mlp): pilot first, check convergence before fixing its budget (DECISIONS 02:17). O.
+- [~] P1.6 MLP stage on C: p1d-a-mlp-C (11221653, general E3, running) sweeps at 20k and 200k, report at 200k → choose budget from curves, record. O.
 - [ ] P1.7 rollout check K = 100 (opt. 25, 400). O.
 - [ ] Figures: distance vs state per variant; PDC ladders (to full GT and to own target). O/SA.
 - [ ] Predictions A1–A6 marked with evidence in report 00. O.
@@ -41,7 +41,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 ## 3. Phase 1 — Part B (1-D sketch §8; project.md §5.3) — built Sat, run Sat–Sun
 - [x] Code: task B, B2, tabular PDC critic (N = 4 next actions, 101 atoms), 6 arm types, oracle enumeration, actions-only U_k,
       evaluation; tests incl. reproduce §4.5 table to 3 decimals. SA-explore; 187ca78, 47 tests (R14 data-consistent oracle, R15 m3 warm-up).
-- [ ] Measurement 1 spread check (p ∈ {0.5, 0.7, 0.9, 0.99}). O.
+- [~] Part B jobs on CPU queue: p1d-b-m2 (11221702), p1d-b-m13 (11221703), submitted 02:29 → E3 to general if no start by 04:29. O.
+- [ ] Measurement 1 spread check (p ∈ {0.5, 0.7, 0.9, 0.99}); first reproduce §4.5 to 3 decimals. O.
 - [ ] Measurement 2 control: 16 configs × N {10, 20, 40} × T {0.02, 0.05, 0.2} × 30 seeds (fallback Sun 00:00: N {10, 20}, 10 seeds). O.
 - [ ] Measurement 3 B2a/B2b. O.
 - [ ] Predictions B1–B4 marked; outcome table read. O.
@@ -57,7 +58,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] Envs/replay/train/logging/checkpoint (9719612; 26 tests + 3 opt-in; Gbar floor 1.0) + tests (stack rebuild, n-step masking, stratified batch, Ḡ, resume determinism). SA-loop.
 - [ ] Integration: real anchors in the loop; real-config test per anchor (agent.md rule); K-packed == K single test. O.
 - [ ] Horizon check + value-bias hooks verified on a short run. O.
-- [x] §6.7 diagnostic code (83777c0; 49 tests; adapter.load_run pending): ale-py states + equivalence test vs envpool frames; rollouts; GT per level k; pdc_wdist measures. SA-diag.
+- [x] §6.7 diagnostic code (83777c0; adapter.load_run 3fff4cf; 54 tests pass, re-run by O; real-network rate 7,403 agent steps/s): ale-py states + equivalence test vs envpool frames; rollouts; GT per level k; pdc_wdist measures. SA-diag.
 - [x] Canary: 6 jobs pmt-canary-* (11220966–72, general L40S, 6,000 steps; all harvested: 2.67–2.71 sps, 25.3 GB; PDC 2.0 sps, 31.6 GB; DECISIONS 02:25) → time/update, env time, GPU util, memory, K = 1/2(/4) throughput, ckpt size;
       read first metric line of each. O. → re-forecast; apply fallback "> 16 h per packed 100k run → grid 50k".
 - [~] Audits 1–3 by separate sub-agents (launched 01:31; 1 and 3 done, resolved 91967f9; audit 2 resumed 02:19, file in /private/tmp/claude-501/audit2/) (code vs spec; tests; protocol vs BRC + Atari-100k incl. HNS refs) → dated files;
@@ -71,7 +72,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 
 ## 7. Phase 2 — grid / final / diagnostic — G2.5–G2.7
 - [~] Grid: 6 anchors × lr {3e-5, 1e-4, 3e-4}, seed 0, 100k (18 runs). Canary pmt-grid-pdc-hl-c51-lr1e-4 (11221633, general) submitted 02:25 →
-      after its first learning metrics line: 5 PDC on general, 12 others on preempt; move pending preempt → general as slots free. O.
+      first learning line OK (step 2,000) → the other 17 wait for audit 2 (H1 C6) → 5 PDC on general, 12 others on preempt;
+      move pending preempt → general as slots free. O.
 - [ ] Grid health at the first evaluation (25k): eval time, horizon window counts (< 20 kept → "too few"), sps per anchor. O.
 - [ ] Upside: 10 other grid settings on preempt if running at release. O.
 - [ ] Selection per anchor with tie rule (+ edge lr if best at edge) → release that anchor's finals at once (C8). O. (M4)
