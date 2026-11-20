@@ -82,7 +82,9 @@ def a6(tab: str, raw: str, gtdir: str) -> tuple:
             sw = json.load(open(os.path.join(tab, v, sub, f"sweep_tabular_{v}_{name}.json")))
             with np.load(os.path.join(raw, rawsub, f"sweep_tabular_{v}_{name}.npz")) as z:
                 lrs, seeds, table = np.asarray(z["lrs"]), np.asarray(z["sel_seeds"]), z["table_base"]
-            assert table.shape[1] == lrs.size * seeds.size, (table.shape, lrs.size, seeds.size)
+            # raw sweep tables are (n_ck, n_lr, n_seed, N, ...): flatten step size (major) and seed (minor)
+            assert table.shape[1:3] == (lrs.size, seeds.size), (table.shape, lrs.size, seeds.size)
+            table = table.reshape(table.shape[0], lrs.size * seeds.size, *table.shape[3:])
             meas = RP.measure(LEARNERS[name], sup, [table], gtc, mode="selection")
             me = np.mean(np.abs(meas["mean_err"][-1, :, 0, :]), axis=-1).reshape(lrs.size, seeds.size).mean(1)
             w1 = np.mean(meas["w1"][-1, :, 0, :], axis=-1).reshape(lrs.size, seeds.size).mean(1)
