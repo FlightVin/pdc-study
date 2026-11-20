@@ -26,3 +26,6 @@
   from whichever tree it is called in), and copy verified files into the main tree.
 - 2026-11-20 01:00 devrun.sh calls sometimes return with no output and a non-zero exit (twice tonight; once exit 255).
   An immediate retry worked both times: a transient ssh/srun failure. Rule: one retry, then investigate.
+- 2026-11-20 02:37 **`ae slurm squeue` with no arguments fails** ("squeue: error: Unrecognized option: ''"): the
+  wrapper passes an empty argument when none is given. Workaround: `ssh babel 'squeue -u $USER ...'` (read-only) or
+  `ae slurm squeue -u <user>`. Not fixed (harness change needs all four suites and the Babel self-tests; low value now).
