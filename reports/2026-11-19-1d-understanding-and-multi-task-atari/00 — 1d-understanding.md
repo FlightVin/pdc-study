@@ -2,7 +2,7 @@
 
 **Status: open — runs of Part A (tabular, 5 variants; MLP on C) and Part B (measurements 1–3) are done and harvested;
 the MLP κ 0.01 control and the rollout check (P1.7) are done; the Part A reading checks and the MLP step-size
-robustness runs are done; not done: the A6 control run, the reading of A1, A3 and A5, and the audit.** Updated 2026-11-20 05:58 EST. Phase 1 of 2
+robustness runs are done; not done: the A6 control run, the Part A interpretation (§8) and the audit.** Updated 2026-11-20 05:58 EST. Phase 1 of 2
 of study 2. **Deadline (Amendment H1): complete by Sunday 2026-11-22 12:00 EST (milestone M5); both reports by
 Monday 2026-11-23 11:00 EST.** Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §5. Source sketch (read-only):
@@ -105,11 +105,11 @@ is not yet audited.
 
 | id | prediction | status |
 |---|---|---|
-| A1 | Each PDC level matches its own level-k target at every state (small W1). | measured; reading in progress (§6.3) |
+| A1 | Each PDC level matches its own level-k target at every state (small W1). | **supported for C51 levels and κ = 0.01 QR levels in C and S; weaker in G and T; not for κ = 1 QR levels**, whose error grows with k (provisional, §6.4) |
 | A2 | Variant C, against the full return: level k is exact at states s ≥ 11 − k and a point mass at the mean farther left, where W1 = γ^(10 − s); the ladder heat map shows a diagonal edge; the distance falls as k grows. | **supported for C51 levels and κ = 0.01 QR levels; not for κ = 1 QR levels** (provisional, §6.4) |
-| A3 | The HL-Gauss base is right in the mean everywhere; its shape has a floor set by σ. | measured; reading in progress |
+| A3 | The HL-Gauss base is right in the mean everywhere; its shape has a floor set by σ. | **mean: supported** (error 0.005–0.044, close to MSE); **shape: the σ floor holds only in D**; in C–T its W1 (0.25–1.06) comes from the multi-step randomness it does not learn (provisional, §6.3) |
 | A4 | MSE is right in the mean; its W1 to the GT equals the mean absolute deviation of the return. | **supported in all five variants** (W1 = MAD within 0.0015; §6.3) |
-| A5 | Variant D: each head reaches its representation floor (W1 ≈ 0 for MSE and QR; of the order of the atom spacing for categorical heads; the σ floor for HL-Gauss). Reconciled from the sketch's "every head reaches W1 ≈ 0" (project.md §11 R4). | measured; reading in progress |
+| A5 | Variant D: each head reaches its representation floor (W1 ≈ 0 for MSE and QR; of the order of the atom spacing for categorical heads; the σ floor for HL-Gauss). Reconciled from the sketch's "every head reaches W1 ≈ 0" (project.md §11 R4). | **supported, but weakly tested**: every return in D is 0, an atom of the support, so the categorical heads are exact (W1 0.000); HL-Gauss sits at its σ floor (W1 0.016) (§6.3) |
 | A6 | Variants S, G, T: each of QR, C51 and preconditioned C51, compared with MSE (the TD baseline) in mean error, matches its cell of the tabular literature (§2) in the nearest row (S: random transitions; G: Gaussian noise; T: t₂ noise). No QR-vs-C51 order is predicted: the literature never compared them directly (project.md §11 R11). | **depends on the step size; control pending** (§6.3): at the R5 step sizes MSE has the lowest mean error everywhere; at each method's own best step size QR beats MSE in S and T |
 | B1 | The learned gap matches the exact gap where the exact gap exceeds one atom spacing, and collapses below it. | **first half supported, second half not** (provisional, §7.1): below one atom spacing the learned gap stays at 0.006–0.020 |
 | B2 | Discovery time grows sharply with N for the exploiter, ε-greedy and every explorer; no explorer is faster than the exploiter (it may be slower); the count bonus is fastest and grows slowly with N. | **mixed** (provisional, §7.2): discovery falls sharply with N for every arm; the count bonus is fastest at N = 10 but also fails at N = 40; the learned explorer discovers more often than the exploiter at N = 20, T = 0.2 |
@@ -209,6 +209,12 @@ progress.
 | S | 0.005 \| 0.293 | 0.005 \| 0.254 | 0.016 \| 0.025 | 0.039 \| 0.045 | 0.051 \| 0.224 | 0.003 \| 0.018 |
 | G | 0.015 \| 0.884 | 0.025 \| 0.451 | 0.036 \| 0.063 | 0.044 \| 0.065 | 0.158 \| 0.461 | 0.029 \| 0.038 |
 | T | 0.041 \| 1.897 | 0.044 \| 1.058 | 0.078 \| 0.259 | 0.075 \| 0.223 | 0.359 \| 0.753 | 0.088 \| 0.302 |
+
+**A3 and A5.** HL-Gauss is right in the mean (error 0.005–0.044, close to MSE's). Its W1 to the GT is σ-limited only in
+D (0.016). In C–T its W1 (0.25–1.06) is close to MSE's: with one-step targets it learns the spread of the next reward
+only, so it misses randomness that lies several steps ahead. In D every return is 0 (no coin, zero move reward), and
+0 is an atom of the support, so the categorical and quantile heads are exact; D therefore tests stability, not the
+representation floor that A5 describes.
 
 **A4.** MSE's W1 equals the GT's mean absolute deviation around the true value at every state: largest difference
 0.0000 (C), 0.0008 (S), 0.0003 (G), 0.0015 (T).
@@ -395,6 +401,8 @@ check: a learned level can show spread where the exact law has none. Quantile Hu
 - The chain is one tiny, hand-made task with one action. Part A is policy evaluation, not control.
 - Each variant uses one noise size and one slip probability. Results may change with other sizes.
 - Step sizes are chosen on 3 seeds; results use 10 other seeds.
+- Variant D has zero reward everywhere (sketch: "no coin; everything fixed"), so every return is 0, an atom of every
+  categorical support. It cannot show the categorical heads' representation floor that A5 predicts.
 - Under H1 the small-network stage covers variant C only, so generalisation between states is tested only where the
   randomness is the delayed coin.
 - The GT grid adds at most 0.005 to W1. For variant T, the finite grid and the finite head supports cut the tails;
