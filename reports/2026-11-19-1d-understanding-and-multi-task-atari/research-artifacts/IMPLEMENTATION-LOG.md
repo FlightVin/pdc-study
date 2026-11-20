@@ -94,3 +94,12 @@
 - **Action.** Held, verified DONE and 4 evaluation rows on Babel, cancelled, harvested (DECISIONS 17:29).
 - **Rule.** After a `general` run ends, check its sacct state. If a job that wrote DONE is requeued, hold it, verify
   DONE, cancel and harvest; do not let it take a general slot. Finals inherit this check.
+
+## 2026-11-20 18:10 — ae-watch: a reused --when-complete label never fires again
+- **Symptom.** A watcher re-armed at 17:38 with `--when-complete '...:2:general-slot-next'` did not report two
+  general-slot completions (17:45:54, 17:48:28); it exited at 18:06 on another group (grid-c51).
+- **Cause.** `bin/ae-watch` lines 72–74: the group key in `.ae-watch-wm` is `G:<label>`. The label general-slot-next
+  had fired at 17:38, so the key was already present and the group was silent at any count.
+- **Cost.** Two general GPUs idle ≈ 20 min, one ≈ 2 min (DECISIONS 18:10).
+- **Rule.** Give every re-armed group event a new label (for example general-slot-3, -4, …). No harness change: the
+  watermark works as documented ("records events already reported").

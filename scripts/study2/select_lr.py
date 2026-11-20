@@ -7,7 +7,7 @@ the anchor needs one more lr further out (a second, small wave); the script name
 
 Input: harvested run folders that hold summary.json and config.json (results/<expid>/s<seed>-lr<lr>/). The script
 recomputes HNS and the IQM from the stored per-game training scores and the reference table, and fails if its value
-differs from the run's own train_hns_iqm by more than 1e-6. It refuses unfinished runs unless --allow-partial is
+differs from the run's own train_hns_iqm by more than 5e-6 (the stored value has 5 decimals). It refuses unfinished runs unless --allow-partial is
 given (then each row is marked PARTIAL and no selection is final).
 
 Usage: python scripts/study2/select_lr.py [--margin 0.0087] [--centre 1e-4] [--allow-partial] [--json OUT] DIR...
@@ -55,7 +55,8 @@ def load_run(d, refs):
         hn = [refs.hns(g, x) for g, x in zip(games, s["train_score"])]
         val = iqm(hn)
         own = s.get("train_hns_iqm")
-        if own is not None and abs(own - val) > 1e-6:
+        # summary.json stores train_hns_iqm rounded to 5 decimals, so an exact recomputation differs by up to 5e-6.
+        if own is not None and abs(own - val) > 5e-6 + 1e-12:
             raise SystemExit(f"{d}: recomputed IQM {val:.6f} != run's train_hns_iqm {own:.6f}")
     finished = s.get("status") == "done" and int(s.get("step", 0)) >= int(s.get("steps_target", 1))
     return dict(dir=d, anchor=anchor, lr=lr, seed=c.get("seed", cfg.get("seed")), iqm=val, step=s.get("step"),

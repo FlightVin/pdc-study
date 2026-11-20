@@ -474,3 +474,18 @@
   Reason: hl-lr3e-5 alone completes the hl grid; the qr grid needs both qr runs, so its longer run goes first
   (qr ≈ 20:25 against ≈ 20:28 shortest first); c51-precond-lr3e-5 ends before c51-precond-lr1e-4 (≈ 22:58) in either
   order. Replaces the order of 16:28; the mechanism-check rule of 16:28 stands.
+- 2026-11-20 18:10 **c51 grid: best lr 3e-4 is at the edge → edge run c51 lr 1e-3; selection-check tolerance.**
+  (1) select_lr.py stopped on c51-lr1e-4: recomputed IQM 0.462807 against the stored 0.46281. summary.json stores
+  train_hns_iqm with 5 decimals (all 9 harvested grid summaries), so an exact recomputation differs by up to 5e-6; the
+  1e-6 tolerance of 02:25 was below the stored precision. Tolerance set to 5e-6 (the check still recomputes from the
+  per-game scores). (2) c51 result (IQM HNS, training return, last 10 %): 3e-5 0.3725, 1e-4 0.4628, 3e-4 0.5402. 3e-4
+  beats the centre by 0.0774 > 0.0087, and 3e-4 is a grid edge, so the §6.5 edge rule adds lr 1e-3 for c51 (seed 0,
+  100k; recipe pmt-grid-c51-lr1e-3 from the c51-lr3e-4 recipe, lr and label changed). c51 is not selected and its
+  finals wait for this run. (3) Placement: the edge run is critical-path work (upside item 1) and its chain (grid
+  ≈ 11–12 h, then finals ≈ 12.3 h) is longer than a PDC final (≈ 16 h), so it takes the next general slot, ahead of
+  finals; submitted to preempt now (age), moved at the first free general slot. Forecast: start ≈ 18:23, end Sat
+  ≈ 06:00–06:30 (L40S/6000Ada; ≈ 03:00 on A100), c51 selection then, c51 finals end Sat ≈ 19:00. (4) Watcher miss:
+  pdc-hl-c51-lr3e-5 (17:45:54) and pdc-hl-c51-lr1e-4 (17:48:28) freed two general slots, but the re-armed watcher did
+  not report general-slot-next; it woke at 18:06 on grid-c51. Cause (verified, bin/ae-watch lines 72–74): the group
+  event's watermark key is G:<label>, so a label that fired once (17:38) never fires again, and I reused it. Two GPUs idled ≈ 20 min and one ≈ 2 min. qr-lr3e-4, qr-lr1e-4 and c51-precond-lr3e-5 moved at
+  18:07 and all run. Rule: give each watcher event a new label.
