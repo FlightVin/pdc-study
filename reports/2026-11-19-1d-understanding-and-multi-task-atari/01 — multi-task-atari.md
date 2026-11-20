@@ -114,6 +114,11 @@ HL-Gauss base, C51 levels beat QR levels.
 
 ## 5. Plan and status
 
+**Commit IDs.** On 2026-11-20 at 13:25 EST the git history was rewritten to remove a username from three files; every
+commit from 2026-11-18 07:28 on has a new ID. IDs in this report from before the rewrite are the old ones; they stay
+valid on Babel and in the job ledger. `research-artifacts/commit-id-map.tsv` maps each old ID to its new ID. For 99
+of the 103 commits the file tree is byte-identical; the other 4 differ only in the three edited files.
+
 | gate | condition | status |
 |---|---|---|
 | G1 | Phase 1 complete (`00 — 1d-understanding.md`); no longer gates this phase (H1) | passed 2026-11-20 09:10 (report 00 audited and certified) |

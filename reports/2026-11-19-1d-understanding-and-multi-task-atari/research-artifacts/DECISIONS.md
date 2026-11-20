@@ -386,3 +386,41 @@
   selection, Fri ≈ 22:53 instead of Sat ≈ 01:00): slot 1 (c51-lr1e-4 ends ≈ 15:21) → c51-precond-lr1e-4; slot 2
   (hl-lr1e-4 ends ≈ 17:31, watcher event grid-hl) → qr-lr3e-4, ahead of the hl finals. A run that has started on
   preempt stays there.
+- 2026-11-20 13:30 **History rewrite: all three username commits (owner H2: "Take a sound decision and proceed").** Scope: the
+  username was in 1c94770 (brief) and ef9200f, 5911160 (first-study audit scripts), all already fixed in the tree.
+  Removing only 1c94770 would leave the same string on GitHub, so all three were rewritten (filter-branch, index
+  filter on the three files only; 103 commits from 2026-11-18 07:28 get new IDs; pushed 13:25 with a lease). Not in
+  scope: the owner's own file name VINEETH-TODO.md (project.md: do not edit) and the author identities. The old IDs
+  stay in the records (ledger, audits, logs, reports); commit-id-map.tsv maps them, and the two reports and the
+  first-study folder carry a note. Done now, before the finals are committed, so their IDs stay stable.
+- 2026-11-20 13:30 **Part B mechanism checks (owner H2: all three; tradeoffs stated in the report). Design and predictions fixed
+  before any code.** Common: same tasks, seeds 0–29 and random streams as the registered measurements, so the
+  default arms reproduce the registered numbers exactly (checked) and every control is a paired comparison; 95 %
+  bootstrap intervals over seeds. Each control changes one factor; it is a diagnostic intervention, not a method.
+  **C1 lock-in** (B2a, B2b; T 0.05; 200 warm-up + 2,000 episodes; exploiter, oracle k 1/4, learned k 1/4):
+  P1.1 (trace) exploiter B2a: in ≥ 24/30 seeds, after the first post-warm-up snapshot (every 10 episodes) with
+  Q0(fork, coin) − Q0(fork, safe) < −0.05, the coin share of all later episodes is < 0.05; refuted below 15/30.
+  P1.2 (control: Q0 step 1/n(s, a) instead of 0.1) exploiter late coin share (last 500 episodes, seed mean) ≥ 0.2 in
+  B2a (registered 0.001) and ≤ 0.1 in B2b; refuted if B2a < 0.05. P1.3 (descriptive) with 1/n, k = 1 explorers in
+  B2a end between 0.3 and 0.7.
+  **C2 re-ranking** (task B N 10 at T 0.05 and 0.2: exploiter, oracle k 2/4/8, learned k 2/8; B2a/B2b T 0.05:
+  exploiter, oracle k 1/4, learned k 1/4; candidates N_c 4 and 16, the 16 a superset of the 4): P2.0 (identity, a
+  code check) disagreement ≤ choice share (share of steps whose candidates hold ≥ 2 distinct actions). P2.1 where
+  the explorers matched the exploiter (task B, N 10, T 0.05) the median choice share after episode 100 is < 0.2.
+  P2.2 with N_c 16 at least one explorer arm changes its final success (task B) or late coin share (B2a) by ≥ 0.1
+  against N_c 4 (paired interval excludes 0), more than the exploiter changes; refuted if no explorer arm moves by
+  0.1.
+  **C3 spread and lag.** (a) Measurement-1 settings (task B, N 10 and 20, registered p values, levels 1/2/4/8): Q0
+  target frozen at the exact Q^π, level step 0.1; and frozen + level step 0.01 with 10× the episodes. P3.1 (moving
+  target is the source) with the frozen target and step 0.1, every learned gap whose projected exact gap is below one
+  atom spacing is ≤ 0.5 spacing (registered 0.6–2 at N 10, up to 4.6 at N 20), and the p 0.7 excess over the exact
+  gap is ≤ 10 % (registered 18–86 %); refuted if both stay above half their registered sizes. P3.2 (descriptive) the
+  step-0.01 arm separates constant-step noise from the rest. (b) Measurement-3 settings with 1,000 warm-up episodes
+  instead of 200 (exploiter, learned and oracle k 1/2/4/8). P3.3 (deep-level lag) in B2a the learned-minus-oracle
+  late coin share at k 4 and 8 shrinks by at least half against the 200-episode run. P3.4 (direct lag measure) at
+  the end of the warm-up, W1(learned level k, data-consistent exact level k) at (fork, coin) for k 4 and 8 is at
+  least 2× smaller after 1,000 warm-up episodes than after 200. P3.5 learned k 1 still ends ≥ 0.2 in B2a (its coin
+  preference comes from spread, not lag).
+  Placement: code by a laptop sub-agent in a worktree (defaults bit-identical, tests), tests and the job on Babel
+  (one preempt GPU as a CPU host, CUDA hidden), analysis on the laptop, new report 00 section §7.4 with tradeoffs,
+  then an audit of that section. Phase 2 events keep priority.

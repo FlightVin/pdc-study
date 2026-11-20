@@ -66,3 +66,15 @@
   ckpt-000042996 (reason "preemption", with replay) in 22.4 s at 10:15:34; Slurm requeued the job at 10:15:59.
   The run resumes at step 42,996 (no lost steps). Earlier preemptions (04:09, 05:32, 05:57) came before the first
   10k checkpoint and restarted from step 0. Rule: none new; the §6.8 path is verified on a real preemption.
+- 2026-11-20 13:25 **Git history rewrite to remove a username (owner H2).** Symptom: the username was in three pushed
+  commits (1c94770 brief; ef9200f, 5911160 first-study audit scripts), each already fixed in a later commit. Change:
+  `git filter-branch --index-filter` over ef9200f^..main; the filter rewrites only the three paths, and only blobs
+  that contain the string, replacing it with `USER` (no other byte changes). Verification: no commit on main or
+  origin/main adds or removes the string (`git log -S`); tip tree identical to the old tip; author, committer, dates
+  and message identical for all 103 pairs; 99 of 103 trees identical, the other 4 differ only in the three paths;
+  push with `--force-with-lease` on the old tip (4af2c9f → a7edf9a). Babel: the clone fetched the new main; the
+  running and pending jobs keep their worktrees `~/ae-pdc/code/<expid>-<old sha>` (clean, HEAD at the old ID, commit
+  object present), and the requeue path creates a worktree only when the folder is missing, so no job is affected.
+  The local backup ref `refs/original/refs/heads/main` and the unpushed branch wt-report01 keep the old history on
+  the laptop only. GitHub may serve the old commits by direct ID until it garbage-collects them. Rule: run the staged
+  username grep before every commit (since 08:3x); a history rewrite needs the owner's approval.

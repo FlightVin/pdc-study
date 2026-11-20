@@ -1,11 +1,13 @@
 # 00 — 1-D understanding: do critic heads learn the distributions they are meant to learn?
 
-**Status: complete (gate G1 certified 09:10 EST) — runs of Part A (tabular, 5 variants; MLP on C) and Part B (measurements 1–3) are done and harvested;
+**Status: open for one addition — the certified report (gate G1, 09:10 EST) is unchanged; a new section §7.4, Part B
+mechanism checks (owner amendment H2, 2026-11-20), was designed with fixed predictions at 13:30 and is not yet run;
+it gets its own audit. Certified content: runs of Part A (tabular, 5 variants; MLP on C) and Part B (measurements 1–3) are done and harvested;
 the MLP κ 0.01 control and the rollout check (P1.7) are done; the Part A reading checks and the MLP step-size
 robustness runs are done; the A6 control is done; the G1 audit found 5 wrong statements and 20 unsupported or
 untraceable ones; all are corrected: an independent re-verification checked the first two rounds of fixes, and
 I checked the last round (§11). Phase 1 is certified at gate G1
-(§11).** Updated 2026-11-20 09:10 EST. Phase 1 of 2
+(§11).** Updated 2026-11-20 13:36 EST. Phase 1 of 2
 of study 2. **Deadline (Amendment H1): complete by Sunday 2026-11-22 12:00 EST (milestone M5); both reports by
 Monday 2026-11-23 11:00 EST.** Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §5. Source sketch (read-only):
@@ -124,6 +126,11 @@ Results that support or contradict a prediction are in §6–§7 with their sour
  cannot test it (§7.3) |
 
 ## 5. Plan and status
+
+**Commit IDs.** On 2026-11-20 at 13:25 EST the git history was rewritten to remove a username from three files; every
+commit from 2026-11-18 07:28 on has a new ID. IDs in this report from before the rewrite are the old ones; they stay
+valid on Babel and in the job ledger. `research-artifacts/commit-id-map.tsv` maps each old ID to its new ID. For 99
+of the 103 commits the file tree is byte-identical; the other 4 differ only in the three edited files.
 
 | step | work | status | evidence |
 |---|---|---|---|

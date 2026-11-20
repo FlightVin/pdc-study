@@ -12,6 +12,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       email/keys in logs or external requests; sanitise $USER in harvested files).
 - [ ] Every research artifact under reports/2026-11-19-…/research-artifacts/, mirrored at each review; commit + push.
 - [ ] Deadline Mon 11:00 holds; apply §0.1 fallbacks at their triggers; preempt/spare speed by the upside rule.
+- [x] H2 (owner 12:39–13:25): username removed from all three commits; history rewritten, pushed 13:25 (IMPLEMENTATION-LOG). O.
+- [~] H2: Part B mechanism checks C1–C3, all three; tradeoffs stated in report 00 (DECISIONS 13:30). O.
 
 ## 1. Start-up (project.md §2) — P1.0 / G2.0 (part)
 - [x] `bin/ae paths`; PROJECT.md symlink; required reading in full (log 23:30). O.
@@ -52,12 +54,17 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] Part B jobs (E3, DECISIONS 04:28): p1d-b-m2 (11221702) done 04:40, p1d-b-m13 (11221703) done 04:51; both harvested. O.
 - [~] E3 slot sequence: k001 (CPU, cancelled 05:18, > 30× slower) → p1d-ab-analyze (done) → k001g (done) → p1d-a-rollout (done) →
       p1d-a-reading (done 05:56) → pmt-grid-hl-lr1e-4 moved to general, running since 05:58 (DECISIONS 05:57). O.
-- [ ] Part B anomalies (log 05:15): commitment ≈ 0 (lock-in to the near reward); B2a exploiter 0.03 not 0.5; learned explorer's coin
-      share falls with k while the oracle's rises. Test explanations (delta0 init lag; TD-noise spread) on the raw arrays before report 00. O.
-- [ ] Measurement 1 spread check (p ∈ {0.5, 0.7, 0.9, 0.99}); first reproduce §4.5 to 3 decimals. O.
-- [ ] Measurement 2 control: 16 configs × N {10, 20, 40} × T {0.02, 0.05, 0.2} × 30 seeds (fallback Sun 00:00: N {10, 20}, 10 seeds). O.
-- [ ] Measurement 3 B2a/B2b. O.
-- [ ] Predictions B1–B4 marked; outcome table read. O.
+- [~] Part B mechanism checks (owner H2; design + predictions DECISIONS 13:30; replaces the log 05:15 anomaly item):
+      - [ ] Brief RA/briefs/p1d-mech.md; code sub-agent in a worktree: options q_step 1/n, frozen exact Q0 target, level step,
+            n_cand 16 (superset stream), choice share, Q0 snapshots, warm-up-end levels; defaults bit-identical; tests. SA-mech.
+      - [ ] Review diff; tests on Babel; merge to main. O.
+      - [ ] Job p1d-b-mech (preempt GPU as CPU host): reproduction of registered numbers, then C1–C3 arms. O.
+      - [ ] Analysis on the laptop (tables per prediction P1.1–P3.5, paired bootstrap intervals). O.
+      - [ ] Report 00 §7.4 + §8 mechanism statuses + tradeoffs; §11 note; audit of the new section (sub-agent); fixes. O/SA.
+- [x] Measurement 1 spread check (p ∈ {0.5, 0.7, 0.9, 0.99}); §4.5 reproduced to 3 decimals (report 00 §7.1). O.
+- [x] Measurement 2 control: 16 configs × N {10, 20, 40} × T {0.02, 0.05, 0.2} × 30 seeds (registered sizes; report 00 §7.2). O.
+- [x] Measurement 3 B2a/B2b (report 00 §7.3). O.
+- [x] Predictions B1–B4 marked; outcome table read (report 00 §4, §8; G1). O.
 
 ## 4. Phase 1 close — G1 (due M5 Sun 12:00)
 - [x] Report 00 complete (coverage, predictions, interpretation, limitations); audit by a sub-agent (recompute sample); certification. O/SA-audit. G1 CERTIFIED 09:10.
@@ -65,7 +72,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       Audit done (97 rows: 5 high, 20 medium, 24 low); all 25 high/medium re-checked; 24 fixed (82dffa4); [x] R04 figures
       (p1d-figs 11224403); [x] re-verification (6 partly fixed + 6 new errors, 1 high; all 12 fixed and checked by O); [x] low findings
       (22/24 in report, R96 in FINDINGS, R36 recorded); [x] certification statement in §11.
-- [ ] Log "G1 passed"; mirror; push.
+- [x] Log "G1 passed"; mirror; push.
 
 ## 5. Phase 2 — build (project.md §6.1–§6.3) — G2.0–G2.3, due M1/M2
 - [x] mta-spec.md v1 (research-artifacts). O.

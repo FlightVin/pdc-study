@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-20 12:40 EST, review 13)
+# STATE — pdc-study, study 2 (updated 2026-11-20 13:35 EST, review 13 + owner H2)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -33,7 +33,8 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
   Horizon check at 25k: 21–26 of 26 games have ≥ 20 kept windows at every level.
 - Phase 1 closed: report 00 audited (97 rows), fixes re-verified, G1 certified 09:10 (two days early).
 - MLP stage: selection noise and one bimodal setting (PDC MSE+QR L4, κ 0.01); robustness runs running.
-- Part B: mechanisms (lock-in, spurious spread, deep-level lag) are inferred, not yet confirmed by a targeted check.
+- Part B: mechanisms (lock-in, re-ranking, spurious spread, deep-level lag) are inferred; checks C1–C3 approved (H2),
+  predictions fixed in DECISIONS 13:30, not yet run.
 
 ## Decisions (and why) — DECISIONS.md
 - Grid at 100k (released early); the 50k selection stays available from the same runs (no schedule depends on the
@@ -48,5 +49,5 @@ None.
 1. Harvest grid runs as they finish (first ≈ 13:10); select per anchor (select_lr.py); release finals at once.
    Two preempted grid runs wait (checkpoints kept): c51-precond-lr1e-4 → general at ≈ 15:21 (selection ≈ 22:53);
    qr-lr3e-4 → L40/A6000 allowed, else general at ≈ 17:31 (selection ≤ 19:55) (DECISIONS 11:28, 12:28).
-2. Phase 1 done (G1). Optional: Part B mechanism checks, only with the owner's go-ahead.
+2. Part B mechanism checks C1–C3 (owner H2): code sub-agent → tests on Babel → job → report 00 §7.4 → audit.
 3. Diagnostic: make_diag.sh + submit per anchor at its selection (preempt).

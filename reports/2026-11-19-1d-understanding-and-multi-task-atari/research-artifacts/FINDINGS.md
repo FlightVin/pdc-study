@@ -88,3 +88,5 @@
   varies 10–33 min, not ≈ 30 min each.** Wall gap across each evaluation point in curve.jsonl, 18 grid runs, 39
   evaluations at 25k/50k/75k: 9.7–33.0 min; 24 of 39 take 26 min or more, 12 take under 20 min (no episode reached
   the 27k-step cap). Forecasts keep 30 min per evaluation, so they are upper bounds by up to ≈ 20 min per evaluation.
+- 2026-11-20  **pmt-grid-hl-lr3e-4**  COMPLETED  sha=36ba683afb19ff81157bc353b987ce7daea881d1  job=11221963  results=slurm-agentic-engineering/results/pmt-grid-hl-lr3e-4/
+- 2026-11-20  **pmt-grid-c51-lr3e-5**  COMPLETED  sha=36ba683afb19ff81157bc353b987ce7daea881d1  job=11221966  results=slurm-agentic-engineering/results/pmt-grid-c51-lr3e-5/

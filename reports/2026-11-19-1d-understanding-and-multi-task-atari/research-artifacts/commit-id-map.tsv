@@ -1,0 +1,108 @@
+# Commit-ID map for the history rewrite of 2026-11-20 (username removed from 3 files in 4 commits; see IMPLEMENTATION-LOG).
+# Every commit from 2026-11-18 07:28 to 2026-11-20 12:39 has a new ID. Author, dates and message are unchanged.
+# tree_same = yes: the file tree is byte-identical (same git tree hash), so the old ID and the new ID name the same code.
+# Old IDs stay valid on Babel (pinned worktrees) and in the job ledger; use this map to find them on GitHub.
+old	new	tree_same	date	subject
+ef9200f	f18a7e4	no	2026-11-18 07:28	Report addendum 2026-11-18: stop-gradient and learning-rate controls on Breakout; independent audit
+5911160	0908e00	no	2026-11-18 09:10	Addendum 2026-11-18: learning-rate control on all four games; audit pass 2
+624ffe0	af5ceee	no	2026-11-18 09:23	PDC arms with the other base's lr (C1 control for the base factor); config test
+2298eee	f1b5402	yes	2026-11-18 12:57	Addendum 2026-11-18 A6: learning-rate control for the PDC base factor; audit pass 3
+c61ce94	2139460	yes	2026-11-18 16:57	analysis/task_frames.py: example frames and task facts from the training environment (report §2.1, A4)
+003961c	413257c	yes	2026-11-18 17:26	Report revision A4: task section, figure layout and explanations; Asterix human score corrected
+d0391db	87e9de8	yes	2026-11-18 19:08	Report Figure 5: one y scale per row, games in report order; caption states what the curves show
+1c154a2	17a5029	yes	2026-11-18 19:49	analysis/breakout_ball.py: measure Breakout ball speed per agent step (owner question on §5.1)
+fc54351	66a80aa	yes	2026-11-18 19:50	Report Figure 8: value bias with one game per row (Step 2 left, Step 3 right, shared x scale per row)
+427b463	967838e	yes	2026-11-18 19:53	Report §5.1: velocity row corrected (hidden only with a 1-frame stack); measured Breakout ball speed
+9e6ff89	2eb62e2	yes	2026-11-18 19:57	Report §5.2: explain each tool, how to read Figures 7-10, and what each shows
+02ed325	54d7376	yes	2026-11-18 20:21	Report §1 point 4: probe summary matches the §5.2 table and its chance level; states correlation, not cause
+e222be3	5a79e48	yes	2026-11-19 11:34	Report §3: PDC decision tree (Figure 3a) — level loss and acting head per base loss, paired sign tests
+cfa2d41	e046b0f	yes	2026-11-19 14:33	Move pdc/ to src/pdc_initial/; update imports, tests and run path
+1039ad6	c1a207f	yes	2026-11-19 15:51	Close first study: handover, archived state and checklist, project brief, next-step sketches
+d239e35	a317674	yes	2026-11-19 15:55	Archive findings, decisions, spec and 4 representative recipes; handover states where artifacts live
+25a7d34	e71c98a	yes	2026-11-19 16:42	Add understanding
+d466837	5f76006	yes	2026-11-19 21:56	Exploration note on the professor's remark, branching toy variant, and owner to-do
+039f112	a1c39de	yes	2026-11-19 22:13	Multi-task sketch: owner decisions on PDC horizon, losses, reporting, tie rule, storage
+46c51a8	73e9e0e	yes	2026-11-19 22:19	1-D sketch §8: explorer toy tasks rewritten; to-do item to review them
+0d53fd4	703dac4	yes	2026-11-19 23:03	Study 2 handoff: project.md, initial prompt, and two evolving reports (1-D understanding, then multi-task Atari)
+fe76034	d99f6e3	yes	2026-11-19 23:15	Study 2 Amendment H1: every answer by Monday 2026-11-23 11:00 EST
+faec574	7adc29c	yes	2026-11-19 23:21	Study 2 start-up: env_study2.sh, venv2 build script, start-up checks (project.md §2.3–§2.4)
+9ab94ff	305faf6	yes	2026-11-19 23:28	Study 2: devrun.sh, run dev commands and tests on the general standby (srun --overlap)
+7095140	f757264	yes	2026-11-19 23:37	Study 2 start: mta-spec v1, STATE/CHECKLIST/DECISIONS/IMPLEMENTATION-LOG/log mirrored
+38f1ff2	7c8ffef	yes	2026-11-19 23:39	Study 2 build step 0: first-study checkpoints deleted (15 GB); HANDOVER updated
+cc43347	a613013	yes	2026-11-19 23:40	pdc_wdist: exact W1/W2 and per-head readers for 1-D laws (P1.1); 26 tests pass on the standby
+f59295c	9d2b27e	yes	2026-11-19 23:42	Study 2: tie-rule margin script (project.md §6.4 item 1): margin 0.0087 HNS from first-study Step 2
+0a5ccf6	3c78e03	yes	2026-11-19 23:42	Study 2: decisions (margin 0.0087, storage 400 GB, W&B naming, dirty-tree guard kept); timestamps corrected to date
+aa480ed	7f69715	yes	2026-11-19 23:51	pdc_toy1d: chain variants D/C/S/G/T and exact GT solver, level-k laws, MC check (P1.2); 32 tests pass
+85a0b3d	9a1360d	yes	2026-11-19 23:51	Study 2: variant-T MC check on the bulk (clipped to ±L)
+95384cb	809792c	yes	2026-11-20 00:14	Study 2: bench_update.py (update time per anchor; cost forecast)
+81f6576	2dd4259	yes	2026-11-20 00:27	devrun.sh: default to the oldest running standby (keep the newer one for benchmarks)
+caec6f3	fa6b2f8	yes	2026-11-20 00:28	bench_update.py: copy target params (no double donation)
+187ca78	12ba3c8	yes	2026-11-20 00:33	pdc_toy1d.explore: Part B tasks B/B2, tabular PDC critic, six arms incl. data-consistent oracle (R14), m3 warm-up (R15); 47 tests pass
+47d3ae9	e1cb490	yes	2026-11-20 00:34	pdc_mta learning core: network, heads, targets/losses of anchors 1-6, slow reference, HNS table; 39/40 tests pass on a shared GPU (timing test failed on contention; update verified on L40S)
+83777c0	0c6bea5	yes	2026-11-20 00:37	pdc_mta.diag: per-state W1/W2 diagnostic (ale-py env equal to envpool, states, rollouts, measures); 49 tests pass; adapter.load_run pending integration
+9949756	a844e9d	yes	2026-11-20 00:37	Study 2: mirror state (throughput, Part B fixes R14/R15, T bulk check)
+cf33602	bb5639c	yes	2026-11-20 00:38	Hourly review 1 (00:40): state, checklist, log mirrored
+f3c1db6	c10c9c9	yes	2026-11-20 00:38	Reports 00/01: status and decisions (T bulk check, R14/R15, throughput, margin)
+befc076	728ceb1	yes	2026-11-20 01:00	pdc_toy1d Part A: 9 learners (tabular + MLP), driver, analysis (P1.3); 33 tests pass
+01d3980	d6b222d	yes	2026-11-20 01:01	Study 2: decisions (Part A settings: random init, kappa control, R7, ranges); implementation log
+01f43fc	f84a374	yes	2026-11-20 01:25	Hourly review 2 (01:25)
+9719612	4281b4c	yes	2026-11-20 01:29	pdc_mta loop: envpool envs, GPU replay, fused/overlap training loop, logging, checkpoints, horizon check, value bias; Gbar floor 1.0; 26 tests pass (+3 opt-in real-anchor timings)
+38301c2	c2a7aa5	yes	2026-11-20 01:43	Audit 1 (code vs spec): 0 high, 4 medium resolved in DECISIONS; mta-spec §1/§3 corrected (truncation windows, Gbar floor 1)
+6e14a02	3db0f34	yes	2026-11-20 01:43	mta-spec: DECISIONS reference time corrected to 01:43
+91967f9	ab2375d	yes	2026-11-20 01:56	Audit 3 fixes: one Dense-512 block (sketch, BRC Fig. 14); Gbar before first segment = max(1, max|r|); game over at the step cap read from info[terminated]; tests updated (loop 26 pass; net 11 pass; anchors vs reference pass)
+7447e41	5809fdf	yes	2026-11-20 02:17	Part A tabular budget 200,000 updates (one extension to 400,000): C pilot unconverged at 40,000; DECISIONS 02:17, project.md R7 amended
+db0015b	20e178e	yes	2026-11-20 02:24	select_lr.py: grid selection by IQM of HNS (training return, last 10 %) with tie rule and edge rule; recomputes HNS/IQM independently; tested on canary output and 5 synthetic tie cases
+8ff0f05	d78e6e4	yes	2026-11-20 02:26	State: PDC canaries read, grid released at 100k (canary first), selection script decision, horizon-check limitation
+3fff4cf	2179c3b	yes	2026-11-20 02:35	diag adapter.load_run: rebuild the network from the run's saved config, restore online params from LATEST, Gbar per game as trained (gbar_eff + floor); 5 new tests (real anchors c51, pdc_mse_qr K=2, pdc_hl_c51; depth 2), diag suite 54 pass
+01104f7	942c48b	yes	2026-11-20 02:36	State: adapter accepted, grid canary OK, grid waits for audit 2 (C6), Part B and MLP jobs submitted
+e544f12	55d1d5f	yes	2026-11-20 02:36	STATE refreshed 02:35
+b15fc5b	1c3b5dd	yes	2026-11-20 02:38	Hourly review 3 (02:37)
+36ba683	41f80a3	yes	2026-11-20 02:55	Audit 2 (tests): 66 rows, 0 high, 1 medium. Fix row 14: test of the Trainer-generated configuration for all 6 anchors (spec fields, head sets, one block, no drift vs AnchorConfig); row 58: diag Gbar floor 1 (spec §3); row 16: net.py defaults depth 1. Training path unchanged. test_net + diag targets + adapter: 46 pass
+99a05e2	dea8768	yes	2026-11-20 02:59	Grid released (G2.4, M2); audit 2 resolved; MLP-stage selection noise recorded
+d7fdf0b	5b59022	yes	2026-11-20 03:02	Grid GPU types widened (L40S|6000Ada|A100_80GB); MLP kappa-0.01 control queued
+e003431	c82fc23	yes	2026-11-20 03:10	PDC per-head evaluation at the final evaluation point only (project.md §6.6 'evaluate the final networks once per head'); test with an intermediate eval point; test_train_smoke 11 pass
+4094990	248b280	yes	2026-11-20 03:11	DECISIONS: per-head evaluation at the final point only
+21ce264	cc7e742	yes	2026-11-20 03:26	Hourly review 4 (03:26)
+545a3bb	664a66f	yes	2026-11-20 03:26	log: exact DECISIONS times in review 4
+61df5da	0ec7ce6	yes	2026-11-20 04:38	Hourly review 5 (04:25): Part A 200k harvested, E3 for Phase 1 CPU jobs, logging defect recorded
+fcb5c58	b43e5d6	yes	2026-11-20 04:43	Part A convergence check at the final budget (0.9T to T), with self-check against selection_metric_final
+7b21caa	04371c5	yes	2026-11-20 04:52	partA_convergence: self-check tolerance 1e-5 relative (npz state means are float32)
+b362505	d59a652	yes	2026-11-20 05:14	train: a fresh start drops the log lines of an aborted attempt (requeue before the first checkpoint)
+31c30f0	cb573df	yes	2026-11-20 05:15	State: logging fix, analysis resubmission, Part B first look
+03d2dad	9641004	yes	2026-11-20 05:19	State 05:20: k001 GPU rerun, Part B m3 reading, report01 brief
+44e3ded	fbc971e	yes	2026-11-20 05:26	Report 00: Part A 200k selection/convergence/GT, Part B measurements 1-3 with provisional readings
+eba7ed5	c231e29	yes	2026-11-20 05:27	Part A rollout check script (P1.7): W1/W2 of K-rollout empirical laws vs exact GT, K 25/100/400
+8ba6b6b	7d8d50f	yes	2026-11-20 05:31	Part A reading checks (A2 per-state form, A4 MAD identity, A6 mean-error step sizes) and lr_neighbours helper
+983554b	95decc2	yes	2026-11-20 05:32	Report 00: rollout check (P1.7), MLP kappa 0.01 control, status
+4acbda9	0278244	yes	2026-11-20 05:33	State 05:33: rollout check, MLP kappa control, reading job
+170c08f	1051218	yes	2026-11-20 05:33	partA_reading: raw sweep tables are (ck, lr, seed, N, ...); flatten lr x seed before measure
+fbe7b88	c82e87a	yes	2026-11-20 05:34	report01: analysis package for report 01 (multi-task Atari, Phase 2)
+de7f4a8	8ffc6a4	yes	2026-11-20 05:36	A6 control helper: choose a base learner's step size by mean error from raw sweep tables
+2d15d89	d6200cf	yes	2026-11-20 05:37	State 05:37: report01 accepted, A6 control prepared, Part A reading
+082746b	ced1e84	yes	2026-11-20 05:38	Hourly review 6 (05:37)
+df76625	8232667	yes	2026-11-20 05:58	Report 00: A2 per-state check, A4, A6 at own step sizes, MLP step-size robustness
+4ab7cfd	6c69cdc	yes	2026-11-20 05:59	State 05:58: hl-lr1e-4 on general, reading checks recorded
+c25c034	ea2315c	yes	2026-11-20 05:59	Report 00: A1, A3, A5 readings; D limitation
+d311d71	935d7eb	yes	2026-11-20 06:11	Grid 25k: evaluation time, horizon coverage; PDC finals wall 30 h
+7de7efa	31b3091	yes	2026-11-20 06:13	Report 01: build, canaries, audits, grid status, evaluation cost; decisions
+4ec650f	2d77821	yes	2026-11-20 06:14	Report 00: Part A interpretation (provisional)
+bf4433a	065f685	yes	2026-11-20 06:26	Hourly review 7 (06:25)
+00a42b4	94dfd79	yes	2026-11-20 07:29	Hourly review 8 (07:25): A6 control on preempt; upside item 2 lapses
+62fbd55	8054a28	yes	2026-11-20 07:30	Review 8: watcher wakes per anchor grid group
+8cbc802	8b9566e	yes	2026-11-20 07:48	Report 00: A6 control read (QR matches its literature cells; C51 in T only; PC51 none resolved)
+0a5d3cf	2ee4f9d	yes	2026-11-20 08:26	Hourly review 9 (08:25)
+9cad90a	76388f9	yes	2026-11-20 08:30	Diagnostic canary submitted; select_lr restart check; report01 smoke on 25k partials
+1c94770	2acb915	no	2026-11-20 08:31	G1 audit of report 00 started (brief p1d-audit-g1)
+b2594d3	6f78d4d	yes	2026-11-20 08:32	Brief p1d-audit-g1: remove absolute laptop paths
+50bf4a4	f89638f	yes	2026-11-20 08:33	IMPLEMENTATION-LOG: privacy slip in a brief, fixed forward
+b348d31	6d6a378	yes	2026-11-20 08:38	Diagnostic canary passed; make_diag.sh generator; M6 forecast
+82dffa4	00ddddc	yes	2026-11-20 09:00	Report 00: G1 audit (97 rows) and fixes of all 5 high and 19 of 20 medium findings
+3a56078	c71d7dc	yes	2026-11-20 09:03	Report 00: figures (R04) and 22 low audit findings fixed; FINDINGS corrections
+8195b83	2d317dc	yes	2026-11-20 09:04	Log: G1 audit handling
+c661f47	2ce4b4e	yes	2026-11-20 09:11	Report 00: re-verification fixes (N01–N06, 6 partial) and G1 certification
+aecad6c	fd23489	yes	2026-11-20 09:26	Hourly review 10 (09:25)
+dbab4d4	cef0e6f	yes	2026-11-20 09:26	Report 01: status, forecast at 09:25, diagnostic canary, analysis smoke
+6bbc5d4	e29d908	yes	2026-11-20 10:26	Hourly review 11 (10:25)
+aca147e	95bde46	yes	2026-11-20 11:29	Hourly review 12: c51-precond-lr1e-4 to general at first free slot; forecast 11:25
+987e18a	a237ea5	yes	2026-11-20 12:29	Hourly review 13: qr-lr3e-4 preempted (checkpoint kept), L40/A6000 allowed; evaluation 10-33 min; forecast 12:25
+4af2c9f	a7edf9a	yes	2026-11-20 12:39	Log: owner approves history rewrite; scope check finds three commits

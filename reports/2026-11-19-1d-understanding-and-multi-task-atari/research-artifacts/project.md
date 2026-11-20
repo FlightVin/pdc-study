@@ -1189,3 +1189,22 @@ networks; Part B kept; a learning-rate-only grid; audits in parallel with the ca
 variant C only; per-anchor release of the final runs. The schedule M1–M9 and the fallbacks of §0.1 are part of H1.
 "Optimistic about compute": the measured speed and every `preempt` GPU go to the upside list, which restores the
 sketches' scope step by step (full grid, 5 seeds, diagnostic on the final networks, 200k steps).
+
+### Amendment H2 (owner, 2026-11-20, 12:39–13:25 EST) — history rewrite; Part B mechanism checks
+
+Verbatim, in order (each answers a question the orchestrator asked):
+
+> [force-push `main` to remove the commit containing the username] Go ahead.
+>
+> [the Part B mechanism checks] Tell me more about this.
+
+> [remove all three commits, or only 1c94770?] Take a sound decision and proceed with it.
+>
+> [checks 1 and 3, all three, or none?] All three and state the tradeoffs and note things clearly within the report.
+
+**Reading applied.** (1) The username is removed from all three commits that held it; history rewritten and pushed
+13:25 (IMPLEMENTATION-LOG; map `research-artifacts/commit-id-map.tsv`). (2) All three Part B mechanism checks run
+(lock-in, re-ranking, spurious spread and deep-level lag), designed and pre-registered in DECISIONS 2026-11-20 13:30
+before any code; results go into report 00 as a new section with their tradeoffs stated, and that section gets its
+own audit. The registered predictions B1–B4 and the certified sections keep their statuses. Phase 2 events keep
+priority over this work.
