@@ -30,13 +30,16 @@ are evaluated in one batched pass after training (the evaluation never changes t
 
 Randomness: each run has its own NumPy generator, seeded from a key that does not include the arm or T (so seed i of
 every arm and temperature shares its random stream: common random numbers). Each run draws a fixed number of
-uniforms per step, so a run's result does not depend on which other runs share its batch.
+uniforms per step, so a run's result does not depend on which other runs share its batch. Stream keys end in 0
+(training), 1 (evaluation) and 2 (the extra candidates of ``n_cand > 4``, mechanism check C2; unused by default).
 """
 from __future__ import annotations
 
 import time
 
 import numpy as np
+
+from pdc_wdist import categorical, normalize, w1
 
 from .critic import N_NEXT, TOP_SHARE, ExactLevels, Grid, TabularCritic, grid_top_half_mean, softmax
 from .tasks import Task, sample_actions, softmax_policy
@@ -93,7 +96,7 @@ def _uniform_valid(task: Task, s, u):
 class _Scorer:
     """Per-action scores [R, A] at the current states for one arm kind, plus the explorer's gap (or None)."""
 
-    def __init__(self, task: Task, kind: str, params, temps, critic: TabularCritic):
+    def __init__(self, task: Task, kind: str, params, temps, critic: TabularCritic, track_counts: bool = False):
         self.task, self.kind, self.critic = task, kind, critic
         self.params = np.asarray(params)
         self.temps = np.asarray(temps, dtype=np.float64)
@@ -107,8 +110,9 @@ class _Scorer:
             self.k2 = np.repeat(self.k, A)
         if kind == "count":
             self.beta = self.params.astype(np.float64)
-        # outcome counts n(s, a, o) of the arm's own training transitions (count bonus; data-consistent oracle)
-        self.track = kind in ("count", "oracle")
+        # outcome counts n(s, a, o) of the arm's own training transitions (count bonus; data-consistent oracle; the
+        # warm-up W1 of the learned arm with ``track_counts``). Counting never changes the scores of other kinds.
+        self.track = kind in ("count", "oracle") or track_counts
         if self.track:
             self.counts = np.zeros((R, task.n_states, task.n_actions, task.n_outcomes), dtype=np.int64)
 
@@ -141,12 +145,70 @@ class _Scorer:
 
 
 # --------------------------------------------------------------------------------------------------------------------
+# Helpers of the mechanism checks (DECISIONS 2026-11-20 13:30: C2 candidates, C3 warm-up W1)
+# --------------------------------------------------------------------------------------------------------------------
+
+def draw_candidates(pi_s, u_cand, u_extra=None):
+    """Candidate actions [R, n_cand] drawn from ``pi_s`` [R, A].
+
+    The first N_CAND come from ``u_cand`` [R, N_CAND] (the registered draw, training stream columns ``_C_CAND``); the
+    extra ``n_cand - N_CAND`` come from ``u_extra`` [R, n_cand - N_CAND] (a separate stream) with the same rule. So the
+    candidates for ``n_cand > N_CAND`` hold the default candidates as their first N_CAND columns.
+    """
+    cand = sample_actions(pi_s, u_cand)
+    if u_extra is None:
+        return cand
+    return np.concatenate([cand, sample_actions(pi_s, u_extra)], axis=1)
+
+
+def candidate_choice(cand):
+    """True where the candidates ``cand`` [R, M] hold at least 2 distinct actions (the arm has a choice); [R] bool."""
+    cand = np.asarray(cand)
+    return (cand != cand[:, :1]).any(axis=1)
+
+
+def level_law_w1(solver: ExactLevels, grid: Grid, probs, q0, pi, s0: int, counts=None, valid_s0=None):
+    """W1 between learned level laws and exact level laws at (``s0``, a), for every action a and level k = 1..K.
+
+    ``probs`` [B, A, K, n]: learned level-k probabilities at ``s0`` on ``grid.z``; ``q0``, ``pi`` [B, S, A];
+    ``counts``: None (true model, as the arm "oracle_model") or [B, S, A, O] outcome counts (data-consistent model, as
+    the arm "oracle"); ``valid_s0`` [A] bool or None. The exact laws come from ``solver.laws`` with the same inputs
+    that :class:`_Scorer` passes for the oracles. Returns [B, A, K] float64. NaN where action a is not valid at
+    ``s0``, and, for the data-consistent model, where the pair (``s0``, a) has no data (n(s0, a) = 0; the oracle would
+    score it by Q0 alone, which is not a law learned from data).
+    """
+    probs = np.asarray(probs, dtype=np.float64)
+    B, A, K, n = probs.shape
+    bi = np.repeat(np.arange(B), A * K)                         # flat order (b, a, k)
+    a0 = np.tile(np.repeat(np.arange(A), K), B)
+    k = np.tile(np.arange(1, K + 1), B * A)
+    defined = np.ones(B * A * K, bool)
+    if valid_s0 is not None:
+        defined &= np.asarray(valid_s0, bool)[a0]
+    cnt = None
+    if counts is not None:
+        cnt = np.asarray(counts)[bi]
+        defined &= cnt[np.arange(bi.size), s0, a0].sum(axis=-1) > 0
+    out = np.full(B * A * K, np.nan)
+    if defined.any():
+        d = np.flatnonzero(defined)
+        vals, mass = solver.laws(np.asarray(q0)[bi[d]], np.asarray(pi)[bi[d]], np.full(d.size, s0), a0[d], k[d],
+                                 None if cnt is None else cnt[d])
+        flat = probs.reshape(B * A * K, n)
+        z = grid.z
+        for j, i in enumerate(d):
+            out[i] = w1(categorical(z, flat[i]), normalize(vals[j], mass[j]))
+    return out.reshape(B, A, K)
+
+
+# --------------------------------------------------------------------------------------------------------------------
 # Control runs (measurements 2 and 3)
 # --------------------------------------------------------------------------------------------------------------------
 
 def run_control(task: Task, kind: str, params, temps, seeds, *, n_episodes: int = 2000, stream_key=(0,),
                 eval_every: int = EVAL_EVERY, eval_episodes: int = EVAL_EPISODES, epsilon: float = EPSILON,
-                max_steps: int | None = None, level_init: str = "delta0", warmup: int = 0) -> dict:
+                max_steps: int | None = None, level_init: str = "delta0", warmup: int = 0, n_cand: int = N_CAND,
+                q_step: str = "const", level_step: float | None = None) -> dict:
     """Train R runs of one arm kind; ``params``, ``temps``, ``seeds`` are per-run arrays of equal length R.
 
     Returns per-run records (numpy arrays):
@@ -161,21 +223,40 @@ def run_control(task: Task, kind: str, params, temps, seeds, *, n_episodes: int 
       U_k - Q0. ``disagree_block`` [R, V]: share of steps where the arm's action differs from the exploiter's choice
       among the same candidates;
     - ``steps`` [R]: environment steps; ``wall_s``: wall-clock seconds (training and evaluation).
+    - ``choice_block`` [R, V] float32: share of active steps whose candidates hold at least 2 distinct actions (per
+      block, like ``disagree_block``; warm-up steps included); ``q_snap`` [R, V, S, A] float32: Q0 at each evaluation
+      point (the snapshots the evaluation uses, there in float64).
+    - ``kind == "learned"`` with ``warmup > 0`` only, recorded when each run finishes its ``warmup`` episodes:
+      ``warm_levels`` [R, A, K, n] float32, the online level probabilities at ``task.start``; ``warm_w1`` [R, A, K]
+      float64, W1(learned level k, exact level k) at (``task.start``, a) under the run's current Q0 and pi with the
+      data-consistent model (the run's own outcome counts, as the arm "oracle"); ``warm_w1_model``: the same with the
+      true model (as "oracle_model"). NaN where :func:`level_law_w1` gives no law, or if the run never ends its warm-up.
 
     ``n_episodes`` counts every training episode, the ``warmup`` episodes included (the first ``warmup`` episodes take
     uniform valid actions; see the module docstring).
+
+    Mechanism-check options (defaults reproduce the registered runs exactly): ``n_cand`` >= 4 candidates per step; the
+    first 4 come from the training stream as always, the extra ``n_cand - 4`` from the stream
+    ``stream_keys(seeds, *stream_key, 2)`` (none is created for ``n_cand = 4``); the evaluation keeps 4 candidates.
+    ``q_step`` and ``level_step`` go to :class:`TabularCritic`. None of the new outputs consumes random numbers.
     """
     if kind not in ARM_KINDS:
         raise ValueError(f"unknown arm kind {kind!r}")
+    if int(n_cand) != n_cand or n_cand < N_CAND:
+        raise ValueError(f"n_cand must be an integer >= {N_CAND}; got {n_cand!r}")
+    n_cand = int(n_cand)
     t0 = time.time()
     seeds = np.asarray(seeds)
     R = seeds.size
     temps = np.broadcast_to(np.asarray(temps, dtype=np.float64), (R,)).copy()
     params = np.broadcast_to(np.asarray(params), (R,)).copy()
     S, A, gamma = task.n_states, task.n_actions, task.gamma
-    critic = TabularCritic(task, R, levels=(kind == "learned"), actions=(kind == "actions"), level_init=level_init)
-    scorer = _Scorer(task, kind, params, temps, critic)
+    critic = TabularCritic(task, R, levels=(kind == "learned"), actions=(kind == "actions"), level_init=level_init,
+                           q_step=q_step, level_step=level_step)
+    warm_rec = kind == "learned" and warmup > 0
+    scorer = _Scorer(task, kind, params, temps, critic, track_counts=warm_rec)
     streams = RunStreams(stream_keys(seeds, *stream_key, 0), N_COLS)
+    xstreams = RunStreams(stream_keys(seeds, *stream_key, 2), n_cand - N_CAND) if n_cand > N_CAND else None
     ridx = critic.ridx
     E, V = n_episodes, n_episodes // eval_every
     rec_end = np.zeros((R, E), np.int16)
@@ -185,8 +266,14 @@ def run_control(task: Task, kind: str, params, temps, seeds, *, n_episodes: int 
     q_snap = np.zeros((R, V, S, A))
     gap_sum = np.zeros((R, V))
     dis_sum = np.zeros((R, V))
+    ch_sum = np.zeros((R, V))
     cnt = np.zeros((R, V))
     has_gap = kind in GAP_KINDS
+    if warm_rec:
+        warm_solver = ExactLevels(task)
+        warm_levels = np.full((R, A, critic.K, critic.grid.n), np.nan, np.float32)
+        warm_w1 = np.full((R, A, critic.K), np.nan)
+        warm_w1_model = np.full((R, A, critic.K), np.nan)
 
     s = np.full(R, task.start, np.int64)
     t_ep = np.zeros(R, np.int64)
@@ -206,7 +293,7 @@ def run_control(task: Task, kind: str, params, temps, seeds, *, n_episodes: int 
         q_s = critic.Q[ridx, s]                                              # [R, A]
         valid_s = task.valid[s]
         pi_s = softmax_policy(q_s, temps, valid_s)
-        cand = sample_actions(pi_s, u[:, _C_CAND])                           # [R, 4]
+        cand = draw_candidates(pi_s, u[:, _C_CAND], None if xstreams is None else xstreams.next())   # [R, n_cand]
         exploit = cand[ridx, np.argmax(np.take_along_axis(q_s, cand, 1), axis=1)]
         score, gap = scorer.scores(s, q_s)
         a = cand[ridx, np.argmax(np.take_along_axis(score, cand, 1), axis=1)]
@@ -228,6 +315,7 @@ def run_control(task: Task, kind: str, params, temps, seeds, *, n_episodes: int 
             gstep = (gap * valid_s).sum(axis=1) / valid_s.sum(axis=1)
             gap_sum[ridx, blk] += np.where(active, gstep, 0.0)
         dis_sum[ridx, blk] += active & (a != exploit)
+        ch_sum[ridx, blk] += active & candidate_choice(cand)
         cnt[ridx, blk] += active
         first = np.where(active & (t_ep == 1), a, first)
         ret += np.where(active, disc * r, 0.0)
@@ -241,6 +329,18 @@ def run_control(task: Task, kind: str, params, temps, seeds, *, n_episodes: int 
             rec_len[e, k] = t_ep[e]
             rec_ret[e, k] = ret[e]
             ep[e] += 1
+            if warm_rec:
+                wr = e[ep[e] == warmup]
+                if wr.size:
+                    # end of the warm-up: learned levels at the start against the exact laws (no random numbers)
+                    lv = softmax(critic.logits[wr, task.start])                 # [w, A, K, n]
+                    pi_w = softmax_policy(critic.Q[wr], temps[wr][:, None], task.valid[None])
+                    warm_levels[wr] = lv
+                    vs = task.valid[task.start]
+                    warm_w1[wr] = level_law_w1(warm_solver, critic.grid, lv, critic.Q[wr], pi_w, task.start,
+                                               scorer.counts[wr], vs)
+                    warm_w1_model[wr] = level_law_w1(warm_solver, critic.grid, lv, critic.Q[wr], pi_w, task.start,
+                                                     None, vs)
             snap = e[ep[e] % eval_every == 0]
             if snap.size:
                 q_snap[snap, ep[snap] // eval_every - 1] = critic.Q[snap]
@@ -251,11 +351,16 @@ def run_control(task: Task, kind: str, params, temps, seeds, *, n_episodes: int 
     with np.errstate(invalid="ignore", divide="ignore"):
         gap_block = (gap_sum / cnt).astype(np.float32) if has_gap else np.full((R, V), np.nan, np.float32)
         dis_block = (dis_sum / cnt).astype(np.float32)
+        ch_block = (ch_sum / cnt).astype(np.float32)
     ev = evaluate_snapshots(task, q_snap, temps, stream_keys(seeds, *stream_key, 1), eval_episodes)
-    return dict(ep_end_state=rec_end, ep_first_action=rec_first, ep_len=rec_len, ep_return=rec_ret,
-                eval_goal=ev["goal"], eval_coin=ev["coin"], eval_return=ev["ret"],
-                gap_block=gap_block, disagree_block=dis_block, steps=critic.steps.copy(),
-                lockstep_iters=n_steps, wall_s=time.time() - t0)
+    out = dict(ep_end_state=rec_end, ep_first_action=rec_first, ep_len=rec_len, ep_return=rec_ret,
+               eval_goal=ev["goal"], eval_coin=ev["coin"], eval_return=ev["ret"],
+               gap_block=gap_block, disagree_block=dis_block, steps=critic.steps.copy(),
+               lockstep_iters=n_steps, wall_s=time.time() - t0,
+               choice_block=ch_block, q_snap=q_snap.astype(np.float32))
+    if warm_rec:
+        out.update(warm_levels=warm_levels, warm_w1=warm_w1, warm_w1_model=warm_w1_model)
+    return out
 
 
 def evaluate_snapshots(task: Task, q_snap, temps, keys, n_eps: int = EVAL_EPISODES, n_cand: int = N_CAND,
@@ -318,7 +423,8 @@ def _evaluate_chunk(task, q_snap, temps, keys, n_eps, n_cand):
 
 def run_policy_evaluation(task: Task, pis, seeds, *, n_episodes: int, checkpoints=(), stream_key=(0,),
                           levels_kept=(1, 2, 4, 8), exploring_starts: bool = True, level_init: str = "delta0",
-                          actions: bool = False) -> dict:
+                          actions: bool = False, q_step: str = "const", level_step: float | None = None,
+                          fixed_q_target=None) -> dict:
     """Train the critic (Q0, levels 1..8 and, with ``actions=True``, the chain U_1..U_8) on fixed policies ``pis``
     [R, S, A] (one per run).
 
@@ -327,13 +433,17 @@ def run_policy_evaluation(task: Task, pis, seeds, *, n_episodes: int, checkpoint
     Returns ``Q`` [R, S, A], ``levels`` [R, S, A, len(levels_kept), n] (online probabilities), ``ckpt_levels``
     [R, C, S, A, len(levels_kept), n] at each episode count in ``checkpoints``, ``ckpt_Q`` [R, C, S, A], ``steps``,
     ``wall_s``; and ``U`` [R, S, A, 8] when ``actions=True``.
+
+    ``q_step``, ``level_step`` and ``fixed_q_target`` (None or [R, S, A], for example the exact Q^pi of each run's
+    policy) go to :class:`TabularCritic`; their defaults reproduce the registered runs exactly.
     """
     t0 = time.time()
     pis = np.asarray(pis, dtype=np.float64)
     seeds = np.asarray(seeds)
     R = seeds.size
     S, A = task.n_states, task.n_actions
-    critic = TabularCritic(task, R, levels=True, actions=actions, level_init=level_init)
+    critic = TabularCritic(task, R, levels=True, actions=actions, level_init=level_init, q_step=q_step,
+                           level_step=level_step, fixed_q_target=fixed_q_target)
     kk = np.asarray(levels_kept) - 1
     ridx = critic.ridx
     streams = RunStreams(stream_keys(seeds, *stream_key, 0), N_COLS)
