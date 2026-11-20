@@ -267,3 +267,8 @@
   vs float64 JSON differ by ≈ 1e-8 relative; tolerance was 1e-9. Fixed (7b21caa, tolerance 1e-5, largest difference
   printed); resubmitted as 11222806 after k001 (phases stage and partA already done on $S2 are skipped). The free
   slot went to p1d-a-mlp-C-k001 (released 04:52, started on babel-o9-24).
+- 2026-11-20 05:18 **p1d-a-mlp-C-k001 cancelled; rerun on the GPU as p1d-a-mlp-C-k001g (11222923).** On 8 CPU cores
+  (JAX_PLATFORMS=cpu) it had not finished the first learner's 200k sweep after 24 min; the same sweep took 47 s on the
+  GPU in p1d-a-mlp-C. The rerun lets JAX use its GPU, as p1d-a-mlp-C did (same numerics path, so the control is more
+  comparable); new raw path mlp200k_C_k001g. Order in the E3 slot: p1d-ab-analyze (running since 05:18) → k001g
+  (held, afterany) → the slot goes to the grid.

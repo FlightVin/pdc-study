@@ -95,6 +95,9 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [ ] Storage rules: replay ckpts only for stoppable runs; latest only; delete grid ckpts after evaluation; keep 6 grid weights. O.
 
 ## 8. Phase 2 close — G2.8 (due M8 Mon 10:30)
+- [~] Report 01 analysis package (pdc_mta.report01; brief inv/pmt-report01; SA-report01 in worktree ../pdc-study-wt-report01, launched
+      05:17): reader + restart dedupe, IQM + stratified bootstrap, 15 pairwise comparisons, grid view, per-head, value bias, horizon,
+      curves. O verifies: diff scope, tests on Babel, smoke on grid partials. O.
 - [ ] Report 01: every anchor and every pairwise comparison (IQM + CI, per-game wins, lr-1e-4 view), horizon check,
       value bias, mechanism logs, diagnostic; limitations; decisions. O.
 - [ ] Final audit (sub-agent recomputation) + certification; manifests p1d/pmt; mirror; push. O/SA-audit.
