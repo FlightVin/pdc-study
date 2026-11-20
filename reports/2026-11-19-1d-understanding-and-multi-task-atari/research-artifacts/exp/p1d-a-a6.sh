@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-#EXP gpus=1 cpus=16 time=03:00:00 part=general mem=48G
-# HYPOTHESIS: [E3: general GPU allocation, CPU only] A6 control (DECISIONS 2026-11-20 05:35). A6 compares QR, C51 and
+#EXP gpus=1 cpus=16 time=03:00:00 part=preempt mem=48G
+# HYPOTHESIS: [preempt GPU allocation used as a CPU host, CUDA hidden; DECISIONS 2026-11-20 07:28] A6 control (DECISIONS 2026-11-20 05:35). A6 compares QR, C51 and
 # preconditioned C51 with MSE in MEAN error at each method's own best step size (the literature's protocol); R5 picks
 # C51/QR step sizes on W1, and the mean-error optimum sits at the low edge of the main grid. Here: tabular, variants
 # C, S, G, T; sweep a lower range (8 log-spaced values, seeds 0–2, 200,000 updates, no edge/extension rule), choose by

@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-20 06:27 EST, review 7)
+# STATE — pdc-study, study 2 (updated 2026-11-20 07:29 EST, review 8)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -26,11 +26,11 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
 - Report 01 analysis package (fbe7b88, 10 tests pass on Babel). Logging fix for fresh restarts (b362505).
 
 ## Uncertain
-- GPU budget: finals ≈ 250 GPU-h + diagnostic ≈ 30 from Fri evening on 8 general GPUs; preempt runs 8 grid runs
-  but preempted 3 of 10 starts within 10 min (one by our own general move: IMPLEMENTATION-LOG 06:26).
+- GPU budget: finals ≈ 250 GPU-h + diagnostic ≈ 30 from Fri evening on 8 general GPUs; all 18 grid runs run (10 on preempt)
+  after 3 early preemptions in 10 starts (one by our own general move: IMPLEMENTATION-LOG 06:26).
 - Evaluation ≈ 30–33 min (lockstep to the longest episode; FINDINGS 06:11); PDC finals wall raised to 30 h.
   Horizon check at 25k: 21–26 of 26 games have ≥ 20 kept windows at every level.
-- Part A: A1/A3/A5/A6 readings to write; A6 needs the step-size control (prepared, deferred to a free slot).
+- Part A: A1/A3/A5/A6 readings to write; A6 needs the step-size control (submitted 07:28 on preempt).
 - MLP stage: selection noise and one bimodal setting (PDC MSE+QR L4, κ 0.01); robustness runs running.
 - Part B: mechanisms (lock-in, spurious spread, deep-level lag) are inferred, not yet confirmed by a targeted check.
 
@@ -45,5 +45,5 @@ None.
 
 ## Next actions
 1. Harvest grid runs as they finish (first ≈ 13:30); select per anchor (select_lr.py); release finals at once.
-2. Run the A6 control in the first free general slot with no grid/final job waiting.
+2. Read the A6 control (p1d-a-a6, preempt) when it ends; write the A6 reading in report 00 §6.
 3. Phase 1: Part B mechanism checks (optional, labelled); report 00 audit (sub-agent) toward G1.

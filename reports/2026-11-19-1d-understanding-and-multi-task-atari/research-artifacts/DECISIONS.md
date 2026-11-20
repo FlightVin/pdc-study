@@ -316,3 +316,14 @@
   and 4 (diagnostic on final networks) rank higher, and a 200k target would move the PDC per-head evaluation to 200k
   (train.py evaluates every head only at the final point), losing the 100k per-head readout unless changed. Decide
   with the GPU-hours at release.
+- 2026-11-20 07:28 **A6 control moved to preempt (p1d-a-a6, 11223696, bf4433a).** All 18 grid runs now run, so no grid or
+  final job waits for preempt, and 14 preempt GPUs of the budget are free; the next general slot frees ≈ 13:30–15:30
+  and goes to the grid/finals. The job uses the GPU allocation as a CPU host (CUDA hidden, 16 cores). Each
+  (variant, learner) cell skips itself when its report exists, so a preemption costs at most the running cells.
+  Upside rule: this is critical-path Phase 1 work that waited for a general slot (item 1).
+- 2026-11-20 07:28 **Upside item 2 (10 more grid settings) still not launched.** Anchors 1–4 select Fri ≈ 17:45–18:53
+  (forecast at 07:25, no preemption). A 100k run on an L40S takes ≈ 12.3 h with its 4 evaluations, so a start now
+  ends ≈ 19:45, after selection. All 52 A100 80 GB GPUs on preempt (7 nodes) are allocated (scontrol, 07:27), so the ≈ 9.3 h
+  A100 path is not available. Dropping the intermediate evaluations to fit was rejected: it changes the grid protocol
+  for a finish that would still be a coin flip against preemption. The PDC settings cannot finish before Fri ≈ 19:00.
+  Item 2 lapses for this grid. Items 3–5 wait for the finals release.
