@@ -1,7 +1,8 @@
 # 01 — Multi-task Atari: classification, distributional and pseudo-distributional critics in one 26-game agent
 
 **Status: open — build, canaries and audits 1–3 done; the learning-rate grid (18 runs, 100k steps) is running
-(released 2026-11-20 02:25–02:59); no grid, final or diagnostic result yet.** Updated 2026-11-20 06:12 EST.
+(released 2026-11-20 02:25–02:59; all 18 running since 06:43); the diagnostic passed its canary; no grid, final or
+diagnostic result yet.** Updated 2026-11-20 09:26 EST.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -115,7 +116,7 @@ HL-Gauss base, C51 levels beat QR levels.
 
 | gate | condition | status |
 |---|---|---|
-| G1 | Phase 1 complete (`00 — 1d-understanding.md`); no longer gates this phase (H1) | not passed (Phase 1 runs done; report and audit open) |
+| G1 | Phase 1 complete (`00 — 1d-understanding.md`); no longer gates this phase (H1) | passed 2026-11-20 09:10 (report 00 audited and certified) |
 | G2.0 | storage step 0 done; `venv2` verified on a GPU job | passed 2026-11-19 23:40 |
 | G2.1 | `mta-spec.md`; code and tests pass | passed by 2026-11-20 02:59 (audit 2 fixes; M1, due Fri 14:00) |
 | G2.2 | six canaries read; throughput, memory, packing, checkpoint size recorded | passed 2026-11-20 02:25 |
@@ -123,20 +124,21 @@ HL-Gauss base, C51 levels beat QR levels.
 | G2.4 | tie-rule margin, storage threshold, W&B naming, selection script fixed; grid released | passed 2026-11-20 02:59 (M2, due Fri 20:00) |
 | G2.5 | grid complete; selection recorded | running |
 | G2.6 | final runs complete (18 under H1); per-head PDC evaluation | not started |
-| G2.7 | diagnostic complete or recorded as partial | not started |
+| G2.7 | diagnostic complete or recorded as partial | canary passed 08:37 (§6); runs start at each selection |
 | G2.8 | report complete, audited, certified | not started |
 
 **H1 due times:** G2.1 Fri 14:00 (M1); G2.2–G2.4 and grid release Fri 20:00 (M2); grid ends and selection
 Sat 04:00–12:00 (M4); diagnostic Sun 24:00 (M6); finals Mon 06:00 (M7); report Mon 10:30 (M8); delivery Mon 11:00.
 
-**Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 0 / 18 complete (13 running, 5 waiting on
+**Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 0 / 18 complete (18 running: 8 `general`, 10
 `preempt`; + edge runs if selected); final 0 / 18; diagnostic 0 / 6 networks × 26 games.
 
-**Forecast (measured, 2026-11-20 06:12).** A 100k-step run trains at 2.5–2.7 joint steps/s for anchors 1–4 (about
-10–11 h) and 1.9–2.1 for the PDC anchors (13.5–15 h); each evaluation takes about 30 min (§6), 4 per run. Grid
-complete: PDC Fri ≈ 16:30–18:30, anchors 1–4 Fri ≈ 19:00 – Sat 02:00 (depends on `preempt` interruptions). Finals:
-each anchor's 3 seeds start when its learning rate is selected; forecast end Sun ≈ 02:00 – Mon 02:00 (M7 is Mon 06:00).
-Diagnostic Sun ≈ 12:00–20:00. No §0.1 fallback is triggered.
+**Forecast (measured, 2026-11-20 09:25).** A 100k-step run trains at 2.6–2.96 joint steps/s on L40S/6000Ada and
+3.7–3.8 on A100 for anchors 1–4, and 1.98–2.12 for the PDC anchors; each evaluation takes about 30 min (§6), 4 per
+run. Last grid run per anchor (no further preemption): qr 17:41, hl 17:45, c51 18:10, pdc-hl-c51 18:22, c51-precond
+18:31, pdc-mse-qr 19:01 (all Fri). Finals: each anchor's 3 seeds start at its selection; forecast end anchors 1–4
+Sat ≈ 08:00–12:00, PDC Sat ≈ 16:00–20:00 (M7 is Mon 06:00). Diagnostic: Fri ≈ 22:00 – Sat 00:00 (M6 is Sun 24:00).
+No §0.1 fallback is triggered.
 
 ## 6. Results — build, canaries and audits (final)
 
@@ -154,6 +156,18 @@ Dense-512 block after the embedding (audit 1). The analysis code for this report
 and Atari-100k (82 rows). No high-severity findings; every medium finding was fixed before the grid (91967f9,
 36ba683). Audit 4 is the C51 anchor's 100k score against BRC Table 5 (approximate: sticky actions on); it waits for
 the C51 runs.
+
+**Diagnostic canary** (pipeline check, not a result; `pmt-diag-canary`, job 11224087, commit 0a5d3cf). One game per
+network at the full H1 size (100 states, 100 rollouts, horizon 500) on live grid checkpoints, L40S, 16 emulator
+workers: PDC HL-Gauss + C51 (40k steps, Breakout) 9,074 agent steps/s; QR (30k steps, Seaquest) 9,385 agent
+steps/s; 2–2.5 min per game. Rollouts end at the first life loss or game over, as the training targets do, so they
+average 99 and 134 steps, not 500: about 1–4 h per network. Units check: the diagnostic's mean error for QR on
+Seaquest (+4.41) equals the run's own evaluation value bias at 25k (+4.39) from a separate code path.
+
+**Analysis smoke** (`src/pdc_mta/report01.py` on the 18 live grid folders at 25k, read-only): it reads every run,
+labels all 18 PARTIAL, and its recomputed HNS match the stored values within 4.4e-5. Three runs that restarted from
+step 0 left no stale log rows (they were preempted before their first 10-minute flush); their `summary.json` shows
+the aborted attempt until their next evaluation, which the selection ignores (it requires status done).
 
 **Evaluation cost** (verification, not a result; cluster files of two running grid runs at 25k steps): one
 evaluation takes 1,737–1,833 s. All 260 evaluation episodes run in lockstep until the longest ends, and in both runs
@@ -184,7 +198,8 @@ No results yet.
 
 ## 9. Results — diagnostic on trained networks (W1/W2 per state)
 
-No results yet.
+No results yet. Plan: one `preempt` job per anchor (`exp/make_diag.sh`), submitted at that anchor's selection, on
+the selected grid network's final 100k checkpoint (§6, canary).
 
 ## 10. Interpretation, limitations and decisions
 
