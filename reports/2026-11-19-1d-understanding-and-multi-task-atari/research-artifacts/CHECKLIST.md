@@ -22,10 +22,10 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [ ] IMPLEMENTATION-LOG entry with venv2 versions (done 23:40) — mirror. O.
 
 ## 2. Phase 1 — Part A (1-D sketch §1–§7; project.md §5.2) — due M3 (tabular), M5 (all)
-- [~] P1.1 `src/pdc_wdist/` + tests (point masses, coin, Gaussians, scipy W1, W2 brute force, inequalities, speed). SA-wdist.
-- [~] P1.2 `src/pdc_toy1d/{chain,gt,gt_run}.py` + tests (closed forms D/C, GT mean = V, level-k identity A2, MC rule, T outside mass). SA-chain.
-- [ ] P1.3 heads + tabular learners (9 learners) + MLP (variant C) + driver + tests (projection, HL edge bias, PC51 direction,
-      QR vs reference, convergence on D, PDC level 1 on C). SA-p1d-learn (brief after P1.1–P1.2).
+- [x] P1.1 `src/pdc_wdist/` (cc43347; 26 tests pass, rerun by O 23:3x) + tests (point masses, coin, Gaussians, scipy W1, W2 brute force, inequalities, speed). SA-wdist.
+- [x] P1.2 `src/pdc_toy1d/{chain,gt,gt_run}.py` (aa480ed; 32 tests; T bulk check 20/20, FINDINGS 23:53) + tests (closed forms D/C, GT mean = V, level-k identity A2, MC rule, T outside mass). SA-chain.
+- [~] P1.3 heads + tabular learners (9 learners) + MLP (variant C) + driver + tests (projection, HL edge bias, PC51 direction,
+      QR vs reference, convergence on D, PDC level 1 on C). SA-learn (launched ≈23:40; brief inv/p1d-learn).
 - [ ] Fix in DECISIONS before the first sweep: selection metric (R5), step-size ranges, supports per variant (R8/R3). O.
 - [ ] P1.4 canary job (one variant × all heads × 2 seeds) → read first result file. O.
 - [ ] GT jobs: full 10⁶-episode MC check per variant (5) → GT-vs-MC table. O.
@@ -37,8 +37,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [ ] Optional controls (only if time): two-path control; PDC with 3-step base. O decides.
 
 ## 3. Phase 1 — Part B (1-D sketch §8; project.md §5.3) — built Sat, run Sat–Sun
-- [ ] Code: task B, B2, tabular PDC critic (N = 4 next actions, 101 atoms), 6 arm types, oracle enumeration, actions-only U_k,
-      evaluation; tests incl. reproduce §4.5 table to 3 decimals. SA-p1d-explore.
+- [~] Code: task B, B2, tabular PDC critic (N = 4 next actions, 101 atoms), 6 arm types, oracle enumeration, actions-only U_k,
+      evaluation; tests incl. reproduce §4.5 table to 3 decimals. SA-explore (launched ≈23:40).
 - [ ] Measurement 1 spread check (p ∈ {0.5, 0.7, 0.9, 0.99}). O.
 - [ ] Measurement 2 control: 16 configs × N {10, 20, 40} × T {0.02, 0.05, 0.2} × 30 seeds (fallback Sun 00:00: N {10, 20}, 10 seeds). O.
 - [ ] Measurement 3 B2a/B2b. O.
@@ -55,17 +55,17 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [~] Envs/replay/train/logging/checkpoint + tests (stack rebuild, n-step masking, stratified batch, Ḡ, resume determinism). SA-loop.
 - [ ] Integration: real anchors in the loop; real-config test per anchor (agent.md rule); K-packed == K single test. O.
 - [ ] Horizon check + value-bias hooks verified on a short run. O.
-- [ ] §6.7 diagnostic code: ale-py states + equivalence test vs envpool frames; rollouts; GT per level k; pdc_wdist measures. SA-diag.
+- [~] §6.7 diagnostic code (worktree ../pdc-study-wt-diag): ale-py states + equivalence test vs envpool frames; rollouts; GT per level k; pdc_wdist measures. SA-diag.
 - [ ] Canary: 6 × 1 h (one per anchor) → time/update, env time, GPU util, memory, K = 1/2(/4) throughput, ckpt size;
       read first metric line of each. O. → re-forecast; apply fallback "> 16 h per packed 100k run → grid 50k".
 - [ ] Audits 1–3 by separate sub-agents (code vs spec; tests; protocol vs BRC + Atari-100k incl. HNS refs) → dated files;
       fix + re-verify. Audit 4 = C51 canary curve vs BRC Table 5 / published numbers, recorded. SA-audit ×3, O.
 
 ## 6. Phase 2 — before the grid (§6.4) — G2.4, due M2 Fri 20:00
-- [ ] Tie-rule margin from first-study Step 2 seed spread (procedure §6.4.1) → DECISIONS. O.
-- [ ] Storage threshold (default 400 GB) → DECISIONS. O.
+- [x] Tie-rule margin 0.0087 HNS (DECISIONS 23:42; scripts/tie_margin.py, f59295c). O.
+- [x] Storage threshold 400 GB (DECISIONS 23:42). O.
 - [ ] W&B naming + selection script tested on canary output. O.
-- [ ] du-log CPU job every 3 h (`$PROJ_DATA/study2/du-log/`). O.
+- [!] du-log CPU job (exp/pmt-dulog.sh written): waits for a clean tree (DECISIONS 23:42). O.
 
 ## 7. Phase 2 — grid / final / diagnostic — G2.5–G2.7
 - [ ] Grid: 6 anchors × lr {3e-5, 1e-4, 3e-4}, seed 0, 100k (18 runs; general 16 slots + 2 → preempt/80 GB/queue). Release M2. O.

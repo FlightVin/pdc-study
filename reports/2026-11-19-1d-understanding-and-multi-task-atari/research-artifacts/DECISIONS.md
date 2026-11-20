@@ -42,3 +42,33 @@
   it was deleted and never ran. Rule from now on: coding sub-agents work in separate git worktrees
   (`git worktree add`), and only verified files enter the main tree; submissions happen only from a clean tree.
   pmt-dulog waits until the current agents' files are verified and committed.
+- 2026-11-19 23:53 **Variant T Monte Carlo check: judged on the bulk.** With t₂ noise the return has infinite
+  variance, so the empirical W1 to the truth converges more slowly than a bootstrap SE suggests and the rule
+  "W1 ≤ 0.005 + 3 SE" tests far-tail sampling luck (unclipped at 10⁶: 2/20 states fail; two independent 10⁶ samples
+  differ by W1 0.005–0.010, the same size). Rule applied for T: both laws clipped to [−10, 10], then the same pass rule;
+  tails are checked by the exact mean (max error 2.3e-13) and the recorded outside mass (≤ 1.25e-4). Result: 20/20
+  states pass (FINDINGS 23:53). Extends project.md R3; to state in report 00 §6.1.
+- 2026-11-19 23:53 C closed-form tolerance in tests: per-state projection bound (Δ/2)·Σ_{j≤10−s} γʲ (≤ 0.005, the
+  project.md bound) instead of the brief's flat 5e-4, which accumulated projection error exceeds at s ≤ 5 (max 6.1e-4).
+- 2026-11-20 00:22 **Part B design fixes before any production run** (from the explore agent's calibration runs; not
+  results). R14: the "oracle" explorer becomes data-consistent — exact level-k law from the agent's own experience
+  (untried (s, a) pairs stop the path and bootstrap from the current Q⁰); the spec's true-model version would see
+  unvisited rewards (k = 8 found the far end of N = 10 in a median of 2 episodes in a smoke run), so its advantage
+  would measure model knowledge, not the spread. The true-model version stays as an optional, labelled arm
+  "oracle_model". R15: measurement 3 gets a shared warm-up of 200 episodes with a uniformly random fork choice, then
+  each arm's rule; without it each seed locks into the first path it learns (exploiter coin share 0.50 [0.31, 0.69]
+  in B2b), so prediction B4 cannot be tested. Both extend project.md §11 (to state in report 00 §7 and §10).
+- 2026-11-20 00:22 B2 path length (explore agent SPEC-QUESTION 1): m = 3 transitions counted from the fork (fork move +
+  2 forced moves), so the coin is the 3rd reward; level k at the fork sees it only for k ≥ 3 (tested). Accepted.
+  Initial levels (SPEC-QUESTION 2): mass 0.99 on atom 0 ("delta0"), not uniform logits, so unvisited pairs do not get
+  an optimistic top-half mean of 0.75 that only the learned explorer would exploit. Accepted.
+- 2026-11-20 00:34 **Throughput (bench_update.py, L40S standby 11220258, GPU shared with an agent process holding
+  33 GB — upper bounds).** ms per update (batch 256, loss+grad+AdamW+Polyak): anchor 1 184, 2 178, 3 183, 4 192,
+  5 333, 6 510 → 100k steps (200k updates) ≈ 10, 10, 10, 11, 18.5, 28 h of updates alone. The network is
+  compute-bound (≈6.4 GFLOPs per forward per sample), so packing 2 runs per GPU will not raise throughput.
+  Consequence: the H1 fallback "> 16 h per packed 100k run → grid at 50k" is met (to confirm in the canary). Plan
+  from now: grid at 50k steps (seed 0, lr ∈ {3e-5, 1e-4, 3e-4}); finals at 100k; L40S/6000Ada/A100 preferred over
+  L40/A6000 (TF32 tensor throughput ≈2×). Budget arithmetic (upper bounds): grid ≈ 130 GPU-h, finals ≈ 260 GPU-h,
+  against ≈ 460 general GPU-h from Fri 20:00 to Mon 06:00 → feasible only with tight scheduling; preempt GPUs are
+  now valuable. TF32 (JAX default matmul precision) is kept as in the first study (deviation D7 there); bf16 is not
+  adopted (no time for its equivalence check).
