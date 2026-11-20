@@ -1,6 +1,7 @@
 # Next steps (sketch): PDC on a 1-D toy task with exact ground truth
 
-Status: rough plan discussed with the owner on 2026-11-19. Not started; no code, no runs. Companion to
+Status: rough plan discussed with the owner on 2026-11-19. Not started; no code, no runs. §8 adds a branching
+variant for the exploration question. Companion to
 [next_pdc_multi_task_atari_sketch.md](next_pdc_multi_task_atari_sketch.md), whose §7 runs the same measurements on
 Atari checkpoints.
 
@@ -135,3 +136,59 @@ Figures:
 **Cost.** Minutes of CPU per configuration. Run as CPU jobs on Babel (`preempt_cpu_qos`), not on the laptop.
 
 **Open settings** (defaults above): N, c, R, γ, slip probability, noise sizes, the number of updates.
+
+## 8. Branching variant: the exploration question
+
+Added 2026-11-19. Not started.
+
+**Purpose.** Test reading 1 of [initial-pondering-on-exploration.md](initial-pondering-on-exploration.md) where its
+assumptions hold: fixed transitions, real decision points, and a stochastic policy that samples next actions. Reading 1
+uses two action rules on an unchanged PDC critic:
+- the **explorer** takes the best of N candidate actions, scored by the mean of the top half of level k;
+- the **exploiter** takes the best of N candidate actions, scored by the base critic's mean Q⁰.
+
+The multi-task Atari study cannot test this cleanly (exploration note §8).
+
+**Task B (deceptive line).**
+- States 0, 1, …, 9 on a line. Two actions: left and right. Each move is fixed: one state in the chosen direction.
+- States 0 and 9 end the episode. Entering state 0 gives 0.1 (near and small). Entering state 9 gives 1 (far and
+  large). All other rewards are 0. Start at state 2. γ = 0.9. Step limit 30.
+- From the start, the near reward is worth γ·0.1 = 0.09 and the far reward γ⁶·1 = 0.53. A random agent reaches the
+  near end first most of the time.
+
+**Task B2 (choice or luck).** Two paths of equal length m (m = 3) start from one state. The safe path ends with
+reward 1. The coin path ends with reward 2 or 0, chance ½ each. Both paths have the same mean. Everything else is fixed.
+
+**Three measurements.**
+
+1. **Spread check (policy evaluation, task B).**
+   - Fix the policy at "right with probability p" at every state, for p ∈ {0.5, 0.7, 0.9, 0.99}.
+   - Compute the exact law of level k for k ∈ {1, 2, 4, 8} by listing all 2ᵏ action paths (at most 256).
+   - Report per state: the standard deviation of level k, the gap between its top-half mean and its mean, and the W1
+     of each learned level to its exact law.
+   - Compare the gap with the atom spacing of the learned heads. Note 09 found the gap below a third of an atom
+     spacing in its setting. This step finds the p, atom count and depth at which the gap becomes resolvable.
+2. **Control (task B).**
+   - The critic trains as in the draft: a stochastic policy π = softmax(Q⁰ / T), with N sampled next actions in
+     the base target.
+   - Arms that collect data: exploiter; explorer at k ∈ {1, 2, 4, 8}; ε-greedy on Q⁰; a count bonus
+     β / √n(s, a) on Q⁰ (a true exploration baseline).
+   - Every arm is evaluated with the exploiter.
+   - Metrics: **discovery time** (episodes until state 9 is first reached); **commitment time** (episodes from
+     discovery until the evaluated policy reaches state 9 in at least 90 % of evaluation episodes); final return.
+3. **Choice or luck (task B2).**
+   - Compare two explorers: one reads level k directly; the other uses the action-only statistic (exploration note
+     §4.4, condition 1).
+   - Report the share of episodes that take the coin path.
+
+**Predictions** (hypotheses, fixed before any run).
+
+| measurement | prediction |
+|---|---|
+| 1 | The gap shrinks as p → 1 and grows with k. At p = 0.5 and k ≥ 2 it exceeds one atom spacing (101 atoms on the reachable range [0, 1], spacing 0.01). |
+| 2, discovery | The explorer is no faster than the exploiter, because the spread carries no information about an unseen reward. The count bonus is fastest. |
+| 2, commitment | The explorer commits faster than the exploiter when the gap is resolvable (measurement 1), and the advantage grows with k up to the distance to state 9. |
+| 3 | When k ≥ m, the explorer that reads the level directly prefers the coin path (gambling). The action-only explorer and the exploiter split about evenly, because the two paths tie. |
+
+**Cost.** Tabular, minutes of CPU per configuration, on `preempt_cpu_qos`. Same code as §7: environment, exact
+solver, heads and W1.
