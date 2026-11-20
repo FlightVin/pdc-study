@@ -1,4 +1,4 @@
-# Multi-task Atari (Phase 2) — implementation spec v1 (2026-11-19 23:45 EST)
+# Multi-task Atari (Phase 2) — implementation spec v1 (2026-11-19, ≈23:33 EST)
 
 Purpose: the exact agent, heads, targets and losses that every Phase 2 brief, test and audit cites. Sources: the Atari
 sketch (read-only), project.md §0.1, §6, §11 (R-P1…R-P16); BRC arXiv:2505.23150 Table 4 / App. C (read via a model

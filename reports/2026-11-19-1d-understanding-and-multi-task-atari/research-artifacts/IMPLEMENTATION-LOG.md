@@ -20,3 +20,7 @@
   (339 MB), venv/, venv2/, uv-cache/ (5.2 GB), uv-python/, study2/. `/data/user_data` now 164 G of 500 G (the quota also
   holds data outside pdc-study). First-study HANDOVER.md updated.
 - 2026-11-19 23:37 Limits re-measured; unchanged (cluster/CARD.md project notes).
+- 2026-11-19 23:42 `ae submit` treats untracked files as dirty (`git status --porcelain`). Parallel coding sub-agents
+  writing into the main tree therefore block every submission until their files are committed. Use one git worktree
+  per coding agent (`git -C ~/Desktop/Research/pdc-study worktree add ../pdc-study-wt-<name> main`; devrun.sh syncs
+  from whichever tree it is called in), and copy verified files into the main tree.
