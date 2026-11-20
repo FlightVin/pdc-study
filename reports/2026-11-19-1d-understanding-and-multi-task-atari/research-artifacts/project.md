@@ -470,7 +470,8 @@ two PDC types at L = 4 and L = 8.
 **Training protocol (sketch §4; R5–R7).**
 - Updates draw one transition from a uniformly drawn state (tabular batch 1; MLP batch 64). About 20,000 updates;
   if the selection metric still falls by more than 5 % over the last tenth of updates, extend once to 40,000 and
-  record it.
+  record it. *Amended (DECISIONS 2026-11-20 02:17): tabular stage 200,000 updates, one extension to 400,000, because
+  the variant C pilot still fell by 7–37 % between 36,000 and 40,000 updates.*
 - Step sizes: about 8 log-spaced values per head, stage and variant. If the best value is at an edge, add one value
   beyond it.
 - Seeds: step size chosen on selection seeds 0–2; results reported on seeds 100–109 (10 seeds; separate from
@@ -1023,7 +1024,7 @@ each application in DECISIONS.
 | R4 | 1-D §6 items 3 and 5 | "every head reaches W1 ≈ 0" in D contradicts the HL-Gauss shape floor and atom placement | A5 reads "each head reaches its representation floor" |
 | R5 | 1-D §4 | the step-size selection metric is not defined | §5.2 default, fixed in DECISIONS before the first sweep |
 | R6 | 1-D §4 | the number of selection seeds is not given | 3 selection seeds (0–2), 10 reporting seeds (100–109) |
-| R7 | 1-D §4 | batch size, target updates and convergence are not given ("a fixed number of updates") | tabular batch 1 with current-table targets; MLP batch 64, target copy every 100 updates; one extension from 20,000 to 40,000 updates if the selection metric still falls by more than 5 % over the last tenth (recorded) |
+| R7 | 1-D §4 | batch size, target updates and convergence are not given ("a fixed number of updates") | tabular batch 1 with current-table targets; MLP batch 64, target copy every 100 updates; one extension from 20,000 to 40,000 updates if the selection metric still falls by more than 5 % over the last tenth (recorded); tabular stage amended to 200,000 → 400,000 (DECISIONS 2026-11-20 02:17) |
 | R8 | 1-D §4 | atom, bin and quantile counts and the HL-Gauss width are not given; the sketch's support rule is "the support covers every reachable return" | 101 atoms/bins, 200 quantiles, HL-Gauss σ = 0.75 bin widths (the Atari centre values); the sketch's support rule for D, C and S; R3 for G and T |
 | R9 | 1-D §8 | γ for B2, learned or oracle explorers in measurement 3, depth of the actions-only explorer, T in measurement 3, truncation | γ = 0.99; learned and oracle; k ∈ {1, 2, 4}; T = 0.05; truncation keeps the bootstrap |
 | R10 | `VINEETH-TODO.md` | the owner's list says to review §8 later and run it after a go-ahead | H0 is the go-ahead; Part B runs after Part A; follow any owner amendment |

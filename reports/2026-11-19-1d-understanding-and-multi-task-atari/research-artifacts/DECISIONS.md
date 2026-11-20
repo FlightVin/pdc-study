@@ -120,3 +120,23 @@
   (10 games per task, ε = 0.001) against BRC's mean 0.849 (MT) / DrQ 0.465, with the IQM beside it** (BRC's own Table 5
   IQM: MT 0.392, DrQ 0.321); the selection metric stays the sketch's IQM of the training return. Protocol differences
   (sticky actions on, our evaluation size) make it approximate.
+- 2026-11-20 02:07 **E3 fallback applied early for Part A** (project.md §5.6): p1d-a-tab-C (11220754) had no start and
+  no start estimate after 65 min on preempt_cpu_qos (101 pending); 2 general GPU slots were idle and will not be once
+  the grid is released, so the canary was cancelled there and resubmitted as p1d-a-tabg-C (11221390, general, 8 CPUs,
+  CUDA unused, same commands). The variants D, S, G, T follow the same way after the canary's first output.
+- 2026-11-20 02:07 **Canaries 1–2 (hl, c51; harvested; commit 9719612, 2-block critic):** 6,000 joint steps each,
+  learning-phase rate 2.67–2.69 joint steps/s on L40S (100k ≈ 10.4 h + evaluations), GPU peak 25.25 GB, host peak
+  4.1 GB, checkpoint folder with replay 442 MB at 6,000 steps, evaluation with 2 games/task capped at 3,000 steps ≈ 59 s,
+  replay/n_invalid 0, W&B online works (6 runs in group pmt-canary). Per-game Gbar spans 0 to 5,000. Not results.
+  Evaluation cadence for audit 1 row 65: --eval-every 25000 (4 points per 100k run, ≤ ~36 min worst case).
+- 2026-11-20 02:17 **Part A tabular budget raised to 200,000 updates (one extension to 400,000), all five variants; R7
+  amended.** Evidence (p1d-a-tabg-C, 11221390, commit 91967f9): the R7 extension to 40,000 updates triggered for 7 of
+  9 learners, and all 7 still fell between 36,000 and 40,000 updates (mean selection metric: c51 0.0638 → 0.0452,
+  −29 %; pc51 −37 %; pdc_hlc51 L8 −30 %, L4 −18 %; mse −16 %; hlgauss −9 %; pdc_mseqr L4 −7 %). So 40,000 updates
+  measure an unconverged table, and the step size was chosen for speed at 20,000, not for the fixed point. Predictions
+  A1–A6 are statements about fixed points, so an unconverged table would confound them. Cost is small: the C job ran
+  sweep + report in about 6 min on 1 core with 1 GB. Change: --updates 200000 for sweep and report; the step size is
+  re-selected at 200,000; the R7 rule then extends once to 400,000 if the metric still falls > 5 % over the last tenth.
+  Job p1d-a-tab200 (general, E3; separate gt200/ and raw/tab200_* paths). The 20,000/40,000 C result is kept and
+  reported as a budget-sensitivity check, not as the main result. The MLP stage (variant C) gets the same check on
+  its own pilot before its budget is fixed.

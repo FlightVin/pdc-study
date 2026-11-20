@@ -52,13 +52,13 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] mta-spec.md v1 (research-artifacts). O.
 - [x] Storage step 0: ckpt/ 15 GB, 174 files deleted 23:38; HANDOVER.md updated (IMPLEMENTATION-LOG 23:38). O.
 - [x] Heads/net/losses/reference/atari_refs (47d3ae9; 39/40, timing test contended) + tests (every target vs reference; PC51 gradient; double Q; GPU update time). SA-heads.
-- [~] Envs/replay/train/logging/checkpoint + tests (stack rebuild, n-step masking, stratified batch, Ḡ, resume determinism). SA-loop.
+- [x] Envs/replay/train/logging/checkpoint (9719612; 26 tests + 3 opt-in; Gbar floor 1.0) + tests (stack rebuild, n-step masking, stratified batch, Ḡ, resume determinism). SA-loop.
 - [ ] Integration: real anchors in the loop; real-config test per anchor (agent.md rule); K-packed == K single test. O.
 - [ ] Horizon check + value-bias hooks verified on a short run. O.
 - [x] §6.7 diagnostic code (83777c0; 49 tests; adapter.load_run pending): ale-py states + equivalence test vs envpool frames; rollouts; GT per level k; pdc_wdist measures. SA-diag.
-- [ ] Canary: 6 × 1 h (one per anchor) → time/update, env time, GPU util, memory, K = 1/2(/4) throughput, ckpt size;
+- [~] Canary: 6 jobs pmt-canary-* (11220966–72, general L40S, 6,000 steps; submitted 01:30) → time/update, env time, GPU util, memory, K = 1/2(/4) throughput, ckpt size;
       read first metric line of each. O. → re-forecast; apply fallback "> 16 h per packed 100k run → grid 50k".
-- [ ] Audits 1–3 by separate sub-agents (code vs spec; tests; protocol vs BRC + Atari-100k incl. HNS refs) → dated files;
+- [~] Audits 1–3 by separate sub-agents (launched 01:31) (code vs spec; tests; protocol vs BRC + Atari-100k incl. HNS refs) → dated files;
       fix + re-verify. Audit 4 = C51 canary curve vs BRC Table 5 / published numbers, recorded. SA-audit ×3, O.
 
 ## 6. Phase 2 — before the grid (§6.4) — G2.4, due M2 Fri 20:00
