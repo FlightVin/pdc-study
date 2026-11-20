@@ -62,6 +62,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 ## 4. Phase 1 close — G1 (due M5 Sun 12:00)
 - [~] Report 00 complete (coverage, predictions, interpretation, limitations); audit by a sub-agent (recompute sample); certification. O/SA-audit.
       08:31: G1 audit sub-agent started (brief RA/briefs/p1d-audit-g1.md; output RA/audits/2026-11-20-audit-G1-report00.md); then fix → re-verify → certify.
+      Audit done (97 rows: 5 high, 20 medium, 24 low); all 25 high/medium re-checked; 24 fixed (82dffa4); [~] R04 figures
+      (p1d-figs 11224403); [~] re-verification by the auditor; [ ] low findings; [ ] certification statement in §11.
 - [ ] Log "G1 passed"; mirror; push.
 
 ## 5. Phase 2 — build (project.md §6.1–§6.3) — G2.0–G2.3, due M1/M2

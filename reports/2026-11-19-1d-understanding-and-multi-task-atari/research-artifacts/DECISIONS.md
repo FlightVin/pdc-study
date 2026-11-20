@@ -351,3 +351,13 @@
   checkpoint (the recipe refuses anything but ckpt-000100000), runs all 26 games (resumable per game) and needs
   ≈ 1–4 h, so M6 (Sun 24:00) is forecast Fri ≈ 22:00–Sat 00:00 plus queue and preemption. Upside item 4 (final
   networks, 200 states) becomes affordable; decide it at the finals release.
+- 2026-11-20 09:01 **G1 audit of report 00 handled: all 25 high/medium findings re-checked by me, 24 fixed (82dffa4), R04
+  (figures) in progress (p1d-figs, 11224403).** Audit: 97 rows, 5 high, 20 medium, 24 low (RA/audits/2026-11-20-audit-
+  G1-report00.md). I recomputed each high finding independently: R44 and R40 from partA_tabular_<V>.md, R62 from the
+  mlpnbr report JSON, R77 from the partB "Measured cost" table (the old 1.9–4.0 was the wall-seconds column), R71/R72
+  from m1_N10/N20.npz (my ratios: p = 0.5 0.99–1.20, p = 0.7 1.18–1.86). Status changes: B1 → not supported; A3 shape →
+  not supported in C–T; B2, B4 → per-part statuses; B3 → not supported. R33: my count with extension curves is 7 fall,
+  5 up-down, 2 rise; the one difference from the audit (C HL-Gauss 0.00791, 0.00794, 0.0046) is reported as "flat,
+  then falls". Two of my own new sentences were wrong in the first draft and corrected before the commit (step-size
+  ratio 2–12, not 2–8; HL-Gauss marginally below MSE in S at R5). Re-verification: the auditor re-checks every fix at
+  82dffa4 (running). Low findings: next, after the re-verification.

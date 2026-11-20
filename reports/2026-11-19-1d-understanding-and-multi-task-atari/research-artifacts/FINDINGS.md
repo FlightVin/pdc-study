@@ -75,3 +75,12 @@
   state > 0) equals the training run's own evaluation value bias at 25k (+4.39: Q 6.41 vs realised G 2.02) from a
   separate code path. PDC level-k W1 to its own level-k GT rises with k (0.24 at L1 → 0.63 at L8; Breakout, 40k).
   Forecast: 26 games × 2–9 min ≈ 1–4 h per network; 6 networks in parallel on preempt.
+- 2026-11-20  **p1d-figs**  COMPLETED  sha=82dffa42b62e323fcf0df15eb2f27f2ffca51fda  job=11224403  results=slurm-agentic-engineering/results/p1d-figs/
+- 2026-11-20 09:03 **CORRECTION to 05:58 (A6 reading on 3 selection seeds).** Superseded by the A6 control (07:48, 10
+  reporting seeds): QR beats MSE in mean error in S, G and T at both κ (05:58 said C, S, T on the selection-seed
+  table); C51 beats MSE in T only. Report 00 §6.3 carries the control. (G1 audit row R96.)
+- 2026-11-20 09:03 **CORRECTION (G1 audit of report 00, high findings, each re-computed by me).** B1: the learned gap
+  matches the exact gap only at p = 0.5 (ratio 0.99–1.20); at p = 0.7 it overshoots (1.18–1.86) → B1 not supported.
+  At the R5 step sizes MSE is not lowest in mean error in C and S (κ 0.01 QR 0.0040 vs 0.0058; 0.0025 vs 0.0050).
+  HL-Gauss W1 is 0.86–0.87 × MSE's in C, S but 0.51–0.56 × in G, T. Exploiter steps per episode 2.04–2.27 (not
+  1.9–4.0). MLP QR κ 0.01 higher neighbour: 2 seeds at 0.39 (not 1).
