@@ -38,12 +38,12 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] P1.5c Reading job p1d-a-reading (11223049, 170c08f): A2, A4, A6 tables and MLP neighbour-lr robustness; report 00 §6.3–6.5 (df76625). O.
 - [x] A6 control (DECISIONS 05:35): sweep with a lower lr range, choose by mean error on seeds 0–2, report 10 seeds; C/S/G/T × {C51, PC51,
       QR κ1, QR κ0.01, MSE}. Recipe exp/p1d-a-a6.sh + scripts/study2/a6_select.py (de7f4a8) ran 07:32–07:43 on a preempt GPU as a CPU host (11223696, DECISIONS 07:28); 680 runs; read in report 00 §6.3 and FINDINGS 07:48. O.
-- [ ] Read A1–A6 per variant and the ladder figures; write report 00 §6.3–§6.5 and §8 Part A. O. (M3 Fri 24:00)
+- [x] Read A1–A6 per variant; report 00 §6.3–§6.5 and §8 Part A written (ladders checked per state, figures stay on the cluster). O. (M3)
 - [~] P1.6 MLP stage on C: κ1 (p1d-a-mlp-C) and κ0.01 (p1d-a-mlp-C-k001g, 11222923) done + harvested. Selection noise: chosen lr often a
       one-point dip; L4 κ0.01 bimodal (4/10 seeds diverge-like). Robustness: neighbour-lr reports in p1d-a-reading; then record the reading. O.
 - [x] P1.7 rollout check K ∈ {25, 100, 400} × 10 seeds (p1d-a-rollout 11222985; FINDINGS 05:32; report 00 §6.6). O.
 - [ ] Figures: distance vs state per variant; PDC ladders (to full GT and to own target). O/SA.
-- [ ] Predictions A1–A6 marked with evidence in report 00. O.
+- [x] Predictions A1–A6 marked with evidence in report 00 (A6 from its control, 07:48). O.
 - [ ] Optional controls (only if time): two-path control; PDC with 3-step base. O decides.
 
 ## 3. Phase 1 — Part B (1-D sketch §8; project.md §5.3) — built Sat, run Sat–Sun
@@ -60,7 +60,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [ ] Predictions B1–B4 marked; outcome table read. O.
 
 ## 4. Phase 1 close — G1 (due M5 Sun 12:00)
-- [ ] Report 00 complete (coverage, predictions, interpretation, limitations); audit by a sub-agent (recompute sample); certification. O/SA-audit.
+- [~] Report 00 complete (coverage, predictions, interpretation, limitations); audit by a sub-agent (recompute sample); certification. O/SA-audit.
+      08:31: G1 audit sub-agent started (brief RA/briefs/p1d-audit-g1.md; output RA/audits/2026-11-20-audit-G1-report00.md); then fix → re-verify → certify.
 - [ ] Log "G1 passed"; mirror; push.
 
 ## 5. Phase 2 — build (project.md §6.1–§6.3) — G2.0–G2.3, due M1/M2

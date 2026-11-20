@@ -30,7 +30,7 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
   after 3 early preemptions in 10 starts (one by our own general move: IMPLEMENTATION-LOG 06:26).
 - Evaluation ≈ 30–33 min (lockstep to the longest episode; FINDINGS 06:11); PDC finals wall raised to 30 h.
   Horizon check at 25k: 21–26 of 26 games have ≥ 20 kept windows at every level.
-- Part A: A1/A3/A5 readings to finish; A6 written from its control (report 00 §6.3).
+- Part A: all readings written (A6 from its control); report 00 awaits its G1 audit.
 - MLP stage: selection noise and one bimodal setting (PDC MSE+QR L4, κ 0.01); robustness runs running.
 - Part B: mechanisms (lock-in, spurious spread, deep-level lag) are inferred, not yet confirmed by a targeted check.
 
@@ -45,5 +45,5 @@ None.
 
 ## Next actions
 1. Harvest grid runs as they finish (first ≈ 13:30); select per anchor (select_lr.py); release finals at once.
-2. Report 00 toward G1: finish §6–§8 readings; audit by a sub-agent (recompute a sample).
+2. Report 00 toward G1: audit sub-agent running (08:31); fix its findings, re-verify, certify (due Sun 12:00).
 3. Phase 1: Part B mechanism checks (optional, labelled); report 00 audit (sub-agent) toward G1.
