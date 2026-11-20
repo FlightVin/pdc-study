@@ -2,7 +2,7 @@
 
 **Status: open — runs of Part A (tabular, 5 variants; MLP on C) and Part B (measurements 1–3) are done and harvested;
 the MLP κ 0.01 control and the rollout check (P1.7) are done; the Part A reading checks and the MLP step-size
-robustness runs are done; not done: the A6 control run, the Part A interpretation (§8) and the audit.** Updated 2026-11-20 05:58 EST. Phase 1 of 2
+robustness runs are done; not done: the A6 control run and the audit.** Updated 2026-11-20 06:13 EST. Phase 1 of 2
 of study 2. **Deadline (Amendment H1): complete by Sunday 2026-11-22 12:00 EST (milestone M5); both reports by
 Monday 2026-11-23 11:00 EST.** Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §5. Source sketch (read-only):
@@ -367,7 +367,26 @@ B2a (equal means) and B2b (coin mean 0.9), T = 0.05, 30 seeds, 200-episode warm-
   has been tried.
 - The learned explorer's coin share falls with k, the oracle's rises.
 
-## 8. Interpretation (provisional; Part A pending)
+## 8. Interpretation (provisional)
+
+**Part A.** The answer to question A is "yes, with two exceptions that matter for Atari".
+1. **PDC levels learn what they are defined to learn.** C51 levels and QR levels at κ = 0.01 match their own
+   level-k targets closely in C and S, and their distance to the full return follows the predicted ladder: exact
+   where the coin lies within k steps, a point mass at the mean beyond (A1, A2). So a level's spread shows how much
+   randomness lies within k steps, and nothing beyond.
+2. **QR with quantile Huber κ = 1 does not learn the distribution.** With errors of size about ±1, κ = 1 keeps most of
+   the loss in the quadratic part of the Huber function, where its minimiser is an expectile, not a quantile; the
+   heads are then expected to place their values between the possible returns instead of at them (an argument from
+   the loss, not measured here). QR's W1 is 0.22–0.75, and QR levels miss their own targets by more at each level (A1, A2). κ = 0.01 removes most of the gap. The Atari anchors use κ = 1, so their QR
+   heads (anchor 3 and the levels of anchor 6) cannot be read as return distributions on that scale.
+3. **Mean-type heads lose the multi-step randomness.** MSE has W1 equal to the mean absolute deviation (A4). HL-Gauss
+   with one-step targets learns only the next reward's spread, so it is close to MSE in distance (A3).
+4. **Accuracy of the mean depends on the step size more than on the head.** At the R5 step sizes (chosen for shape)
+   MSE has the lowest mean error; at each method's own best step size for the mean, QR is better than MSE under random
+   transitions and heavy-tailed noise (A6, pending its control).
+5. **A rollout estimate at K = 100 is as noisy as the heads.** Its W1 error (0.024–0.50) equals or exceeds the
+   learned heads' errors, so a K = 100 diagnostic can tell a collapsed head (MSE, HL-Gauss, κ = 1 QR) from a
+   distributional one, but cannot rank good distributional heads.
 
 **Part B.** Three mechanisms explain most of the outcomes. Each is supported by the data below but not yet
 confirmed by a targeted check.
