@@ -55,10 +55,11 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [~] E3 slot sequence: k001 (CPU, cancelled 05:18, > 30× slower) → p1d-ab-analyze (done) → k001g (done) → p1d-a-rollout (done) →
       p1d-a-reading (done 05:56) → pmt-grid-hl-lr1e-4 moved to general, running since 05:58 (DECISIONS 05:57). O.
 - [~] Part B mechanism checks (owner H2; design + predictions DECISIONS 13:30; replaces the log 05:15 anomaly item):
-      - [~] Brief RA/briefs/p1d-mech.md (689fbc9); code sub-agent running in worktree pdc-study-wt-mech (branch mech-checks): options q_step 1/n, frozen exact Q0 target, level step,
+      - [x] Brief RA/briefs/p1d-mech.md (689fbc9); code sub-agent (7 commits, merged ff to main 7db438e after review): options q_step 1/n, frozen exact Q0 target, level step,
             n_cand 16 (superset stream), choice share, Q0 snapshots, warm-up-end levels; defaults bit-identical; tests. SA-mech.
-      - [ ] Review diff; tests on Babel; merge to main. O.
-      - [ ] Job p1d-b-mech (preempt GPU as CPU host): reproduction of registered numbers, then C1–C3 arms. O.
+      - [x] Review diff (critic, control loop, driver; defaults unchanged); merged; verdict rules fixed (DECISIONS 14:06). O.
+      - [~] Jobs p1d-b-mech (11226775: tests, reproduction, C1, C2, k 8 baseline) and p1d-b-mech3 (11226776: tests, C3a, C3b),
+            submitted 14:05 at 420650a; pending (preempt: 570 jobs waiting; CPU pool estimate Wed). Tests are each job's first phase. O.
       - [ ] Analysis on the laptop (tables per prediction P1.1–P3.5, paired bootstrap intervals). O.
       - [ ] Report 00 §7.4 + §8 mechanism statuses + tradeoffs; §11 note; audit of the new section (sub-agent); fixes. O/SA.
 - [x] Measurement 1 spread check (p ∈ {0.5, 0.7, 0.9, 0.99}); §4.5 reproduced to 3 decimals (report 00 §7.1). O.
