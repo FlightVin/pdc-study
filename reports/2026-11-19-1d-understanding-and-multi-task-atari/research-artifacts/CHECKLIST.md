@@ -59,7 +59,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
             n_cand 16 (superset stream), choice share, Q0 snapshots, warm-up-end levels; defaults bit-identical; tests. SA-mech.
       - [x] Review diff (critic, control loop, driver; defaults unchanged); merged; verdict rules fixed (DECISIONS 14:06). O.
       - [~] Jobs p1d-b-mech (11226775: tests, reproduction, C1, C2, k 8 baseline) and p1d-b-mech3 (11226776: tests, C3a, C3b),
-            submitted 14:05 at 420650a; pending (preempt: 570 jobs waiting; CPU pool estimate Wed). Tests are each job's first phase. O.
+            submitted 14:05 at 420650a; pending (preempt: 640 waiting at 16:27, start estimate Sun 20:45). If not started by
+            21:30 → general slots ≈ 21:51 and 22:59 (DECISIONS 16:28). Tests are each job's first phase. O.
       - [ ] Analysis on the laptop (tables per prediction P1.1–P3.5, paired bootstrap intervals). O.
       - [ ] Report 00 §7.4 + §8 mechanism statuses + tradeoffs; §11 note; audit of the new section (sub-agent); fixes. O/SA.
 - [x] Measurement 1 spread check (p ∈ {0.5, 0.7, 0.9, 0.99}); §4.5 reproduced to 3 decimals (report 00 §7.1). O.
@@ -104,8 +105,9 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       12:09 qr-lr3e-4 preempted at step 83,227 (checkpoint kept, requeued); Features widened to +L40|A6000 (DECISIONS 12:28).
       Slot order: c51-lr1e-4 slot (≈ 15:21) → c51-precond-lr1e-4; hl-lr1e-4 slot (≈ 17:31) → qr-lr3e-4 if still pending. O.
       14:29 c51-precond-lr3e-5 (74,786) and 14:40 hl-lr3e-5 (91,037) preempted, checkpoints kept. 15:21 c51-precond-lr1e-4 → general
-      (DECISIONS 15:21); started 15:24, resumed from ckpt-000042996 with replay (verified). Next general slots: hl-lr3e-5,
-      qr-lr3e-4, c51-precond-lr3e-5, then finals. O.
+      (DECISIONS 15:21); started 15:24, resumed from ckpt-000042996 with replay (verified). 16:26 c51-lr3e-4 preempted at
+      step 95,444 (checkpoint kept). Next general slots (shortest first, DECISIONS 16:28): c51-lr3e-4, hl-lr3e-5,
+      qr-lr3e-4, c51-precond-lr3e-5, then finals (PDC first). O.
 - [x] c51-lr1e-4 done 15:19 and harvested (3 of 18 grid runs done). O.
 - [x] Fix: fresh restart (no checkpoint) appends to old logs: train.py truncate + test (b362505; DECISIONS 05:14). Finals at ≥ b362505. O.
 - [x] First grid runs done and harvested: hl-lr3e-4 13:10, c51-lr3e-5 13:22 (status done, 100k, 4 evaluations). O.

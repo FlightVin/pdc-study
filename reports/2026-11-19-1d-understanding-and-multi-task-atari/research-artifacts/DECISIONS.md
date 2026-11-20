@@ -450,3 +450,16 @@
   completes an anchor sooner per slot-hour), ahead of finals. The alternative (shortest first) gives hl ≈ 16:56 but
   c51-precond ≈ 01:00. A run that starts on preempt first stays there. Moved 15:21 (hold, Partition=general
   QOS=normal, release; Features and ExcNodeList kept); pending on Resources.
+- 2026-11-20 16:28 **General slot order after the c51-lr3e-4 preemption; mechanism-check slots.** Slurm preempted
+  c51-lr3e-4 at 16:26:26 on `preempt`; it wrote ckpt-000095444 (replay included) in 7.0 s and was requeued (`ae logs`;
+  sacct). Preempt start estimates for our pending jobs are Sun 11-22 19:35–22:15 (`squeue --start`, 16:27; 640 jobs
+  pending), so the four waiting grid runs need `general`. Work left: c51-lr3e-4 ≈ 1.2 h, hl-lr3e-5 ≈ 1.6 h,
+  qr-lr3e-4 ≈ 2.4 h, c51-precond-lr3e-5 ≈ 3.8 h (steps ÷ 2.7 steps/s + 10 min restart + 30 min per evaluation left).
+  Order for the next general slots: c51-lr3e-4, hl-lr3e-5, qr-lr3e-4, c51-precond-lr3e-5 (shortest first). Reason:
+  each completes an anchor sooner per slot-hour, and the last selection is set by c51-precond-lr1e-4 (running on
+  `general`, ≈ 22:59), which every order leaves unchanged (c51-precond-lr3e-5 ends ≈ 21:51). This replaces the order
+  of 15:21. Mechanism checks: if `preempt` has not started p1d-b-mech and p1d-b-mech3 by 21:30, move them to the first
+  two general slots that free after the PDC and pdc-mse-qr finals are placed (forecast 21:51 and 22:59; ≈ 3 h each),
+  ahead of the c51 finals. Cost: c51 finals seeds 1–2 end ≈ 3 h later; the last final run still ends Sun ≈ 11:00–12:00
+  (M7 Mon 06:00). Benefit: §7.4 results by Sat ≈ 02:00 instead of Sat afternoon, which leaves time for its audit
+  before M5 (Sun 12:00).
