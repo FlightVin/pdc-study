@@ -1,4 +1,4 @@
-# CHECKLIST — study 2 (updated 2026-11-20 07:29 EST, review 8)
+# CHECKLIST — study 2 (updated 2026-11-20 08:26 EST, review 9)
 
 Legend: [x] done · [~] active · [!] blocked · [ ] pending. Owner: O = orchestrator; SA-x = sub-agent (verified by O).
 Deadlines from project.md §0.1 (H1): M1 Fri 14:00 · M2 Fri 20:00 · M3 Fri 24:00 · M4 Sat 04–12 · M5 Sun 12:00 ·
@@ -97,6 +97,9 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       Generator: copy make_grid.sh → make_finals.sh (seeds 1–3, selected lr, group pmt-final, --eval-all-heads for PDC,
       constraint L40S|6000Ada|A100_80GB; DECISIONS 03:01). P1.6b MLP κ 0.01 control p1d-a-mlp-C-k001 (11222002, CPU) queued.
 - [ ] Diagnostic on 6 grid networks (seed 0, selected lr), 100 states/game, K = 100. O. (M6 Sun 24:00)
+      - [ ] Recipe exp/pmt-diag.sh (none yet) + cost estimate at full size from the spec; time one game on the first
+            finished grid network (hl-lr3e-4, ≈ 13:30) before the selections (≈ 18:00). O.
+      - [ ] Check select_lr.py on runs with an early restart (stale rows from the aborted attempt). O.
 - [ ] Storage rules: replay ckpts only for stoppable runs; latest only; delete grid ckpts after evaluation; keep 6 grid weights. O.
 
 ## 8. Phase 2 close — G2.8 (due M8 Mon 10:30)
