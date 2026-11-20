@@ -5,7 +5,7 @@
 # ae-pdc-dbg-gen standby (srun --overlap), with the study-2 environment sourced. Set AE_DEV_CPUS (default 4).
 set -euo pipefail
 name=$1; cmd=$2
-JOB=${AE_DEV_JOB:-$(ssh -n babel "squeue -u \$USER -h -n ae-pdc-dbg-gen -t R -o %i | head -1")}
+JOB=${AE_DEV_JOB:-$(ssh -n babel "squeue -u \$USER -h -n ae-pdc-dbg-gen -t R -o %i | sort -n | head -1")}
 [ -n "$JOB" ] || { echo "devrun: no running ae-pdc-dbg-gen standby" >&2; exit 2; }
 ROOT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 rsync -az --delete --exclude .git --exclude slurm-agentic-engineering --exclude reports \
