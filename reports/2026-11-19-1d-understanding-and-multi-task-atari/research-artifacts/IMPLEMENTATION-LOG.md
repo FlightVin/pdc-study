@@ -24,3 +24,5 @@
   writing into the main tree therefore block every submission until their files are committed. Use one git worktree
   per coding agent (`git -C ~/Desktop/Research/pdc-study worktree add ../pdc-study-wt-<name> main`; devrun.sh syncs
   from whichever tree it is called in), and copy verified files into the main tree.
+- 2026-11-20 01:00 devrun.sh calls sometimes return with no output and a non-zero exit (twice tonight; once exit 255).
+  An immediate retry worked both times: a transient ssh/srun failure. Rule: one retry, then investigate.

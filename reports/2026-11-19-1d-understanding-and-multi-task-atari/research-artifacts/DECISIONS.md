@@ -72,3 +72,21 @@
   against ≈ 460 general GPU-h from Fri 20:00 to Mon 06:00 → feasible only with tight scheduling; preempt GPUs are
   now valuable. TF32 (JAX default matmul precision) is kept as in the first study (deviation D7 there); bf16 is not
   adopted (no time for its equivalence check).
+- 2026-11-20 00:41 **Per-head gradient norms every 1,000 updates, not every update.** Idle L40S, feat_grad_norms off:
+  anchor 2 185 ms, anchor 5 234 ms, anchor 6 235 ms per update (on: 333 and 510). The spec asks that per-head
+  gradient norms be logged, not at every update. 100k-step run ≈ 10.3 h (anchors 1–4), ≈ 13 h (5–6) of updates.
+  Revised budget (upper bounds, L40S): grid at 50k ≈ 100 GPU-h, finals at 100k ≈ 200 GPU-h, diagnostic ≈ 30 GPU-h;
+  ≈ 330 of ≈ 460 general GPU-h (Fri 20:00 – Mon 06:00).
+- 2026-11-20 01:00 **Part A settings fixed before the first sweep** (learn agent's SPEC-QUESTIONs; R5–R8 open points):
+  (1) Initialisation: random, fixed per seed (`--init random`: values and quantiles U(−0.5, 0.5), logits N(0, 1)).
+  Reason: the true value is 0 in every variant, so the zero start is already exact in the mean and the |mean error|
+  metric would simply select the smallest step size. (2) Quantile Huber κ = 1 stays the main setting (as in the Atari
+  anchors and QR-DQN), and a pure-quantile control κ = 0.01 is added for qr, pdc_mse_qr L4 and L8, tabular stage only,
+  in separate output folders. Reason: with every target spread inside ±1 the κ = 1 loss stays quadratic and learns
+  expectile-like values (coin state W1 ≈ 0.39 by the fixed point θ_i = a(2τ_i − 1)); that is a property of the
+  Atari setting worth reporting, and the control shows what quantile regression proper learns. (3) Extension rule R7:
+  rerun only the chosen step size on the selection seeds at 40,000 updates; the report phase then uses 40,000 for that
+  learner. (4) Step-size ranges (8 log-spaced values; edge rule adds one): tabular MSE 2e-3–0.3, QR 0.01–3, PDC MSE/QR
+  2e-3–0.5, HL-Gauss / C51 / PDC HL/C51 0.03–10, PC51 0.3–100; MLP 3e-5–3e-2 (agent's 12-value exploration on C with
+  the zero start; to be re-checked against the edge flags of the random-start sweep). (5) Selection metric R5 as in
+  project.md §5.2. (6) Supports: D/C/S ±1.5, G ±6 (GT outside mass 1.65e-6), T ±20 (outside 3.43e-3, recorded).
