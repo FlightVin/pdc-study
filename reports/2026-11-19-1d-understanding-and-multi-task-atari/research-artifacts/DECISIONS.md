@@ -311,3 +311,8 @@
   final-point evaluations (base + 8 levels, project.md §6.6) ≈ 6 h, plus training 13.5–15 h at 1.86–2.05 joint
   steps/s: 19.5–21 h against 22 h. 30 h gives margin; general allows 2 days. Anchors 1–4 finals keep 17 h (training
   10–12 h + 4 evaluations ≈ 2 h). Grid runs are unaffected (no per-head evaluation; PDC grid ≈ 15.5 h of 22 h).
+- 2026-11-20 06:26 **Upside item 5 noted for the finals release (≈ Fri 18:00–20:00), not decided yet.** Measured speed
+  forecasts 200k steps before Mon 06:00 (anchors 1–4 ≈ 20–24 h, PDC ≈ 33 h with evaluations), but items 3 (seeds 4–5)
+  and 4 (diagnostic on final networks) rank higher, and a 200k target would move the PDC per-head evaluation to 200k
+  (train.py evaluates every head only at the final point), losing the 100k per-head readout unless changed. Decide
+  with the GPU-hours at release.

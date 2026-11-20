@@ -1,4 +1,4 @@
-# CHECKLIST — study 2 (updated 2026-11-20 05:38 EST, review 6)
+# CHECKLIST — study 2 (updated 2026-11-20 06:27 EST, review 7)
 
 Legend: [x] done · [~] active · [!] blocked · [ ] pending. Owner: O = orchestrator; SA-x = sub-agent (verified by O).
 Deadlines from project.md §0.1 (H1): M1 Fri 14:00 · M2 Fri 20:00 · M3 Fri 24:00 · M4 Sat 04–12 · M5 Sun 12:00 ·

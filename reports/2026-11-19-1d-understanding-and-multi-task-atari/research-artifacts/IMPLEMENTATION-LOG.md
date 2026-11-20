@@ -40,3 +40,11 @@
   ~/ae-pdc/results/<expid>/ (login node) and leave NPZ_MOVED.txt; harvest pulled 799 KB.
 - Rule: Part A/B recipes write arrays to $S2 directly and only JSON summaries to $AE_RESULTS.
 - Also: `ae logs` prints the remote home path; pipe it through the $USER sed before any text leaves the terminal.
+
+## 2026-11-20 06:26 A general job can preempt this study's own preempt jobs
+- Observation: pmt-grid-c51-precond-lr3e-5 (preempt) ran 05:54–05:57 on babel-x9-32 and was requeued; at 05:58 this
+  study's pmt-grid-hl-lr1e-4, just moved to general, started on babel-x9-32. Slurm took the GPU for the general job by
+  preempting the preempt job (3 min of progress lost).
+- Rule: when moving a pending run to general (`ae slurm update <id> Partition=general QOS=normal`), also set
+  `ExcNodeList=<nodes running this study's preempt jobs>` (from `squeue -u $USER -p preempt -o %N`), so the move
+  cannot preempt a run with hours of progress. Check the start node afterwards.
