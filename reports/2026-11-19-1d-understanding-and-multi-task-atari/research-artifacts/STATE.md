@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-20 17:29 EST, review 18)
+# STATE — pdc-study, study 2 (updated 2026-11-20 18:11 EST, review 18 + events)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -46,11 +46,12 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
 None.
 
 ## Next actions
-1. Harvest grid runs as they finish (first ≈ 13:10); select per anchor (select_lr.py); release finals at once.
-   4 of 18 grid runs done. Four preempted grid runs wait (checkpoints kept): next general slots → hl-lr3e-5,
-   qr-lr3e-4, qr-lr1e-4, c51-precond-lr3e-5 (DECISIONS 17:29). Selections Fri 18:23–22:58. A general job that wrote
-   DONE can still be requeued (IMPLEMENTATION-LOG 17:29): check sacct at each end. Preempt gives no starts (our pending jobs estimated Sun 19:35+): finals on general
-   alone (≈ 244 of ≈ 470 GPU-h to Mon 06:00), PDC first; last final ≈ Sun 11:00–12:00.
+1. Harvest grid runs as they finish; select per anchor (select_lr.py); release finals at once. 9 of 18 grid runs
+   done; the 4 preempted runs now run on general from their checkpoints. c51: best lr 3e-4 is at the grid edge →
+   edge run c51 lr 1e-3 (§6.5) takes the next general slot (≈ 18:23); c51 selection Sat ≈ 06:00 (DECISIONS 18:10).
+   Other selections Fri 18:23–22:58. A general job that wrote DONE can still be requeued: check sacct at each end
+   (IMPLEMENTATION-LOG 17:29). Watcher labels must be new at each re-arm (IMPLEMENTATION-LOG 18:10). Preempt gives no
+   starts (estimates Sun 19:35+): finals on general alone (≈ 244 + 12 edge of ≈ 470 GPU-h to Mon 06:00), PDC first.
 2. Part B mechanism checks C1–C3 (owner H2): jobs wait on preempt; if not started by 21:30 they take the general
    slots at ≈ 21:51 and 22:59 (DECISIONS 16:28) → harvest → analyze_mech.py → report 00 §7.4 → audit.
 3. Diagnostic: make_diag.sh + submit per anchor at its selection (preempt).

@@ -1,8 +1,8 @@
 # 01 — Multi-task Atari: classification, distributional and pseudo-distributional critics in one 26-game agent
 
 **Status: open — build, canaries and audits 1–3 done; the learning-rate grid (18 runs, 100k steps) is running
-(released 2026-11-20 02:25–02:59; 4 done, 10 running, 4 preempted and waiting for a `general` slot); the diagnostic
-passed its canary; no selection, final or diagnostic result yet.** Updated 2026-11-20 17:29 EST.
+(released 2026-11-20 02:25–02:59; 9 done, 9 running; c51's best value is at the grid edge, so a c51 run at lr 1e-3
+was added); the diagnostic passed its canary; no selection, final or diagnostic result yet.** Updated 2026-11-20 18:12 EST.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -135,16 +135,18 @@ of the 103 commits the file tree is byte-identical; the other 4 differ only in t
 **H1 due times:** G2.1 Fri 14:00 (M1); G2.2–G2.4 and grid release Fri 20:00 (M2); grid ends and selection
 Sat 04:00–12:00 (M4); diagnostic Sun 24:00 (M6); finals Mon 06:00 (M7); report Mon 10:30 (M8); delivery Mon 11:00.
 
-**Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 4 / 18 complete (10 running: 8 `general`, 2
-`preempt`; 4 preempted and waiting; + edge runs if selected); final 0 / 18; diagnostic 0 / 6 networks × 26 games.
+**Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 9 / 18 complete (9 running: 8 `general`, 1
+`preempt`) + edge runs 0 / 1 (c51 lr 1e-3, waiting for a `general` slot); final 0 / 18; diagnostic 0 / 6 networks × 26 games.
 
-**Forecast (measured, 2026-11-20 17:28).** A 100k-step run trains at 2.6–2.75 joint steps/s on L40S/6000Ada and
+**Forecast (measured, 2026-11-20 17:28; c51 updated 18:10).** A 100k-step run trains at 2.6–2.75 joint steps/s on L40S/6000Ada and
 3.7–3.8 on A100 for anchors 1–4, and 2.0–2.09 for the PDC anchors; an evaluation takes 10–33 min (§6), 4 per run,
 and the forecast counts 30 min each (an upper bound). Selection per anchor (no further preemption): pdc-hl-c51
-18:23, c51 18:30, pdc-mse-qr 18:56, hl 19:28, qr 20:25, c51-precond 22:58 (all Fri). Six runs were preempted after
+18:23, pdc-mse-qr 18:56, hl 19:13, qr 20:25, c51-precond 22:58 (all Fri), and c51 Sat ≈ 06:00–06:30: c51's grid
+put its best value at the edge (IQM HNS 0.540 at 3e-4 against 0.463 at 1e-4), so the §6.5 edge rule adds lr 1e-3
+for c51, and that run takes the next `general` slot (DECISIONS 18:10). Any anchor whose best value is an edge adds
+one such run. Six runs were preempted after
 a checkpoint; each restarts from it (c51-precond-lr1e-4 at 15:24 and c51-lr3e-4 at 17:27, both on `general`); the
-other four (hl-lr3e-5, qr-lr3e-4, qr-lr1e-4, c51-precond-lr3e-5) take the next `general` slots in that order
-(DECISIONS 17:29). Finals: the `preempt` partition gives this study no starts (640 jobs waiting at 16:27; Slurm
+other four (hl-lr3e-5, qr-lr3e-4, qr-lr1e-4, c51-precond-lr3e-5) restarted on `general` at 17:38–18:10. Finals: the `preempt` partition gives this study no starts (640 jobs waiting at 16:27; Slurm
 estimated Sun 19:35 or later for our waiting jobs), so the plan is the 8 `general` GPUs alone: about 244 GPU-h of
 finals against about 470 GPU-h from Fri evening to Mon 06:00, in three waves (PDC first), the last final ending Sun
 ≈ 11:00–12:00. Diagnostic: on `general` after the second final wave (Sat ≈ 23:00 – Sun ≈ 05:00; M6 is Sun 24:00).
