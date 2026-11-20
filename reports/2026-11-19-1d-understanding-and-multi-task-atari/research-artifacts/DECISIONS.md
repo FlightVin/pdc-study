@@ -224,3 +224,11 @@
   and A6000 (≈ half the TF32 rate) stay excluded, because a PDC run there would exceed the 22 h wall. GPU type does
   not change the algorithm; numerics differ at TF32 rounding level (smaller than seed spread). Each run's GPU type is
   in its log (nvidia-smi line) and is reported. Finals will use the same constraint.
+- 2026-11-20 03:10 **PDC per-head evaluation only at the final evaluation point** (commit e003431).
+  --eval-all-heads evaluated all 9 heads at every evaluation point: 36 evaluations of ≤ 36 min each would add up to
+  ~20 h to a PDC final run and break its 22 h wall. project.md §6.6 asks for "the final networks once per head".
+  Change in Trainer.evaluate (finals only; the grid does not pass the flag); new test with an intermediate point:
+  test_train_smoke 11 passed (run in the idle GPU of p1d-a-tab200 via srun --overlap; GPU held 0 MiB). The final
+  evaluation of a PDC run then costs 9 evaluations; the measured evaluation time at the grid's 25k point decides
+  whether the PDC final wall (22 h) needs raising before the finals are generated (make_finals.sh written,
+  diff-checked against the grid recipe).
