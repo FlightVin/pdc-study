@@ -1,8 +1,10 @@
 # 00 — 1-D understanding: do critic heads learn the distributions they are meant to learn?
 
-**Status: code in progress** (W1/W2 library, chain and exact ground truth, Part B package committed; Part A learners being written). No runs, no results. Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 1 of 2
+**Status: open — runs of Part A (tabular, 5 variants; MLP on C) and Part B (measurements 1–3) are done and harvested;
+the MLP κ 0.01 control is running (p1d-a-mlp-C-k001g, job 11222923); the per-state reading of Part A (A1–A6), the MLP
+selection check, the rollout check (P1.7) and the audit are not done.** Updated 2026-11-20 05:25 EST. Phase 1 of 2
 of study 2. **Deadline (Amendment H1): complete by Sunday 2026-11-22 12:00 EST (milestone M5); both reports by
-Monday 2026-11-23 11:00 EST.** Under H1 this phase runs on the CPUs alongside the Phase 2 build. Definition of the work:
+Monday 2026-11-23 11:00 EST.** Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §5. Source sketch (read-only):
 [`../2026-11-17-pdc-atari/next_1d_task_pdc_sketch.md`](../2026-11-17-pdc-atari/next_1d_task_pdc_sketch.md).
 
@@ -96,89 +98,210 @@ softmax temperature.
   commitment time and final return (30 seeds, 2,000 episodes); 3, the share of episodes on the coin path in B2a and
   B2b, and the return lost in B2b.
 
-## 4. Hypotheses (registered predictions; none tested yet)
+## 4. Hypotheses (registered predictions; status from harvested runs)
+
+Results that support or contradict a prediction are in §6–§7 with their sources. "Provisional" means the reading
+is not yet audited.
 
 | id | prediction | status |
 |---|---|---|
-| A1 | Each PDC level matches its own level-k target at every state (small W1). | untested |
-| A2 | Variant C, against the full return: level k is exact at states s ≥ 11 − k and a point mass at the mean farther left, where W1 = γ^(10 − s); the ladder heat map shows a diagonal edge; the distance falls as k grows. | untested |
-| A3 | The HL-Gauss base is right in the mean everywhere; its shape has a floor set by σ. | untested |
-| A4 | MSE is right in the mean; its W1 to the GT equals the mean absolute deviation of the return. | untested |
-| A5 | Variant D: each head reaches its representation floor (W1 ≈ 0 for MSE and QR; of the order of the atom spacing for categorical heads; the σ floor for HL-Gauss). Reconciled from the sketch's "every head reaches W1 ≈ 0" (project.md §11 R4). | untested |
-| A6 | Variants S, G, T: each of QR, C51 and preconditioned C51, compared with MSE (the TD baseline) in mean error, matches its cell of the tabular literature (§2) in the nearest row (S: random transitions; G: Gaussian noise; T: t₂ noise). No QR-vs-C51 order is predicted: the literature never compared them directly (project.md §11 R11). | untested |
-| B1 | The learned gap matches the exact gap where the exact gap exceeds one atom spacing, and collapses below it. | untested |
-| B2 | Discovery time grows sharply with N for the exploiter, ε-greedy and every explorer; no explorer is faster than the exploiter (it may be slower); the count bonus is fastest and grows slowly with N. | untested |
-| B3 | The oracle explorer commits faster than the exploiter at high T, the advantage growing with k; the learned explorer matches the oracle only where the gap exceeds the atom spacing; at low T no arm differs. | untested |
-| B4 | For k < 3 every rule splits about evenly in B2a and prefers the safe path in B2b; for k ≥ 3 the level explorer prefers the coin path in both and loses return in B2b; the actions-only explorer behaves like the exploiter. | untested |
+| A1 | Each PDC level matches its own level-k target at every state (small W1). | measured; reading in progress (§6.3) |
+| A2 | Variant C, against the full return: level k is exact at states s ≥ 11 − k and a point mass at the mean farther left, where W1 = γ^(10 − s); the ladder heat map shows a diagonal edge; the distance falls as k grows. | measured; reading in progress (§6.4) |
+| A3 | The HL-Gauss base is right in the mean everywhere; its shape has a floor set by σ. | measured; reading in progress |
+| A4 | MSE is right in the mean; its W1 to the GT equals the mean absolute deviation of the return. | measured; reading in progress |
+| A5 | Variant D: each head reaches its representation floor (W1 ≈ 0 for MSE and QR; of the order of the atom spacing for categorical heads; the σ floor for HL-Gauss). Reconciled from the sketch's "every head reaches W1 ≈ 0" (project.md §11 R4). | measured; reading in progress |
+| A6 | Variants S, G, T: each of QR, C51 and preconditioned C51, compared with MSE (the TD baseline) in mean error, matches its cell of the tabular literature (§2) in the nearest row (S: random transitions; G: Gaussian noise; T: t₂ noise). No QR-vs-C51 order is predicted: the literature never compared them directly (project.md §11 R11). | measured; reading in progress |
+| B1 | The learned gap matches the exact gap where the exact gap exceeds one atom spacing, and collapses below it. | **first half supported, second half not** (provisional, §7.1): below one atom spacing the learned gap stays at 0.006–0.020 |
+| B2 | Discovery time grows sharply with N for the exploiter, ε-greedy and every explorer; no explorer is faster than the exploiter (it may be slower); the count bonus is fastest and grows slowly with N. | **mixed** (provisional, §7.2): discovery falls sharply with N for every arm; the count bonus is fastest at N = 10 but also fails at N = 40; the learned explorer discovers more often than the exploiter at N = 20, T = 0.2 |
+| B3 | The oracle explorer commits faster than the exploiter at high T, the advantage growing with k; the learned explorer matches the oracle only where the gap exceeds the atom spacing; at low T no arm differs. | **not supported as stated** (provisional, §7.2): commitment occurs only at N = 10: the oracle at k = 8 at every T (final success 0.20–0.40), and the learned explorer at k = 2 at T = 0.2 (0.23), where the oracle at k = 2 never commits |
+| B4 | For k < 3 every rule splits about evenly in B2a and prefers the safe path in B2b; for k ≥ 3 the level explorer prefers the coin path in both and loses return in B2b; the actions-only explorer behaves like the exploiter. | **mixed** (provisional, §7.3): no even split (lock-in to the safe path); the oracle at k = 4 chooses the coin path more often but not in the majority; the learned explorer shows the opposite trend in k; actions-only = exploiter |
 
 ## 5. Plan and status
 
 | step | work | status | evidence |
 |---|---|---|---|
-| P1.0 | start-up checks; `venv2`; `scripts/env_study2.sh` | not started | — |
-| P1.1 | W1/W2 library (`pdc_wdist`) and tests | not started | — |
-| P1.2 | environments, GT solver, level-k targets and tests; reproduce the task-B spread table | not started | — |
-| P1.3 | heads, learners and tests | not started | — |
-| P1.4 | canary (one variant × all heads × 2 seeds) | not started | — |
-| P1.5 | Part A, tabular (C, then D, S, G, T); due Fri 24:00 (M3) | not started | — |
-| P1.6 | Part A, MLP on variant C (H1 C7) | not started | — |
+| P1.0 | start-up checks; `venv2`; `scripts/env_study2.sh` | done | IMPLEMENTATION-LOG 2026-11-19 23:40 |
+| P1.1 | W1/W2 library (`pdc_wdist`) and tests | done | commit cc43347; 26 tests |
+| P1.2 | environments, GT solver, level-k targets and tests; reproduce the task-B spread table | done | commit aa480ed; 32 tests; §7.1 reproduces the table |
+| P1.3 | heads, learners and tests | done | commit befc076; 33 tests |
+| P1.4 | canary (variant C, all heads, 20,000/40,000 updates) | done | p1d-a-tabg-C (job 11221390, commit 91967f9); led to the 200,000-update budget (§10) |
+| P1.5 | Part A, tabular, 5 variants, 200,000 updates (one extension to 400,000) | runs done; reading in progress | p1d-a-tab200 (job 11221576, commit 7447e41) |
+| P1.6 | Part A, MLP on variant C (H1 C7) | κ = 1 done; κ = 0.01 control running; selection check open | p1d-a-mlp-C (job 11221653, commit 8ff0f05); p1d-a-mlp-C-k001g (job 11222923) |
 | P1.7 | rollout check | not started | — |
-| P1.8 | Part B, measurements 1, 2, 3; built and run Sat–Sun (H1 C4) | not started | — |
+| P1.8 | Part B, measurements 1, 2, 3 | done (registered sizes, no fallback) | p1d-b-m2 (job 11221702), p1d-b-m13 (job 11221703), commit 8ff0f05; analysis p1d-ab-analyze (job 11222806, commit 7b21caa) |
 | P1.9 | Phase 1 audit; report complete; due Sun 12:00 (M5) | not started | — |
 
 **Coverage (runs done / planned).**
 
 | block | done / planned |
 |---|---|
-| Part A (9 learners × (8 step sizes × 3 selection seeds + 10 reporting seeds) per variant and stage; tabular × 5 variants + MLP × variant C, H1) | 0 / 1,836 |
+| Part A, κ = 1 (9 learners × (8 step sizes × 3 selection seeds + 10 reporting seeds); tabular × 5 variants + MLP × variant C) | 1,836 / 1,836, plus the edge-extension step sizes |
+| Part A, κ = 0.01 control (QR, PDC MSE+QR L4 and L8) | tabular 510 / 510; MLP 0 / 102 (running) |
 | Part A rollout check (per variant, per state) | 0 / 5 variants |
-| Part B measurement 1 (spread check) | 0 / count fixed in DECISIONS at P1.8 |
-| Part B measurement 2 (16 configurations × 3 lengths × 3 temperatures × 30 seeds; H1 fallback if not started by Sun 00:00: N ∈ {10, 20}, 10 seeds = 960) | 0 / 4,320 |
-| Part B measurement 3 (B2a and B2b) | 0 / count fixed in DECISIONS at P1.8 |
+| Part B measurement 1 (N ∈ {10, 20} × p ∈ {0.5, 0.7, 0.9, 0.99} × 10 seeds, 20,000 episodes; each run learns all k) | 80 / 80 |
+| Part B measurement 2 (16 configurations × 3 lengths × 3 temperatures × 30 seeds) | 4,320 / 4,320 |
+| Part B measurement 3 (B2a, B2b × 13 arm settings × 30 seeds) | 780 / 780 |
 
-**Forecast.** Not yet measured. The sketch estimates minutes of CPU per configuration, so computing is small; the
-H1 milestones (Part A tabular by Fri 24:00, the whole phase by Sun 12:00) are set by coding time and queue waits.
-The canary (P1.4) gives the first measured rate.
+**Compute.** Part A tabular: 2 h 08 min on one 16-core allocation; Part B: 8 min 49 s (measurement 2) and 10 min 29 s
+(measurements 1 and 3). All ran on `general` with the GPU unused (rule E3, project.md §5.6), because the CPU queue
+gave no start.
 
 ## 6. Results — Part A
 
-No results yet.
+Sources (harvested): `slurm-agentic-engineering/results/p1d-a-tab200/` (selection and run summaries),
+`…/results/p1d-ab-analyze/` (tables, convergence, figures; the per-learner arrays stay on the cluster in
+`$S2/p1d/tab200_results/`). Mirror: `research-artifacts/` (to add at the gate). All numbers below are **final** for
+these runs unless marked.
 
-### 6.1 Ground truth and Monte Carlo check
-No results yet.
+### 6.1 Ground truth and Monte Carlo check (final)
 
-### 6.2 Step-size selection
-No results yet.
+10⁶ episodes per state, 20 states, pass rule W1 ≤ 0.005 + 3 bootstrap SE (project.md §5.2).
+
+| variant | states passed | max W1 (GT, MC) | note |
+|---|---|---|---|
+| C | 20 / 20 | 0.0018 | |
+| D | 20 / 20 | 0.0000 | |
+| S | 20 / 20 | 0.0014 | |
+| G | 20 / 20 | 0.0029 | |
+| T, unclipped | 18 / 20 | 0.0133 | expected: t₂ returns have infinite variance (DECISIONS 2026-11-19 23:53) |
+| T, both laws clipped to [−10, 10] (registered rule) | 20 / 20 | 0.0066 | `p1d-ab-analyze/tclip/t_clip10_1e6.txt` |
+
+### 6.2 Step-size selection and convergence (final)
+
+Each learner's step size was chosen on seeds 0–2 at 200,000 updates; the R7 rule extended a run once to 400,000
+updates when the selection metric still fell by more than 5 % over the last tenth (on the selection seeds).
+
+- **Extensions.** R7 triggered for 23 of the 48 runs outside variant D (C 6/12, S 7/12, G 10/12, T 0/12). In D the
+  metric is at numerical zero (≤ 3e-5 for every learner), so its relative drops and step-size edges mean nothing.
+- **Edges.** After the edge extension, only MSE on G and T stays at the lowest step size (9.8e-4).
+- **Convergence at the final budget (10 reporting seeds; `p1d-ab-analyze/convergence/convergence.md`).** The metric
+  still falls by more than 5 % between 0.9 T and T for 10 of 45 κ = 1 tabular runs, 4 of 15 κ = 0.01 runs and 4 of 9
+  MLP runs. For most of these the selection-seed curve over the last three checkpoints goes up and down (for example
+  S HL-Gauss 0.0073, 0.0043, 0.0080): the metric is at its noise floor, and a single 0.9 T-to-T comparison catches
+  noise. A downward trend remains for MSE on C (0.0091, 0.0063, 0.0049) and G (0.0266, 0.0131, 0.0107) and for PDC
+  MSE+QR L4 at κ = 0.01 on G (0.036, 0.027, 0.022); their reported distances are upper bounds of the fixed point. All
+  these values are small (0.005–0.03) next to the differences between learners (for example QR at κ = 1: 0.25).
+- **Quantile Huber κ.** At κ = 1 (the Atari setting) QR stays far from the GT; κ = 0.01 removes most of the gap
+  (selection metric, seed mean of 10):
+
+| variant | QR, κ = 1 | QR, κ = 0.01 | PDC MSE+QR L4, κ = 1 → 0.01 | PDC MSE+QR L8, κ = 1 → 0.01 |
+|---|---|---|---|---|
+| C | 0.247 | 0.019 | 0.069 → 0.011 | 0.122 → 0.017 |
+| S | 0.223 | 0.018 | 0.052 → 0.015 | 0.092 → 0.016 |
+| G | 0.461 | 0.038 | 0.195 → 0.025 | 0.285 → 0.032 |
+| T | 0.753 | 0.302 | 0.378 → 0.220 | 0.518 → 0.263 |
+
+- **Budget sensitivity (variant C).** At the pilot's 20,000/40,000 updates the step sizes and distances differ from
+  the 200,000-update result (pilot: `results/p1d-a-tabg-C/`). The comparison table goes into §6.3.
 
 ### 6.3 Per-state distances, tabular stage (variants D, C, S, G, T)
-No results yet.
+Tables per variant: `p1d-ab-analyze/partA/tab_k1/partA_tabular_<V>.md` (κ = 1) and `…/tab_k001/` (κ = 0.01);
+figures `distance_vs_state_tabular_{w1,w2,abs_mean_err}.png`. Reading against A1, A3–A6: in progress.
 
 ### 6.4 PDC ladders
-No results yet.
+Figures `ladder_tabular_<V>_<learner>.png` (on the cluster; the variant C ladders are harvested). Reading against A2:
+in progress.
 
 ### 6.5 Per-state distances, MLP stage
-No results yet.
+Runs at κ = 1 done (`p1d-ab-analyze/partA/mlpC200k/`); the κ = 0.01 control runs now. The end-point selection
+metric is non-monotone in the step size (DECISIONS 2026-11-20 02:59); the selection check is open.
 
 ### 6.6 Rollout check (estimation error at K = 100)
-No results yet.
+Not run yet.
 
 ## 7. Results — Part B
 
-No results yet.
+Source: `slurm-agentic-engineering/results/p1d-ab-analyze/partB/partB_summary.md` and `partB_tables.json`
+(analysis job 11222806, commit 7b21caa, from the compact files of p1d-b-m2 and p1d-b-m13, commit 8ff0f05). All
+numbers are **final** for the registered runs. Intervals are 95 % bootstrap intervals over seeds.
 
-### 7.1 Spread check
-No results yet.
+### 7.1 Spread check (measurement 1)
 
-### 7.2 Discovery and commitment
-No results yet.
+The package's exact solver reproduces the §2 table to 3 decimals for N = 10 and N = 20 (all 32 cells). Learned
+levels against the exact law, N = 10, medians over 10 seeds and all (s, a) pairs:
 
-### 7.3 Choice or luck
-No results yet.
+| p | k | exact gap | learned gap | W1(learned, exact) | W1(projection floor) |
+|---|---|---|---|---|---|
+| 0.5 | 1 / 8 | 0.089 / 0.181 | 0.087 / 0.197 | 0.017 / 0.020 | 0.003 / 0.007 |
+| 0.7 | 1 / 8 | 0.019 / 0.051 | 0.023 / 0.083 | 0.009 / 0.035 | 0.004 / 0.004 |
+| 0.9 | 1 / 8 | 0.002 / 0.0095 | 0.011 / 0.039 | 0.009 / 0.031 | 0.004 / 0.002 |
+| 0.99 | 1 / 8 | 0.0002 / 0.0008 | 0.006 / 0.020 | 0.006 / 0.019 | 0.000 / 0.001 |
 
-## 8. Interpretation
+Where the exact gap is large (p = 0.5: 88 % of pairs above one atom spacing, 0.01), the learned gap follows it.
+Where it is below one atom spacing (p = 0.99), the learned gap does not collapse: it stays at 0.006–0.020, about
+0.6–2 atom spacings, and grows with k. The learned levels' error (W1 0.006–0.035) is 3 to 30 times the projection
+floor; over the last three checkpoints it is flat for k = 1 at p = 0.5 and still falling slowly elsewhere.
 
-None yet. Interpret each result against its prediction in §4, and say what it means for Phase 2: the Atari §7
-diagnostic (rollout error, which heads can be judged on shape) and the PDC horizon check.
+### 7.2 Discovery and commitment (measurement 2)
+
+Task B, 30 seeds, 2,000 episodes per run; KM = Kaplan–Meier median (episodes), ">2000" = censored.
+
+| N, T | exploiter: discovered / KM | learned k = 8 | oracle k = 8: discovered / committed of discovered / final success / final return [CI] | count β = 0.1 |
+|---|---|---|---|---|
+| 10, 0.02 | 0.90 / 5 | 1.00 / 4 | 0.27 / 0.75 / 0.20 / 0.27 [0.16, 0.41] | 1.00 / 3 |
+| 10, 0.05 | 0.93 / 5 | 1.00 / 4 | 0.27 / 0.88 / 0.23 / 0.30 [0.18, 0.44] | 1.00 / 3 |
+| 10, 0.2 | 1.00 / 4 | 1.00 / 4 | 0.40 / 1.00 / 0.40 / 0.436 [0.295, 0.576] | 1.00 / 3 |
+| 20, 0.02 | 0.30 / >2000 | 0.33 / >2000 | 0.17 / 0 / 0 / 0.099 | 0.30 / >2000 |
+| 20, 0.2 | 0.43 / >2000 | 0.67 / 27 | 0.23 / 0 / 0 / 0.099 | 0.70 / 34 |
+| 40, any T | 0.03 | 0.00–0.07 | 0.03 / 0 / 0 / 0.099 | 0.00 |
+
+- Other commitments, all at N = 10, T = 0.2: the learned explorer at k = 2 (final success 0.23, final return 0.294
+  [0.182, 0.433]) and at k = 1 (0.03), and the oracle at k = 4 (0.03). The oracle at k = 2 never commits. Every other
+  arm and setting ends on the near reward (final return 0.099, success 0).
+- The oracle explorers at k ≤ 4 discover the far end less often than the exploiter at N = 10 (0.27–0.60 against
+  0.90–1.00): their level laws see the 0.1 reward two steps from the start before they see the far end.
+- At T = 0.02 and 0.05 the learned explorer gives identical numbers at k = 2, 4 and 8. Provisional explanation, to
+  confirm: episodes are short (state 0 is two steps from the start), so at the visited states the deeper levels
+  equal level 2. At T = 0.2 they differ (commitment 0.23, 0, 0).
+- Mechanism of the missing commitment: the exploiter averages 1.9–4.0 steps per episode (`partB_summary.md`,
+  "Measured cost"): Q⁰ settles on the near reward, and the far end is not revisited after an early chance discovery.
+
+### 7.3 Choice or luck (measurement 3)
+
+B2a (equal means) and B2b (coin mean 0.9), T = 0.05, 30 seeds, 200-episode warm-up with a uniform fork choice, then
+2,000 episodes. Coin share = share of post-warm-up episodes on the coin path.
+
+| arm | B2a coin share [CI] | B2b coin share [CI] | B2b return lost [CI] |
+|---|---|---|---|
+| exploiter | 0.032 [0.016, 0.050] | 0.015 [0.006, 0.027] | 0.0009 [0.0002, 0.0017] |
+| learned k = 1 / 2 / 4 | 0.39 / 0.19 / 0.07 | 0.16 / 0.05 / 0.01 | 0.016 / 0.004 / 0.001 |
+| oracle k = 1 / 2 / 4 | 0.03 / 0.04 / 0.37 [0.30, 0.44] | 0.015 / 0.008 / 0.18 [0.13, 0.22] | 0.001 / 0.001 / 0.017 [0.014, 0.020] |
+| actions-only k = 1, 2, 4 | 0.032 (= exploiter) | 0.015 (= exploiter) | 0.0009 (= exploiter) |
+
+- After the warm-up the exploiter's coin share decays from 0.5 to 0 within about 800 episodes (blocks of 100
+  episodes: 0.50, 0.29, 0.12, 0.09, 0.10, 0.02, 0.02, 0.00, …).
+- The oracle with the true model gives the same numbers as the data-consistent oracle: after the warm-up every pair
+  has been tried.
+- The learned explorer's coin share falls with k, the oracle's rises.
+
+## 8. Interpretation (provisional; Part A pending)
+
+**Part B.** Three mechanisms explain most of the outcomes. Each is supported by the data below but not yet
+confirmed by a targeted check.
+1. **Lock-in of the mean critic.** With a near-greedy policy (T ≤ 0.2, best of 4 candidates), Q⁰ settles on the
+   first good option it finds: the near reward in task B, the safe path in B2. On B2 the safe path absorbs every
+   seed because its value is deterministic, while the coin path's running estimate (step 0.1) eventually dips below
+   it and is then no longer updated (§7.3, exploiter decay). This removes the even split that B4 expected for
+   k < 3, and it leaves most commitment times in task B censored at 2,000 episodes.
+2. **The explorer re-ranks, it does not add options.** Every explorer scores 4 candidates drawn from π. When π
+   rarely proposes the other action, no score can choose it. So an explorer helps only while π is undecided,
+   which matches the exact spread table (§2).
+3. **Learned levels carry spread that the exact law does not have.** Below one atom spacing the learned gap stays
+   at 0.6–2 atom spacings (§7.1). This spread comes from learning noise, for example a moving Q⁰ target. It can act
+   like an exploration bonus: the learned explorer at k = 1 keeps choosing the coin path in B2a (0.39) where the
+   oracle at k = 1 locks in (0.03), and at N = 10, T = 0.2 the learned explorer at k = 2 commits (0.23) where the
+   oracle at k = 2 does not. Deep learned levels lag on rarely visited paths (they start as a point mass at 0), which
+   is the candidate explanation for the learned explorer's falling coin share with k.
+
+**Reading against §5.3 "Reading the outcomes".** The oracle explorer commits faster than the exploiter only at
+k = 8 and N = 10; the learned explorer does not reproduce that. The closest row of the outcome table is "oracle
+faster, learned not", with two qualifications: the oracle's advantage is narrow (one depth, one length), and the
+learned explorer's few successes come from spurious spread, not from the true spread. The next steps in that row
+need the owner's go-ahead.
+
+**For Phase 2.** Spurious spread in learned levels is a measurement hazard for the Atari diagnostic and the horizon
+check: a learned level can show spread where the exact law has none. Quantile Huber κ = 1 biases QR heads strongly
+(§6.2); the Atari anchors use κ = 1, so their QR heads cannot be judged on shape against a κ = 0 target.
 
 ## 9. Limitations (known before any run)
 
@@ -193,6 +316,12 @@ diagnostic (rollout error, which heads can be judged on shape) and the PDC horiz
 - Part B is tabular, with two actions and deterministic transitions (except the B2 coin). It tests reading 1 of the
   note only, not reading 2 (an optimistic training target).
 - The step from these results to Atari is an argument, not a measurement.
+- Part B uses the registered 2,000 episodes per run; most commitment times are censored at that budget, so
+  "no commitment" means "none within 2,000 episodes".
+- Several Part A runs are still drifting at their final budget (§6.2); their distances are upper bounds of the
+  fixed point. The relative 0.9 T-to-T rule is noisy at the metric's floor.
+- Part A was selected and reported on the registered metric (R5); the per-state reading may still change what the
+  numbers mean.
 
 ## 10. Decisions and changes
 
@@ -202,6 +331,11 @@ diagnostic (rollout error, which heads can be judged on shape) and the PDC horiz
 | 2026-11-19 23:14 | Amendment H1: deadline Monday 11:00; this phase due Sunday 12:00; runs alongside the Phase 2 build; small-network stage on variant C only; Part B kept, with a reduced fallback | owner instruction H1 (project.md §0.1) |
 | 2026-11-19 23:53 | Variant T ground truth checked on the bulk: both laws clipped to [−10, 10], then the §5.2 pass rule (20/20 states pass; W1 0.0017–0.0066). The unclipped rule tests far-tail sampling luck, because t₂ returns have infinite variance | DECISIONS 23:53; verification, not a result |
 | 2026-11-20 00:22 | Part B oracle made data-consistent (it knows only what the agent has experienced; untried pairs bootstrap from Q⁰); the true-model oracle kept as a labelled extra arm (R14). Measurement 3 gets a 200-episode warm-up with a uniformly random fork choice (R15) | smoke runs showed the true-model oracle sees unvisited rewards, and seeds locked into the first path learned |
+| 2026-11-20 02:17 | Tabular budget raised from 20,000/40,000 to 200,000 updates, one extension to 400,000 (R7 amended) | the 40,000-update pilot was still falling on the selection seeds (c51 −29 % between 36,000 and 40,000); A1–A6 are statements about fixed points. The 10 reporting seeds of the pilot fall less (3 of 12 runs by > 5 %) |
+| 2026-11-20 02:07, 04:28 | Part A and Part B ran on `general` allocations with the GPU unused (rule E3) | the CPU queue gave no start after 2 hours |
+| 2026-11-20 01:00, 03:00 | κ = 0.01 control added for the QR learners (tabular at 01:00, MLP at 03:00) | QR at κ = 1 sat at W1 ≈ 0.26 for every step size |
+| 2026-11-20 04:29 | Per-learner arrays kept on the cluster (`$S2/p1d/tab200_results/`); JSON summaries harvested | 2 MB harvest cap |
+| 2026-11-20 05:18 | MLP κ = 0.01 control rerun with JAX on the GPU (p1d-a-mlp-C-k001g), as the κ = 1 MLP runs | the CPU run was more than 30 times slower |
 
 ## 11. Audit and certification
 
