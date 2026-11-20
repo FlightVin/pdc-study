@@ -90,3 +90,4 @@
   the 27k-step cap). Forecasts keep 30 min per evaluation, so they are upper bounds by up to ≈ 20 min per evaluation.
 - 2026-11-20  **pmt-grid-hl-lr3e-4**  COMPLETED  sha=36ba683afb19ff81157bc353b987ce7daea881d1  job=11221963  results=slurm-agentic-engineering/results/pmt-grid-hl-lr3e-4/
 - 2026-11-20  **pmt-grid-c51-lr3e-5**  COMPLETED  sha=36ba683afb19ff81157bc353b987ce7daea881d1  job=11221966  results=slurm-agentic-engineering/results/pmt-grid-c51-lr3e-5/
+- 2026-11-20  **pmt-grid-c51-lr1e-4**  COMPLETED  sha=36ba683afb19ff81157bc353b987ce7daea881d1  job=11221964  results=slurm-agentic-engineering/results/pmt-grid-c51-lr1e-4/

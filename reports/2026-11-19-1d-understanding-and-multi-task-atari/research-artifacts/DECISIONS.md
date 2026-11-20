@@ -441,3 +441,12 @@
   of the threshold, refuted if entirely on the other side, else undecided. Jobs: p1d-b-mech (tests, reproduction at
   default options, C1, C2, m3 k = 8 baseline) and p1d-b-mech3 (tests, C3a, C3b), split for the harvest cap; each on
   one preempt GPU as a CPU host (preempt 8 → 10 of 24).
+- 2026-11-20 15:21 **General slot 1 → c51-precond-lr1e-4; order for the next slots (upside item 1).** c51-lr1e-4 ended 15:19 and
+  freed a general slot. Two more grid runs were preempted after checkpoints: c51-precond-lr3e-5 (14:29, step 74,786)
+  and hl-lr3e-5 (14:40, step 91,037); with qr-lr3e-4 (83,227) and c51-precond-lr1e-4 (42,996), four wait. Work left
+  on general: 7.6 h, 3.8 h, 2.3 h, 1.6 h (c51-precond-lr1e-4, c51-precond-lr3e-5, qr-lr3e-4, hl-lr3e-5). Longest first
+  minimises the last selection: c51-precond-lr1e-4 now (selection ≈ 22:56); the next general slots (hl-lr1e-4
+  ≈ 17:28, then the PDC grid runs from ≈ 17:53) take hl-lr3e-5, qr-lr3e-4, c51-precond-lr3e-5 in that order (each
+  completes an anchor sooner per slot-hour), ahead of finals. The alternative (shortest first) gives hl ≈ 16:56 but
+  c51-precond ≈ 01:00. A run that starts on preempt first stays there. Moved 15:21 (hold, Partition=general
+  QOS=normal, release; Features and ExcNodeList kept); pending on Resources.
