@@ -78,3 +78,8 @@
   The local backup ref `refs/original/refs/heads/main` and the unpushed branch wt-report01 keep the old history on
   the laptop only. GitHub may serve the old commits by direct ID until it garbage-collects them. Rule: run the staged
   username grep before every commit (since 08:3x); a history rewrite needs the owner's approval.
+- 2026-11-20 15:24 **First restart from a preemption checkpoint verified.** pmt-grid-c51-precond-lr1e-4 (11221992),
+  preempted 10:15 on babel-x9-24 after writing ckpt-000042996 (replay=True, 22.4 s), restarted on general
+  (babel-x9-20, RTX 6000 Ada) at 15:24:16; log: "resumed from ckpt-000042996: step 42996, replay count 42996, replay
+  restored True" at 15:24:44 (28 s after start). The first progress row after restart is step 43,000. Rule confirmed:
+  a preempted grid or final run loses no training steps; only the queue wait.

@@ -135,19 +135,18 @@ of the 103 commits the file tree is byte-identical; the other 4 differ only in t
 **H1 due times:** G2.1 Fri 14:00 (M1); G2.2–G2.4 and grid release Fri 20:00 (M2); grid ends and selection
 Sat 04:00–12:00 (M4); diagnostic Sun 24:00 (M6); finals Mon 06:00 (M7); report Mon 10:30 (M8); delivery Mon 11:00.
 
-**Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 2 / 18 complete (14 running: 8 `general`, 6
-`preempt`; 2 preempted and waiting; + edge runs if selected); final 0 / 18; diagnostic 0 / 6 networks × 26 games.
+**Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 3 / 18 complete (12 running: 8 `general`, 4
+`preempt`; 3 preempted and waiting; + edge runs if selected); final 0 / 18; diagnostic 0 / 6 networks × 26 games.
 
-**Forecast (measured, 2026-11-20 14:25).** A 100k-step run trains at 2.6–2.75 joint steps/s on L40S/6000Ada and
-3.7–3.8 on A100 for anchors 1–4, and 1.99–2.06 for the PDC anchors; an evaluation takes 10–33 min (§6), 4 per run,
-and the forecast counts 30 min each (an upper bound). Last grid run per anchor (no further preemption): hl 17:28,
-c51 17:28, pdc-hl-c51 18:20, pdc-mse-qr 19:03 (all Fri). Two runs were preempted after a checkpoint and wait for a
-GPU: c51-precond-lr1e-4 (step 42,996) moves to the first free `general` slot (≈ 15:21), so the c51-precond
-selection is forecast at Fri ≈ 22:53; qr-lr3e-4 (step 83,227) moves to the second (≈ 17:28) unless it starts on
-`preempt` first, so the qr selection is forecast at Fri ≤ 19:52. Finals: the `preempt` partition is congested (570
+**Forecast (measured, 2026-11-20 15:25).** A 100k-step run trains at 2.6–2.75 joint steps/s on L40S/6000Ada and
+3.7–3.8 on A100 for anchors 1–4, and 2.0–2.09 for the PDC anchors; an evaluation takes 10–33 min (§6), 4 per run,
+and the forecast counts 30 min each (an upper bound). Selection per anchor (no further preemption): c51 17:27,
+pdc-hl-c51 18:30, pdc-mse-qr 18:58, hl 19:02, qr 20:20, c51-precond 22:47 (all Fri). Four runs were preempted after
+a checkpoint; each restarts from it (c51-precond-lr1e-4 did at 15:24 on `general`, resuming at step 42,996 with its
+replay buffer); the other three (hl-lr3e-5, qr-lr3e-4, c51-precond-lr3e-5) take the next `general` slots. Finals: the `preempt` partition is congested (570
 jobs waiting at 14:06), so the plan is the 8 `general` GPUs alone: about 244 GPU-h of finals against about 470 GPU-h
 from Fri evening to Mon 06:00, in three waves (PDC first), the last ending Sun ≈ midday; any `preempt` start makes
-it earlier. Diagnostic: Sat ≈ 00:00–03:00 (M6 is Sun 24:00). No §0.1 fallback is triggered.
+it earlier. Diagnostic: Sat ≈ 00:00–03:00 if `preempt` starts it, otherwise on `general` between final waves (M6 is Sun 24:00). No §0.1 fallback is triggered.
 
 ## 6. Results — build, canaries and audits (final)
 
@@ -235,7 +234,7 @@ None yet.
   runs' log readers drop the rows of an aborted attempt (code before b362505 appended them).
 - Two grid runs were preempted after they wrote a checkpoint (replay included) in the grace window:
   c51-precond-lr1e-4 at step 42,996 (2026-11-20 10:15) and qr-lr3e-4 at step 83,227 (12:09). Each restarts from its
-  checkpoint (neither had restarted at 12:28). qr-lr3e-4 may finish on an L40 or A6000 GPU (DECISIONS 12:28); the
+  checkpoint (c51-precond-lr1e-4 resumed on `general` at 15:24 at step 42,996 with its replay buffer). qr-lr3e-4 may finish on an L40 or A6000 GPU (DECISIONS 12:28); the
   GPU type is in its log.
 
 ### 10.3 Decisions and changes

@@ -104,7 +104,9 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       12:09 qr-lr3e-4 preempted at step 83,227 (checkpoint kept, requeued); Features widened to +L40|A6000 (DECISIONS 12:28).
       Slot order: c51-lr1e-4 slot (≈ 15:21) → c51-precond-lr1e-4; hl-lr1e-4 slot (≈ 17:31) → qr-lr3e-4 if still pending. O.
       14:29 c51-precond-lr3e-5 (74,786) and 14:40 hl-lr3e-5 (91,037) preempted, checkpoints kept. 15:21 c51-precond-lr1e-4 → general
-      (DECISIONS 15:21). Next general slots: hl-lr3e-5, qr-lr3e-4, c51-precond-lr3e-5, then finals. O.
+      (DECISIONS 15:21); started 15:24, resumed from ckpt-000042996 with replay (verified). Next general slots: hl-lr3e-5,
+      qr-lr3e-4, c51-precond-lr3e-5, then finals. O.
+- [x] c51-lr1e-4 done 15:19 and harvested (3 of 18 grid runs done). O.
 - [x] Fix: fresh restart (no checkpoint) appends to old logs: train.py truncate + test (b362505; DECISIONS 05:14). Finals at ≥ b362505. O.
 - [x] First grid runs done and harvested: hl-lr3e-4 13:10, c51-lr3e-5 13:22 (status done, 100k, 4 evaluations). O.
 - [ ] Grid curve reader: keep only rows after the last step reset (grid runs keep the old behaviour). O.

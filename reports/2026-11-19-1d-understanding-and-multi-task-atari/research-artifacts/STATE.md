@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-20 14:26 EST, review 15)
+# STATE — pdc-study, study 2 (updated 2026-11-20 15:26 EST, review 16)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -47,8 +47,8 @@ None.
 
 ## Next actions
 1. Harvest grid runs as they finish (first ≈ 13:10); select per anchor (select_lr.py); release finals at once.
-   Two preempted grid runs wait (checkpoints kept): c51-precond-lr1e-4 → general at ≈ 15:21 (selection ≈ 22:53);
-   qr-lr3e-4 → L40/A6000 allowed, else general at ≈ 17:28 (selection ≤ 19:52) (DECISIONS 11:28, 12:28).
+   c51-precond-lr1e-4 runs on general since 15:24 (resumed from its checkpoint). Three preempted grid runs wait
+   (checkpoints kept): next general slots → hl-lr3e-5, qr-lr3e-4, c51-precond-lr3e-5 (DECISIONS 15:21). Last selection ≈ 22:47.
    Preempt congested (570 waiting): finals planned on general alone (≈ 244 of ≈ 470 GPU-h to Mon 06:00), PDC first.
 2. Part B mechanism checks C1–C3 (owner H2): code sub-agent → tests on Babel → job → report 00 §7.4 → audit.
 3. Diagnostic: make_diag.sh + submit per anchor at its selection (preempt).
