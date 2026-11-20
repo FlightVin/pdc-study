@@ -18,7 +18,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] venv2 + scripts/env_study2.sh + scripts/study2/{build_venv2.sh, startup_checks.py, devrun.sh} (commits faec574, 9ab94ff). O.
 - [x] Start-up checks: envpool 26/26, ale-py 26/26 + clone/restore, W&B ok, JAX GPU (devrun, 23:2x). O.
 - [x] p1d-env (11219851) cancelled: superseded by the same checks on the standby (DECISIONS 23:31). O.
-- [ ] Re-measure limits once (sacctmgr/scontrol) → CARD "Verified" table. O.
+- [x] Limits re-measured 23:37, unchanged (CARD project notes). O.
 - [ ] IMPLEMENTATION-LOG entry with venv2 versions (done 23:40) — mirror. O.
 
 ## 2. Phase 1 — Part A (1-D sketch §1–§7; project.md §5.2) — due M3 (tabular), M5 (all)
@@ -50,7 +50,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 
 ## 5. Phase 2 — build (project.md §6.1–§6.3) — G2.0–G2.3, due M1/M2
 - [x] mta-spec.md v1 (research-artifacts). O.
-- [ ] Storage step 0: inventory (sizes, counts) → delete `$PROJ_DATA/ckpt/` only → record → update first-study HANDOVER.md. O (Fri morning).
+- [x] Storage step 0: ckpt/ 15 GB, 174 files deleted 23:38; HANDOVER.md updated (IMPLEMENTATION-LOG 23:38). O.
 - [~] Heads/net/losses/reference/atari_refs + tests (every target vs reference; PC51 gradient; double Q; GPU update time). SA-heads.
 - [~] Envs/replay/train/logging/checkpoint + tests (stack rebuild, n-step masking, stratified batch, Ḡ, resume determinism). SA-loop.
 - [ ] Integration: real anchors in the loop; real-config test per anchor (agent.md rule); K-packed == K single test. O.

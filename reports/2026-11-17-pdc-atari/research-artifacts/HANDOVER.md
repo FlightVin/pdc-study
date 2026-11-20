@@ -33,9 +33,13 @@ Farebrother et al. 2024 ("Stop Regressing"), Figure 4: 4 games (Breakout, Qbert,
   recipes cite as `context/pdc-spec.md`).
 - `exp-representative/`: 4 of the 43 run recipes: Step 2 (`pdc-s2-breakout-a.sh`), Step 3
   (`pdc-s3-breakout-a.sh`), probes (`pdc-p-breakout.sh`), learning-rate control (`pdc-x-lr-breakout.sh`).
-- Not in git: the harvested run distillates (35 experiments, 9.1 MB) remain on Babel in `~/ae-pdc/results`;
-  checkpoints remain under `/data/user_data/$USER/pdc-study`. The analysis scripts (`analysis/analyze.py`,
-  `analysis/pdc_heads.py`) take that results folder as their first argument.
+- Not in git: the harvested run distillates (35 experiments, 9.1 MB) remain on Babel in `~/ae-pdc/results`. The
+  analysis scripts (`analysis/analyze.py`, `analysis/pdc_heads.py`) take that results folder as their first argument.
+- Checkpoints: **deleted on 2026-11-19 at 23:38 EST** by study 2's build step 0 (owner decision, Atari sketch §4
+  step 0; `reports/2026-11-19-1d-understanding-and-multi-task-atari/research-artifacts/project.md` §6.3). Before
+  deletion `/data/user_data/$USER/pdc-study/ckpt/` held 15 GB in 174 files (35 subfolders: 27 `pdc-*` experiment
+  folders and 8 development folders `conc_*`, `e2e*`, `manip_smoke_*`; file dates 2026-11-16 23:31 to 2026-11-18
+  12:44). `probes/` (339 MB), `venv/` and the uv caches were kept.
 
 **Rule for future PDC studies.** Keep every research artifact of a study (state, checklist, findings, decisions,
 representative recipes, handover) in that study's folder under `reports/` of this repository, as done here. The

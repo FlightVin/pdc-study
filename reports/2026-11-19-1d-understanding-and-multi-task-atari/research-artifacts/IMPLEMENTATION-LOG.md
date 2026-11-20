@@ -15,3 +15,8 @@
   or use `ae status`.
 - 2026-11-19 23:31 The account name appears in `df`/`du` paths and uv logs: sanitise with `sed s/$USER/USER/g` before
   any output is harvested or committed.
+- 2026-11-19 23:38 **Storage step 0** (project.md §6.3, R-P6): `$PROJ_DATA/ckpt/` (15 GB, 174 files, 35 first-study
+  subfolders, file dates 2026-11-16 23:31 – 2026-11-18 12:44) deleted with `rm -rf` on the standby. Kept: probes/
+  (339 MB), venv/, venv2/, uv-cache/ (5.2 GB), uv-python/, study2/. `/data/user_data` now 164 G of 500 G (the quota also
+  holds data outside pdc-study). First-study HANDOVER.md updated.
+- 2026-11-19 23:37 Limits re-measured; unchanged (cluster/CARD.md project notes).
