@@ -55,7 +55,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [~] E3 slot sequence: k001 (CPU, cancelled 05:18, > 30× slower) → p1d-ab-analyze (done) → k001g (done) → p1d-a-rollout (done) →
       p1d-a-reading (done 05:56) → pmt-grid-hl-lr1e-4 moved to general, running since 05:58 (DECISIONS 05:57). O.
 - [~] Part B mechanism checks (owner H2; design + predictions DECISIONS 13:30; replaces the log 05:15 anomaly item):
-      - [ ] Brief RA/briefs/p1d-mech.md; code sub-agent in a worktree: options q_step 1/n, frozen exact Q0 target, level step,
+      - [~] Brief RA/briefs/p1d-mech.md (689fbc9); code sub-agent running in worktree pdc-study-wt-mech (branch mech-checks): options q_step 1/n, frozen exact Q0 target, level step,
             n_cand 16 (superset stream), choice share, Q0 snapshots, warm-up-end levels; defaults bit-identical; tests. SA-mech.
       - [ ] Review diff; tests on Babel; merge to main. O.
       - [ ] Job p1d-b-mech (preempt GPU as CPU host): reproduction of registered numbers, then C1–C3 arms. O.
@@ -103,6 +103,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       12:09 qr-lr3e-4 preempted at step 83,227 (checkpoint kept, requeued); Features widened to +L40|A6000 (DECISIONS 12:28).
       Slot order: c51-lr1e-4 slot (≈ 15:21) → c51-precond-lr1e-4; hl-lr1e-4 slot (≈ 17:31) → qr-lr3e-4 if still pending. O.
 - [x] Fix: fresh restart (no checkpoint) appends to old logs: train.py truncate + test (b362505; DECISIONS 05:14). Finals at ≥ b362505. O.
+- [x] First grid runs done and harvested: hl-lr3e-4 13:10, c51-lr3e-5 13:22 (status done, 100k, 4 evaluations). O.
 - [ ] Grid curve reader: keep only rows after the last step reset (grid runs keep the old behaviour). O.
 - [x] Grid health at 25k: eval 29–33 min (bounded by the 27k-step cap; FINDINGS 06:11); horizon ≥ 20 kept windows in 21–26/26 games per level;
       PDC finals wall 22 → 30 h (DECISIONS 06:11). O.

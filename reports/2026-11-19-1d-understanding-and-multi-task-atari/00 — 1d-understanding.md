@@ -7,7 +7,7 @@ the MLP κ 0.01 control and the rollout check (P1.7) are done; the Part A readin
 robustness runs are done; the A6 control is done; the G1 audit found 5 wrong statements and 20 unsupported or
 untraceable ones; all are corrected: an independent re-verification checked the first two rounds of fixes, and
 I checked the last round (§11). Phase 1 is certified at gate G1
-(§11).** Updated 2026-11-20 13:36 EST. Phase 1 of 2
+(§11).** Updated 2026-11-20 13:31 EST. Phase 1 of 2
 of study 2. **Deadline (Amendment H1): complete by Sunday 2026-11-22 12:00 EST (milestone M5); both reports by
 Monday 2026-11-23 11:00 EST.** Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §5. Source sketch (read-only):

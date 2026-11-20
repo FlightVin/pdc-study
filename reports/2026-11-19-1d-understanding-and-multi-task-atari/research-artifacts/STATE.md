@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-20 13:35 EST, review 13 + owner H2)
+# STATE — pdc-study, study 2 (updated 2026-11-20 13:34 EST, review 14)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -47,7 +47,7 @@ None.
 
 ## Next actions
 1. Harvest grid runs as they finish (first ≈ 13:10); select per anchor (select_lr.py); release finals at once.
-   Two preempted grid runs wait (checkpoints kept): c51-precond-lr1e-4 → general at ≈ 15:21 (selection ≈ 22:53);
-   qr-lr3e-4 → L40/A6000 allowed, else general at ≈ 17:31 (selection ≤ 19:55) (DECISIONS 11:28, 12:28).
+   Two preempted grid runs wait (checkpoints kept): c51-precond-lr1e-4 → general at ≈ 15:26 (selection ≈ 22:58);
+   qr-lr3e-4 → L40/A6000 allowed, else general at ≈ 17:25 (selection ≤ 19:49) (DECISIONS 11:28, 12:28).
 2. Part B mechanism checks C1–C3 (owner H2): code sub-agent → tests on Babel → job → report 00 §7.4 → audit.
 3. Diagnostic: make_diag.sh + submit per anchor at its selection (preempt).
