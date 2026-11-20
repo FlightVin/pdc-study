@@ -272,3 +272,12 @@
   GPU in p1d-a-mlp-C. The rerun lets JAX use its GPU, as p1d-a-mlp-C did (same numerics path, so the control is more
   comparable); new raw path mlp200k_C_k001g. Order in the E3 slot: p1d-ab-analyze (running since 05:18) → k001g
   (held, afterany) → the slot goes to the grid.
+- 2026-11-20 05:31 **Part A reading job and MLP step-size robustness control (p1d-a-reading, 11223046, commit 8ba6b6b;
+  general E3 slot after the rollout check).** (1) partA_reading.py: A2 per-state form on C, A4 W1 = MAD for MSE, A6 base
+  mean error per swept step size (from the raw sweep tables). A6's literature cells compare methods at their own best
+  step size for the mean, while R5 selects C51/QR on W1; if the mean-error optimum differs from the R5 choice, a small
+  report run at that step size follows (decided on this job's table). (2) MLP: every learner (κ 1, κ 0.01) rerun on
+  the 10 reporting seeds at both neighbouring swept step sizes, same budget. Reason: the end-point metric is noisy
+  (chosen lr often a one-point dip, e.g. MLP HL-Gauss 0.0013 between 0.0059 and 0.0069) and PDC MSE+QR L4 at κ 0.01 is
+  bimodal (4/10 seeds ≈ 0.15, 6/10 at 0.003–0.008; next lr up 4.2e-3 is unstable). The registered R5 result stays the
+  main result; the neighbours are reported as its sensitivity. After this job the slot goes to pmt-grid-hl-lr1e-4.

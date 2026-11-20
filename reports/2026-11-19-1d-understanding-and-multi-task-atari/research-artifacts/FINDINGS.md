@@ -27,3 +27,20 @@
   0.461 → 0.038 (G), 0.753 → 0.302 (T); same direction for pdc_mseqr L4/L8 (C 0.069 → 0.011, 0.122 → 0.017).
 - 2026-11-20  **p1d-b-m2**  COMPLETED  sha=8ff0f054732f738bbc8af5b5763280820a6ef074  job=11221702  results=slurm-agentic-engineering/results/p1d-b-m2/
 - 2026-11-20  **p1d-b-m13**  COMPLETED  sha=8ff0f054732f738bbc8af5b5763280820a6ef074  job=11221703  results=slurm-agentic-engineering/results/p1d-b-m13/
+- 2026-11-20  **p1d-ab-analyze**  FAILED  sha=7b21caa85922a160f4e97cfa1aded369128f9cc9  job=11222806  results=slurm-agentic-engineering/results/p1d-ab-analyze/
+- 2026-11-20  **p1d-a-mlp-C-k001g**  COMPLETED  sha=31c30f0e9a9243655f1c84860904536b949176c4  job=11222923  results=slurm-agentic-engineering/results/p1d-a-mlp-C-k001g/
+- 2026-11-20  **p1d-a-mlp-C-k001**  CANCELLED by 6010497  sha=99a05e2374659d37360c094de941fa1eff5f9353  job=11222002  results=slurm-agentic-engineering/results/p1d-a-mlp-C-k001/
+- 2026-11-20  **p1d-a-rollout**  COMPLETED  sha=eba7ed5f46f61854bf6b53b312c7f26675ac3025  job=11222985  results=slurm-agentic-engineering/results/p1d-a-rollout/
+- 2026-11-20 05:32 **Part A rollout check (p1d-a-rollout, job 11222985, commit eba7ed5; final).** W1 (state mean, 10
+  seeds) of a K-rollout empirical law to the exact GT at K = 25 / 100 / 400: C 0.062 / 0.027 / 0.013; S 0.057 / 0.024 /
+  0.014; G 0.281 / 0.141 / 0.073; T 0.837 / 0.504 / 0.291; D 0. 1/√K scaling for C, S, G (ratios 1.7–2.3), slower for
+  T (1.7). At K = 100 the rollout error matches the learned C51 errors in C, S and exceeds them in G, T: a K = 100
+  diagnostic resolves only large shape errors.
+- 2026-11-20 05:32 **MLP κ 0.01 control (p1d-a-mlp-C-k001g, job 11222923; final).** Selection metric (10 seeds): QR
+  0.0089 (κ 1: ≈ 0.27), PDC MSE+QR L8 0.0076, L4 0.065 with bimodal seeds (4/10 ≈ 0.15; 6/10 0.003–0.008) at a step
+  size next to an unstable one.
+- 2026-11-20 05:33 **Part B (p1d-ab-analyze partB_summary.md; final for the registered runs).** m1 reproduces §4.5
+  exactly (N 10, 20); learned gap follows the exact gap above one atom spacing, floors at 0.006–0.020 below it. m2:
+  commitment only at N 10 (oracle k 8 all T, success 0.20–0.40; learned k 2 at T 0.2, 0.23); none at N 20, 40. m3:
+  lock-in to the safe path (exploiter coin share 0.03 B2a); oracle k 4 0.37 [0.30, 0.44] B2a, 0.18 B2b; learned
+  falls with k (0.39, 0.19, 0.07); actions-only = exploiter. Readings in report 00 §7–§8 (provisional).

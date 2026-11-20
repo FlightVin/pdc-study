@@ -33,11 +33,14 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [ ] T clipped [−10, 10] check rerun on gt200 T (in the analysis job). O.
 - [x] P1.5 tabular sweeps + reporting seeds at 200k: p1d-a-tab200 (11221576) COMPLETED 04:26, harvested (npz → $S2/p1d/tab200_results,
       DECISIONS 04:29). Extensions to 400k 23/48 non-D runs; edges: MSE on G, T (FINDINGS 04:37). O.
-- [ ] P1.5b Analysis job on compute (recipe p1d-a-analyze): analyze_partA figures/tables from $S2/p1d/tab200_results; 0.9T→T drop at 400k
-      for extended runs; C at 40k vs 200k; T clipped check. Needs a general slot or CPU start. O.
-- [~] P1.6 MLP stage on C: p1d-a-mlp-C done + harvested (20k and 200k sweeps, report 200k). Metric NOT monotone (snapshot noise; DECISIONS 02:59)
-      → investigate: metric averaged over the last tenth; lr stability on reporting seeds; then fix the MLP budget and selection, record. O.
-- [ ] P1.7 rollout check K = 100 (opt. 25, 400). O.
+- [x] P1.5b Analysis job p1d-ab-analyze (11222806, 7b21caa; collect step done by hand, prefix bug): figures/tables, convergence
+      (10/45 κ1 still > 5 % at T, mostly noise floor), T clipped 20/20, Part B summary. Harvested; report 00 §6.1–§6.2, §7 written. O.
+- [~] P1.5c Reading job p1d-a-reading (11223046): A2 per-state form, A4 MAD, A6 mean-error step sizes; MLP neighbour-lr robustness. O.
+- [ ] A6 control: if the mean-error optimum differs from R5's lr, report runs at that lr for S/G/T (decide on P1.5c's table). O.
+- [ ] Read A1–A6 per variant and the ladder figures; write report 00 §6.3–§6.5 and §8 Part A. O. (M3 Fri 24:00)
+- [~] P1.6 MLP stage on C: κ1 (p1d-a-mlp-C) and κ0.01 (p1d-a-mlp-C-k001g, 11222923) done + harvested. Selection noise: chosen lr often a
+      one-point dip; L4 κ0.01 bimodal (4/10 seeds diverge-like). Robustness: neighbour-lr reports in p1d-a-reading; then record the reading. O.
+- [x] P1.7 rollout check K ∈ {25, 100, 400} × 10 seeds (p1d-a-rollout 11222985; FINDINGS 05:32; report 00 §6.6). O.
 - [ ] Figures: distance vs state per variant; PDC ladders (to full GT and to own target). O/SA.
 - [ ] Predictions A1–A6 marked with evidence in report 00. O.
 - [ ] Optional controls (only if time): two-path control; PDC with 3-step base. O decides.
@@ -46,8 +49,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] Code: task B, B2, tabular PDC critic (N = 4 next actions, 101 atoms), 6 arm types, oracle enumeration, actions-only U_k,
       evaluation; tests incl. reproduce §4.5 table to 3 decimals. SA-explore; 187ca78, 47 tests (R14 data-consistent oracle, R15 m3 warm-up).
 - [x] Part B jobs (E3, DECISIONS 04:28): p1d-b-m2 (11221702) done 04:40, p1d-b-m13 (11221703) done 04:51; both harvested. O.
-- [~] Same slot: p1d-a-mlp-C-k001 (11222002) running since 04:52 → p1d-ab-analyze (11222806, held; Part A + Part B analysis) → then
-      the slot goes to pmt-grid-hl-lr1e-4 (or the latest-estimate pending grid run). O.
+- [~] E3 slot sequence: k001 (CPU, cancelled 05:18, > 30× slower) → p1d-ab-analyze (done) → k001g (done) → p1d-a-rollout (done) →
+      p1d-a-reading (running) → then the slot goes to pmt-grid-hl-lr1e-4 (or the latest-estimate pending grid run). O.
 - [ ] Part B anomalies (log 05:15): commitment ≈ 0 (lock-in to the near reward); B2a exploiter 0.03 not 0.5; learned explorer's coin
       share falls with k while the oracle's rises. Test explanations (delta0 init lag; TD-noise spread) on the raw arrays before report 00. O.
 - [ ] Measurement 1 spread check (p ∈ {0.5, 0.7, 0.9, 0.99}); first reproduce §4.5 to 3 decimals. O.
