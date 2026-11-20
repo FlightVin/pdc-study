@@ -66,3 +66,12 @@
   better. A6: supported for QR; not for C51/PC51 in S; undecided for both in G and PC51 in T. Mean-optimal step size
   ≈ 4× (C51), 13–70× (PC51), 370–1,900× (QR κ 1) below R5's W1 choice; at it PC51's W1 exceeds MSE's in C and T.
   Table: report 00 §6.3; data research-artifacts/results/a6_control_cells.json.
+- 2026-11-20  **pmt-diag-canary**  COMPLETED  sha=0a5d3cf90a1b89fe7ad0245b9b34978e3daf3c30  job=11224087  results=slurm-agentic-engineering/results/pmt-diag-canary/
+- 2026-11-20 08:38 **Diagnostic canary (pmt-diag-canary, 11224087, 0a5d3cf; pipeline check, not a result).** Full H1 size
+  on one game per network, live grid checkpoints, L40S, 16 workers: anchor 5 (pdc-hl-c51-lr1e-4 at 40k, Breakout)
+  985,691 agent steps in 108.6 s (9,074/s), state collection 4.5 s; anchor 3 (qr-lr3e-4 at 30k, Seaquest) 1,339,860
+  in 142.8 s (9,385/s). Rollouts end at the first d = 1 (life loss or game over, as the training targets), so they
+  average 99 and 134 steps, not 500. Units cross-check: QR's Seaquest mean error in the diagnostic (+4.41, every
+  state > 0) equals the training run's own evaluation value bias at 25k (+4.39: Q 6.41 vs realised G 2.02) from a
+  separate code path. PDC level-k W1 to its own level-k GT rises with k (0.24 at L1 → 0.63 at L8; Breakout, 40k).
+  Forecast: 26 games × 2–9 min ≈ 1–4 h per network; 6 networks in parallel on preempt.

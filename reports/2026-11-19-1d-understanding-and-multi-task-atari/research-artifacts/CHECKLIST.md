@@ -98,10 +98,10 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       Generator: copy make_grid.sh → make_finals.sh (seeds 1–3, selected lr, group pmt-final, --eval-all-heads for PDC,
       constraint L40S|6000Ada|A100_80GB; DECISIONS 03:01). P1.6b MLP κ 0.01 control p1d-a-mlp-C-k001 (11222002, CPU) queued.
 - [ ] Diagnostic on 6 grid networks (seed 0, selected lr), 100 states/game, K = 100. O. (M6 Sun 24:00)
-      - [ ] Recipe exp/pmt-diag.sh (none yet) + cost estimate at full size from the spec; time one game on the first
-            finished grid network (hl-lr3e-4, ≈ 13:30) before the selections (≈ 18:00). O.
       - [x] Check select_lr.py on runs with an early restart: safe (DECISIONS 08:28). O.
-      - [~] Canary pmt-diag-canary (11224087): anchors 5 and 3, one game each at full size, live checkpoints. O.
+      - [x] Canary pmt-diag-canary (11224087): passed; 9.1–9.4k agent steps/s; ≈ 1–4 h per network (FINDINGS). O.
+      - [x] Generator exp/make_diag.sh <anchor> <lr> (final 100k checkpoint only). O.
+      - [ ] At each selection: make_diag.sh + ae submit pmt-diag-<anchor> (preempt). O.
 - [ ] Storage rules: replay ckpts only for stoppable runs; latest only; delete grid ckpts after evaluation; keep 6 grid weights. O.
 
 ## 8. Phase 2 close — G2.8 (due M8 Mon 10:30)

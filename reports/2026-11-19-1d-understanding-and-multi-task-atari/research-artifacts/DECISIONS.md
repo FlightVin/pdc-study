@@ -346,3 +346,8 @@
   "preempted", step 3,286) until their next evaluation rewrites it. Harmless for selection (select_lr.py requires
   status done and step ≥ target) and for report 01 (finished runs only). Early observation, not a result: QR's value
   bias at 25k is +1.85 (median over games, normalised; 26/26 games > 0), against +0.79 for C51; read it at 100k.
+- 2026-11-20 08:38 **Diagnostic plan fixed: exp/make_diag.sh; one preempt job per anchor, submitted when that anchor's
+  learning rate is selected.** The canary passed (FINDINGS 08:38). Each job reads the selected grid run's final
+  checkpoint (the recipe refuses anything but ckpt-000100000), runs all 26 games (resumable per game) and needs
+  ≈ 1–4 h, so M6 (Sun 24:00) is forecast Fri ≈ 22:00–Sat 00:00 plus queue and preemption. Upside item 4 (final
+  networks, 200 states) becomes affordable; decide it at the finals release.
