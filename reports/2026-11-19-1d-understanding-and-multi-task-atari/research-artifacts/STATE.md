@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-20 00:40 EST, review 1)
+# STATE — pdc-study, study 2 (updated 2026-11-20 02:35 EST)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -8,28 +8,30 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
   100k; horizon check; value bias; per-state W1/W2 diagnostic on the 6 grid networks. Due Mon 11:00.
 
 ## Established (code and infrastructure; no research result yet)
-- Committed and verified by rerun on the standby: `pdc_wdist` (26 tests), `pdc_toy1d` chain + exact GT (32 tests;
-  variant T judged on the bulk, 20/20 states pass), `pdc_toy1d.explore` (Part B; 47 tests; data-consistent oracle R14,
-  m3 warm-up R15), `pdc_mta` learning core (anchors 1–6 vs a slow reference; 39/40, the failure is a contended GPU
-  timing test), `pdc_mta.diag` (49 tests; ale-py equals envpool frame-for-frame).
-- Throughput (L40S, shared, upper bounds): 178–192 ms/update for anchors 1–4, 333 (anchor 5), 510 (anchor 6) →
-  100k steps ≈ 10 / 18.5 / 28 h. Compute-bound: packing will not help. Diagnostic ≈ 6–8k agent steps/s per job.
-- First-study checkpoints deleted (15 GB); /data/user_data 164 / 500 GB. Tie-rule margin 0.0087 HNS.
+- All code committed and tested: `pdc_wdist`, `pdc_toy1d` (chain, exact GT, 9 learners, Part B explorer),
+  `pdc_mta` (anchors vs slow reference, loop 26 tests, net 11), `pdc_mta.diag` (54 tests incl. `load_run`, 3fff4cf).
+- Audits 1 and 3: 0 high; 4 + 8 medium resolved (one Dense-512 block; Ḡ before first segment = max(1, max|r|);
+  game over at the step cap; Gbar floor 1). Audit 2 (tests): resumed, not reported.
+- Canaries (6 anchors, 6,000 steps, L40S): anchors 1–4 2.7 joint steps/s (100k ≈ 10.4 h + evaluations), PDC 2.0
+  (≈ 13.7 h); GPU peak 25–32 GB, so one run per GPU. Diagnostic 7,400 agent steps/s with the real network.
+- Part A pilot (variant C, 20k/40k updates): GT exact (MC W1 ≤ 0.0018); 7 of 9 learners still falling 7–37 % at
+  40k → tabular budget raised to 200k (DECISIONS 02:17). The 40k result is kept as a budget-sensitivity check.
 
 ## Uncertain
-- Exact throughput on an idle GPU and with the per-head feature-gradient metric off; the canary decides.
-- Whether the GPU budget fits: grid at 50k ≈ 130 GPU-h + finals ≈ 260 + diagnostic ≈ 30, against ≈ 460 general
-  GPU-h from Fri 20:00 to Mon 06:00. Preempt GPUs (984 pending at 00:37) would make it comfortable.
-- Part B: prediction B4 is likely to fail for a mechanical reason (Q⁰ lock-in on the safe path), seen in smoke runs.
+- GPU budget: grid 100k ≈ 250 GPU-h + finals ≈ 250 + diagnostic ≈ 30 against ≈ 600 general GPU-h (8 GPUs,
+  Fri 02:30 – Mon 06:00); needs near-continuous packing unless preempt starts (estimate Sat 11:12).
+- Horizon check at high levels: few on-policy windows early in training (share 0.005 at levels ≥ 4 at 6k steps).
+- Part B: B4 may fail for a mechanical reason (Q⁰ lock-in), mitigated by the 200-episode warm-up (R15).
 
 ## Decisions (and why) — DECISIONS.md
-- H1 fallback "grid at 50k" applied provisionally from the benchmark; the canary confirms or reverses it.
-- Coding agents work in worktrees from now on; submissions only from a clean tree (guard kept).
+- Grid at 100k (released early); the 50k selection stays available from the same runs (no schedule depends on the
+  total steps). PDC grid on general (critical path); anchors 1–4 on preempt, moved to general as slots free.
+- Part A on general under E3 (CPU queue gave no start); Part B on the CPU queue (cheap), E3 at 04:29 if no start.
 
 ## Blockers
-None. Waiting on two coding agents (Phase 2 loop; Phase 1 Part A learners).
+- The 17 remaining grid runs wait for audit 2 (H1 C6). Grid canary 11221633 already runs.
 
 ## Next actions
-1. Verify and commit the loop (envs/replay/train) and Part A learners; integrate `adapter.load_run`.
-2. Profile anchors 5–6 (why 510 ms), re-benchmark on an idle GPU; then the 6 canaries (M2 inputs) and audits 1–3.
-3. Submit Phase 1 Part A (tabular, 5 variants) and Part B as pinned CPU jobs once the tree is clean.
+1. Read audit 2; fix high/medium findings; then release 5 PDC grid runs (general) and 12 (preempt).
+2. Harvest p1d-a-tab200 and p1d-a-mlp-C; check convergence and edges; draft report 00 Part A (M3 Fri 24:00).
+3. Hourly reviews; E3 check for Part B at 04:29; move pending preempt grid runs to general as slots free.
