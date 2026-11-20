@@ -1,6 +1,6 @@
 # 00 — 1-D understanding: do critic heads learn the distributions they are meant to learn?
 
-**Status: not started.** No code, no runs, no results. Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 1 of 2
+**Status: code in progress** (W1/W2 library, chain and exact ground truth, Part B package committed; Part A learners being written). No runs, no results. Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 1 of 2
 of study 2. **Deadline (Amendment H1): complete by Sunday 2026-11-22 12:00 EST (milestone M5); both reports by
 Monday 2026-11-23 11:00 EST.** Under H1 this phase runs on the CPUs alongside the Phase 2 build. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §5. Source sketch (read-only):
@@ -200,6 +200,8 @@ diagnostic (rollout error, which heads can be judged on shape) and the PDC horiz
 |---|---|---|
 | 2026-11-19 22:58 | Report initialised at the handoff; defaults R1–R13 of project.md §11 apply until changed here | owner instruction H0 |
 | 2026-11-19 23:14 | Amendment H1: deadline Monday 11:00; this phase due Sunday 12:00; runs alongside the Phase 2 build; small-network stage on variant C only; Part B kept, with a reduced fallback | owner instruction H1 (project.md §0.1) |
+| 2026-11-19 23:53 | Variant T ground truth checked on the bulk: both laws clipped to [−10, 10], then the §5.2 pass rule (20/20 states pass; W1 0.0017–0.0066). The unclipped rule tests far-tail sampling luck, because t₂ returns have infinite variance | DECISIONS 23:53; verification, not a result |
+| 2026-11-20 00:22 | Part B oracle made data-consistent (it knows only what the agent has experienced; untried pairs bootstrap from Q⁰); the true-model oracle kept as a labelled extra arm (R14). Measurement 3 gets a 200-episode warm-up with a uniformly random fork choice (R15) | smoke runs showed the true-model oracle sees unvisited rewards, and seeds locked into the first path learned |
 
 ## 11. Audit and certification
 

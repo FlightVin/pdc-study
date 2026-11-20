@@ -1,6 +1,6 @@
 # 01 — Multi-task Atari: classification, distributional and pseudo-distributional critics in one 26-game agent
 
-**Status: not started.** No code, no runs, no results. **Deadline (Amendment H1): complete by Monday 2026-11-23,
+**Status: build in progress** (learning core and diagnostic committed; training loop being written). No runs, no results. **Deadline (Amendment H1): complete by Monday 2026-11-23,
 11:00 EST.** Under H1 the build starts at once, in parallel with Phase 1; the schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -192,6 +192,8 @@ None yet.
 |---|---|---|
 | 2026-11-19 22:58 | Report initialised at the handoff; defaults R-P1–R-P16 of project.md §11 apply until changed here | owner instruction H0 |
 | 2026-11-19 23:14 | Amendment H1: deadline Monday 11:00; build in parallel with Phase 1; learning-rate grid (18), finals at 100k × 3 seeds, diagnostic on the 6 grid networks; `preempt` GPUs and spare speed go to the upside list | owner instruction H1 (project.md §0.1) |
+| 2026-11-20 00:34 | Measured update cost (L40S, shared GPU, upper bounds): 178–192 ms for anchors 1–4, 333 ms for anchor 5, 510 ms for anchor 6, i.e. ≈ 10 / 18.5 / 28 h per 100k-step run; the network is compute-bound, so packing runs on one GPU will not help. H1 fallback applied provisionally: grid at 50k steps, finals at 100k (the canary confirms). TF32 kept; bf16 not adopted | DECISIONS 00:34 |
+| 2026-11-19 23:42 | Tie-rule margin 0.0087 HNS (first-study Step 2 seed spread); storage threshold 400 GB | DECISIONS 23:42 |
 
 ## 11. Audit and certification
 
