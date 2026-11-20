@@ -410,6 +410,28 @@ def test_eval_all_heads_only_at_final_point(tmp_path):
     assert sorted(ev[1]["heads"]) == ["L1", "L2"] and all(len(h["mean"]) == 26 for h in ev[1]["heads"].values())
 
 
+def test_fresh_start_drops_the_lines_of_an_aborted_attempt(tmp_path):
+    """A requeue that was preempted before its first checkpoint starts again at step 0. The lines of the aborted
+    attempt must not stay in the run's files (DECISIONS 2026-11-20 04:33: they used to be appended to)."""
+    cfg = make_cfg(steps=600, learning_starts=200, log_every=100, eval_every=300, eval_max_steps=30,
+                   replay_capacity=3000)      # small buffer: the default 18.3 GB one runs out of GPU memory in-suite
+    run_dir = tmp_path / "out" / "s0-lr0.0001"
+    run_dir.mkdir(parents=True)
+    (run_dir / "curve.jsonl").write_text(json.dumps({"step": 300, "stale": True}) + "\n")
+    (run_dir / "episodes.jsonl").write_text(json.dumps([250, 0, 1.0, 10, "stale"]) + "\n")
+    (run_dir / "eval.jsonl").write_text(json.dumps({"step": 300, "stale": True}) + "\n")
+    r = trainer(cfg, [0], tmp_path).run()
+    assert r["status"] == "done"
+    curve = read_jsonl(run_dir / "curve.jsonl")
+    steps = [c["step"] for c in curve]
+    assert curve and not any(c.get("stale") for c in curve)
+    assert steps == sorted(steps) and len(set(steps)) == len(steps) and steps[-1] == 600
+    eps = read_jsonl(run_dir / "episodes.jsonl")
+    assert eps and all(e[-1] != "stale" for e in eps)
+    ev = read_jsonl(run_dir / "eval.jsonl")
+    assert [e["step"] for e in ev] == [300, 600] and not any(e.get("stale") for e in ev)
+
+
 # ============================================================================================ real anchors (opt-in)
 @pytest.mark.skipif(os.environ.get("PMT_REAL_ANCHOR") != "1", reason="set PMT_REAL_ANCHOR=1 to time real anchors")
 @pytest.mark.parametrize("anchor,fused", [("c51", True), ("c51", False), ("pdc_hl_c51", True)])

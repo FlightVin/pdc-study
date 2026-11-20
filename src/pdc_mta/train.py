@@ -657,8 +657,9 @@ class Trainer:
         commit = self._commit()
         for k, r in enumerate(self.runs):
             f = LU.RunFiles(os.path.join(self.out, r.tag))
-            if resumed:
-                f.truncate_after_step(self.step)
+            # Resume: keep the lines up to the checkpoint step. Fresh start: drop every line of an earlier attempt (a
+            # requeue preempted before its first checkpoint starts again at step 0; DECISIONS 2026-11-20 04:33).
+            f.truncate_after_step(self.step if resumed else -1)
             conf = dict(cfg=self.cfg.to_dict(), seed=r.seed, lr=r.lr, K=self.K, packed_seeds=self.seeds,
                         packed_lrs=self.lrs, commit=commit, expid=self.expid, group=self.group, name=r.name,
                         wandb_id=self.wandb_ids[k], slurm_job=os.environ.get("SLURM_JOB_ID"),
