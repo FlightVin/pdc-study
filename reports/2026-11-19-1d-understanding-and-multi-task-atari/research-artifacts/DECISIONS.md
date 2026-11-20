@@ -424,3 +424,7 @@
   Placement: code by a laptop sub-agent in a worktree (defaults bit-identical, tests), tests and the job on Babel
   (one preempt GPU as a CPU host, CUDA hidden), analysis on the laptop, new report 00 section §7.4 with tradeoffs,
   then an audit of that section. Phase 2 events keep priority.
+- 2026-11-20 13:32 **Correction to the 13:30 design, before any code or run.** Measurement 1 used 10 seeds (0–9) and 20,000
+  episodes, not 30 seeds; C3a uses the same 10 seeds (paired) and, for the step-0.01 arm, 200,000 episodes, run per p
+  value in parallel. C2 on task B uses measurement 2's arm parameters (all registered k) at N 10, T 0.05 and 0.2.
+  The evaluation rule stays at 4 candidates in every arm (it measures what Q0 learned, as registered).
