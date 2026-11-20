@@ -48,3 +48,14 @@
 - Rule: when moving a pending run to general (`ae slurm update <id> Partition=general QOS=normal`), also set
   `ExcNodeList=<nodes running this study's preempt jobs>` (from `squeue -u $USER -p preempt -o %N`), so the move
   cannot preempt a run with hours of progress. Check the start node afterwards.
+
+## 2026-11-20 08:33 Privacy slip: username in a pushed brief (fixed forward; history not rewritten)
+- Symptom: commit 1c94770 (pushed 08:31) added briefs/p1d-audit-g1.md with absolute laptop paths that contain the
+  local username (4 lines). Found by my own post-commit grep.
+- Cause: the brief was written with Write and committed without the usual sed/grep check (the mirror loop sanitises
+  state files, but briefs are written straight into RA).
+- Fix: b2594d3 replaces the paths with placeholders; `git grep` over HEAD finds no occurrence. The auditing
+  sub-agent got the real paths by message. History still holds 1c94770; rewriting main (force-push) waits for the
+  owner. A local pre-commit hook was attempted and refused by the permission system; not installed.
+- Rule: before every commit, run `git diff --cached -U0 | grep '^+' | grep -ci "$(whoami | cut -c1-8)"` and require 0.
+  Write briefs with relative paths and a `<SCRATCH>` placeholder; give absolute paths only in the agent prompt.
