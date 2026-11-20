@@ -281,3 +281,23 @@
   (chosen lr often a one-point dip, e.g. MLP HL-Gauss 0.0013 between 0.0059 and 0.0069) and PDC MSE+QR L4 at κ 0.01 is
   bimodal (4/10 seeds ≈ 0.15, 6/10 at 0.003–0.008; next lr up 4.2e-3 is unstable). The registered R5 result stays the
   main result; the neighbours are reported as its sensitivity. After this job the slot goes to pmt-grid-hl-lr1e-4.
+- 2026-11-20 05:35 **A6 control deferred to a free general slot (expected Fri afternoon).** partA_reading (phase reading
+  of p1d-a-reading) shows that the mean-error-optimal step size differs from R5's for C51, preconditioned C51 and
+  QR, and is at the LOW edge of the grid in most cells (e.g. QR κ 1: 0.01, the grid minimum; mean error 0.0035 C,
+  0.0039 S, 0.018 G, 0.028 T against MSE 0.0064, 0.0054, 0.016, 0.048 on the selection seeds). A faithful A6 test
+  needs a sweep with a lower step-size range (selection seeds 0–2, choose by mean error) and 10 reporting seeds at the
+  chosen size: tabular, C/S/G/T × {C51, PC51, QR κ 1, QR κ 0.01, MSE}, minutes of compute. It does not block report
+  00's other parts, and the E3 slot now goes to the grid (hl-lr1e-4) after p1d-a-reading. Run it in the first general
+  slot that frees with no runnable grid/final job waiting (c51-lr1e-4 ends ≈ 14:00–15:00; PDC finals wait for the
+  PDC selection ≈ 17:00–19:30). Until then report A6 from the selection-seed table, marked as such.
+- 2026-11-20 05:36 **Report 01 analysis package accepted (fbe7b88 on main; SA-report01 worktree commit d744af1).**
+  Diff: 6 new files only (src/pdc_mta/report01.py, src/pdc_mta/analysis/{runs,stats}.py, tests/pmt/analysis/). Tests
+  on Babel (inside p1d-a-reading's allocation, CPU only): 10 passed in 3.3 s. Smoke on the canaries (laptop venv, §5.5):
+  recomputed IQMs equal the runs' stored values. Answers to its open questions: (1) win counts per game on seed means:
+  keep; (2) PARTIAL final runs: the main table will use finished runs only and list partial ones separately (change
+  at report time if any final is partial); (3) value bias stays in normalised units (project.md §6.8), with the Ḡ-drift
+  caveat stated; a raw-unit view is optional; (4) paired difference on shared seeds, probability of improvement on all
+  seeds: keep; (5)–(7) noted.
+- 2026-11-20 05:36 **A6 control recipe written (exp/p1d-a-a6.sh), not submitted:** waits for a free general slot
+  (DECISIONS 05:35). Ranges: mse 1e-4–0.03, c51 3e-3–1, pc51 0.01–3, qr 3e-4–0.1 (κ 1 and 0.01); 200,000 updates, edge and
+  extension rules off; choose by mean error (scripts/study2/a6_select.py, de7f4a8).

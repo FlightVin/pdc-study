@@ -36,7 +36,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] P1.5b Analysis job p1d-ab-analyze (11222806, 7b21caa; collect step done by hand, prefix bug): figures/tables, convergence
       (10/45 κ1 still > 5 % at T, mostly noise floor), T clipped 20/20, Part B summary. Harvested; report 00 §6.1–§6.2, §7 written. O.
 - [~] P1.5c Reading job p1d-a-reading (11223046): A2 per-state form, A4 MAD, A6 mean-error step sizes; MLP neighbour-lr robustness. O.
-- [ ] A6 control: if the mean-error optimum differs from R5's lr, report runs at that lr for S/G/T (decide on P1.5c's table). O.
+- [ ] A6 control (DECISIONS 05:35): sweep with a lower lr range, choose by mean error on seeds 0–2, report 10 seeds; C/S/G/T × {C51, PC51,
+      QR κ1, QR κ0.01, MSE}. Recipe exp/p1d-a-a6.sh + scripts/study2/a6_select.py (de7f4a8) ready; submit in the first free general slot. O.
 - [ ] Read A1–A6 per variant and the ladder figures; write report 00 §6.3–§6.5 and §8 Part A. O. (M3 Fri 24:00)
 - [~] P1.6 MLP stage on C: κ1 (p1d-a-mlp-C) and κ0.01 (p1d-a-mlp-C-k001g, 11222923) done + harvested. Selection noise: chosen lr often a
       one-point dip; L4 κ0.01 bimodal (4/10 seeds diverge-like). Robustness: neighbour-lr reports in p1d-a-reading; then record the reading. O.
@@ -98,9 +99,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [ ] Storage rules: replay ckpts only for stoppable runs; latest only; delete grid ckpts after evaluation; keep 6 grid weights. O.
 
 ## 8. Phase 2 close — G2.8 (due M8 Mon 10:30)
-- [~] Report 01 analysis package (pdc_mta.report01; brief inv/pmt-report01; SA-report01 in worktree ../pdc-study-wt-report01, launched
-      05:17): reader + restart dedupe, IQM + stratified bootstrap, 15 pairwise comparisons, grid view, per-head, value bias, horizon,
-      curves. O verifies: diff scope, tests on Babel, smoke on grid partials. O.
+- [x] Report 01 analysis package accepted (fbe7b88; 10 tests pass on Babel; canary smoke matches stored IQMs; DECISIONS 05:36). O.
+- [ ] Smoke report01 on grid partials at the first evaluation (25k); then on finished grid runs; PARTIAL handling at report time. O.
 - [ ] Report 01: every anchor and every pairwise comparison (IQM + CI, per-game wins, lr-1e-4 view), horizon check,
       value bias, mechanism logs, diagnostic; limitations; decisions. O.
 - [ ] Final audit (sub-agent recomputation) + certification; manifests p1d/pmt; mirror; push. O/SA-audit.
