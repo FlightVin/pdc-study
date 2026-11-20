@@ -279,6 +279,7 @@ def projected_level_tables(task: Task, q0: np.ndarray, pi: np.ndarray, grid: Gri
 
 INIT_SPREAD = 0.01     # "delta0" initial levels: mass spread evenly over the atoms other than the one nearest 0
 LEVEL_INITS = ("delta0", "uniform")
+Q_STEPS = ("const", "1/n")   # Q0 step rule: constant ``step`` (registered) or 1/n(s, a) (mechanism check C1)
 
 
 def initial_logits(grid: Grid, level_init: str = "delta0") -> np.ndarray:
@@ -305,6 +306,14 @@ class TabularCritic:
     - Target tables (Qt0, level probabilities, Ut) are copied from the online tables every 100 steps of each run.
     At a terminal transition every target is r (no bootstrap); a truncation keeps the bootstrap (R9).
 
+    Options for the Part B mechanism checks (DECISIONS 2026-11-20 13:30; the defaults give the registered behaviour):
+    - ``q_step``: "const" (step ``step`` for Q0) or "1/n" (Q0's step at (run, s, a) is 1/n, with n the number of
+      active updates of that pair, the current one included; Q0 is then the running mean of its targets). Q0 only.
+    - ``level_step``: the step of the level-logit update only (None: equal to ``step``).
+    - ``fixed_q_target``: None, or an array broadcastable to [R, S, A]. When given, the target table Qt0 is set to it
+      at construction and is never overwritten by the target copies (the level and U targets are copied as usual).
+      The online Q0 keeps learning, but no target reads it.
+
     Initial values: Q0 = 0 and U = 0. The levels start at the law of the initial Q0 (``level_init="delta0"``):
     mass ``1 - INIT_SPREAD`` on the atom nearest 0 and ``INIT_SPREAD`` spread evenly over the other atoms (finite
     logits). ``level_init="uniform"`` (zero logits) is the alternative.
@@ -317,14 +326,24 @@ class TabularCritic:
 
     def __init__(self, task: Task, n_runs: int, *, levels: bool = True, actions: bool = False,
                  n_levels: int = N_LEVELS, grid: Grid | None = None, step: float = STEP,
-                 target_every: int = TARGET_EVERY, level_init: str = "delta0"):
+                 target_every: int = TARGET_EVERY, level_init: str = "delta0", q_step: str = "const",
+                 level_step: float | None = None, fixed_q_target=None):
+        if q_step not in Q_STEPS:
+            raise ValueError(f"q_step must be one of {Q_STEPS}")
         S, A = task.n_states, task.n_actions
         self.task, self.R, self.K = task, n_runs, n_levels
         self.grid = grid or Grid.for_task(task)
         self.step, self.target_every = step, target_every
+        self.q_step = q_step
+        self.level_step = step if level_step is None else float(level_step)
         self.ridx = np.arange(n_runs)
         self.Q = np.zeros((n_runs, S, A))
         self.Qt = np.zeros((n_runs, S, A))
+        if q_step == "1/n":
+            self.n_q = np.zeros((n_runs, S, A), dtype=np.int64)       # active Q0 updates per (run, s, a)
+        self.fixed_q = fixed_q_target is not None
+        if self.fixed_q:
+            self.Qt[...] = np.broadcast_to(np.asarray(fixed_q_target, dtype=np.float64), (n_runs, S, A))
         self.levels, self.actions = levels, actions
         if levels:
             self.logits = np.zeros((n_runs, S, A, n_levels, self.grid.n))
@@ -359,7 +378,12 @@ class TabularCritic:
         qn = self.Qt[ridx[:, None], s2[:, None], a2]                         # [R, N_c]
         y = r + g * qn.mean(axis=1)
         q_old = self.Q[ridx, s, a]
-        self.Q[ridx, s, a] = np.where(act, q_old + al * (y - q_old), q_old)
+        if self.q_step == "1/n":
+            self.n_q[ridx, s, a] += act
+            aq = 1.0 / np.maximum(self.n_q[ridx, s, a], 1)
+        else:
+            aq = al
+        self.Q[ridx, s, a] = np.where(act, q_old + aq * (y - q_old), q_old)
         # levels
         if self.levels:
             grid = self.grid
@@ -371,7 +395,7 @@ class TabularCritic:
                 tgt[:, 1:] = project_affine(src, r, g, grid)
             lg = self.logits[ridx, s, a]                                       # [R, K, n]
             p = softmax(lg)
-            new = lg - al * (p - tgt)
+            new = lg - self.level_step * (p - tgt)
             self.logits[ridx, s, a] = np.where(act[:, None, None], new, lg)
         # actions-only chain
         if self.actions:
@@ -384,7 +408,8 @@ class TabularCritic:
         self.steps += act
         c = np.flatnonzero(act & (self.steps % self.target_every == 0))
         if c.size:
-            self.Qt[c] = self.Q[c]
+            if not self.fixed_q:
+                self.Qt[c] = self.Q[c]
             if self.levels:
                 self.Pt[c] = softmax(self.logits[c])
             if self.actions:
