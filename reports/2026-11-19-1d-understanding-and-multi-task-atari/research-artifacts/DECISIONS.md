@@ -489,3 +489,16 @@
   not report general-slot-next; it woke at 18:06 on grid-c51. Cause (verified, bin/ae-watch lines 72–74): the group
   event's watermark key is G:<label>, so a label that fired once (17:38) never fires again, and I reused it. Two GPUs idled ≈ 20 min and one ≈ 2 min. qr-lr3e-4, qr-lr1e-4 and c51-precond-lr3e-5 moved at
   18:07 and all run. Rule: give each watcher event a new label.
+- 2026-11-20 18:28 **pdc-hl-c51 selected: lr 1e-4; finals and diagnostic released (C8); general slot plan to Sat.**
+  select_lr.py on the three grid runs (IQM HNS, training return, last 10 %): 3e-5 0.3075, 1e-4 0.4221, 3e-4 0.3059;
+  the centre is best, so no tie or edge question. Released at 16c5763: pmt-final-pdc-hl-c51-s1..s3 (11228734–36;
+  preempt, --ckpt-replay, 30 h, --eval-all-heads; recipes differ from each other only in the seed) and
+  pmt-diag-pdc-hl-c51 (11228737; needs the grid run's ckpt-000100000). All wait on preempt and move to general by the
+  plan below. c51-lr1e-3 took the slot of pdc-hl-c51-lr3e-4 (moved 18:26; running at 18:28 on babel-m5-20, squeue).
+  **Slot plan (forecast slot → job).** ≈ 18:40 pdc-hl-c51 s1; ≈ 18:58 s2; ≈ 19:05 s3; ≈ 19:20 pdc-mse-qr s1 (if
+  selected at 18:58 without an edge); ≈ 20:21 s2; ≈ 21:46 s3; ≈ 22:57 p1d-b-mech, then p1d-b-mech3 in the same slot
+  (CPU work, ≈ 1–3 h each), then a final. This replaces the 16:28 rule's "two slots": after the six PDC finals the next
+  free slot is ≈ 22:57 and the one after it Sat ≈ 03:50–06:45 (c51-lr1e-3), so both checks run in sequence in one
+  slot. Anchors 1–4 finals and the diagnostics fill wave 2 (Sat ≈ 06:45–16:00). Reason: PDC finals are the longest
+  (≈ 16–19.5 h with the 9-head final evaluation), so they start first; the c51 chain (edge run then finals) ends Sat
+  ≈ 19:00 in any case.

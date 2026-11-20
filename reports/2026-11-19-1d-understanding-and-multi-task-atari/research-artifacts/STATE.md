@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-20 18:11 EST, review 18 + events)
+# STATE — pdc-study, study 2 (updated 2026-11-20 18:29 EST, review 19)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -46,12 +46,12 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
 None.
 
 ## Next actions
-1. Harvest grid runs as they finish; select per anchor (select_lr.py); release finals at once. 9 of 18 grid runs
-   done; the 4 preempted runs now run on general from their checkpoints. c51: best lr 3e-4 is at the grid edge →
-   edge run c51 lr 1e-3 (§6.5) takes the next general slot (≈ 18:23); c51 selection Sat ≈ 06:00 (DECISIONS 18:10).
-   Other selections Fri 18:23–22:58. A general job that wrote DONE can still be requeued: check sacct at each end
-   (IMPLEMENTATION-LOG 17:29). Watcher labels must be new at each re-arm (IMPLEMENTATION-LOG 18:10). Preempt gives no
-   starts (estimates Sun 19:35+): finals on general alone (≈ 244 + 12 edge of ≈ 470 GPU-h to Mon 06:00), PDC first.
-2. Part B mechanism checks C1–C3 (owner H2): jobs wait on preempt; if not started by 21:30 they take the general
-   slots at ≈ 21:51 and 22:59 (DECISIONS 16:28) → harvest → analyze_mech.py → report 00 §7.4 → audit.
+1. Grid: 11 of 18 done. pdc-hl-c51 selected lr 1e-4 → finals s1–s3 + diagnostic released 18:28 (wait on preempt,
+   move to general by the slot plan, DECISIONS 18:28). c51: best lr 3e-4 at the edge → edge run c51 lr 1e-3 running
+   on general since 18:26; c51 selection Sat ≈ 03:50–06:45. Other selections: pdc-mse-qr ≈ 18:58, hl ≈ 19:05,
+   qr ≈ 20:21, c51-precond ≈ 22:57; at each: select_lr.py → make_finals.sh (preempt) + make_diag.sh → commit → submit.
+   Check sacct at each general end (IMPLEMENTATION-LOG 17:29); new watcher label at each re-arm (18:10). Preempt gives
+   no starts (estimates Sun 19:35+): finals on general alone, PDC first; last final Sun ≈ 12:00–16:00.
+2. Part B mechanism checks C1–C3 (owner H2): jobs wait on preempt; if not started by then, both run in sequence
+   in the general slot of ≈ 22:57 (DECISIONS 18:28) → harvest → analyze_mech.py → report 00 §7.4 → audit.
 3. Diagnostic: make_diag.sh + submit per anchor at its selection (preempt).
