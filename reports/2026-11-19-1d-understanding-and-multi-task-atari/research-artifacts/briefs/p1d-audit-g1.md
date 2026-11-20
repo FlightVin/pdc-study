@@ -6,7 +6,7 @@ Audit `reports/2026-11-19-1d-understanding-and-multi-task-atari/00 — 1d-unders
 what is wrong, unsupported or untraceable, not to confirm the report. Write the audit to one dated file. Do not fix
 the report; the orchestrator fixes it from your findings.
 
-All paths below are relative to the project root `/Users/USER/Desktop/Research/pdc-study` (abbreviation
+All paths below are relative to the project root (the top level of this git repository) (abbreviation
 `RA` = `reports/2026-11-19-1d-understanding-and-multi-task-atari/research-artifacts`).
 
 ## Read first
@@ -15,13 +15,15 @@ All paths below are relative to the project root `/Users/USER/Desktop/Research/p
 2. Report 00, whole.
 3. `RA/FINDINGS.md`, `RA/DECISIONS.md` (Phase 1 entries, `p1d-*`), `RA/log/2026-11.md` (only where a claim needs it).
 
+`<SCRATCH>` is the session scratch folder named in your prompt.
+
 ## Evidence you may use (ground truth)
 - Harvested run outputs: `slurm-agentic-engineering/results/p1d-*/` (JSON, CSV, Markdown, small npz). Each has
   `job.sh` (the generated job script, with its commit) and `tail.log`.
 - A6 control 10-seed numbers: `RA/results/a6_control_cells.json` (extracted on the cluster by the orchestrator with
   `RA/scripts/a6_extract.sh`; treat the extraction as *claimed*, and the table built from it as checkable).
 - Slurm records of every Phase 1 job (taken 2026-11-20 08:31 EST with `sacct`):
-  `/private/tmp/claude-501/-Users-USER-Desktop-Research-pdc-study-slurm-agentic-engineering/d1ddca06-1a70-4fbc-b9d6-aeae22548eef/scratchpad/audit-g1/sacct_p1d.txt`;
+  `<SCRATCH>/audit-g1/sacct_p1d.txt`;
   ledger rows (expid → jobid, commit sha): `.../scratchpad/audit-g1/ledger_p1d.jsonl` (same folder).
 - Git history of the project repo (`git log`, `git show <sha>:<path>`), read-only.
 - Source code of the project (`src/`, `scripts/study2/`), read-only, to understand file formats and definitions.
@@ -63,7 +65,7 @@ Write `RA/audits/2026-11-20-audit-G1-report00.md`:
 
 ## Do NOT
 - Do not edit report 00 or any file other than the audit file and files in your scratch folder
-  `/private/tmp/claude-501/-Users-USER-Desktop-Research-pdc-study-slurm-agentic-engineering/d1ddca06-1a70-4fbc-b9d6-aeae22548eef/scratchpad/audit-g1/work/`.
+  `<SCRATCH>/audit-g1/work/`.
 - Do not use ssh, the cluster, `ae`, Slurm commands, W&B or the network. Do not run the project's tests or training.
 - Do not run git commands that write (commit, checkout, stash, reset, push). Read-only git only.
 - Do not read or touch the Obsidian vault or the OGPO repo.
@@ -71,7 +73,7 @@ Write `RA/audits/2026-11-20-audit-G1-report00.md`:
 - Do not mark a claim verified unless you checked it against a file or command output yourself.
 
 ## Python
-Use `/Users/USER/Desktop/Research/pdc-study-wt-report01/.venv-analysis/bin/python -I` (numpy, scipy,
+Use `../pdc-study-wt-report01/.venv-analysis/bin/python -I` (numpy, scipy,
 matplotlib). Do not install packages into it. If you need another package, say so instead.
 
 ## Report (your final message)
