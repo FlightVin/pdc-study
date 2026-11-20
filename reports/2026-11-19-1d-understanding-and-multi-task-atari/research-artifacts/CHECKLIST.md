@@ -27,10 +27,12 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] P1.3 heads + tabular learners (befc076; 33 tests) (9 learners) + MLP (variant C) + driver + tests (projection, HL edge bias, PC51 direction,
       QR vs reference, convergence on D, PDC level 1 on C). SA-learn (launched ≈23:40; brief inv/p1d-learn).
 - [x] Part A settings fixed (DECISIONS 01:00: random init, kappa 0.01 control, R7, ranges, supports). O.
-- [~] P1.4 canary = p1d-a-tab-C (11220754, submitted 01:01, CPU queue; E3 fallback if no start by 03:01) → read first result file; then release D, S, G, T. O.
-- [ ] GT jobs: full 10⁶-episode MC check per variant (5) → GT-vs-MC table. O.
-- [ ] P1.5 tabular sweeps + reporting seeds: C, D, S, G, T (expids p1d-a-<V>-tab). O.
-- [ ] P1.6 MLP stage on C (p1d-a-C-mlp). O.
+- [x] P1.4 canary: p1d-a-tab-C cancelled (no CPU start, E3 at 02:07) → p1d-a-tabg-C (11221390, general, 20k/40k). All 9 learners done; step sizes interior;
+      7/9 extended to 40k and still falling 7–37 % over 36k→40k → budget raised to 200k (DECISIONS 02:17). Keep as budget-sensitivity check. O.
+- [~] GT jobs: full 10⁶-episode MC check per variant (5) → GT-vs-MC table. C passed (max W1 0.0018); D/S/G/T in p1d-a-tab200. O.
+- [~] P1.5 tabular sweeps + reporting seeds at 200k: C, D, S, G, T in ONE job p1d-a-tab200 (11221576, general, started 02:18) → harvest; check
+      convergence (did 200k extend to 400k? still falling?), edge step sizes, GT MC table; compare C at 40k vs 200k. O.
+- [ ] P1.6 MLP stage on C (p1d-a-C-mlp): pilot first, check convergence before fixing its budget (DECISIONS 02:17). O.
 - [ ] P1.7 rollout check K = 100 (opt. 25, 400). O.
 - [ ] Figures: distance vs state per variant; PDC ladders (to full GT and to own target). O/SA.
 - [ ] Predictions A1–A6 marked with evidence in report 00. O.
@@ -56,19 +58,21 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [ ] Integration: real anchors in the loop; real-config test per anchor (agent.md rule); K-packed == K single test. O.
 - [ ] Horizon check + value-bias hooks verified on a short run. O.
 - [x] §6.7 diagnostic code (83777c0; 49 tests; adapter.load_run pending): ale-py states + equivalence test vs envpool frames; rollouts; GT per level k; pdc_wdist measures. SA-diag.
-- [~] Canary: 6 jobs pmt-canary-* (11220966–72, general L40S, 6,000 steps; submitted 01:30) → time/update, env time, GPU util, memory, K = 1/2(/4) throughput, ckpt size;
+- [x] Canary: 6 jobs pmt-canary-* (11220966–72, general L40S, 6,000 steps; all harvested: 2.67–2.71 sps, 25.3 GB; PDC 2.0 sps, 31.6 GB; DECISIONS 02:25) → time/update, env time, GPU util, memory, K = 1/2(/4) throughput, ckpt size;
       read first metric line of each. O. → re-forecast; apply fallback "> 16 h per packed 100k run → grid 50k".
-- [~] Audits 1–3 by separate sub-agents (launched 01:31) (code vs spec; tests; protocol vs BRC + Atari-100k incl. HNS refs) → dated files;
+- [~] Audits 1–3 by separate sub-agents (launched 01:31; 1 and 3 done, resolved 91967f9; audit 2 resumed 02:19, file in /private/tmp/claude-501/audit2/) (code vs spec; tests; protocol vs BRC + Atari-100k incl. HNS refs) → dated files;
       fix + re-verify. Audit 4 = C51 canary curve vs BRC Table 5 / published numbers, recorded. SA-audit ×3, O.
 
 ## 6. Phase 2 — before the grid (§6.4) — G2.4, due M2 Fri 20:00
 - [x] Tie-rule margin 0.0087 HNS (DECISIONS 23:42; scripts/tie_margin.py, f59295c). O.
 - [x] Storage threshold 400 GB (DECISIONS 23:42). O.
-- [ ] W&B naming + selection script tested on canary output. O.
+- [x] W&B naming + selection script tested on canary output (scripts/study2/select_lr.py, db0015b; DECISIONS 02:25). O.
 - [~] du-log CPU job pmt-dulog (11220757, submitted 01:01). O.
 
 ## 7. Phase 2 — grid / final / diagnostic — G2.5–G2.7
-- [ ] Grid: 6 anchors × lr {3e-5, 1e-4, 3e-4}, seed 0, 100k (18 runs; general 16 slots + 2 → preempt/80 GB/queue). Release M2. O.
+- [~] Grid: 6 anchors × lr {3e-5, 1e-4, 3e-4}, seed 0, 100k (18 runs). Canary pmt-grid-pdc-hl-c51-lr1e-4 (11221633, general) submitted 02:25 →
+      after its first learning metrics line: 5 PDC on general, 12 others on preempt; move pending preempt → general as slots free. O.
+- [ ] Grid health at the first evaluation (25k): eval time, horizon window counts (< 20 kept → "too few"), sps per anchor. O.
 - [ ] Upside: 10 other grid settings on preempt if running at release. O.
 - [ ] Selection per anchor with tie rule (+ edge lr if best at edge) → release that anchor's finals at once (C8). O. (M4)
 - [ ] Finals: 6 × seeds 1–3 at 100k (18 runs); upside seeds 4–5, 200k target; per-head PDC eval. O. (M7 Mon 06:00)

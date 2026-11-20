@@ -140,3 +140,29 @@
   Job p1d-a-tab200 (general, E3; separate gt200/ and raw/tab200_* paths). The 20,000/40,000 C result is kept and
   reported as a budget-sensitivity check, not as the main result. The MLP stage (variant C) gets the same check on
   its own pilot before its budget is fixed.
+- 2026-11-20 02:25 **Canaries 3–6 read (c51-precond, pdc-hl-c51, pdc-mse-qr; commit 9719612, 2-block critic):**
+  c51-precond 2.71 joint steps/s, GPU peak 25.3 GB; PDC 2.00–2.04 joint steps/s in the learning phase (100k ≈ 13.7 h
+  + evaluations), GPU peak 31.6 GB, host 4.5 GB, replay checkpoint 322–528 MB at 6,000 steps, evaluation (2 games per
+  task, 3,000-step cap) 51–58 s, horizon check ran at both evaluation points, replay/n_invalid 0. Not results.
+  **Horizon-check limitation (to state in report 01):** the on-policy filter keeps few windows at high levels early in
+  training: median share over 26 games at 6,000 steps = 1.0, 0.06, 0.01, 0.005 (= 1 of 200 windows) for levels 1–4
+  and beyond. This is expected: a window passes level k only if k − 1 stored actions equal the current greedy actions
+  (about 1/18 each under a near-random early policy). The grid uses 2,000 windows per game; levels with fewer than
+  20 kept windows per game are reported as "too few windows", not as a KS value.
+- 2026-11-20 02:25 **Grid released at 100k steps (decision rule of review 2: 100k if released by Fri 12:00).** The 50k
+  fallback stays available without a separate run: no schedule depends on the total step count (ε, lr, Polyak are
+  fixed in steps), so the first 50k steps of a 100k run equal a 50k run, and the selection metric at 50k can be
+  computed from episodes.jsonl (training return of games that end in 45k–50k). Release order (agent.md canary rule):
+  pmt-grid-pdc-hl-c51-lr1e-4 first (11221633, general, commit db0015b = audited code 91967f9 + docs + select_lr);
+  the other 5 PDC runs on general and the 12 runs of anchors hl, c51, qr, c51_precond on preempt after its first
+  learning metrics line. Preempt start estimate (sbatch --test-only, 02:22): Sat 11:12; general: Fri 13:41 for any
+  GPU type and wall (pessimistic: our measured general median wait over 45 attempts in 72 h is 0.06 h, p90 0.22 h).
+  Pending preempt runs are moved to general as general slots free (agent.md "Keep GPUs busy"); the QOS cap of
+  8 GPUs per user on normal equals the owner's general budget.
+- 2026-11-20 02:25 **Selection script (project.md §6.4 item 4): scripts/study2/select_lr.py (db0015b).** IQM of HNS over
+  26 games of the training return in the last 10 %, recomputed from train_score and the reference table (must agree
+  with the run's own train_hns_iqm to 1e-6). Tie rule: keep lr 1e-4 unless another value beats it by > 0.0087.
+  Edge rule read as: applies to the value the tie rule keeps; if it is 3e-5 or 3e-4, add 1e-5 or 1e-3 (half-decade
+  ladder) for that anchor. Tested on the 6 canary outputs (recomputed IQM equal) and 5 synthetic cases (margin
+  ±0.0001 around 0.0087, NaN run, both edges). W&B naming checked: project pdc-study, group from --group, run name
+  "<expid>-<anchor>-<setting>-s<seed>" (no personal data).
