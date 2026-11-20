@@ -99,3 +99,5 @@
 - 2026-11-20  **pmt-grid-pdc-hl-c51-lr3e-5**  COMPLETED  sha=36ba683afb19ff81157bc353b987ce7daea881d1  job=11221947  results=slurm-agentic-engineering/results/pmt-grid-pdc-hl-c51-lr3e-5/
 - 2026-11-20  **pmt-grid-c51-lr3e-4**  COMPLETED  sha=36ba683afb19ff81157bc353b987ce7daea881d1  job=11221969  results=slurm-agentic-engineering/results/pmt-grid-c51-lr3e-4/
 - 2026-11-20  **pmt-grid-qr-lr3e-5**  COMPLETED  sha=36ba683afb19ff81157bc353b987ce7daea881d1  job=11221989  results=slurm-agentic-engineering/results/pmt-grid-qr-lr3e-5/
+- 2026-11-20  **pmt-grid-c51-precond-lr3e-4**  COMPLETED  sha=36ba683afb19ff81157bc353b987ce7daea881d1  job=11221994  results=slurm-agentic-engineering/results/pmt-grid-c51-precond-lr3e-4/
+- 2026-11-20  **pmt-grid-pdc-hl-c51-lr3e-4**  COMPLETED  sha=36ba683afb19ff81157bc353b987ce7daea881d1  job=11221948  results=slurm-agentic-engineering/results/pmt-grid-pdc-hl-c51-lr3e-4/
