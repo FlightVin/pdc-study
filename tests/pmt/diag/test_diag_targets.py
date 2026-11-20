@@ -64,7 +64,7 @@ def test_horizon_truncates_without_bootstrap():
 
 def test_small_gbar_is_floored():
     acc = _run_acc([1.0], [False], [True], [0.0], gbar=0.0, horizon=10, L=1)
-    assert acc.ret == pytest.approx(8.0 / 1e-3)
+    assert acc.ret == pytest.approx(8.0 / 1.0)
 
 
 @pytest.mark.parametrize("seed", range(20))

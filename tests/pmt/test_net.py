@@ -113,3 +113,39 @@ def test_make_accepts_dict_and_attribute_configs():
     assert b.c_m == H.precond_scale(51)
     with pytest.raises(AssertionError):
         anchors.AnchorConfig(anchor=7)
+
+
+# ------------------------------------------------------------------------------------------------ audit 2 row 14
+# The REAL generated configuration: the anchor that Trainer builds from the run Config (train.py:
+# A.make(dataclasses.replace(cfg, feat_grad_norms=False))), for every anchor name the CLI accepts. Checked field by
+# field against the spec, and against anchors.AnchorConfig defaults so the two default sets cannot drift apart.
+SPEC_FIELDS = dict(m=101, M=200, L=8, sigma_per_bin=0.75, gamma=0.99, kappa=1.0, channels=(128, 256, 256), n_tasks=26,
+                   embed_dim=32, width=512, depth=1, n_actions=18, augment=True, pad=4, dtype="float32")
+NAME_TO_NUMBER = {"hl": 1, "c51": 2, "qr": 3, "c51_precond": 4, "pdc_hl_c51": 5, "pdc_mse_qr": 6}
+
+
+@pytest.mark.parametrize("name", ["hl", "c51", "qr", "c51_precond", "pdc_hl_c51", "pdc_mse_qr"])
+def test_trainer_generated_configuration(name):
+    import dataclasses
+
+    from pdc_mta import config as C
+
+    assert set(C.ANCHORS) == set(NAME_TO_NUMBER)
+    cfg = C.Config(anchor=name)
+    a = anchors.make(dataclasses.replace(cfg, feat_grad_norms=False))      # exactly as Trainer does
+    c = a.cfg
+    assert c.anchor == NAME_TO_NUMBER[name]
+    for k, v in SPEC_FIELDS.items():
+        assert getattr(c, k) == v, (name, k, getattr(c, k), v)
+    assert (cfg.vmin, cfg.vmax) == (-10.0, 10.0)
+    assert [(s.name, s.kind, s.size, s.support) for s in a.specs] == EXPECTED[NAME_TO_NUMBER[name]]
+    assert math.isclose(a.sigma, 0.75 * 20 / 101)
+    assert (a.c_m is not None) == (name == "c51_precond")
+    # no drift between the run Config and the anchor module's own defaults
+    d = anchors.coerce_config(anchors.AnchorConfig(anchor=NAME_TO_NUMBER[name]))
+    for k in SPEC_FIELDS:
+        assert getattr(d, k) == getattr(c, k), (name, k)
+    # the network actually built has one Dense-512 block
+    tr = jax.eval_shape(a.init, jax.random.PRNGKey(0))["trunk"]
+    assert set(tr) == {"encoder", "task_embed", "ln_in", "dense_0", "ln_0"}
+    assert tr["dense_0"]["kernel"].shape == (11 * 11 * 256 + 32, 512)

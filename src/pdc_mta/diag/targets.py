@@ -23,8 +23,8 @@ END_HORIZON, END_LIFE, END_GAME = 0, 1, 2   # why a rollout ended
 
 
 def reward_scale(gbar: float) -> float:
-    """c = 8 / max(G_bar, 1e-3) (mta-spec §3)."""
-    return 8.0 / max(float(gbar), 1e-3)
+    """c = 8 / max(G_bar, 1) (mta-spec §3; Gbar floor 1.0, DECISIONS 2026-11-20 01:43 and audit 2 row 58)."""
+    return 8.0 / max(float(gbar), 1.0)
 
 
 def reference_targets(rewards, dones, values, gbar: float, horizon: int, n_levels: int, gamma: float = GAMMA):

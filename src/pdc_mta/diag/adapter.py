@@ -5,7 +5,7 @@ The diagnostic needs, for a run checkpoint and its anchor (1..6):
    trained `params` (online network; mta-spec §2);
 2. a `readers.HeadReader`: per head its kind (categorical on atoms z / histogram on HL-Gauss bin centres c / quantile
    / scalar), its support, its PDC level k, the acting head and the base head (PDC: the base for both);
-3. the run's final G_bar per game (mta-spec §3), for r~ = r * 8 / max(G_bar, 1e-3).
+3. the run's final G_bar per game (mta-spec §3), for r~ = r * 8 / max(G_bar, 1).
 
 `load_run` reads all three from a checkpoint directory written by `pdc_mta.train` (`--ckpt DIR`). It rebuilds the
 network from the run's OWN saved configuration (the checkpoint manifest), so a run trained with another critic depth,
@@ -24,7 +24,7 @@ import numpy as np
 from .readers import HeadDesc, HeadReader
 from .standin import VMAX, VMIN, atoms, hl_centres
 
-DIAG_REWARD_SCALE = 8.0   # targets.reward_scale: c = 8 / max(G_bar, 1e-3)
+DIAG_REWARD_SCALE = 8.0   # targets.reward_scale: c = 8 / max(G_bar, 1)
 
 
 def reader_from_head_specs(specs, acting: str, base: str | None = None, level_of: dict | None = None) -> HeadReader:

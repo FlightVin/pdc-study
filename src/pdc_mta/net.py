@@ -1,7 +1,8 @@
 """The Phase 2 network (mta-spec §2): one shared network per run.
 
 Impala encoder (128, 256, 256) -> concat with a learned 26 x 32 task embedding (L2-normalised to unit norm) ->
-LayerNorm -> [Dense 512 -> LayerNorm -> ReLU] x 2 -> one dueling output per head.
+LayerNorm -> [Dense 512 -> LayerNorm -> ReLU] x depth (1 by default: sketch, BRC Fig. 14; audit 3 row 36) -> one
+dueling output per head.
 
 The parameters are a plain dict {"trunk": ..., "heads": ...}. The trunk (encoder, embedding, torso) is shared by
 every head; the split lets callers compute per-head gradients w.r.t. the shared parameters.
@@ -80,7 +81,7 @@ class Trunk(nn.Module):
     n_tasks: int = 26
     embed_dim: int = 32
     width: int = 512
-    depth: int = 2
+    depth: int = 1
     dtype: jnp.dtype = jnp.float32
 
     def setup(self):
@@ -145,7 +146,7 @@ class Network:
     """
 
     def __init__(self, head_specs: Sequence[HeadSpec], channels=(128, 256, 256), n_tasks: int = 26,
-                 embed_dim: int = 32, width: int = 512, depth: int = 2, n_actions: int = 18, dtype=jnp.float32):
+                 embed_dim: int = 32, width: int = 512, depth: int = 1, n_actions: int = 18, dtype=jnp.float32):
         self.head_specs = tuple(head_specs)
         self.n_actions = n_actions
         self.width = width
