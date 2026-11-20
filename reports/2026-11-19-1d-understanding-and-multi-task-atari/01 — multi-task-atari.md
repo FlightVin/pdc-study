@@ -138,15 +138,16 @@ Sat 04:00–12:00 (M4); diagnostic Sun 24:00 (M6); finals Mon 06:00 (M7); report
 **Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 2 / 18 complete (14 running: 8 `general`, 6
 `preempt`; 2 preempted and waiting; + edge runs if selected); final 0 / 18; diagnostic 0 / 6 networks × 26 games.
 
-**Forecast (measured, 2026-11-20 13:33).** A 100k-step run trains at 2.6–2.72 joint steps/s on L40S/6000Ada and
-3.7–3.8 on A100 for anchors 1–4, and 1.98–2.07 for the PDC anchors; an evaluation takes 10–33 min (§6), 4 per run,
-and the forecast counts 30 min each (an upper bound). Last grid run per anchor (no further preemption): hl 17:25,
-c51 17:49, pdc-hl-c51 18:30, pdc-mse-qr 19:03 (all Fri). Two runs were preempted after a checkpoint and wait for a
-GPU: c51-precond-lr1e-4 (step 42,996) moves to the first free `general` slot (≈ 15:26), so the c51-precond
-selection is forecast at Fri ≈ 22:58; qr-lr3e-4 (step 83,227) moves to the second (≈ 17:25) unless it starts on
-`preempt` first, so the qr selection is forecast at Fri ≤ 19:49. Finals: each anchor's 3 seeds start at its
-selection; forecast end hl, c51, qr Sat ≈ 08:00–12:00, c51-precond Sat ≈ 11:30–13:30, PDC Sat ≈ 16:00–20:00 (M7 is
-Mon 06:00). Diagnostic: Sat ≈ 00:05–03:05 (M6 is Sun 24:00). No §0.1 fallback is triggered.
+**Forecast (measured, 2026-11-20 14:25).** A 100k-step run trains at 2.6–2.75 joint steps/s on L40S/6000Ada and
+3.7–3.8 on A100 for anchors 1–4, and 1.99–2.06 for the PDC anchors; an evaluation takes 10–33 min (§6), 4 per run,
+and the forecast counts 30 min each (an upper bound). Last grid run per anchor (no further preemption): hl 17:28,
+c51 17:28, pdc-hl-c51 18:20, pdc-mse-qr 19:03 (all Fri). Two runs were preempted after a checkpoint and wait for a
+GPU: c51-precond-lr1e-4 (step 42,996) moves to the first free `general` slot (≈ 15:21), so the c51-precond
+selection is forecast at Fri ≈ 22:53; qr-lr3e-4 (step 83,227) moves to the second (≈ 17:28) unless it starts on
+`preempt` first, so the qr selection is forecast at Fri ≤ 19:52. Finals: the `preempt` partition is congested (570
+jobs waiting at 14:06), so the plan is the 8 `general` GPUs alone: about 244 GPU-h of finals against about 470 GPU-h
+from Fri evening to Mon 06:00, in three waves (PDC first), the last ending Sun ≈ midday; any `preempt` start makes
+it earlier. Diagnostic: Sat ≈ 00:00–03:00 (M6 is Sun 24:00). No §0.1 fallback is triggered.
 
 ## 6. Results — build, canaries and audits (final)
 
