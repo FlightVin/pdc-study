@@ -93,6 +93,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       04:10 hl-lr3e-5 started on preempt; hl-lr1e-4 preempted 04:09 at step 3,286 (no checkpoint), pending again.
       10:15 c51-precond-lr1e-4 preempted at step 42,996 (checkpoint written, requeued); pending (Priority). Move it to general
       when c51-lr1e-4 ends (≈ 15:47; watcher event general-slot-free) unless it started on preempt (DECISIONS 11:28). O.
+      12:09 qr-lr3e-4 preempted at step 83,227 (checkpoint kept, requeued); Features widened to +L40|A6000 (DECISIONS 12:28).
+      Slot order: c51-lr1e-4 slot (≈ 15:21) → c51-precond-lr1e-4; hl-lr1e-4 slot (≈ 17:31) → qr-lr3e-4 if still pending. O.
 - [x] Fix: fresh restart (no checkpoint) appends to old logs: train.py truncate + test (b362505; DECISIONS 05:14). Finals at ≥ b362505. O.
 - [ ] Grid curve reader: keep only rows after the last step reset (grid runs keep the old behaviour). O.
 - [x] Grid health at 25k: eval 29–33 min (bounded by the 27k-step cap; FINDINGS 06:11); horizon ≥ 20 kept windows in 21–26/26 games per level;

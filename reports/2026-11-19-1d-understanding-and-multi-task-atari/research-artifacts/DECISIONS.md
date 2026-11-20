@@ -377,3 +377,12 @@
   and a start is not certain. A general move is possible only after a general run ends (8/8 running; one more pending
   would breach the budget), so the watcher now fires when c51-lr1e-4 completes (event general-slot-free). If the run
   starts on preempt before then, it stays there.
+- 2026-11-20 12:28 **qr-lr3e-4 (preempted 12:09 at step 83,227, checkpoint kept) may run on L40/A6000; general-slot
+  order fixed.** Two grid runs now wait on preempt (Reason Priority). qr-lr3e-4 needs only 16.8k steps and one
+  evaluation, so even at half the L40S rate an L40/A6000 start before ≈ 16:30 ends it before the second general slot
+  would (≈ 19:55). Its Features are widened to L40S|6000Ada|A100_80GB|L40|A6000 (ExcNodeList kept); the GPU type is
+  logged and reported. The L40/A6000 exclusion stays for every other run. c51-precond-lr1e-4 (57k steps left) keeps
+  the narrow list: on an A6000 it would end later than on general. Order of general slots (minimises the last
+  selection, Fri ≈ 22:53 instead of Sat ≈ 01:00): slot 1 (c51-lr1e-4 ends ≈ 15:21) → c51-precond-lr1e-4; slot 2
+  (hl-lr1e-4 ends ≈ 17:31, watcher event grid-hl) → qr-lr3e-4, ahead of the hl finals. A run that has started on
+  preempt stays there.

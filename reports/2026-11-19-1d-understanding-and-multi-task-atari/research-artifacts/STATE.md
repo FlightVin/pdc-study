@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-20 11:29 EST, review 12)
+# STATE — pdc-study, study 2 (updated 2026-11-20 12:29 EST, review 13)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -29,7 +29,7 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
 ## Uncertain
 - GPU budget: finals ≈ 250 GPU-h + diagnostic ≈ 30 from Fri evening on 8 general GPUs; all 18 grid runs run (10 on preempt)
   after 3 early preemptions in 10 starts (one by our own general move: IMPLEMENTATION-LOG 06:26).
-- Evaluation ≈ 30–33 min (lockstep to the longest episode; FINDINGS 06:11); PDC finals wall raised to 30 h.
+- Evaluation 10–33 min (lockstep to the longest episode; FINDINGS 06:11, 12:28); PDC finals wall raised to 30 h.
   Horizon check at 25k: 21–26 of 26 games have ≥ 20 kept windows at every level.
 - Phase 1 closed: report 00 audited (97 rows), fixes re-verified, G1 certified 09:10 (two days early).
 - MLP stage: selection noise and one bimodal setting (PDC MSE+QR L4, κ 0.01); robustness runs running.
@@ -46,6 +46,7 @@ None.
 
 ## Next actions
 1. Harvest grid runs as they finish (first ≈ 13:10); select per anchor (select_lr.py); release finals at once.
-   c51-precond-lr1e-4 (preempted 10:15, pending) moves to general at ≈ 15:47; its selection ≈ 23:20 (DECISIONS 11:28).
+   Two preempted grid runs wait (checkpoints kept): c51-precond-lr1e-4 → general at ≈ 15:21 (selection ≈ 22:53);
+   qr-lr3e-4 → L40/A6000 allowed, else general at ≈ 17:31 (selection ≤ 19:55) (DECISIONS 11:28, 12:28).
 2. Phase 1 done (G1). Optional: Part B mechanism checks, only with the owner's go-ahead.
 3. Diagnostic: make_diag.sh + submit per anchor at its selection (preempt).

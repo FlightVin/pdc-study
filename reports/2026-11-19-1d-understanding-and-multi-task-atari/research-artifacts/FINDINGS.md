@@ -84,3 +84,7 @@
   At the R5 step sizes MSE is not lowest in mean error in C and S (κ 0.01 QR 0.0040 vs 0.0058; 0.0025 vs 0.0050).
   HL-Gauss W1 is 0.86–0.87 × MSE's in C, S but 0.51–0.56 × in G, T. Exploiter steps per episode 2.04–2.27 (not
   1.9–4.0). MLP QR κ 0.01 higher neighbour: 2 seeds at 0.39 (not 1).
+- 2026-11-20 12:28 [verification, not a result; CORRECTION of the 06:11 cost estimate] **Grid evaluation wall time
+  varies 10–33 min, not ≈ 30 min each.** Wall gap across each evaluation point in curve.jsonl, 18 grid runs, 39
+  evaluations at 25k/50k/75k: 9.7–33.0 min; 24 of 39 take 26 min or more, 12 take under 20 min (no episode reached
+  the 27k-step cap). Forecasts keep 30 min per evaluation, so they are upper bounds by up to ≈ 20 min per evaluation.
