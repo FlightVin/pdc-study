@@ -1,4 +1,4 @@
-# CHECKLIST — study 2 (updated 2026-11-19 23:36 EST, review 0)
+# CHECKLIST — study 2 (updated 2026-11-20 00:40 EST, review 1)
 
 Legend: [x] done · [~] active · [!] blocked · [ ] pending. Owner: O = orchestrator; SA-x = sub-agent (verified by O).
 Deadlines from project.md §0.1 (H1): M1 Fri 14:00 · M2 Fri 20:00 · M3 Fri 24:00 · M4 Sat 04–12 · M5 Sun 12:00 ·
@@ -37,8 +37,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [ ] Optional controls (only if time): two-path control; PDC with 3-step base. O decides.
 
 ## 3. Phase 1 — Part B (1-D sketch §8; project.md §5.3) — built Sat, run Sat–Sun
-- [~] Code: task B, B2, tabular PDC critic (N = 4 next actions, 101 atoms), 6 arm types, oracle enumeration, actions-only U_k,
-      evaluation; tests incl. reproduce §4.5 table to 3 decimals. SA-explore (launched ≈23:40).
+- [x] Code: task B, B2, tabular PDC critic (N = 4 next actions, 101 atoms), 6 arm types, oracle enumeration, actions-only U_k,
+      evaluation; tests incl. reproduce §4.5 table to 3 decimals. SA-explore; 187ca78, 47 tests (R14 data-consistent oracle, R15 m3 warm-up).
 - [ ] Measurement 1 spread check (p ∈ {0.5, 0.7, 0.9, 0.99}). O.
 - [ ] Measurement 2 control: 16 configs × N {10, 20, 40} × T {0.02, 0.05, 0.2} × 30 seeds (fallback Sun 00:00: N {10, 20}, 10 seeds). O.
 - [ ] Measurement 3 B2a/B2b. O.
@@ -51,11 +51,11 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 ## 5. Phase 2 — build (project.md §6.1–§6.3) — G2.0–G2.3, due M1/M2
 - [x] mta-spec.md v1 (research-artifacts). O.
 - [x] Storage step 0: ckpt/ 15 GB, 174 files deleted 23:38; HANDOVER.md updated (IMPLEMENTATION-LOG 23:38). O.
-- [~] Heads/net/losses/reference/atari_refs + tests (every target vs reference; PC51 gradient; double Q; GPU update time). SA-heads.
+- [x] Heads/net/losses/reference/atari_refs (47d3ae9; 39/40, timing test contended) + tests (every target vs reference; PC51 gradient; double Q; GPU update time). SA-heads.
 - [~] Envs/replay/train/logging/checkpoint + tests (stack rebuild, n-step masking, stratified batch, Ḡ, resume determinism). SA-loop.
 - [ ] Integration: real anchors in the loop; real-config test per anchor (agent.md rule); K-packed == K single test. O.
 - [ ] Horizon check + value-bias hooks verified on a short run. O.
-- [~] §6.7 diagnostic code (worktree ../pdc-study-wt-diag): ale-py states + equivalence test vs envpool frames; rollouts; GT per level k; pdc_wdist measures. SA-diag.
+- [x] §6.7 diagnostic code (83777c0; 49 tests; adapter.load_run pending): ale-py states + equivalence test vs envpool frames; rollouts; GT per level k; pdc_wdist measures. SA-diag.
 - [ ] Canary: 6 × 1 h (one per anchor) → time/update, env time, GPU util, memory, K = 1/2(/4) throughput, ckpt size;
       read first metric line of each. O. → re-forecast; apply fallback "> 16 h per packed 100k run → grid 50k".
 - [ ] Audits 1–3 by separate sub-agents (code vs spec; tests; protocol vs BRC + Atari-100k incl. HNS refs) → dated files;
