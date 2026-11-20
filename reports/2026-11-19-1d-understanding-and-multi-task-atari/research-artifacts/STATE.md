@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-20 04:38 EST, review 5)
+# STATE — pdc-study, study 2 (updated 2026-11-20 05:38 EST, review 6)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -16,19 +16,22 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
   (≈ 13.7 h); GPU peak 25–32 GB, so one run per GPU. Diagnostic 7,400 agent steps/s with the real network.
 - Part A pilot (variant C, 20k/40k updates): GT exact (MC W1 ≤ 0.0018); 7 of 9 learners still falling 7–37 % at
   40k → tabular budget raised to 200k (DECISIONS 02:17). The 40k result is kept as a budget-sensitivity check.
-- Part A tabular at 200k (p1d-a-tab200, FINDINGS 04:37; selection-metric level only): GT MC passes for C, D, S, G;
-  T as registered (clipped check to rerun). D is learned exactly by all learners. R7 extension to 400k needed for
-  23 of 48 non-D runs (none on T). MSE stays at the low step-size edge on G and T. Quantile Huber κ = 1 leaves a
-  large floor (QR 0.22–0.75); κ 0.01 removes most of it (0.018–0.30).
+- Part A tabular at 200k (p1d-a-tab200; report 00 §6): GT MC passes for all variants (T on the registered clipped
+  rule, 20/20). D is learned exactly. A4 holds (MSE W1 = MAD within 0.0015); A2 holds for C51 and κ 0.01 QR levels,
+  not κ 1 QR levels; κ 1 leaves a large QR floor (0.22–0.75), κ 0.01 removes most of it. A6 depends on the step size.
+- Rollout check (P1.7): at K = 100 the rollout W1 (0.024–0.50) ≥ learned-head errors in G, T: the Atari diagnostic
+  at K = 100 resolves only large shape errors.
+- Part B (registered sizes; provisional readings): Q⁰ lock-in to the first reward; commitment only at N 10 (oracle
+  k 8; learned k 2 at T 0.2); learned levels carry a spurious spread floor (0.6–2 atom spacings).
+- Report 01 analysis package (fbe7b88, 10 tests pass on Babel). Logging fix for fresh restarts (b362505).
 
 ## Uncertain
-- GPU budget: grid 100k ≈ 250 GPU-h + finals ≈ 250 + diagnostic ≈ 30 against ≈ 600 general GPU-h (8 GPUs,
-  Fri 02:30 – Mon 06:00); preempt started one run (04:10), another was preempted after 10 min.
-- Horizon check at high levels: few on-policy windows early in training (share 0.005 at levels ≥ 4 at 6k steps).
-- Part A: did the runs extended to 400k converge (0.9T→T)? Needs the npz on compute (analysis job).
-- Part A MLP stage: end-point selection metric is noisy (non-monotone curves); investigate before report 00.
-- Part B: B4 may fail for a mechanical reason (Q⁰ lock-in), mitigated by the 200-episode warm-up (R15).
-- Logging: a restart without a checkpoint duplicates early curve/episode rows (DECISIONS 04:33); fix before finals.
+- GPU budget: finals ≈ 250 GPU-h + diagnostic ≈ 30 from Fri evening on 8 general GPUs; preempt helps but preempted
+  2 of 7 starts within 10 min (before the first checkpoint).
+- Grid evaluation time and horizon window counts: first measured at 25k (≈ 05:45).
+- Part A: A1/A3/A5/A6 readings to write; A6 needs the step-size control (prepared, deferred to a free slot).
+- MLP stage: selection noise and one bimodal setting (PDC MSE+QR L4, κ 0.01); robustness runs running.
+- Part B: mechanisms (lock-in, spurious spread, deep-level lag) are inferred, not yet confirmed by a targeted check.
 
 ## Decisions (and why) — DECISIONS.md
 - Grid at 100k (released early); the 50k selection stays available from the same runs (no schedule depends on the
@@ -37,9 +40,9 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
   MLP κ 0.01 control held in the same slot; then the slot goes to the grid (DECISIONS 04:28).
 
 ## Blockers
-None. Grid (18 runs) running or pending; Phase 1 compute ends ≈ Fri 07:00.
+None.
 
 ## Next actions
-1. Part A analysis job on compute: analyze_partA from $S2/p1d/tab200_results + 400k convergence + T clipped check.
-2. Release m13 when m2 ends, then k001, then move pmt-grid-hl-lr1e-4 to general.
-3. Grid at 25k: evaluation time, horizon window counts; train.py log-truncation fix + test before finals.
+1. When p1d-a-reading ends: harvest; move pmt-grid-hl-lr1e-4 to general; write A2/A4/A6 + MLP robustness into report 00.
+2. Read the 25k grid evaluations (time, horizon windows); smoke report01 on them.
+3. Write report 00 Part A (A1–A6) by Fri ≈ 12:00 (M3); run the A6 control in the first free general slot.
