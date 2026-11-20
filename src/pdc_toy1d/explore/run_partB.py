@@ -25,6 +25,17 @@ Choices the spec leaves open (also in ``meta``):
   measurement 3 runs it by default (it is cheap there);
 - seeds 0 .. n-1; the random stream of a run depends on (measurement, task, seed) only (common random numbers
   across arms and temperatures).
+
+Mechanism-check options (DECISIONS 2026-11-20 13:30; brief p1d-mech). Each defaults to the registered behaviour:
+``--q-step {const,1/n}`` (Q0 step; all measurements), ``--level-step X`` (level-logit step; default = the step 0.1),
+``--fixed-q-target {none,exact}`` (measurement 1 only: the Q0 target table frozen at the exact Q^pi of each run's
+fixed policy), ``--n-cand N`` (measurements 2 and 3: N >= 4 training candidates, the first 4 drawn as before; the
+evaluation keeps 4). A non-default option requires ``--tag T``: every output file name then ends in ``_T`` and
+``meta`` holds the tag and every option value. ``--tag`` may also mark a run that changes only existing options (for
+example ``--warmup``). Without a tag, file names and every registered array and ``meta`` field stay as before; the
+compact files of measurements 2 and 3 gain new arrays (``choice_mean``; m2 ``choice_run_blocks``; m3 ``q_gap_fork``,
+``coin_count_block`` and, for the learned arm with a warm-up, ``warm_w1`` and ``warm_w1_model``), and raw files hold
+every array that ``run_control`` returns.
 """
 from __future__ import annotations
 
@@ -32,6 +43,7 @@ import argparse
 import io
 import json
 import os
+import re
 import sys
 import time
 
@@ -72,6 +84,67 @@ def _suffix(level_init: str) -> str:
     return "" if level_init == "delta0" else f"_{level_init}"
 
 
+# mechanism-check options and their registered defaults (DECISIONS 2026-11-20 13:30)
+MECH_DEFAULTS = dict(q_step="const", level_step=None, fixed_q_target="none", n_cand=ag.N_CAND)
+TAG_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+
+
+def mech_options(args) -> dict:
+    """The mechanism-check option values of ``args`` (registered defaults for any that are missing)."""
+    return {k: getattr(args, k, v) for k, v in MECH_DEFAULTS.items()}
+
+
+def non_default_options(args) -> list:
+    """Names of the mechanism-check options whose value differs from the registered default."""
+    return [k for k, v in mech_options(args).items() if v != MECH_DEFAULTS[k]]
+
+
+def _tagged(name: str, args) -> str:
+    tag = getattr(args, "tag", None)
+    return f"{name}_{tag}" if tag else name
+
+
+def _mech_meta(args) -> dict:
+    """``meta`` fields of a tagged run: the tag and every option value (n_cand is the training value; the evaluation
+    keeps ``eval_n_cand``). Empty for an untagged run, so its ``meta`` stays as registered."""
+    if not getattr(args, "tag", None):
+        return {}
+    return dict(tag=args.tag, **mech_options(args), eval_n_cand=ag.N_CAND)
+
+
+def m1_name(N: int, args) -> str:
+    return _tagged(f"m1_N{N}{_suffix(args.level_init)}", args)
+
+
+def m2_name(arm: str, N: int, T: float, args) -> str:
+    return _tagged(f"m2_{arm}_N{N}_T{_tag(T)}{_suffix(args.level_init) if arm == 'learned' else ''}", args)
+
+
+def m3_name(v: str, arm: str, args) -> str:
+    return _tagged(f"m3_B2{v}_{arm}{_suffix(args.level_init) if arm == 'learned' else ''}", args)
+
+
+def block_sums(x, every: int, n_blocks: int):
+    """Sums of ``x`` [R, E] over blocks of ``every`` episodes as ``run_control`` assigns them (block of episode e =
+    min(e // every, n_blocks - 1), so the last block keeps any remainder); [R, n_blocks]."""
+    return np.add.reduceat(np.asarray(x), np.arange(n_blocks) * every, axis=1)
+
+
+def coarse_run_share(share_block, ep_len, every: int, coarse: int = 100):
+    """Per-run share over blocks of ``coarse`` episodes, step-weighted, from per-block shares ``share_block`` [R, V]
+    (blocks of ``every`` episodes, as ``run_control`` reports them) and the episode lengths ``ep_len`` [R, E]. One
+    block for the whole run when E is not a multiple of ``coarse``. Returns [R, n_coarse] float64."""
+    R, V = share_block.shape
+    E = ep_len.shape[1]
+    steps = block_sums(ep_len.astype(np.int64), every, V).astype(np.float64)        # = run_control's step counts
+    per = coarse // every if (E % coarse == 0 and coarse % every == 0 and V * every == E) else V
+    nb = V // per
+    num = (share_block.astype(np.float64) * steps).reshape(R, nb, per).sum(-1)
+    den = steps.reshape(R, nb, per).sum(-1)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(den > 0, num / den, np.nan)
+
+
 def _log(msg: str) -> None:
     print(time.strftime("%H:%M:%S"), msg, flush=True)
 
@@ -103,8 +176,9 @@ def exact_gap_table(N: int, ps, ks=KS):
 
 def measure1(args) -> None:
     ps = list(args.p)
+    mo = mech_options(args)
     for N in args.N:
-        name = f"m1_N{N}{_suffix(args.level_init)}"
+        name = m1_name(N, args)
         path = os.path.join(args.out, name + ".npz")
         if os.path.exists(path) and not args.force:
             _log(f"skip {name} (exists)")
@@ -123,8 +197,13 @@ def measure1(args) -> None:
         q_true = [exact_q(t, pi) for pi in pis_p]
         ckpts = [int(round(args.episodes * (c + 1) / args.checkpoints)) for c in range(args.checkpoints)]
         pis = np.stack([pis_p[i] for i in range(len(ps)) for _ in seeds])
+        # --fixed-q-target exact: each run's Q0 target table is the exact Q^pi of its own fixed policy
+        fixed = None
+        if mo["fixed_q_target"] == "exact":
+            fixed = np.stack([q_true[i] for i in range(len(ps)) for _ in seeds])
         out = ag.run_policy_evaluation(t, pis, np.tile(seeds, len(ps)), n_episodes=args.episodes, checkpoints=ckpts,
-                                       stream_key=(1, N), levels_kept=KS, level_init=args.level_init)
+                                       stream_key=(1, N), levels_kept=KS, level_init=args.level_init,
+                                       q_step=mo["q_step"], level_step=mo["level_step"], fixed_q_target=fixed)
         train_s = time.time() - t0
         # exact laws per (p, s, a, k) with the true Q^pi; projected fixed point
         ex_laws = {}
@@ -174,6 +253,7 @@ def measure1(args) -> None:
                              checkpoints=ckpts, exploring_starts=True, level_init=args.level_init,
                              steps_max=int(out["steps"].max()), steps_total=int(out["steps"].sum()),
                              train_wall_s=train_s, wall_s=time.time() - t0)
+        meta.update(_mech_meta(args))
         f32 = np.float32
         save_npz(path, meta=np.array(json.dumps(meta)), p=np.array(ps), k=np.array(KS), states=nt, seeds=seeds,
                  table=ex["table"], exact_gap=ex["exact_gap"], exact_mean=ex["exact_mean"], exact_top=ex["exact_top"],
@@ -200,11 +280,12 @@ def measure2(args) -> None:
     Ns = args.N or ([10, 20] if args.fallback else [10, 20, 40])
     nseed = args.seeds or (10 if args.fallback else 30)
     seeds = np.arange(args.seed0, args.seed0 + nseed)
+    mo = mech_options(args)
     for arm in args.arms:
         prm = ARM_PARAMS_M2[arm]
         for N in Ns:
             for T in args.T:
-                name = f"m2_{arm}_N{N}_T{_tag(T)}{_suffix(args.level_init) if arm == 'learned' else ''}"
+                name = m2_name(arm, N, T, args)
                 path = os.path.join(args.out, name + ".npz")
                 if os.path.exists(path) and not args.force:
                     _log(f"skip {name} (exists)")
@@ -214,7 +295,8 @@ def measure2(args) -> None:
                 params = np.repeat(prm, seeds.size)
                 rs = np.tile(seeds, len(prm))
                 out = ag.run_control(t, arm, params, T, rs, n_episodes=args.warmup + args.episodes,
-                                     stream_key=(2, N), level_init=args.level_init, warmup=args.warmup)
+                                     stream_key=(2, N), level_init=args.level_init, warmup=args.warmup,
+                                     n_cand=mo["n_cand"], q_step=mo["q_step"], level_step=mo["level_step"])
                 reached = out["ep_end_state"] == t.goal_state
                 dc = ag.discovery_commitment(reached, out["eval_goal"])
                 P, n = len(prm), seeds.size
@@ -227,6 +309,7 @@ def measure2(args) -> None:
                                      warmup=args.warmup, level_init=args.level_init,
                                      wall_s=out["wall_s"], lockstep_iters=int(out["lockstep_iters"]),
                                      steps_total=int(out["steps"].sum()), n_runs=int(rs.size))
+                meta.update(_mech_meta(args))
                 f32 = np.float32
                 save_npz(path, meta=np.array(json.dumps(meta)), params=np.array(prm, dtype=float), seeds=seeds,
                          disc_time=shape(dc["disc_time"]), disc_event=shape(dc["disc_event"]),
@@ -239,7 +322,10 @@ def measure2(args) -> None:
                          eval_goal_mean=(out["eval_goal"].reshape(P, n, -1).mean(1) / ag.EVAL_EPISODES).astype(f32),
                          eval_return_mean=out["eval_return"].reshape(P, n, -1).mean(1).astype(f32),
                          gap_mean=gap_mean.astype(f32),
-                         disagree_mean=out["disagree_block"].reshape(P, n, -1).mean(1).astype(f32))
+                         disagree_mean=out["disagree_block"].reshape(P, n, -1).mean(1).astype(f32),
+                         choice_mean=out["choice_block"].reshape(P, n, -1).mean(1).astype(f32),
+                         choice_run_blocks=coarse_run_share(out["choice_block"], out["ep_len"],
+                                                            ag.EVAL_EVERY).reshape(P, n, -1).astype(f32))
                 save_npz(os.path.join(args.raw, name + "_raw.npz"), meta=np.array(json.dumps(meta)), params=params,
                          seeds=rs, **{k: v for k, v in out.items() if isinstance(v, np.ndarray)})
                 _log(f"done {name}: wall {out['wall_s']:.1f} s, iters {out['lockstep_iters']}, steps "
@@ -257,14 +343,17 @@ M3_ARMS = {"exploiter": [0], "learned": list(M3_K), "oracle": list(M3_K), "oracl
 
 def measure3(args) -> None:
     seeds = np.arange(args.seed0, args.seed0 + (args.seeds or 30))
+    mo = mech_options(args)
     for v in args.variants:
         t = task_B2(v)
         m = t.info["m"]
         safe_return = t.gamma ** (m - 1) * 1.0
         coin_mean = t.gamma ** (m - 1) * t.info["hi"] / 2
         for arm in args.arms3:
-            prm = [k for k in M3_ARMS[arm] if arm == "exploiter" or k in args.k]
-            name = f"m3_B2{v}_{arm}{_suffix(args.level_init) if arm == 'learned' else ''}"
+            # explorer depths: the sorted distinct --k values (default 1 2 4 gives the registered list; the mechanism
+            # check C3 also needs k = 8, which the registered filter over M3_ARMS could not select)
+            prm = M3_ARMS[arm] if arm == "exploiter" else sorted({int(k) for k in args.k})
+            name = m3_name(v, arm, args)
             path = os.path.join(args.out, name + ".npz")
             if os.path.exists(path) and not args.force:
                 _log(f"skip {name} (exists)")
@@ -275,7 +364,8 @@ def measure3(args) -> None:
             T = args.T[0] if args.T else 0.05
             W, E = args.warmup, args.episodes
             out = ag.run_control(t, arm, params, T, rs, n_episodes=W + E, stream_key=(3, ord(v)),
-                                 level_init=args.level_init, warmup=W)
+                                 level_init=args.level_init, warmup=W, n_cand=mo["n_cand"], q_step=mo["q_step"],
+                                 level_step=mo["level_step"])
             P, n = len(prm), seeds.size
             coin = out["ep_first_action"] == t.coin_action                       # [R, W + E]
             post = coin[:, W:]
@@ -289,7 +379,19 @@ def measure3(args) -> None:
                                  safe_return=safe_return, coin_path_mean_return=coin_mean,
                                  level_init=args.level_init, wall_s=out["wall_s"],
                                  steps_total=int(out["steps"].sum()), last_episodes=last, block_episodes=blk)
+            meta.update(_mech_meta(args))
             f32 = np.float32
+            # mechanism-check arrays (C1 trace, C2 choice share, C3 warm-up W1); blocks of eval_every episodes
+            V = out["choice_block"].shape[1]
+            other = [b for b in range(t.n_actions) if b != t.coin_action and t.valid[t.start, b]][0]
+            qs = out["q_snap"]
+            mech = dict(choice_mean=out["choice_block"].reshape(P, n, -1).mean(1).astype(f32),
+                        q_gap_fork=(qs[:, :, t.start, t.coin_action] - qs[:, :, t.start, other]).reshape(P, n, V)
+                        .astype(f32),
+                        coin_count_block=block_sums(coin.astype(np.int16), ag.EVAL_EVERY, V).reshape(P, n, V))
+            if "warm_w1" in out:
+                mech.update(warm_w1=out["warm_w1"].reshape((P, n) + out["warm_w1"].shape[1:]).astype(f32),
+                            warm_w1_model=out["warm_w1_model"].reshape((P, n) + out["warm_w1"].shape[1:]).astype(f32))
             save_npz(path, meta=np.array(json.dumps(meta)), params=np.array(prm, dtype=float), seeds=seeds,
                      coin_share_post=shape(post.mean(1)).astype(f32),
                      coin_share_last=shape(post[:, -last:].mean(1)).astype(f32),
@@ -299,7 +401,7 @@ def measure3(args) -> None:
                      eval_coin_final=shape(out["eval_coin"][:, -1] / ag.EVAL_EPISODES).astype(f32),
                      eval_coin_last10=shape(out["eval_coin"][:, -10:].mean(1) / ag.EVAL_EPISODES).astype(f32),
                      eval_return_final=shape(out["eval_return"][:, -1]).astype(f32),
-                     coin_share_blocks=blocks.reshape(P, n, -1).mean(1).astype(f32))
+                     coin_share_blocks=blocks.reshape(P, n, -1).mean(1).astype(f32), **mech)
             save_npz(os.path.join(args.raw, name + "_raw.npz"), meta=np.array(json.dumps(meta)), params=params,
                      seeds=rs, **{k: v_ for k, v_ in out.items() if isinstance(v_, np.ndarray)})
             _log(f"done {name}: wall {out['wall_s']:.1f} s; coin share after warm-up by param: "
@@ -319,7 +421,7 @@ def parse(argv=None):
     ap.add_argument("--arms", nargs="+", default=M2_DEFAULT_ARMS, choices=list(ARM_PARAMS_M2))
     ap.add_argument("--arms3", nargs="+", default=list(M3_ARMS), choices=list(M3_ARMS))
     ap.add_argument("--variants", nargs="+", default=["a", "b"], choices=["a", "b"])
-    ap.add_argument("--k", type=int, nargs="+", default=list(M3_K), help="m3 depths")
+    ap.add_argument("--k", type=int, nargs="+", default=list(M3_K), help="m3 depths (default 1 2 4; any of 1..8)")
     ap.add_argument("--seeds", type=int, default=None, help="number of seeds (m1 10, m2 30 or 10 with --fallback, m3 30)")
     ap.add_argument("--seed0", type=int, default=0)
     ap.add_argument("--episodes", type=int, default=None,
@@ -330,7 +432,30 @@ def parse(argv=None):
     ap.add_argument("--fallback", action="store_true", help="m2: N in {10, 20} and 10 seeds (H1)")
     ap.add_argument("--level-init", default="delta0", choices=list(cr.LEVEL_INITS))
     ap.add_argument("--force", action="store_true", help="recompute batches whose compact file exists")
+    # mechanism checks (DECISIONS 2026-11-20 13:30); a non-default value requires --tag
+    ap.add_argument("--q-step", default="const", choices=list(cr.Q_STEPS), help="Q0 step: const (0.1) or 1/n(s, a)")
+    ap.add_argument("--level-step", type=float, default=None, help="level-logit step (default: the step 0.1)")
+    ap.add_argument("--fixed-q-target", default="none", choices=["none", "exact"],
+                    help="m1 only: freeze the Q0 target table at the exact Q^pi of each run's policy")
+    ap.add_argument("--n-cand", type=int, default=ag.N_CAND,
+                    help="m2/m3: training candidates per step (>= 4; the first 4 drawn as registered)")
+    ap.add_argument("--tag", default=None, help="appended to every output file name and stored in meta")
     a = ap.parse_args(argv)
+    nd = non_default_options(a)
+    if nd and not a.tag:
+        ap.error("non-default option(s) " + ", ".join("--" + x.replace("_", "-") for x in nd) + " require --tag")
+    if a.tag is not None and not TAG_RE.fullmatch(a.tag):
+        ap.error(f"--tag must match {TAG_RE.pattern}; got {a.tag!r}")
+    if a.fixed_q_target != "none" and a.measure != 1:
+        ap.error("--fixed-q-target applies to measurement 1 only")
+    if a.n_cand != ag.N_CAND and a.measure == 1:
+        ap.error("--n-cand does not apply to measurement 1 (fixed-policy evaluation draws no candidates)")
+    if a.n_cand < ag.N_CAND:
+        ap.error(f"--n-cand must be >= {ag.N_CAND}")
+    if a.level_step is not None and not a.level_step > 0:
+        ap.error("--level-step must be > 0")
+    if a.measure == 3 and not all(1 <= k <= cr.N_LEVELS for k in a.k):
+        ap.error(f"--k values must lie in 1..{cr.N_LEVELS}")
     if a.warmup is None:
         a.warmup = 200 if a.measure == 3 else 0
     if a.measure == 1:
