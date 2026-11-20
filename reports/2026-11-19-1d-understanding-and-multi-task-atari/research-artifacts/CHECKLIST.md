@@ -24,10 +24,10 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 ## 2. Phase 1 — Part A (1-D sketch §1–§7; project.md §5.2) — due M3 (tabular), M5 (all)
 - [x] P1.1 `src/pdc_wdist/` (cc43347; 26 tests pass, rerun by O 23:3x) + tests (point masses, coin, Gaussians, scipy W1, W2 brute force, inequalities, speed). SA-wdist.
 - [x] P1.2 `src/pdc_toy1d/{chain,gt,gt_run}.py` (aa480ed; 32 tests; T bulk check 20/20, FINDINGS 23:53) + tests (closed forms D/C, GT mean = V, level-k identity A2, MC rule, T outside mass). SA-chain.
-- [~] P1.3 heads + tabular learners (9 learners) + MLP (variant C) + driver + tests (projection, HL edge bias, PC51 direction,
+- [x] P1.3 heads + tabular learners (befc076; 33 tests) (9 learners) + MLP (variant C) + driver + tests (projection, HL edge bias, PC51 direction,
       QR vs reference, convergence on D, PDC level 1 on C). SA-learn (launched ≈23:40; brief inv/p1d-learn).
-- [ ] Fix in DECISIONS before the first sweep: selection metric (R5), step-size ranges, supports per variant (R8/R3). O.
-- [ ] P1.4 canary job (one variant × all heads × 2 seeds) → read first result file. O.
+- [x] Part A settings fixed (DECISIONS 01:00: random init, kappa 0.01 control, R7, ranges, supports). O.
+- [~] P1.4 canary = p1d-a-tab-C (11220754, submitted 01:01, CPU queue; E3 fallback if no start by 03:01) → read first result file; then release D, S, G, T. O.
 - [ ] GT jobs: full 10⁶-episode MC check per variant (5) → GT-vs-MC table. O.
 - [ ] P1.5 tabular sweeps + reporting seeds: C, D, S, G, T (expids p1d-a-<V>-tab). O.
 - [ ] P1.6 MLP stage on C (p1d-a-C-mlp). O.
@@ -65,7 +65,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] Tie-rule margin 0.0087 HNS (DECISIONS 23:42; scripts/tie_margin.py, f59295c). O.
 - [x] Storage threshold 400 GB (DECISIONS 23:42). O.
 - [ ] W&B naming + selection script tested on canary output. O.
-- [!] du-log CPU job (exp/pmt-dulog.sh written): waits for a clean tree (DECISIONS 23:42). O.
+- [~] du-log CPU job pmt-dulog (11220757, submitted 01:01). O.
 
 ## 7. Phase 2 — grid / final / diagnostic — G2.5–G2.7
 - [ ] Grid: 6 anchors × lr {3e-5, 1e-4, 3e-4}, seed 0, 100k (18 runs; general 16 slots + 2 → preempt/80 GB/queue). Release M2. O.
