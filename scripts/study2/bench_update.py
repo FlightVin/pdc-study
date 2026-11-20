@@ -14,7 +14,7 @@ batch = dict(obs0=jnp.asarray(rng.integers(0, 255, (B, 84, 84, 4), dtype=np.uint
 print("device", jax.devices()[0].device_kind, flush=True)
 for a in anchors:
     an = A.make(A.AnchorConfig(anchor=a, feat_grad_norms=fgn))
-    p = an.init(jax.random.PRNGKey(0)); t = jax.tree_util.tree_map(lambda x: x, p)
+    p = an.init(jax.random.PRNGKey(0)); t = jax.tree_util.tree_map(jnp.copy, p)
     opt = A.make_optimizer(1e-4); os_ = opt.init(p)
     up = jax.jit(A.make_update(an, opt), donate_argnums=(0, 1, 2))
     key = jax.random.PRNGKey(1)
