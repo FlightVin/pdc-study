@@ -16,7 +16,7 @@ Def. 5.2 / Eq. 9 (verbatim); DQN Zoo `atari_data.py` (verbatim). Status tags: [o
 - Life loss [DrQ: terminal_on_life_loss=True]: a transition where `info["lives"]` decreases is terminal for bootstrapping
   (d = 1); the game continues; the stack is NOT reset. Game over: d = 1 and reset. Time limit (27,000 agent steps): a
   truncation, d = 0, then reset; the replay never samples a window that reaches a truncation or a reset, so
-  the last 3 transitions of a truncated game are not trained on (DECISIONS 2026-11-20 01:47).
+  the last 3 transitions of a truncated game are not trained on (DECISIONS 2026-11-20 01:43).
 - One agent step = 4 frames. "100k steps" = 100k agent steps in every game = 100k joint steps [default, R-P8].
 - Scores: raw game score of complete games (game over or truncation). Reward clipping: none [default]; the BRC
   normalisation (§3) bounds the targets.
@@ -43,7 +43,7 @@ Def. 5.2 / Eq. 9 (verbatim); DQN Zoo `atari_data.py` (verbatim). Status tags: [o
 - Return normalisation [BRC Eq. 2–3; ±8 inside ±10, owner]: per game Ḡ_t = running max over completed segments (a segment
   ends at d = 1 or truncation) of |discounted return-to-go| (γ = 0.99, raw rewards, every step of the segment); a truncated
   segment's tail is not bootstrapped (conservative; recorded). r̃ = r · 8 / max(Ḡ_t, 1) (floor 1: DECISIONS 2026-11-20
-  01:47; Atari rewards are integers, so it binds only while Ḡ_t = 0); before the first completed segment Ḡ_t := 1. Applied at sample time with the current Ḡ_t. λ_t (entropy term) = 0.
+  01:43; Atari rewards are integers, so it binds only while Ḡ_t = 0); before the first completed segment Ḡ_t := 1. Applied at sample time with the current Ḡ_t. λ_t (entropy term) = 0.
 - Double Q [owner, R-P1]: at each bootstrap state s_j, a′_j = argmax_a mean_online(s_j, a) of the acting head (base for
   PDC); the target network evaluates it. Distributional heads take the target network's distribution at (s_j, a′_j).
 
