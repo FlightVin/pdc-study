@@ -90,3 +90,16 @@
   2e-3–0.5, HL-Gauss / C51 / PDC HL/C51 0.03–10, PC51 0.3–100; MLP 3e-5–3e-2 (agent's 12-value exploration on C with
   the zero start; to be re-checked against the edge flags of the random-start sweep). (5) Selection metric R5 as in
   project.md §5.2. (6) Supports: D/C/S ±1.5, G ±6 (GT outside mass 1.65e-6), T ±20 (outside 3.43e-3, recorded).
+- 2026-11-20 01:43 **Audit 1 (code vs spec; audits/2026-11-20-audit-1-code-vs-spec.md): 80 rows, 0 high, 4 medium.**
+  Resolutions: (36) Gbar floor = 1.0, not 1e-3 (set at 01:1x after the loop agent's SPEC-QUESTION; this entry was
+  missing): with Gbar = 0 after zero-return segments the spec's floor scaled rewards ×8,000; Atari rewards are integers,
+  so a floor of 1 binds only while Gbar = 0. mta-spec §3 corrected. (10) Truncation: the replay never samples a window
+  that reaches a truncation or reset, so the last 3 transitions of a truncated game are not trained on (≤ 3 of ≥ 27,000);
+  no wrong bootstrap; mta-spec §1 corrected. (68) Horizon check on-policy filter is per level: level k keeps windows
+  whose stored actions a_1..a_{k−1} equal the greedy actions before the first d; the share is logged per level. This is
+  the rule that makes y_k an on-policy sample; to state in report 01. (65) Value bias is computed at evaluation points
+  only; decision on the evaluation cadence after the canaries measure evaluation cost (candidate: --eval-every 10000
+  with fewer games). Low rows: spec-silent choices (c_m RNG and draw order; 459-step cut-off near the step cap for value
+  bias; quantile-level PIT by interpolation; training-score fallback to the last completed game when none ends in the
+  last 10 %; unfinished segments dropped on resume; fused mode default) are accepted as recorded here; PDC final recipes
+  must pass --eval-all-heads; anchor-4 "loss" logs the surrogate (the cross-entropy is logged separately).
