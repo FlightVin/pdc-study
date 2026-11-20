@@ -14,3 +14,4 @@
 - 2026-11-20  **p1d-a-tabg-C**  COMPLETED  sha=91967f9d80f7d0337719b9ed4dbac0d182532c1b  job=11221390  results=slurm-agentic-engineering/results/p1d-a-tabg-C/
 - 2026-11-20  **pmt-canary-pdc-hl-c51**  COMPLETED  sha=97196128a207aa27e7b4d375f486c18d5058a0a9  job=11220971  results=slurm-agentic-engineering/results/pmt-canary-pdc-hl-c51/
 - 2026-11-20  **pmt-canary-pdc-mse-qr**  COMPLETED  sha=97196128a207aa27e7b4d375f486c18d5058a0a9  job=11220972  results=slurm-agentic-engineering/results/pmt-canary-pdc-mse-qr/
+- 2026-11-20  **p1d-a-mlp-C**  COMPLETED  sha=8ff0f054732f738bbc8af5b5763280820a6ef074  job=11221653  results=slurm-agentic-engineering/results/p1d-a-mlp-C/

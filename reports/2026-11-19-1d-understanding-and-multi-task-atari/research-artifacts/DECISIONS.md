@@ -185,3 +185,28 @@
 - 2026-11-20 02:35 **MLP stage (variant C) as one job p1d-a-mlp-C (11221653, general E3, commit 8ff0f05):** sweep at the
   registered 20,000 updates (R7 rule on) AND at 200,000; report at 200,000. The budget used in report 00 is chosen
   from these curves and recorded.
+- 2026-11-20 02:59 **Audit 2 (tests; audits/2026-11-20-audit-2-tests.md): 66 rows, 0 high, 1 medium, 27 low; full suite
+  114 passed, 1 failed (GPU OOM of the 18.3 GB replay test inside the full suite on a 46 GB L40; passes alone), 3
+  opt-in skipped.** Fixed (36ba683): (14, medium) a default test now builds every anchor from config.Config exactly as
+  Trainer does and checks every spec field, the head sets, one Dense block, and no drift against AnchorConfig
+  defaults; (58) diagnostic Ḡ floor 1 (spec §3) instead of 1e-3, test updated; (16) net.py defaults and docstring
+  depth 1. test_net + diag targets + adapter: 46 passed. The training path is unchanged since 91967f9 (anchors always
+  pass depth), so the grid canary at db0015b stays valid. Recorded, not changed: (56) run the resume smoke test
+  alone on 46 GB cards; (12) reference comparison is float64 only (float32/TF32 agreed within 8.4e-5 in targets);
+  anchor-4 gradient under TF32 has up to 3.5e-3 relative error (low; a cumulative-sum form would be exact); K-packed
+  test covers ε ≈ 1 only (packing is not used). Untested spec items (envpool settings, AdamW, Polyak, UTD, ε schedule,
+  horizon-check terms) were checked directly by the auditor against the code: all correct.
+- 2026-11-20 02:59 **Grid released (G2.4; M2 reached, due Fri 20:00).** H1 C6 met (audits 1–3: 0 high; all medium rows
+  fixed). general: 6 PDC runs (11221633 canary at 2.02 joint steps/s in the learning phase with one Dense block,
+  11221947–56); preempt: 12 runs of anchors hl, c51, qr, c51_precond (11221958–94). Upside rule item 1: the slot freed
+  by p1d-a-mlp-C went to pmt-grid-c51-lr1e-4 (11221964, moved preempt → general by hold/update/release; it keeps
+  --ckpt-replay, harmless). general R + PD = 8/8; preempt 11/24.
+- 2026-11-20 02:59 **Part A MLP stage (p1d-a-mlp-C, harvested): the selection metric is not monotone in training.** At
+  200k, 2 of 9 learners triggered the extension and both were worse at 400k (hlgauss 0.0013 → 0.0094, mse 0.0015 →
+  0.0094); at 20k, 4 extended learners were worse at 40k in all 4 cases (−9 to −15 %); several drops over the last
+  tenth are negative (pc51 −50 % at 20k, pdc_hlc51_L4 −123 % at 200k). Chosen Adam step sizes vary up to 100× between
+  similar learners (pdc_hlc51 L4 4.2e-3, L8 3e-5 at 200k). Reading: with constant-lr Adam, batch 64 and a target copy
+  every 100 updates, the end-point metric is a noisy snapshot, so selection partly picks luck. Not yet a result;
+  to investigate before report 00 (candidates, all within the spec's freedom to define the metric: average the
+  metric over several points in the last tenth; check with the reporting seeds whether the chosen lr is stable).
+  The report phase at 200k ran with the chosen lrs; kept as is until the investigation.

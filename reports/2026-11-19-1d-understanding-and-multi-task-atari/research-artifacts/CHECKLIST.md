@@ -32,7 +32,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [~] GT jobs: full 10⁶-episode MC check per variant (5) → GT-vs-MC table. C passed (max W1 0.0018); D/S/G/T in p1d-a-tab200. O.
 - [~] P1.5 tabular sweeps + reporting seeds at 200k: C, D, S, G, T in ONE job p1d-a-tab200 (11221576, general, started 02:18) → harvest; check
       convergence (did 200k extend to 400k? still falling?), edge step sizes, GT MC table; compare C at 40k vs 200k. O.
-- [~] P1.6 MLP stage on C: p1d-a-mlp-C (11221653, general E3, running) sweeps at 20k and 200k, report at 200k → choose budget from curves, record. O.
+- [~] P1.6 MLP stage on C: p1d-a-mlp-C done + harvested (20k and 200k sweeps, report 200k). Metric NOT monotone (snapshot noise; DECISIONS 02:59)
+      → investigate: metric averaged over the last tenth; lr stability on reporting seeds; then fix the MLP budget and selection, record. O.
 - [ ] P1.7 rollout check K = 100 (opt. 25, 400). O.
 - [ ] Figures: distance vs state per variant; PDC ladders (to full GT and to own target). O/SA.
 - [ ] Predictions A1–A6 marked with evidence in report 00. O.
@@ -61,7 +62,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] §6.7 diagnostic code (83777c0; adapter.load_run 3fff4cf; 54 tests pass, re-run by O; real-network rate 7,403 agent steps/s): ale-py states + equivalence test vs envpool frames; rollouts; GT per level k; pdc_wdist measures. SA-diag.
 - [x] Canary: 6 jobs pmt-canary-* (11220966–72, general L40S, 6,000 steps; all harvested: 2.67–2.71 sps, 25.3 GB; PDC 2.0 sps, 31.6 GB; DECISIONS 02:25) → time/update, env time, GPU util, memory, K = 1/2(/4) throughput, ckpt size;
       read first metric line of each. O. → re-forecast; apply fallback "> 16 h per packed 100k run → grid 50k".
-- [~] Audits 1–3 by separate sub-agents (launched 01:31; 1 and 3 done, resolved 91967f9; audit 2 resumed 02:19, file in /private/tmp/claude-501/audit2/) (code vs spec; tests; protocol vs BRC + Atari-100k incl. HNS refs) → dated files;
+- [x] Audits 1–3 by separate sub-agents (1: 80 rows, 3: 82 rows, 2: 66 rows; 0 high; all medium fixed in 91967f9 and 36ba683) (code vs spec; tests; protocol vs BRC + Atari-100k incl. HNS refs) → dated files;
       fix + re-verify. Audit 4 = C51 canary curve vs BRC Table 5 / published numbers, recorded. SA-audit ×3, O.
 
 ## 6. Phase 2 — before the grid (§6.4) — G2.4, due M2 Fri 20:00
@@ -72,8 +73,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 
 ## 7. Phase 2 — grid / final / diagnostic — G2.5–G2.7
 - [~] Grid: 6 anchors × lr {3e-5, 1e-4, 3e-4}, seed 0, 100k (18 runs). Canary pmt-grid-pdc-hl-c51-lr1e-4 (11221633, general) submitted 02:25 →
-      first learning line OK (step 2,000) → the other 17 wait for audit 2 (H1 C6) → 5 PDC on general, 12 others on preempt;
-      move pending preempt → general as slots free. O.
+      first learning line OK (2.02 sps) → released 02:59 after audit 2: 6 PDC general (11221633, 11221947–56), 12 preempt (11221958–94),
+      c51-lr1e-4 moved to general (upside item 1). Keep moving pending preempt → general as slots free. O.
 - [ ] Grid health at the first evaluation (25k): eval time, horizon window counts (< 20 kept → "too few"), sps per anchor. O.
 - [ ] Upside: 10 other grid settings on preempt if running at release. O.
 - [ ] Selection per anchor with tie rule (+ edge lr if best at edge) → release that anchor's finals at once (C8). O. (M4)
