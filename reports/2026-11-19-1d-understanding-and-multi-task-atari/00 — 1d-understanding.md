@@ -2,7 +2,7 @@
 
 **Status: open — runs of Part A (tabular, 5 variants; MLP on C) and Part B (measurements 1–3) are done and harvested;
 the MLP κ 0.01 control and the rollout check (P1.7) are done; the Part A reading checks and the MLP step-size
-robustness runs are done; not done: the A6 control run and the audit.** Updated 2026-11-20 06:13 EST. Phase 1 of 2
+robustness runs are done; the A6 control is done; not done: the audit.** Updated 2026-11-20 07:48 EST. Phase 1 of 2
 of study 2. **Deadline (Amendment H1): complete by Sunday 2026-11-22 12:00 EST (milestone M5); both reports by
 Monday 2026-11-23 11:00 EST.** Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §5. Source sketch (read-only):
@@ -110,7 +110,7 @@ is not yet audited.
 | A3 | The HL-Gauss base is right in the mean everywhere; its shape has a floor set by σ. | **mean: supported** (error 0.005–0.044, close to MSE); **shape: the σ floor holds only in D**; in C–T its W1 (0.25–1.06) comes from the multi-step randomness it does not learn (provisional, §6.3) |
 | A4 | MSE is right in the mean; its W1 to the GT equals the mean absolute deviation of the return. | **supported in all five variants** (W1 = MAD within 0.0015; §6.3) |
 | A5 | Variant D: each head reaches its representation floor (W1 ≈ 0 for MSE and QR; of the order of the atom spacing for categorical heads; the σ floor for HL-Gauss). Reconciled from the sketch's "every head reaches W1 ≈ 0" (project.md §11 R4). | **supported, but weakly tested**: every return in D is 0, an atom of the support, so the categorical heads are exact (W1 0.000); HL-Gauss sits at its σ floor (W1 0.016) (§6.3) |
-| A6 | Variants S, G, T: each of QR, C51 and preconditioned C51, compared with MSE (the TD baseline) in mean error, matches its cell of the tabular literature (§2) in the nearest row (S: random transitions; G: Gaussian noise; T: t₂ noise). No QR-vs-C51 order is predicted: the literature never compared them directly (project.md §11 R11). | **depends on the step size; control pending** (§6.3): at the R5 step sizes MSE has the lowest mean error everywhere; at each method's own best step size QR beats MSE in S and T |
+| A6 | Variants S, G, T: each of QR, C51 and preconditioned C51, compared with MSE (the TD baseline) in mean error, matches its cell of the tabular literature (§2) in the nearest row (S: random transitions; G: Gaussian noise; T: t₂ noise). No QR-vs-C51 order is predicted: the literature never compared them directly (project.md §11 R11). | **supported for QR; not supported for C51 and preconditioned C51 in S; undecided for both in G and for preconditioned C51 in T** (§6.3, A6 control, 10 seeds): at its own best step size for the mean, QR beats MSE in S, G and T at both κ; C51 beats MSE in T; both categorical heads are worse than MSE in S, where the literature reads about equal |
 | B1 | The learned gap matches the exact gap where the exact gap exceeds one atom spacing, and collapses below it. | **first half supported, second half not** (provisional, §7.1): below one atom spacing the learned gap stays at 0.006–0.020 |
 | B2 | Discovery time grows sharply with N for the exploiter, ε-greedy and every explorer; no explorer is faster than the exploiter (it may be slower); the count bonus is fastest and grows slowly with N. | **mixed** (provisional, §7.2): discovery falls sharply with N for every arm; the count bonus is fastest at N = 10 but also fails at N = 40; the learned explorer discovers more often than the exploiter at N = 20, T = 0.2 |
 | B3 | The oracle explorer commits faster than the exploiter at high T, the advantage growing with k; the learned explorer matches the oracle only where the gap exceeds the atom spacing; at low T no arm differs. | **not supported as stated** (provisional, §7.2): commitment occurs only at N = 10: the oracle at k = 8 at every T (final success 0.20–0.40), and the learned explorer at k = 2 at T = 0.2 (0.23), where the oracle at k = 2 never commits |
@@ -126,7 +126,7 @@ is not yet audited.
 | P1.3 | heads, learners and tests | done | commit befc076; 33 tests |
 | P1.4 | canary (variant C, all heads, 20,000/40,000 updates) | done | p1d-a-tabg-C (job 11221390, commit 91967f9); led to the 200,000-update budget (§10) |
 | P1.5 | Part A, tabular, 5 variants, 200,000 updates (one extension to 400,000) | runs done; reading in progress | p1d-a-tab200 (job 11221576, commit 7447e41) |
-| P1.6 | Part A, MLP on variant C (H1 C7) | κ = 1, κ = 0.01 and step-size robustness done | p1d-a-mlp-C (job 11221653, commit 8ff0f05); p1d-a-mlp-C-k001g (job 11222923, commit 31c30f0); p1d-a-reading (job 11223046) |
+| P1.6 | Part A, MLP on variant C (H1 C7) | κ = 1, κ = 0.01 and step-size robustness done | p1d-a-mlp-C (job 11221653, commit 8ff0f05); p1d-a-mlp-C-k001g (job 11222923, commit 31c30f0); p1d-a-reading (job 11223049) |
 | P1.7 | rollout check | done | p1d-a-rollout (job 11222985, commit eba7ed5); §6.6 |
 | P1.8 | Part B, measurements 1, 2, 3 | done (registered sizes, no fallback) | p1d-b-m2 (job 11221702), p1d-b-m13 (job 11221703), commit 8ff0f05; analysis p1d-ab-analyze (job 11222806, commit 7b21caa) |
 | P1.9 | Phase 1 audit; report complete; due Sun 12:00 (M5) | not started | — |
@@ -137,6 +137,7 @@ is not yet audited.
 |---|---|
 | Part A, κ = 1 (9 learners × (8 step sizes × 3 selection seeds + 10 reporting seeds); tabular × 5 variants + MLP × variant C) | 1,836 / 1,836, plus the edge-extension step sizes |
 | Part A, κ = 0.01 control (QR, PDC MSE+QR L4 and L8) | tabular 510 / 510; MLP 102 / 102 |
+| Part A, A6 control (variants C, S, G, T × 5 learners × (8 step sizes × 3 selection seeds + 10 reporting seeds)) | 680 / 680 (10 min 53 s on one 16-core allocation) |
 | Part A rollout check (5 variants × K ∈ {25, 100, 400} × 10 seeds) | 150 / 150 |
 | Part B measurement 1 (N ∈ {10, 20} × p ∈ {0.5, 0.7, 0.9, 0.99} × 10 seeds, 20,000 episodes; each run learns all k) | 80 / 80 |
 | Part B measurement 2 (16 configurations × 3 lengths × 3 temperatures × 30 seeds) | 4,320 / 4,320 |
@@ -219,21 +220,46 @@ representation floor that A5 describes.
 **A4.** MSE's W1 equals the GT's mean absolute deviation around the true value at every state: largest difference
 0.0000 (C), 0.0008 (S), 0.0003 (G), 0.0015 (T).
 
-**A6, at the R5 step sizes** (chosen on W1 for C51 and QR): MSE has the lowest mean error in every variant. **At each
-method's own best step size for the mean** (selection seeds 0–2 only, from the sweep tables; `partA_reading.md`):
+**A6, at the R5 step sizes** (chosen on W1 for C51 and QR): MSE has the lowest mean error in every variant. A6 asks a
+different question: the literature compares each method with TD at the method's own best step size **for the mean**.
+The A6 control does that (*final*; p1d-a-a6, job 11223696, commit bf4433a; DECISIONS 2026-11-20 05:35 and 07:28).
+Per variant and learner it sweeps 8 log-spaced step sizes in a lower range, chooses the one with the lowest mean error
+on selection seeds 0–2 (200,000 updates), and reports seeds 100–109 at that step size. No chosen step size is at the
+edge of its range. Mean error is the state mean of |learned mean − true value| at the last checkpoint.
 
 | variant | MSE | C51 | preconditioned C51 | QR κ = 1 | QR κ = 0.01 |
 |---|---|---|---|---|---|
-| C | 0.0064 | 0.0117 | 0.0207 (edge) | 0.0035 (edge) | 0.0034 |
-| S | 0.0054 | 0.0055 | 0.0133 (edge) | 0.0039 (edge) | 0.0030 |
-| G | 0.0162 (edge) | 0.0177 | 0.0296 (edge) | 0.0180 (edge) | 0.0187 (edge) |
-| T | 0.0476 (edge) | 0.0378 | 0.0505 (edge) | 0.0283 (edge) | 0.0268 (edge) |
+| C | 0.0055 [0.0041, 0.0072] | 0.0093 [0.0071, 0.0121] | 0.0067 [0.0054, 0.0080] | 0.0023 [0.0018, 0.0029] | 0.0040 [0.0030, 0.0054] |
+| S | 0.0043 [0.0036, 0.0050] | 0.0077 [0.0063, 0.0096] | 0.0066 [0.0057, 0.0076] | 0.0023 [0.0020, 0.0027] | 0.0026 [0.0019, 0.0033] |
+| G | 0.0181 [0.0151, 0.0217] | 0.0161 [0.0146, 0.0178] | 0.0169 [0.0148, 0.0192] | 0.0076 [0.0069, 0.0085] | 0.0085 [0.0077, 0.0095] |
+| T | 0.0548 [0.0457, 0.0665] | 0.0353 [0.0291, 0.0426] | 0.0455 [0.0398, 0.0514] | 0.0100 [0.0085, 0.0121] | 0.0105 [0.0088, 0.0130] |
 
-"(edge)": the best step size is the lowest in the grid, so the value is an upper bound. On this table QR beats MSE in S
-and T (as the literature's S and T cells), matches it in G (the literature: QR better), C51 matches MSE in S (as the
-literature) but is not the lowest in G (the literature: C51 lowest), and preconditioned C51 is worse than MSE in S
-and G. These are 3-seed numbers at partly edge step sizes; the A6 control (a lower step-size range, 10 reporting
-seeds) is prepared and runs when a `general` slot is free (DECISIONS 2026-11-20 05:35).
+Brackets: 95 % percentile bootstrap interval of the 10-seed mean, per method. Below, "better" or "worse" means the
+two intervals do not overlap; "within noise" means they overlap. This is a conservative test (not a paired one).
+
+| variant | method | literature, against TD (§2) | here, against MSE | matches? |
+|---|---|---|---|---|
+| S | QR (κ = 1; κ = 0.01) | better | better (0.54×; 0.60×) | yes |
+| S | C51 | about equal (read from a small plot) | worse (1.81×) | no |
+| S | preconditioned C51 | about equal (read from a small plot) | worse (1.54×) | no |
+| G | QR (κ = 1; κ = 0.01) | better | better (0.42×; 0.47×) | yes |
+| G | C51 | better (lowest error) | 0.89×, within noise | undecided |
+| G | preconditioned C51 | better | 0.93×, within noise | undecided |
+| T | QR (κ = 1; κ = 0.01) | better, by a lot | better, by a lot (0.18×; 0.19×) | yes |
+| T | C51 | better | better (0.64×) | yes |
+| T | preconditioned C51 | better (lowest on one transition type) | 0.83×, within noise | undecided |
+
+So QR matches its cell in all three variants at both κ. C51 matches in T, is lower than MSE but within noise in G,
+and is worse in S. Preconditioned C51 is worse in S and within noise in G and T. Following project.md §11 R11, the
+table does not rank QR against C51. Three differences from the literature can explain a mismatch. The papers used
+other discounts (0.9 and 0.7) and other chains. Kastner et al. spread their atoms over [−100, 100], which by their own
+variance result may understate C51 in rows 2–3. The S cells for C51 come from a small plot.
+
+**The step size for the mean is not the step size for the shape.** The mean-optimal step size is about 4 times smaller
+than R5's for C51, 13–70 times for preconditioned C51, and 370–1,900 times for κ = 1 QR. At its mean-optimal step size,
+preconditioned C51 has a larger W1 than MSE in C (0.376 against 0.343) and T (2.90 against 1.90): its shape is worse
+than a point mass at the mean. The cause is not tested. Table and scripts: `research-artifacts/scripts/a6_table.py`,
+`a6_extract.sh`; numbers: `research-artifacts/results/a6_control_cells.json`.
 
 ### 6.4 PDC ladders
 Figures `ladder_tabular_<V>_<learner>.png` stay on the cluster (`$S2/p1d/analysis/partA/`). A2 is checked per state
@@ -383,7 +409,7 @@ B2a (equal means) and B2b (coin mean 0.9), T = 0.05, 30 seeds, 200-episode warm-
    with one-step targets learns only the next reward's spread, so it is close to MSE in distance (A3).
 4. **Accuracy of the mean depends on the step size more than on the head.** At the R5 step sizes (chosen for shape)
    MSE has the lowest mean error; at each method's own best step size for the mean, QR is better than MSE under random
-   transitions and heavy-tailed noise (A6, pending its control).
+   transitions, Gaussian and heavy-tailed noise (A6 control, 10 seeds); C51 beats MSE only under heavy-tailed noise.
 5. **A rollout estimate at K = 100 is as noisy as the heads.** Its W1 error (0.024–0.50) equals or exceeds the
    learned heads' errors, so a K = 100 diagnostic can tell a collapsed head (MSE, HL-Gauss, κ = 1 QR) from a
    distributional one, but cannot rank good distributional heads.
@@ -450,6 +476,7 @@ check: a learned level can show spread where the exact law has none. Quantile Hu
 | 2026-11-20 01:00, 03:00 | κ = 0.01 control added for the QR learners (tabular at 01:00, MLP at 03:00) | QR at κ = 1 sat at W1 ≈ 0.26 for every step size |
 | 2026-11-20 04:29 | Per-learner arrays kept on the cluster (`$S2/p1d/tab200_results/`); JSON summaries harvested | 2 MB harvest cap |
 | 2026-11-20 05:18 | MLP κ = 0.01 control rerun with JAX on the GPU (p1d-a-mlp-C-k001g), as the κ = 1 MLP runs | the CPU run was more than 30 times slower |
+| 2026-11-20 05:35, 07:28 | A6 control added: each base learner's step size chosen by mean error in a lower range (seeds 0–2), reported on seeds 100–109; run on a `preempt` GPU allocation with the GPU unused | R5 chooses C51 and QR step sizes on W1, and their mean-error optimum sat at the low edge of the main grid; A6 is stated at each method's best step size for the mean |
 
 ## 11. Audit and certification
 

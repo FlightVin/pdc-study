@@ -57,3 +57,12 @@
   2,000 probe windows per game): games with ≥ 20 kept windows at levels L1–L8: 26, 26, 26, 26, 25, 24, 21, 21 of 26;
   median kept windows 2000, 251, 137, 95, 62, 52, 44, 36; median KS 0.034 → 0.195 (rising with the level). The early
   worry (share 0.005 at levels ≥ 4 at 6k steps) does not hold at 25k.
+- 2026-11-20  **p1d-a-a6**  COMPLETED  sha=bf4433a02a28c04ec87ab669421b08b83c7a5429  job=11223696  results=slurm-agentic-engineering/results/p1d-a-a6/
+- 2026-11-20 07:48 **A6 control (p1d-a-a6, 11223696, bf4433a; final).** Step size chosen by mean error on seeds 0–2
+  (8 values in a lower range, none at an edge), 10 reporting seeds, 200,000 updates. Mean error vs MSE (ratio; 95 %
+  bootstrap intervals, per method): QR better in S, G, T at κ 1 (0.54, 0.42, 0.18) and κ 0.01 (0.60, 0.47, 0.19);
+  C51 worse in S (1.81), within noise in G (0.89), better in T (0.64); preconditioned C51 worse in S (1.54), within
+  noise in G (0.93) and T (0.83). Literature (each vs TD): S QR better, C51/PC51 about equal; G all better; T all
+  better. A6: supported for QR; not for C51/PC51 in S; undecided for both in G and PC51 in T. Mean-optimal step size
+  ≈ 4× (C51), 13–70× (PC51), 370–1,900× (QR κ 1) below R5's W1 choice; at it PC51's W1 exceeds MSE's in C and T.
+  Table: report 00 §6.3; data research-artifacts/results/a6_control_cells.json.

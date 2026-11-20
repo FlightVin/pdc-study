@@ -36,8 +36,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] P1.5b Analysis job p1d-ab-analyze (11222806, 7b21caa; collect step done by hand, prefix bug): figures/tables, convergence
       (10/45 κ1 still > 5 % at T, mostly noise floor), T clipped 20/20, Part B summary. Harvested; report 00 §6.1–§6.2, §7 written. O.
 - [x] P1.5c Reading job p1d-a-reading (11223049, 170c08f): A2, A4, A6 tables and MLP neighbour-lr robustness; report 00 §6.3–6.5 (df76625). O.
-- [ ] A6 control (DECISIONS 05:35): sweep with a lower lr range, choose by mean error on seeds 0–2, report 10 seeds; C/S/G/T × {C51, PC51,
-      QR κ1, QR κ0.01, MSE}. Recipe exp/p1d-a-a6.sh + scripts/study2/a6_select.py (de7f4a8) ready; [~] submitted 07:28 on a preempt GPU as a CPU host (DECISIONS 07:28). O.
+- [x] A6 control (DECISIONS 05:35): sweep with a lower lr range, choose by mean error on seeds 0–2, report 10 seeds; C/S/G/T × {C51, PC51,
+      QR κ1, QR κ0.01, MSE}. Recipe exp/p1d-a-a6.sh + scripts/study2/a6_select.py (de7f4a8) ran 07:32–07:43 on a preempt GPU as a CPU host (11223696, DECISIONS 07:28); 680 runs; read in report 00 §6.3 and FINDINGS 07:48. O.
 - [ ] Read A1–A6 per variant and the ladder figures; write report 00 §6.3–§6.5 and §8 Part A. O. (M3 Fri 24:00)
 - [~] P1.6 MLP stage on C: κ1 (p1d-a-mlp-C) and κ0.01 (p1d-a-mlp-C-k001g, 11222923) done + harvested. Selection noise: chosen lr often a
       one-point dip; L4 κ0.01 bimodal (4/10 seeds diverge-like). Robustness: neighbour-lr reports in p1d-a-reading; then record the reading. O.
