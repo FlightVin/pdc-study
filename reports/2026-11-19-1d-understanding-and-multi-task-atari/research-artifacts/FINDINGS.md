@@ -51,3 +51,9 @@
   method's own best step size for the mean (3 seeds, many at the grid's low edge) QR beats MSE in C, S, T; MLP: away
   from a stability edge the neighbouring step sizes change results by about ±30 % and keep the learner order; PDC
   MSE+QR L4 κ 0.01 is stable at the lower neighbour (0.0058) and bimodal at the R5 choice (0.065). Report 00 §6.3–6.5.
+- 2026-11-20 06:12 [verification, not a result] **Grid evaluation cost and horizon-check coverage at 25k (from the
+  cluster files of two running grid runs).** c51-lr1e-4: evaluation 1,737 s, 1 episode truncated at 27,000 steps.
+  pdc-hl-c51-lr1e-4: evaluation 1,833 s + horizon check 120 s (5 truncated). Horizon check (pdc-hl-c51-lr1e-4,
+  2,000 probe windows per game): games with ≥ 20 kept windows at levels L1–L8: 26, 26, 26, 26, 25, 24, 21, 21 of 26;
+  median kept windows 2000, 251, 137, 95, 62, 52, 44, 36; median KS 0.034 → 0.195 (rising with the level). The early
+  worry (share 0.005 at levels ≥ 4 at 6k steps) does not hold at 25k.

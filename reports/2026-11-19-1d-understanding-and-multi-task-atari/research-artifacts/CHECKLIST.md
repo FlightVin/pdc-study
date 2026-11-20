@@ -89,7 +89,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       04:10 hl-lr3e-5 started on preempt; hl-lr1e-4 preempted 04:09 at step 3,286 (no checkpoint), pending again.
 - [x] Fix: fresh restart (no checkpoint) appends to old logs: train.py truncate + test (b362505; DECISIONS 05:14). Finals at ≥ b362505. O.
 - [ ] Grid curve reader: keep only rows after the last step reset (grid runs keep the old behaviour). O.
-- [ ] Grid health at the first evaluation (25k): eval time, horizon window counts (< 20 kept → "too few"), sps per anchor. O.
+- [x] Grid health at 25k: eval 29–33 min (bounded by the 27k-step cap; FINDINGS 06:12); horizon ≥ 20 kept windows in 21–26/26 games per level;
+      PDC finals wall 22 → 30 h (DECISIONS 06:11). O.
 - [ ] Upside: 10 other grid settings on preempt if running at release. O.
 - [ ] Selection per anchor with tie rule (+ edge lr if best at edge) → release that anchor's finals at once (C8). O. (M4)
 - [ ] Finals: 6 × seeds 1–3 at 100k (18 runs); upside seeds 4–5, 200k target; per-head PDC eval. O. (M7 Mon 06:00)

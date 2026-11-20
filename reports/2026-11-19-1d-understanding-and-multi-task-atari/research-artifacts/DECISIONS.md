@@ -304,3 +304,10 @@
 - 2026-11-20 05:57 **E3 slot returned to the grid: pmt-grid-hl-lr1e-4 (11221958) moved preempt → general** (hold,
   Partition=general QOS=normal, release; Features L40S|6000Ada|A100_80GB kept); started 05:58 on babel-x9-32 (upside
   item 1; its preempt estimate was 07:10 and it is the hl anchor's last run). general 8/8 grid.
+- 2026-11-20 06:11 **Evaluation time measured; PDC finals' wall time 22 h → 30 h (exp/make_finals.sh).**
+  pmt-grid-c51-lr1e-4 at 25k: evaluation 1,737 s (29 min), mean episode length 1,544, one episode truncated at the
+  27,000-step cap. run_eval steps all 260 episodes in lockstep until the longest ends, so one truncated episode sets
+  the time (≈ 27,000 × 64 ms); about 30 min per evaluation is the expected bound. A PDC final has 3 periodic + 9
+  final-point evaluations (base + 8 levels, project.md §6.6) ≈ 6 h, plus training 13.5–15 h at 1.86–2.05 joint
+  steps/s: 19.5–21 h against 22 h. 30 h gives margin; general allows 2 days. Anchors 1–4 finals keep 17 h (training
+  10–12 h + 4 evaluations ≈ 2 h). Grid runs are unaffected (no per-head evaluation; PDC grid ≈ 15.5 h of 22 h).

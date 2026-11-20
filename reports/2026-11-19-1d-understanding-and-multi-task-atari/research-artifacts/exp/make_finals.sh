@@ -6,7 +6,7 @@ set -euo pipefail
 STEPS=$1; POOL=$2; A=$3; LR=$4; shift 4
 SEEDS=${*:-1 2 3}
 EXC=$(grep '^AE_DBG_EXCLUDE' "$(dirname "$0")/../config.sh" | cut -d'"' -f2)
-case $A in pdc_*) T=22:00:00; EXTRA="--eval-all-heads";; *) T=17:00:00; EXTRA="";; esac
+case $A in pdc_*) T=30:00:00; EXTRA="--eval-all-heads";; *) T=17:00:00; EXTRA="";; esac
 for S in $SEEDS; do
   E=pmt-final-${A//_/-}-s$S
   if [ "$POOL" = general ]; then CKR=""; else CKR="--ckpt-replay"; fi
