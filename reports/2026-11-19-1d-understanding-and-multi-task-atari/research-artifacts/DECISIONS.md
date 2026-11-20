@@ -327,3 +327,22 @@
   A100 path is not available. Dropping the intermediate evaluations to fit was rejected: it changes the grid protocol
   for a finish that would still be a coin flip against preemption. The PDC settings cannot finish before Fri ≈ 19:00.
   Item 2 lapses for this grid. Items 3–5 wait for the finals release.
+- 2026-11-20 08:28 **Diagnostic canary on live grid checkpoints (pmt-diag-canary, 11224087, 0a5d3cf, preempt).** The
+  diagnostic (M6) had tested code but no run on a real grid network with level or quantile heads, and no rate with 16
+  workers. One game each at full H1 size: anchor 5 (pdc-hl-c51-lr1e-4, Breakout) and anchor 3 (qr-lr3e-4, Seaquest),
+  read-only from the latest periodic checkpoint while training continues (project.md §6.7 item 9: debug on grid
+  networks). It finds pipeline faults ≈ 10 h before the selections and gives the measured rate for the M6
+  forecast (spec arithmetic: 7.8 × 10⁸ agent steps; at the 8-worker 5,074 steps/s ≈ 7 h per network). Its numbers are
+  not results (mid-training networks). Upside rule: critical-path preparation; preempt 11/24.
+- 2026-11-20 08:28 **select_lr.py is safe for the three runs that restarted from step 0.** The selection metric
+  (summary train_score) comes from the trainer's in-memory episodes, which a resume restores from the checkpoint
+  (train.py at 36ba683, line 587) and a fresh start begins empty; stale file rows never enter it. Only file readers
+  need the dedupe, which report01 has.
+- 2026-11-20 08:29 **report01 smoke on the 25k grid partials passed; one transient artefact recorded.** Run on Babel
+  (pmt-dulog allocation, read-only, venv2, 0a5d3cf; output $S2/pmt/report01-smoke-0828): rc 0; 18 grid runs read, all
+  PARTIAL; HNS recomputation within 4.4e-5 relative; restart dedupe dropped 0 rows, which the files confirm (no step
+  reset in curve/episodes of hl-lr1e-4, c51-lr3e-4, c51-precond-lr3e-5: the aborted attempts were preempted before
+  their first 10-min flush). Artefact: those 3 runs' summary.json still shows the aborted attempt (e.g. hl-lr1e-4
+  "preempted", step 3,286) until their next evaluation rewrites it. Harmless for selection (select_lr.py requires
+  status done and step ≥ target) and for report 01 (finished runs only). Early observation, not a result: QR's value
+  bias at 25k is +1.85 (median over games, normalised; 26/26 games > 0), against +0.79 for C51; read it at 100k.

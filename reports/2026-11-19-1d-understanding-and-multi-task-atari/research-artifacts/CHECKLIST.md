@@ -99,12 +99,15 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [ ] Diagnostic on 6 grid networks (seed 0, selected lr), 100 states/game, K = 100. O. (M6 Sun 24:00)
       - [ ] Recipe exp/pmt-diag.sh (none yet) + cost estimate at full size from the spec; time one game on the first
             finished grid network (hl-lr3e-4, ≈ 13:30) before the selections (≈ 18:00). O.
-      - [ ] Check select_lr.py on runs with an early restart (stale rows from the aborted attempt). O.
+      - [x] Check select_lr.py on runs with an early restart: safe (DECISIONS 08:28). O.
+      - [~] Canary pmt-diag-canary (11224087): anchors 5 and 3, one game each at full size, live checkpoints. O.
 - [ ] Storage rules: replay ckpts only for stoppable runs; latest only; delete grid ckpts after evaluation; keep 6 grid weights. O.
 
 ## 8. Phase 2 close — G2.8 (due M8 Mon 10:30)
 - [x] Report 01 analysis package accepted (fbe7b88; 10 tests pass on Babel; canary smoke matches stored IQMs; DECISIONS 05:36). O.
-- [ ] Smoke report01 on grid partials at the first evaluation (25k); then on finished grid runs; PARTIAL handling at report time. O.
+- [x] Smoke report01 on grid partials at 25k (08:29, Babel, live folders, read-only): rc 0, 18 runs read, all PARTIAL, 0 dedupe drops (verified
+      against the files); stale summary.json in the 3 restarted runs until their next evaluation (DECISIONS). O.
+- [ ] Rerun report01 on the finished grid runs; PARTIAL handling at report time. O.
 - [ ] Report 01: every anchor and every pairwise comparison (IQM + CI, per-game wins, lr-1e-4 view), horizon check,
       value bias, mechanism logs, diagnostic; limitations; decisions. O.
 - [ ] Final audit (sub-agent recomputation) + certification; manifests p1d/pmt; mirror; push. O/SA-audit.
