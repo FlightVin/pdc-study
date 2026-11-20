@@ -428,3 +428,16 @@
   episodes, not 30 seeds; C3a uses the same 10 seeds (paired) and, for the step-0.01 arm, 200,000 episodes, run per p
   value in parallel. C2 on task B uses measurement 2's arm parameters (all registered k) at N 10, T 0.05 and 0.2.
   The evaluation rule stays at 4 candidates in every arm (it measures what Q0 learned, as registered).
+- 2026-11-20 14:06 **Mechanism-check code accepted (main 7db438e) and verdict rules fixed before any run.** I read the
+  critic, control-loop and driver diffs: defaults use the old arithmetic and random draws (level step equals the
+  step; 1/n only when chosen; the extra-candidate stream exists only for N_c > 4; choice counting draws nothing;
+  evaluation keeps 4 candidates and float64 snapshots); runs are independent of batch-mates, so subsets reproduce.
+  Tests run on Babel as the first phase of each job. Operational rules (analyze_mech.py, one function per prediction):
+  P1.1 counts seeds with a post-warm-up snapshot gap < −0.05 whose later coin share is < 0.05 (no such snapshot: not
+  holding). P2.0 is checked on post-warm-up blocks and not for ε-greedy (warm-up and ε actions ignore the
+  candidates, so the identity holds only for the arm's own choices). P3.1 "every gap" = the largest over (N, p, k) of
+  the median learned gap over seeds × pairs with projected exact gap < 1 spacing. Where 13:30 gave no refutation
+  threshold (P2.1, P3.3, P3.4, P3.5), the 95 % interval decides: supported if it lies entirely on the predicted side
+  of the threshold, refuted if entirely on the other side, else undecided. Jobs: p1d-b-mech (tests, reproduction at
+  default options, C1, C2, m3 k = 8 baseline) and p1d-b-mech3 (tests, C3a, C3b), split for the harvest cap; each on
+  one preempt GPU as a CPU host (preempt 8 → 10 of 24).
