@@ -361,3 +361,11 @@
   then falls". Two of my own new sentences were wrong in the first draft and corrected before the commit (step-size
   ratio 2–12, not 2–8; HL-Gauss marginally below MSE in S at R5). Re-verification: the auditor re-checks every fix at
   82dffa4 (running). Low findings: next, after the re-verification.
+- 2026-11-20 09:11 **Gate G1 certified (report 00).** The auditor's re-verification (3a56078) found all 5 high fixed, 6 medium
+  partly fixed and 6 new errors from my fixes, one high: my R66 fix claimed the MLP starts from zero output, but
+  run_partA.train passes init only to the tabular trainer and mlp.init_params uses LeCun-normal weights (I read both).
+  The auditor withdrew R66; I had applied a low finding without checking the code. All 12 fixed and each checked by me
+  against code, tables, sacct or the figure (the per-state A1 reading comes from the colour scale of the variant-C
+  ladder: about 0.02 left of the diagonal, 0.06 on it, 0.04 to the coin, 0.1 at the coin). Rule for later audits:
+  verify every finding, low ones included, before writing a fix. Certification text: report 00 §11. Phase 1 is done
+  two days before M5 (Sun 12:00).

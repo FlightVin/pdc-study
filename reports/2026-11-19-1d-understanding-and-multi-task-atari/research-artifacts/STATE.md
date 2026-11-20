@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-20 08:26 EST, review 9)
+# STATE — pdc-study, study 2 (updated 2026-11-20 09:10 EST, after review 9)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -16,13 +16,14 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
   (≈ 13.7 h); GPU peak 25–32 GB, so one run per GPU. Diagnostic 7,400 agent steps/s with the real network.
 - Part A pilot (variant C, 20k/40k updates): GT exact (MC W1 ≤ 0.0018); 7 of 9 learners still falling 7–37 % at
   40k → tabular budget raised to 200k (DECISIONS 02:17). The 40k result is kept as a budget-sensitivity check.
-- Part A tabular at 200k (p1d-a-tab200; report 00 §6): GT MC passes for all variants (T on the registered clipped
-  rule, 20/20). D is learned exactly. A4 holds (MSE W1 = MAD within 0.0015); A2 holds for C51 and κ 0.01 QR levels,
+- Part A tabular at 200k (p1d-a-tab200; report 00 §6): GT MC passes for all variants (T on the [−10, 10] clipped
+  rule added after the unclipped check, 20/20). D is learned exactly. A4 holds (MSE W1 = MAD within 0.0015); A2 holds for C51 and κ 0.01 QR levels,
   not κ 1 QR levels; κ 1 leaves a large QR floor (0.22–0.75), κ 0.01 removes most of it. A6 (control, 10 seeds): QR beats MSE in mean error in S, G, T; C51 only in T; both categorical heads worse in S.
 - Rollout check (P1.7): at K = 100 the rollout W1 (0.024–0.50) ≥ learned-head errors in G, T: the Atari diagnostic
   at K = 100 resolves only large shape errors.
 - Part B (registered sizes; provisional readings): Q⁰ lock-in to the first reward; commitment only at N 10 (oracle
-  k 8; learned k 2 at T 0.2); learned levels carry a spurious spread floor (0.6–2 atom spacings).
+  k 8; learned k 2 at T 0.2); learned levels carry spread the exact law lacks: 0.6–4.6 atom spacings below one spacing, and +18–86 % over the
+  exact gap at p = 0.7 (B1 not supported; G1 audit).
 - Report 01 analysis package (fbe7b88, 10 tests pass on Babel). Logging fix for fresh restarts (b362505).
 
 ## Uncertain
@@ -30,7 +31,7 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
   after 3 early preemptions in 10 starts (one by our own general move: IMPLEMENTATION-LOG 06:26).
 - Evaluation ≈ 30–33 min (lockstep to the longest episode; FINDINGS 06:11); PDC finals wall raised to 30 h.
   Horizon check at 25k: 21–26 of 26 games have ≥ 20 kept windows at every level.
-- Part A: all readings written (A6 from its control); report 00 awaits its G1 audit.
+- Phase 1 closed: report 00 audited (97 rows), fixes re-verified, G1 certified 09:10 (two days early).
 - MLP stage: selection noise and one bimodal setting (PDC MSE+QR L4, κ 0.01); robustness runs running.
 - Part B: mechanisms (lock-in, spurious spread, deep-level lag) are inferred, not yet confirmed by a targeted check.
 
@@ -45,5 +46,5 @@ None.
 
 ## Next actions
 1. Harvest grid runs as they finish (first ≈ 13:30); select per anchor (select_lr.py); release finals at once.
-2. Report 00 toward G1: audit sub-agent running (08:31); fix its findings, re-verify, certify (due Sun 12:00).
-3. Phase 1: Part B mechanism checks (optional, labelled); report 00 audit (sub-agent) toward G1.
+2. Phase 1 done (G1). Optional: Part B mechanism checks, only with the owner's go-ahead.
+3. Diagnostic: make_diag.sh + submit per anchor at its selection (preempt).

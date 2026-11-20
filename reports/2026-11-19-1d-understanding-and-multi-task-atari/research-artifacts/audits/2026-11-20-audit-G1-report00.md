@@ -231,3 +231,118 @@ medium: R03, R04, R08, R14, R17, R28, R33, R35, R51, R56, R57, R63, R65, R72, R7
 
 This audit does not guarantee the absence of all errors. It reduces the chance that a wrong number, status or label
 in report 00 goes unnoticed.
+
+## Re-verification at 82dffa4 (report text at 3a56078)
+
+**Date:** 2026-11-20. **Object:** report 00 at commit `3a56078` (it contains 82dffa4's fixes of the high and medium
+findings and 3a56078's figures and low fixes; diffs read: `git diff 8cbc802 82dffa4` and `git diff 82dffa4 3a56078`
+for the report). The working tree equals 3a56078 for the report. Line numbers refer to that version.
+
+**Method.** Each of the 49 high, medium and low findings above was checked against the new text. Every new number
+the fixes added was recomputed from the harvested files with my own code (no project analysis code):
+`r10_reverify.py` (budget-sensitivity table, B1 ratios, Fisher tests, learned-explorer identities, actions-only
+arm, MLP per-head reading, base-head mean errors with intervals, MLP order swaps, flagged-run values) and
+`r11_details.py` (field-level comparisons and three definitions of the B1 median ratio), both in
+`<SCRATCH>/audit-g1/work/`. The figure links were resolved from the report folder; each figure was compared by MD5
+with the harvested `slurm-agentic-engineering/results/p1d-figs/figs/`; three of nine were viewed to match the
+captions to the panel titles. The source code was read only where a new statement describes it (`run_partA.py`
+`train`, `mlp.py` docstring).
+
+**Status.** *fixed*: the finding no longer applies. *partly fixed*: part remains (the note says which). *not fixed*:
+unchanged. *withdrawn*: the audit's own finding was wrong. New errors that the fixes introduced are rows N01–N06,
+with the severity scale above.
+
+### Re-verified findings
+
+| id | G1 severity | location (3a56078) | check | status | note |
+|---|---|---|---|---|---|
+| V-R40 | high | §4 A3 l. 114; §6.3 l. 248–249; §8 item 3 | `r04` ratios | fixed | "Close to MSE's" now limited to C and S (0.86–0.87); G and T 0.51–0.56. Wording "where the next reward is fixed": see N05. |
+| V-R44 | high | §6.3 l. 257–259; §8 item 4 | `r10` #6: base mean errors and intervals, all learners | fixed | Among κ = 1 learners (PDC bases included) MSE is lowest in C, G, T. In S, HL-Gauss 0.0048 [0.0035, 0.0061] against MSE 0.0050 [0.0037, 0.0063]: intervals overlap, as stated. QR κ 0.01 lower in C and S, as stated. |
+| V-R62 | high | §6.5 table l. 373 | `r03` per-seed values | fixed | "2 of 10 seeds at 0.39". |
+| V-R71 | high | §4 B1 l. 118; §7.1 l. 422–425; §8 Part B 3 | `r10` #2, `r11` (c) | fixed | B1 is "not supported". The quoted ratios reproduce with the median over pairs of each pair's seed median (p = 0.5: 0.985–1.203; p = 0.7: 1.183–1.587 at N = 10, 1.233–1.864 at N = 20). Residual wording: N04. |
+| V-R77 | high | §7.2 l. 458–460 | `r07` | fixed | 2.04–2.27; 122,511–136,017 env steps per 60,000 episodes. |
+| V-R03 | medium | §4 l. 112–121 | read | partly fixed | All statuses now use supported / not supported / undecided, per part, except B4's third clause: "actions-only = exploiter: holds, by construction". Use "undecided (true by construction in B2; not a test)". |
+| V-R04 | medium | figure links l. 307, 309, 311, 352, 428, 430, 464, 466, 486 | `test -f` from the report folder; MD5 against `p1d-figs/figs/`; `p1d-figs/tail.log` | fixed | 9 of 9 links resolve. All 9 files are byte-identical to the harvested `p1d-figs` outputs (job 11224403, commit 82dffa4, status 0 in `tail.log`; the job is after my `sacct` extract, so its Slurm record is unchecked). Three figures viewed (two variant C ladders and m2_disc) match their captions and panel titles. |
+| V-R08 | medium | §5 l. 151–155; §10 l. 578 | ledger and DECISIONS 04:28 | partly fixed | §10 is now right. §5 still says "the CPU run of the MLP κ = 0.01 control waited about 2 h": p1d-a-mlp-C-k001 was submitted 03:00:50 and moved at 04:28, after about 1 h 27 min. |
+| V-R14 | medium | §5 P1.8 l. 135; §7 l. 405–407 | `sacct`, `tail.log`, `NOT_COPIED.txt` | fixed | Both failed jobs and the manual collect are stated. |
+| V-R17 | medium | status line l. 3–6; §5 P1.5 l. 132; P1.9 l. 136; §11 | read | partly fixed | P1.5 and §6.3 now agree with the status line. P1.9 still says "Phase 1 audit ... not started", while the status line and §11 report the audit and its fixes. |
+| V-R28 | medium | §6.1 l. 175 | read | fixed | "Rule added after the unclipped check; extends project.md R3". Exact-mean error 2.3e-13 and grid outside mass 1.25e-4 match `log_T.txt` and `gt_T.json`. |
+| V-R33 | medium | §6.2 l. 186–194 | `r01` last three checkpoints | fixed | Counts 8 / 4 / 2 and all quoted curves reproduce (C HL-Gauss is in the falling group, as in R33). The last sentence is now wrong: N02. |
+| V-R35 | medium | §6.2 l. 205–224 | `r10` #1: pilot and 200k sweep JSON, `chosen_index` | fixed | All 60 table values reproduce; metric ratio 0.35–0.91 and step-size ratio 2.2–12 (QR κ 1 moves up) reproduce. |
+| V-R51 | medium | §6.3 l. 288–290 | A6 sweep JSON `extension` field | fixed | 19 %, 22 %, 6.5 % (MSE) and 10–13 % (C51) reproduce. |
+| V-R56 | medium | §4 A1 l. 112; §6.4 l. 336–338 | `r04` and supports | fixed | Atom-spacing ranges match (0.36–0.94, 0.19–0.79, 0.49–0.74). |
+| V-R57 | medium | §4 A1 l. 112; §6.4 l. 338–340; figure l. 307 | read; figure `partA_tab_k1_ladder_tabular_C_pdc_hlc51_L8.png` viewed | partly fixed | The state-mean scope is now stated. But the new figure's middle panel shows the per-state own-target W1 for variant C: every C51 level reaches about 0.1 at the coin state (s = 10; colour-scale maximum), about 3 atom spacings, against state means 0.013–0.028. A1 therefore holds per state only up to the same noise floor as A2. Say so, and drop "the per-state values stay on the cluster" for variant C. |
+| V-R63 | medium | §6.5 l. 377–380 | `r10` #7: all learner pairs across lower / R5 / higher | partly fixed | The two named swaps are right. "The order changes only for close pairs" is still not supported: PC51 and PDC MSE+QR L8 at κ = 1 also swap (R5 0.104 vs 0.112; higher 0.147 vs 0.111), and 18 further swaps involve a stability-edge neighbour (for example C51 vs QR κ 0.01: 0.0151 vs 0.0089 at R5, 0.0141 vs 0.085 higher). |
+| V-R65 | medium | §6.5 l. 354–360 | `r10` #5 from `partA_mlp_C.md` | fixed | All per-head values reproduce (MSE 0.3449, mean error 0.0040; HL-Gauss 0.0057, 0.3577; C51 0.0151; PC51 0.1036; QR 0.2887; own-target L1 0.0074–0.0091, L4 0.0116–0.0133, L8 0.0180; κ 1 QR levels 0.0259, 0.1137–0.1156, 0.2170; full-return 0.2929, 0.1784, 0.0729). The new init paragraph above it is wrong: N01. |
+| V-R72 | medium | §4 B1; §7.1 l. 425–426; §8 Part B 3 | `r10` #2 | fixed | N = 20 values 0.0105–0.046 stated. |
+| V-R75 | medium | §7.2 l. 450–453 | read | fixed | Marked as a candidate explanation; k = 8 range added (0.27–0.40). |
+| V-R76 | medium | §7.2 l. 454–457 | `r10` #4, `r11` (a) | fixed | k = 4 and 8 are identical per seed in all six settings. k = 2 equals k = 4 at N = 10 and 40 in discovery, KM, commitment and final return; steps and the gap column differ slightly (N = 10, T = 0.05: first-200 gap 0.0363 vs 0.0364), so "identical numbers" is a slight overstatement (low). |
+| V-R78 | medium | §4 B2 l. 119 | `r10` #3 | fixed | k = 2: 30/30 vs 13/30, p = 6.2e-7; k = 4 and 8: p = 0.12. |
+| V-R84 | medium | §4 B4 l. 121; §7.3 l. 488–490; §7.2 l. 461–462 | `r07`, `r11` (b) | partly fixed | The by-construction statement is now in §4 and §7.3. The new §7.2 bullet "it never changed a decision" is false: N03. That wording came from this audit's own R84 note, which read the summary's rounded "disagree 0.000". |
+| V-R85 | medium | §8 item 2 l. 502–505; Phase 2 l. 542–545 | read | fixed | Stated as a hypothesis for the Phase 2 diagnostic. |
+| V-R92 | medium | §6.3 l. 231–234; §9 l. 557 | `log_<V>.txt`, `gt_<V>.json`, `partA_tabular_<V>.md` | fixed | 3.429e-3, 1.650e-6, 0; 1.25e-4, 1.97e-15; 1.37e-3, 1.25e-3, 3.85e-4, 8.43e-4: all match. |
+| V-R02 | low | §5 coverage l. 145 | `r08`-style count | fixed | 240 / 240 verified. The R7 extension reruns are still not listed (minor). |
+| V-R18 | low | §4 l. 107–108; A2 l. 113 | read | partly fixed | "Provisional" is now defined for §8 interpretations, but A2's status still ends "(provisional, §6.4)". |
+| V-R19 | low | §6.2 l. 205; §6.3 l. 228 | read | fixed | Path prefix added; the missing κ 0.01 figure is noted. |
+| V-R26 | low | §3.1 l. 63 | read | fixed | — |
+| V-R30 | low | §6.2 l. 183 | read | fixed | ≤ 3.4e-5. |
+| V-R36 | low | `convergence.md` (outside the report) | read §11 | not fixed | Recorded in §11 as not fixed, as the coordinator stated. |
+| V-R37 | low | §6.3 table l. 242–243 | `r01` | fixed | 0.223; 0.024. |
+| V-R39 | low | §6.3 l. 246 | `r04` | fixed | 0.0245 / 0.0152 = 1.6. |
+| V-R43 | low | §6.3 l. 254–255 | read | fixed | — |
+| V-R53 | low | §6.4 l. 332–334 | read | fixed | Cites the audit's simulation (0.108). |
+| V-R54 | low | §6.4 l. 328–330 | `r04` | fixed | 21–33 %; G 0.584 → 0.462; T 1.289 → 0.860. |
+| V-R58 | low | §6.4 l. 324–326 | `r04` | fixed | — |
+| V-R64 | low | §6.5 l. 377 | `r03` | fixed | −26 % to +53 %. |
+| V-R66 | low | §6.5 l. 342–346 | `run_partA.py` l. 338–343; `mlp.py` l. 1–5 | withdrawn | The audit's R66 was wrong. `init` is the tabular flag: `train()` passes it only to `train_tabular`; `train_mlp` ignores it and starts each seed from LeCun-normal kernels and zero biases (`PRNGKey(seed)`). The "fix" built on R66 is a new error: N01. |
+| V-R68 | low | §8 item 5 l. 514–515 | read | fixed | — |
+| V-R69 | low | §7.1 table l. 418 | `r06` | fixed | 0.018. |
+| V-R70 | low | §7.1 l. 432 | `r06` | fixed | 2.4 to 30. |
+| V-R82 | low | §7.3 l. 480–481 | `r07` blocks | fixed | — |
+| V-R87 | low | §8 Part B 1 l. 520–523 | `r07` | fixed | 9 of 30; mean 0.001. |
+| V-R89 | low | §8 Part B 3 l. 530 | read | fixed | — |
+| V-R91 | low | §8 Part A opener l. 494–496 | read | fixed | — |
+| V-R93 | low | §10 l. 579 | MLP QR κ 1 sweeps (`mlp20k`, `mlp200k` `mean_final`) | partly fixed | The 01:00 reason is now right. "QR at κ = 1 sat at W1 ≈ 0.26–0.27 for every step size" (MLP) holds for 6 of 8 step sizes (0.27); the largest two give 0.32–0.34 (200k) and the extremes 0.30–0.36 (20k). |
+| V-R95 | low | §3.2 l. 101–103 | read | fixed | — |
+| V-R96 | low | FINDINGS l. 79 | read | fixed | Dated CORRECTION line added in FINDINGS (not in the report, as intended). |
+
+### New errors introduced by the fixes
+
+| id | severity | location (3a56078) | check | status | note |
+|---|---|---|---|---|---|
+| N01 | high | §6.5 l. 342–346 | `run_partA.py` `train` l. 338–343; `mlp.py` docstring l. 3–5 | new | "The MLP starts from a zero output ... this bias applies" is false. The MLP ignores `init`; it starts from random LeCun-normal weights per seed, so its output is not zero and the zero-start selection bias does not apply. Replace with: "The MLP starts from random LeCun-normal weights per seed (`mlp.py`); the `init` field in its config is the tabular flag and is unused." Origin: this audit's wrong R66. |
+| N02 | low | §6.2 l. 193–194 | `convergence.md` metric at T for the 14 flagged runs | new | "All these values are small (0.005–0.03)" now covers all flagged runs, whose values reach 0.044–0.045 (S PC51 0.0445, T HL-Gauss 0.0444). Write 0.005–0.045. |
+| N03 | medium | §7.2 l. 461–462 | `r11` (b): actions-only vs exploiter, per field | new | "It never changed a decision" is false at T = 0.2: block disagreement up to 0.0024 (run means ≤ 3e-5); per-seed steps differ in 2–3 seeds at N = 10, 20 and 40, and one seed's discovery time differs at N = 20. Discovery shares are equal in all 36 settings. Write: "its discovery shares equal the exploiter's in all 36 settings; it changed fewer than 0.3 % of decisions in any 10-episode block, and only at T = 0.2". Origin: this audit's R84 wording. |
+| N04 | low | §4 B1 l. 118; §7.1 l. 424 | `r11` (c) | new | "Rising with k" does not hold from k = 1 to k = 2 (p = 0.7: 1.199 → 1.183 at N = 10; 1.328 → 1.233 at N = 20). The median definition (per-pair seed median, then median over pairs) is not stated; the pooled median gives 0.99–1.21, 1.18–1.58 and 1.24–1.87. |
+| N05 | low | §6.3 l. 248–249; §8 item 3 | task definition (project.md §5.2) | new | "In C and S, where the next reward is fixed": in C and S the next reward is random at the coin move (±1), and that is the spread HL-Gauss does learn there (W1 0.86–0.87× MSE). Write "fixed except at the coin move". |
+| N06 | low | status line l. 6; §11 l. 592 | this re-verification | new | "All 25 are corrected" overstates: 6 medium rows are partly fixed (R03, R08, R17, R57, R63, R84), and the fix of low row R66 introduced N01. Update after the fixes. |
+
+### Re-verification counts
+
+Command (run from the project root):
+
+```
+python3 -I <SCRATCH>/audit-g1/work/r12_count_rv.py \
+  "reports/2026-11-19-1d-understanding-and-multi-task-atari/research-artifacts/audits/2026-11-20-audit-G1-report00.md"
+```
+
+Output:
+
+```
+re-verified findings: 49
+  high: 5 rows; fixed 5
+  medium: 20 rows; fixed 14, partly fixed 6
+  low: 24 rows; fixed 20, not fixed 1, partly fixed 2, withdrawn 1
+  all: fixed 39, not fixed 1, partly fixed 8, withdrawn 1
+  not fully fixed: V-R03 (partly fixed), V-R08 (partly fixed), V-R17 (partly fixed), V-R57 (partly fixed), V-R63 (partly fixed), V-R84 (partly fixed), V-R18 (partly fixed), V-R36 (not fixed), V-R66 (withdrawn), V-R93 (partly fixed)
+new errors: 6; high 1, low 4, medium 1
+  N01 (high), N02 (low), N03 (medium), N04 (low), N05 (low), N06 (low)
+```
+
+### What the re-verification did not check
+
+- The Slurm record of p1d-figs (job 11224403): it is after my `sacct` extract (08:31). The job ID and status come from
+  its harvested `tail.log`.
+- Six of the nine figures were checked by MD5 only, not viewed.
+- Text that the fixes did not touch was not re-read for new problems beyond the 49 findings.
+- The per-state own-target values behind V-R57 were read from a colour scale, not from numbers.

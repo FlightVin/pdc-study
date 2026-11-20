@@ -1,9 +1,11 @@
 # 00 — 1-D understanding: do critic heads learn the distributions they are meant to learn?
 
-**Status: open — runs of Part A (tabular, 5 variants; MLP on C) and Part B (measurements 1–3) are done and harvested;
+**Status: complete (gate G1 certified 09:10 EST) — runs of Part A (tabular, 5 variants; MLP on C) and Part B (measurements 1–3) are done and harvested;
 the MLP κ 0.01 control and the rollout check (P1.7) are done; the Part A reading checks and the MLP step-size
 robustness runs are done; the A6 control is done; the G1 audit found 5 wrong statements and 20 unsupported or
-untraceable ones; all 25 are corrected (§11); not done: re-verification of the fixes and the certification.** Updated 2026-11-20 09:03 EST. Phase 1 of 2
+untraceable ones; all are corrected: an independent re-verification checked the first two rounds of fixes, and
+I checked the last round (§11). Phase 1 is certified at gate G1
+(§11).** Updated 2026-11-20 09:10 EST. Phase 1 of 2
 of study 2. **Deadline (Amendment H1): complete by Sunday 2026-11-22 12:00 EST (milestone M5); both reports by
 Monday 2026-11-23 11:00 EST.** Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §5. Source sketch (read-only):
@@ -109,16 +111,17 @@ Results that support or contradict a prediction are in §6–§7 with their sour
 
 | id | prediction | status |
 |---|---|---|
-| A1 | Each PDC level matches its own level-k target at every state (small W1). | **supported for C51 levels and κ = 0.01 QR levels** (state-mean W1 to the own target about 0.4–1.0 atom spacings in C and S, 0.2–0.8 in G, 0.5–0.7 in T); **not supported for κ = 1 QR levels**, whose error grows with k (§6.4). Checked on state means only: the per-state values stay on the cluster |
-| A2 | Variant C, against the full return: level k is exact at states s ≥ 11 − k and a point mass at the mean farther left, where W1 = γ^(10 − s); the ladder heat map shows a diagonal edge; the distance falls as k grows. | **supported for C51 levels and κ = 0.01 QR levels; not for κ = 1 QR levels** (provisional, §6.4) |
+| A1 | Each PDC level matches its own level-k target at every state (small W1). | **supported for C51 levels and κ = 0.01 QR levels, per state up to a noise floor of 1–3 atom spacings near the coin (≈ 0.1 at the coin state)** (state-mean W1 to the own target about 0.4–1.0 atom spacings in C and S, 0.2–0.8 in G, 0.5–0.7 in T); **not supported for κ = 1 QR levels**, whose error grows with k (§6.4). Per state: variant C ladder figure (§6.4) |
+| A2 | Variant C, against the full return: level k is exact at states s ≥ 11 − k and a point mass at the mean farther left, where W1 = γ^(10 − s); the ladder heat map shows a diagonal edge; the distance falls as k grows. | **supported for C51 levels and κ = 0.01 QR levels; not for κ = 1 QR levels** (§6.4) |
 | A3 | The HL-Gauss base is right in the mean everywhere; its shape has a floor set by σ. | **mean: supported** (error 0.005–0.044; MSE 0.005–0.041); **shape: supported in D** (W1 0.016, the σ floor), **not supported in C–T**, where its W1 (0.25–1.06) comes from the multi-step randomness it does not learn (§6.3) |
 | A4 | MSE is right in the mean; its W1 to the GT equals the mean absolute deviation of the return. | **supported in all five variants** (W1 = MAD within 0.0015; §6.3) |
 | A5 | Variant D: each head reaches its representation floor (W1 ≈ 0 for MSE and QR; of the order of the atom spacing for categorical heads; the σ floor for HL-Gauss). Reconciled from the sketch's "every head reaches W1 ≈ 0" (project.md §11 R4). | **supported, in a weak test**: every return in D is 0, an atom of the support, so the categorical heads are exact (W1 0.000); HL-Gauss sits at its σ floor (W1 0.016) (§6.3) |
 | A6 | Variants S, G, T: each of QR, C51 and preconditioned C51, compared with MSE (the TD baseline) in mean error, matches its cell of the tabular literature (§2) in the nearest row (S: random transitions; G: Gaussian noise; T: t₂ noise). No QR-vs-C51 order is predicted: the literature never compared them directly (project.md §11 R11). | **supported for QR; not supported for C51 and preconditioned C51 in S; undecided for both in G and for preconditioned C51 in T** (§6.3, A6 control, 10 seeds): at its own best step size for the mean, QR beats MSE in S, G and T at both κ; C51 beats MSE in T; both categorical heads are worse than MSE in S, where the literature reads about equal |
-| B1 | The learned gap matches the exact gap where the exact gap exceeds one atom spacing, and collapses below it. | **not supported** (§7.1): the learned gap matches the exact gap only at p = 0.5 (median ratio 0.99–1.20 over pairs above one atom spacing); at p = 0.7 it exceeds it (1.18–1.86, rising with k); below one atom spacing it does not collapse (0.006–0.020 at N = 10, 0.010–0.046 at N = 20) |
+| B1 | The learned gap matches the exact gap where the exact gap exceeds one atom spacing, and collapses below it. | **not supported** (§7.1): the learned gap matches the exact gap only at p = 0.5 (median ratio 0.99–1.20 over pairs above one atom spacing); at p = 0.7 it exceeds it (1.18–1.86, highest at k = 8); below one atom spacing it does not collapse (0.006–0.020 at N = 10, 0.010–0.046 at N = 20) |
 | B2 | Discovery time grows sharply with N for the exploiter, ε-greedy and every explorer; no explorer is faster than the exploiter (it may be slower); the count bonus is fastest and grows slowly with N. | **first part supported**: discovery falls sharply with N for every arm; **second part not supported**: at N = 20, T = 0.2 the learned explorer at k = 2 discovers more often than the exploiter (30/30 against 13/30 seeds, Fisher p = 6e-7; at k = 4 and 8: 20/30, p = 0.12); **third part not supported**: the count bonus is fastest at N = 10 but also fails at N = 40 (§7.2) |
 | B3 | The oracle explorer commits faster than the exploiter at high T, the advantage growing with k; the learned explorer matches the oracle only where the gap exceeds the atom spacing; at low T no arm differs. | **not supported** (§7.2): commitment occurs only at N = 10: the oracle at k = 8 at every T (final success 0.20–0.40), and the learned explorer at k = 2 at T = 0.2 (0.23), where the oracle at k = 2 never commits |
-| B4 | For k < 3 every rule splits about evenly in B2a and prefers the safe path in B2b; for k ≥ 3 the level explorer prefers the coin path in both and loses return in B2b; the actions-only explorer behaves like the exploiter. | **k < 3: not supported**: no even split in B2a (lock-in to the safe path), although the safe path is preferred in B2b as predicted; **k ≥ 3: not supported**: the oracle at k = 4 chooses the coin path more often (0.37 in B2a) but not in the majority, and the learned explorer's coin share falls with k; **actions-only = exploiter: holds, by construction** (each B2 path state has one action; §7.3) |
+| B4 | For k < 3 every rule splits about evenly in B2a and prefers the safe path in B2b; for k ≥ 3 the level explorer prefers the coin path in both and loses return in B2b; the actions-only explorer behaves like the exploiter. | **k < 3: not supported**: no even split in B2a (lock-in to the safe path), although the safe path is preferred in B2b as predicted; **k ≥ 3: not supported**: the oracle at k = 4 chooses the coin path more often (0.37 in B2a) but not in the majority, and the learned explorer's coin share falls with k; **actions-only = exploiter: undecided**: it holds, but by construction (each B2 path state has one action), so B2
+ cannot test it (§7.3) |
 
 ## 5. Plan and status
 
@@ -133,7 +136,7 @@ Results that support or contradict a prediction are in §6–§7 with their sour
 | P1.6 | Part A, MLP on variant C (H1 C7) | κ = 1, κ = 0.01 and step-size robustness done | p1d-a-mlp-C (job 11221653, commit 8ff0f05); p1d-a-mlp-C-k001g (job 11222923, commit 31c30f0); p1d-a-reading (job 11223049) |
 | P1.7 | rollout check | done | p1d-a-rollout (job 11222985, commit eba7ed5); §6.6 |
 | P1.8 | Part B, measurements 1, 2, 3 | done (registered sizes, no fallback) | p1d-b-m2 (job 11221702), p1d-b-m13 (job 11221703), commit 8ff0f05; analysis p1d-ab-analyze: Part A tables from job 11222749 (commit fcb5c58; it then failed in its convergence phase), convergence and Part B from job 11222806 (commit 7b21caa; it failed in its final collect phase, and the files were collected by hand: `NOT_COPIED.txt`) |
-| P1.9 | Phase 1 audit; report complete; due Sun 12:00 (M5) | not started | — |
+| P1.9 | Phase 1 audit; report complete; due Sun 12:00 (M5) | done: audited, fixes re-verified, certified (§11) | `research-artifacts/audits/2026-11-20-audit-G1-report00.md`; §11 |
 
 **Coverage (runs done / planned).**
 
@@ -151,8 +154,9 @@ Results that support or contradict a prediction are in §6–§7 with their sour
 **Compute.** Part A tabular: 2 h 08 min on one 16-core allocation; Part B: 8 min 49 s (measurement 2) and 10 min 29 s
 (measurements 1 and 3). All ran on `general` with the GPU unused (rule E3, project.md §5.6), except the A6 control
 (a `preempt` GPU allocation, GPU unused). The CPU queue gave no start: p1d-a-tab-C waited 65 min and was cancelled
-(E3 applied early, DECISIONS 2026-11-20 02:07); later Part A jobs went to `general` directly; p1d-b-m2, p1d-b-m13 and
-the CPU run of the MLP κ = 0.01 control waited about 2 h before they moved (DECISIONS 2026-11-20 04:28).
+(E3 applied early, DECISIONS 2026-11-20 02:07); later Part A jobs went to `general` directly; p1d-b-m2 and p1d-b-m13
+waited about 2 h and the CPU run of the MLP κ = 0.01 control about 1.5 h before they moved (DECISIONS 2026-11-20
+04:28).
 
 ## 6. Results — Part A
 
@@ -191,7 +195,7 @@ updates when the selection metric still fell by more than 5 % over the last tent
   its noise floor), and 2 rise (S PDC MSE+QR L4 and L8 at κ = 0.01: 0.0128 to 0.0201 and 0.0140 to 0.0195). Source:
   `sweep_tabular_<V>_<L>.json` (`metric`, or `extension.metric_curve`). The reported distances of the falling runs
   are upper bounds of the fixed point; the rising ones may have passed their best point. All
-  these values are small (0.005–0.03) next to the differences between learners (for example QR at κ = 1: 0.25).
+  these values are small (0.005–0.045) next to the differences between learners (for example QR at κ = 1: 0.25).
 - **Quantile Huber κ.** At κ = 1 (the Atari setting) QR stays far from the GT; κ = 0.01 removes most of the gap
   (selection metric, seed mean of 10):
 
@@ -246,7 +250,8 @@ edge during training, largest over learners: 1.4e-3 (C), 1.3e-3 (S), 3.9e-4 (G),
 **A3 and A5.** HL-Gauss is right in the mean (error 0.005–0.044 in C–T; MSE 0.005–0.041; in G 1.6 times MSE's). Its W1 to the GT is σ-limited only
 in D (0.016). In C–T its W1 (0.25–1.06) comes from randomness it does not learn: with one-step targets it learns the
 spread of the next reward only, so it misses randomness that lies several steps ahead. Its W1 is 0.86–0.87 times
-MSE's in C and S, where the next reward is fixed, and 0.51–0.56 times in G and T, where the next reward is noisy. In D every return is 0 (no coin, zero move reward), and
+MSE's in C and S, where only the coin move's reward is random, and 0.51–0.56 times in G and T, where every reward
+carries noise. In D every return is 0 (no coin, zero move reward), and
 0 is an atom of the support, so the categorical and quantile heads are exact; D therefore tests stability, not the
 representation floor that A5 describes.
 
@@ -335,14 +340,17 @@ floor. A1 (each level against its own
 target): state-mean W1 0.011–0.03 for C51 and κ = 0.01 QR levels in C and S, 0.02–0.09 in G, 0.19–0.29 in T; κ = 1 QR
 levels grow with k (C: 0.037 at L1 to 0.126 at L4). The supports widen with the variant (atom spacing 0.03 in C and
 S, 0.12 in G, 0.4 in T), so in atom spacings the errors are about 0.4–1.0 (C, S), 0.2–0.8 (G) and 0.5–0.7 (T): G and T
-are not worse on that scale. A1 is a per-state prediction; these are state means, and the per-state values stay
-on the cluster (`$S2/p1d/tab200_results/`).
+are not worse on that scale. A1 is a per-state prediction. Per state (variant C, middle panel of the first ladder above; values read from the
+colour scale), a C51 level's own-target W1 is below about 0.02 at states left of s = 10 − k, about 0.06 on that
+diagonal, about 0.04 between it and the coin, and about 0.1 at the coin state (about 3 atom spacings): the same
+noise floor as in A2, largest where the target is the ±1 coin. So A1 holds per state only up to a floor of 1–3 atom
+spacings near the coin. The per-state numbers stay on the
+cluster (`$S2/p1d/tab200_results/`).
 
 ### 6.5 Per-state distances, MLP stage
-The MLP starts from a zero output (`init zero` in `config_report_mlp_C.json`); the tabular stage starts from random
-tables, because a zero start is already exact in the mean and would bias mean-error selection toward small step
-sizes (DECISIONS 2026-11-20 01:00). For the MLP's MSE and HL-Gauss, whose step sizes are chosen on mean error, this
-bias applies; their chosen step sizes are not the smallest of the sweep (§6.5 robustness table). Runs at κ = 1
+The MLP starts each seed from random LeCun-normal weights and zero biases (`src/pdc_toy1d/mlp.py`, `init_params`);
+the `init` field in `config_report_mlp_C.json` is the tabular stage's flag and is not used by the MLP
+(`run_partA.train` passes it only to the tabular trainer). Runs at κ = 1
 (`p1d-ab-analyze/partA/mlpC200k/`) and κ = 0.01 (`results/p1d-a-mlp-C-k001g/`) are done. Selection
 metric, seed mean of 10 (κ = 0.01): QR 0.0089, PDC MSE+QR L8 0.0076, PDC MSE+QR L4 0.065. The L4 value is bimodal:
 4 of 10 seeds at about 0.15 and 6 at 0.003–0.008; its step size (1.55e-3) lies next to an unstable one (4.2e-3:
@@ -375,8 +383,10 @@ seeds, at the next lower step size | the R5 choice | the next higher step size):
 | PDC MSE+QR L8, κ = 0.01 | 0.0068 | 0.0076 | 0.147 |
 
 Away from a stability edge the result moves by −26 % to +53 % between neighbouring step sizes. The order between
-learners changes only for close pairs: MSE and HL-Gauss swap (lower neighbour 0.0047 against 0.0042; R5 0.0040
-against 0.0057), and so do C51 and PDC HL+C51 L8 (0.0165 against 0.0194; 0.0151 against 0.0127). The R5 choice for PDC MSE+QR L4 at κ = 0.01 sits on a stability edge; its stable value is
+learners changes for several pairs: MSE and HL-Gauss (lower neighbour 0.0047 against 0.0042; R5 0.0040 against
+0.0057), C51 and PDC HL+C51 L8 (0.0165 against 0.0194; 0.0151 against 0.0127), preconditioned C51 and PDC MSE+QR L8 at
+κ = 1 (R5 0.104 against 0.112; higher 0.147 against 0.111), and more pairs next to a stability edge. A ranking of
+learners at one step size is therefore fragile at this resolution. The R5 choice for PDC MSE+QR L4 at κ = 0.01 sits on a stability edge; its stable value is
 the lower neighbour's (0.0058). Both are reported.
 
 ### 6.6 Rollout check (estimation error at K = 100) (final)
@@ -420,8 +430,9 @@ levels against the exact law, N = 10, medians over 10 seeds and all (s, a) pairs
 | 0.99 | 1 / 8 | 0.0002 / 0.0008 | 0.006 / 0.020 | 0.006 / 0.019 | 0.000 / 0.001 |
 
 Where the exact gap is large (p = 0.5: 86–92 % of pairs above one atom spacing, 0.01), the learned gap follows it
-(median learned/exact ratio over those pairs 0.99–1.20, N = 10 and 20). At p = 0.7 (88–94 % of pairs above one atom
-spacing) it overshoots: ratio 1.18–1.59 at N = 10 and 1.23–1.86 at N = 20, rising with k (`m1_N<N>.npz`; audit G1
+(ratio = median over those (state, action) pairs of the seed-median learned gap divided by the exact gap: 0.99–1.20,
+N = 10 and 20). At p = 0.7 (88–94 % of pairs above one atom
+spacing) it overshoots: ratio 1.18–1.59 at N = 10 and 1.23–1.86 at N = 20, rising from k = 2 to k = 8 (k = 1 is slightly above k = 2) (`m1_N<N>.npz`; audit G1
 row R71, recomputed). Where the exact gap is below one atom spacing (p = 0.99), the learned gap does not collapse: it
 stays at 0.006–0.020 at N = 10 and 0.010–0.046 at N = 20, about 0.6–4.6 atom spacings, and grows with k.
 
@@ -458,8 +469,9 @@ Task B, 30 seeds, 2,000 episodes per run; KM = Kaplan–Meier median (episodes),
 - Mechanism of the missing commitment: the exploiter averages 2.04–2.27 steps per episode (`partB_summary.md`,
   "Measured cost": 122,511–136,017 environment steps per 30 seeds × 2,000 episodes; the shortest episode has 2
   steps). So Q⁰ settles on the near reward, and the far end is not revisited after an early chance discovery.
-- The actions-only explorer equals the exploiter in task B too (discovery 0.30 against 0.30 at N = 20, T = 0.02, and
-  in every setting): it never changed a decision.
+- The actions-only explorer's discovery shares equal the exploiter's in every task-B setting. At T = 0.02 and 0.05 it
+  never disagrees with the exploiter; at T = 0.2 it disagrees on a mean share of 0.8–3.2e-5 of decisions, and its
+  step totals differ slightly (for example 131,395 against 131,415 per configuration at N = 10) (`partB_tables.json`).
 
 ![Measurement 2: discovery](figures-00/partB_m2_disc.png)
 
@@ -505,8 +517,9 @@ miss multi-step randomness (item 3).
    and the levels of anchor 6) carry the same bias depends on the size of their TD errors relative to κ, which
    Phase 1 did not measure; it is a hypothesis for the Phase 2 diagnostic.
 3. **Mean-type heads lose the multi-step randomness.** MSE has W1 equal to the mean absolute deviation (A4). HL-Gauss
-   with one-step targets learns only the next reward's spread: its W1 is close to MSE's where the next reward is
-   fixed (C, S: 0.86–0.87 times) and about half of it where the next reward is noisy (G, T: 0.51–0.56 times) (A3).
+   with one-step targets learns only the next reward's spread: its W1 is close to MSE's where only the coin move's
+   reward is random (C, S: 0.86–0.87 times) and about half of it where every reward carries noise (G, T: 0.51–0.56
+   times) (A3).
 4. **Accuracy of the mean depends on the step size more than on the head.** At the R5 step sizes (chosen for shape)
    MSE has the lowest mean error of the main learners in C, G and T and is within noise of HL-Gauss in S
    (κ = 0.01 QR is lower in C and S); at each method's own best step size for the mean, QR is better than MSE under random
@@ -576,7 +589,7 @@ bias. The diagnostic measures it.
 | 2026-11-20 00:22 | Part B oracle made data-consistent (it knows only what the agent has experienced; untried pairs bootstrap from Q⁰); the true-model oracle kept as a labelled extra arm (R14). Measurement 3 gets a 200-episode warm-up with a uniformly random fork choice (R15) | smoke runs showed the true-model oracle sees unvisited rewards, and seeds locked into the first path learned |
 | 2026-11-20 02:17 | Tabular budget raised from 20,000/40,000 to 200,000 updates, one extension to 400,000 (R7 amended) | the 40,000-update pilot was still falling on the selection seeds (c51 −29 % between 36,000 and 40,000); A1–A6 are statements about fixed points. The 10 reporting seeds of the pilot fall less (3 of 12 runs by > 5 %) |
 | 2026-11-20 02:07, 04:28 | Part A and Part B ran on `general` allocations with the GPU unused (rule E3) | the CPU queue gave no start: p1d-a-tab-C after 65 min (E3 applied early), p1d-b-m2 and p1d-b-m13 after about 2 h |
-| 2026-11-20 01:00, 03:00 | κ = 0.01 control added for the QR learners (tabular at 01:00, MLP at 03:00) | tabular (01:00, before the first sweep): with targets inside ±1 the κ = 1 loss stays quadratic, so it learns expectiles, not quantiles (an argument from the loss); MLP (03:00): QR at κ = 1 sat at W1 ≈ 0.26–0.27 for every step size |
+| 2026-11-20 01:00, 03:00 | κ = 0.01 control added for the QR learners (tabular at 01:00, MLP at 03:00) | tabular (01:00, before the first sweep): with targets inside ±1 the κ = 1 loss stays quadratic, so it learns expectiles, not quantiles (an argument from the loss); MLP (03:00): QR at κ = 1 sat at W1 ≈ 0.27 for 6 of 8 step sizes (0.32–0.34 at the two largest; 200,000-update sweep) |
 | 2026-11-20 04:29 | Per-learner arrays kept on the cluster (`$S2/p1d/tab200_results/`); JSON summaries harvested | 2 MB harvest cap |
 | 2026-11-20 05:18 | MLP κ = 0.01 control rerun with JAX on the GPU (p1d-a-mlp-C-k001g), as the κ = 1 MLP runs | the CPU run was more than 30 times slower |
 | 2026-11-20 05:35, 07:28 | A6 control added: each base learner's step size chosen by mean error in a lower range (seeds 0–2), reported on seeds 100–109; run on a `preempt` GPU allocation with the GPU unused | R5 chooses C51 and QR step sizes on W1, and their mean-error optimum sat at the low edge of the main grid; A6 is stated at each method's best step size for the mean |
@@ -605,5 +618,18 @@ Low findings (24): 22 are fixed in this report (rounding, ranges, wording, sourc
 Part B design notes); R96 is fixed in FINDINGS (a dated correction line); R36 (a misleading printed line in the
 convergence output, not in this report) is recorded, not fixed.
 
-Open: re-verification of the fixes and the certification statement. The audit does not guarantee the
-absence of all errors.
+**Re-verification (same auditor, report text at 3a56078).** All 5 high findings fixed; 14 of 20 medium fixed and 6
+partly fixed; 20 of 24 low fixed. The fixes introduced 6 new errors (1 high: the MLP initialisation, which came from
+a wrong low finding, R66, that the auditor withdrew; 1 medium; 4 low). I checked each new error and each partial fix
+against its source (code, tables, `sacct`, the figure) and fixed all 12 in this version (09:10). This last round
+was checked by me, not again by the auditor.
+
+**Certification (gate G1, 2026-11-20 09:10 EST).** This report is complete for Phase 1 of study 2: every planned
+Part A and Part B run is done (§5 coverage), every registered prediction has a status with its evidence (§4), and
+the W1/W2 library and the rollout-error result are in use by Phase 2. The audit checked the requirements, more than
+300 numbers recomputed with independent code from the harvested files, the job IDs and commits against the ledger
+and `sacct`, the labels, the links and the figures, and every interpretation against its numbers. It did not check:
+the per-state arrays that stay on the cluster (A1, A2 and A4 per state; read here from figures and state means), the
+test suites (not re-run), the vault facts of §2, and the learner code line by line. Open items: none blocking. The
+Part B mechanisms of §8 remain candidate explanations; a targeted check needs the owner's go-ahead. The audit does
+not guarantee the absence of all errors.
