@@ -68,8 +68,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] Storage step 0: ckpt/ 15 GB, 174 files deleted 23:38; HANDOVER.md updated (IMPLEMENTATION-LOG 23:38). O.
 - [x] Heads/net/losses/reference/atari_refs (47d3ae9; 39/40, timing test contended) + tests (every target vs reference; PC51 gradient; double Q; GPU update time). SA-heads.
 - [x] Envs/replay/train/logging/checkpoint (9719612; 26 tests + 3 opt-in; Gbar floor 1.0) + tests (stack rebuild, n-step masking, stratified batch, Ḡ, resume determinism). SA-loop.
-- [ ] Integration: real anchors in the loop; real-config test per anchor (agent.md rule); K-packed == K single test. O.
-- [ ] Horizon check + value-bias hooks verified on a short run. O.
+- [x] Integration: real anchors in the loop (canaries, grid); real-config test per anchor (36ba683); K-packed not used (one run per GPU). O.
+- [x] Horizon check + value-bias hooks verified: canary eval records and grid 25k records hold both (FINDINGS 06:11). O.
 - [x] §6.7 diagnostic code (83777c0; adapter.load_run 3fff4cf; 54 tests pass, re-run by O; real-network rate 7,403 agent steps/s): ale-py states + equivalence test vs envpool frames; rollouts; GT per level k; pdc_wdist measures. SA-diag.
 - [x] Canary: 6 jobs pmt-canary-* (11220966–72, general L40S, 6,000 steps; all harvested: 2.67–2.71 sps, 25.3 GB; PDC 2.0 sps, 31.6 GB; DECISIONS 02:25) → time/update, env time, GPU util, memory, K = 1/2(/4) throughput, ckpt size;
       read first metric line of each. O. → re-forecast; apply fallback "> 16 h per packed 100k run → grid 50k".
@@ -89,7 +89,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       04:10 hl-lr3e-5 started on preempt; hl-lr1e-4 preempted 04:09 at step 3,286 (no checkpoint), pending again.
 - [x] Fix: fresh restart (no checkpoint) appends to old logs: train.py truncate + test (b362505; DECISIONS 05:14). Finals at ≥ b362505. O.
 - [ ] Grid curve reader: keep only rows after the last step reset (grid runs keep the old behaviour). O.
-- [x] Grid health at 25k: eval 29–33 min (bounded by the 27k-step cap; FINDINGS 06:12); horizon ≥ 20 kept windows in 21–26/26 games per level;
+- [x] Grid health at 25k: eval 29–33 min (bounded by the 27k-step cap; FINDINGS 06:11); horizon ≥ 20 kept windows in 21–26/26 games per level;
       PDC finals wall 22 → 30 h (DECISIONS 06:11). O.
 - [ ] Upside: 10 other grid settings on preempt if running at release. O.
 - [ ] Selection per anchor with tie rule (+ edge lr if best at edge) → release that anchor's finals at once (C8). O. (M4)

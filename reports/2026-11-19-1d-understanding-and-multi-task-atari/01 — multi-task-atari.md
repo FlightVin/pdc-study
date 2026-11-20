@@ -1,7 +1,8 @@
 # 01 — Multi-task Atari: classification, distributional and pseudo-distributional critics in one 26-game agent
 
-**Status: build in progress** (learning core and diagnostic committed; training loop being written). No runs, no results. **Deadline (Amendment H1): complete by Monday 2026-11-23,
-11:00 EST.** Under H1 the build starts at once, in parallel with Phase 1; the schedule is project.md §0.1 (M1–M9).
+**Status: open — build, canaries and audits 1–3 done; the learning-rate grid (18 runs, 100k steps) is running
+(released 2026-11-20 02:25–02:59); no grid, final or diagnostic result yet.** Updated 2026-11-20 06:12 EST.
+**Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
 [`../2026-11-17-pdc-atari/next_pdc_multi_task_atari_sketch.md`](../2026-11-17-pdc-atari/next_pdc_multi_task_atari_sketch.md).
@@ -37,11 +38,11 @@ With it:
 | The first study's audit found a wrong Asterix human reference score (7,127.7 instead of 8,503.3) | first study `report.md` |
 | envpool resets with one no-op frame (`noop_max = 1`, its minimum); otherwise frames matched Dopamine preprocessing exactly or on ≥ 99.6 % of steps | first study `deviations.md` D3 |
 | Tabular literature (each method against TD): QR beats TD whenever targets are noisy; C51 and preconditioned C51 help under reward noise and are about equal under random transitions; all lose when nothing is noisy. Atari with sticky actions sits mostly in the "random transitions" row, with mild reward-noise effects | `../2026-11-17-pdc-atari/distributional_td_regimes.md` |
-| Phase 1 results that bear on this phase (rollout estimation error; which heads learn their shapes) | `00 — 1d-understanding.md` (not available yet) |
+| Phase 1 results that bear on this phase: at K = 100 rollouts the estimation error alone is W1 0.024–0.50 on the 1-D chain, as large as or larger than the learned heads' errors, so the diagnostic can only detect large shape errors; quantile Huber κ = 1 (the QR setting here) leaves QR heads far from the true law; learned levels show spread where the exact law has none | `00 — 1d-understanding.md` §6.2, §6.6, §7.1 (provisional) |
 
-Not verified at handoff: every BRC protocol detail (BRC App. C and Table 4 have not been read in this project; the
-sketch's BRC details are claims until audit 3), envpool and `ale-py` support for all 26 games, real throughput and
-memory, the W&B key's validity.
+Verified since the handoff: the BRC protocol details against the paper (audit 3, 82 rows; the reference scores
+52/52 against DQN Zoo); envpool and `ale-py` on all 26 games; W&B logging; throughput and memory (§6). Not
+verified: BRC's exact Atari code (not public), so our agent is a rebuild from the paper.
 
 ## 3. Design (full specification: project.md §6)
 
@@ -114,13 +115,13 @@ HL-Gauss base, C51 levels beat QR levels.
 
 | gate | condition | status |
 |---|---|---|
-| G1 | Phase 1 complete (`00 — 1d-understanding.md`); no longer gates this phase (H1) | not passed |
-| G2.0 | storage step 0 done; `venv2` verified on a GPU job | not started |
-| G2.1 | `mta-spec.md`; code and tests pass | not started |
-| G2.2 | six canaries read; throughput, memory, packing, checkpoint size recorded | not started |
-| G2.3 | audits 1–3 written, in parallel with the canaries (H1 C6; audit 4 inside the canary check); findings fixed | not started |
-| G2.4 | tie-rule margin, storage threshold, W&B naming, selection script fixed; grid released | not started |
-| G2.5 | grid complete; selection recorded | not started |
+| G1 | Phase 1 complete (`00 — 1d-understanding.md`); no longer gates this phase (H1) | not passed (Phase 1 runs done; report and audit open) |
+| G2.0 | storage step 0 done; `venv2` verified on a GPU job | passed 2026-11-19 23:40 |
+| G2.1 | `mta-spec.md`; code and tests pass | passed by 2026-11-20 02:59 (audit 2 fixes; M1, due Fri 14:00) |
+| G2.2 | six canaries read; throughput, memory, packing, checkpoint size recorded | passed 2026-11-20 02:25 |
+| G2.3 | audits 1–3 written; findings fixed (audit 4 compares the C51 anchor's 100k score with BRC Table 5, so it runs after the grid) | audits 1–3 passed 02:59; audit 4 pending |
+| G2.4 | tie-rule margin, storage threshold, W&B naming, selection script fixed; grid released | passed 2026-11-20 02:59 (M2, due Fri 20:00) |
+| G2.5 | grid complete; selection recorded | running |
 | G2.6 | final runs complete (18 under H1); per-head PDC evaluation | not started |
 | G2.7 | diagnostic complete or recorded as partial | not started |
 | G2.8 | report complete, audited, certified | not started |
@@ -128,22 +129,42 @@ HL-Gauss base, C51 levels beat QR levels.
 **H1 due times:** G2.1 Fri 14:00 (M1); G2.2–G2.4 and grid release Fri 20:00 (M2); grid ends and selection
 Sat 04:00–12:00 (M4); diagnostic Sun 24:00 (M6); finals Mon 06:00 (M7); report Mon 10:30 (M8); delivery Mon 11:00.
 
-**Coverage (runs done / planned, H1 minimum):** canary 0 / 6; grid 0 / 18 (+ edge runs); final 0 / 18; diagnostic
-0 / 6 networks × 26 games.
+**Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 0 / 18 complete (13 running, 5 waiting on
+`preempt`; + edge runs if selected); final 0 / 18; diagnostic 0 / 6 networks × 26 games.
 
-**Forecast (arithmetic, not measured; the canary replaces it).** One 100k-step run takes 6–12 h alone on a GPU
-and about 8–16 h with 2 runs per GPU. The H1 plan needs only the 8 `general` GPUs (16 run slots): one grid wave
-(Fri 20:00 → Sat 04:00–12:00) and one final wave (Sat → Sun night), with 5–15 h of slack before Mon 11:00. Every
-`preempt` GPU that starts adds breadth by the upside rule of project.md §0.1: full grid, seeds 4–5, the diagnostic
-on the final networks, a 200k target. The reduced diagnostic is 7.8 × 10⁸ agent steps of rollouts (rate unmeasured).
+**Forecast (measured, 2026-11-20 06:12).** A 100k-step run trains at 2.5–2.7 joint steps/s for anchors 1–4 (about
+10–11 h) and 1.9–2.1 for the PDC anchors (13.5–15 h); each evaluation takes about 30 min (§6), 4 per run. Grid
+complete: PDC Fri ≈ 16:30–18:30, anchors 1–4 Fri ≈ 19:00 – Sat 02:00 (depends on `preempt` interruptions). Finals:
+each anchor's 3 seeds start when its learning rate is selected; forecast end Sun ≈ 02:00 – Mon 02:00 (M7 is Mon 06:00).
+Diagnostic Sun ≈ 12:00–20:00. No §0.1 fallback is triggered.
 
-## 6. Results — build, canaries and audits
+## 6. Results — build, canaries and audits (final)
 
-No results yet.
+**Build.** Code written from scratch with reference tests: `src/pdc_mta/` (anchors, heads, losses, network, replay,
+environments, training loop, logging, checkpoints) and `src/pdc_mta/diag/` (the §9 diagnostic). Main commits: heads
+47d3ae9, loop 9719612, diagnostic 83777c0 and 3fff4cf, audit fixes 91967f9 and 36ba683. The network has one
+Dense-512 block after the embedding (audit 1). The analysis code for this report is `src/pdc_mta/report01.py`
+(fbe7b88; 10 tests pass on Babel).
+
+**Canaries** (6 runs, 6,000 steps, L40S; `slurm-agentic-engineering/results/pmt-canary-*`): anchors 1–4 train at
+2.67–2.71 joint steps/s with 25.3 GB GPU peak; the PDC anchors at 2.0 joint steps/s with 31.6 GB. One run per GPU
+(compute-bound; packing does not help). The diagnostic plays 7,403 agent steps/s with the real network.
+
+**Audits 1–3** (`research-artifacts/audits/`): code against spec (80 rows), tests (66 rows), protocol against BRC
+and Atari-100k (82 rows). No high-severity findings; every medium finding was fixed before the grid (91967f9,
+36ba683). Audit 4 is the C51 anchor's 100k score against BRC Table 5 (approximate: sticky actions on); it waits for
+the C51 runs.
+
+**Evaluation cost** (verification, not a result; cluster files of two running grid runs at 25k steps): one
+evaluation takes 1,737–1,833 s. All 260 evaluation episodes run in lockstep until the longest ends, and in both runs
+at least one episode reached the 27,000-step cap, so about 30 min is the expected cost per evaluation. The PDC
+horizon check adds 120 s. At 25k steps it has at least 20 kept windows in 21–26 of 26 games at every level (median
+kept windows 2,000 at L1 to 36 at L8).
 
 ## 7. Results — grid and selection
 
-No results yet.
+Running (18 runs, seed 0, learning rates 3e-5 / 1e-4 / 3e-4). Selection: `scripts/study2/select_lr.py` (IQM of HNS of
+the training return in the last 10 %, tie margin 0.0087, edge rule). No result yet.
 
 ## 8. Results — final comparison (H1: 100k steps, 3 seeds; more under the upside rule)
 
@@ -185,6 +206,8 @@ None yet.
 - The diagnostic's GT comes from 100 rollouts per state (error about 1/√K), truncated at 500 steps (γ⁵⁰⁰ ≈ 0.007),
   under the network's own greedy policy. HL-Gauss is judged on its mean only.
 - Checkpoints are deleted during the study; the permanent record is W&B plus the harvested distillates.
+- Two grid runs on `preempt` were interrupted before their first checkpoint and restarted from step 0; the grid
+  runs' log readers drop the rows of an aborted attempt (code before b362505 appended them).
 
 ### 10.3 Decisions and changes
 
@@ -194,6 +217,11 @@ None yet.
 | 2026-11-19 23:14 | Amendment H1: deadline Monday 11:00; build in parallel with Phase 1; learning-rate grid (18), finals at 100k × 3 seeds, diagnostic on the 6 grid networks; `preempt` GPUs and spare speed go to the upside list | owner instruction H1 (project.md §0.1) |
 | 2026-11-20 00:34 | Measured update cost (L40S, shared GPU, upper bounds): 178–192 ms for anchors 1–4, 333 ms for anchor 5, 510 ms for anchor 6, i.e. ≈ 10 / 18.5 / 28 h per 100k-step run; the network is compute-bound, so packing runs on one GPU will not help. H1 fallback applied provisionally: grid at 50k steps, finals at 100k (the canary confirms). TF32 kept; bf16 not adopted | DECISIONS 00:34 |
 | 2026-11-19 23:42 | Tie-rule margin 0.0087 HNS (first-study Step 2 seed spread); storage threshold 400 GB | DECISIONS 23:42 |
+| 2026-11-20 02:25 | Grid released at 100k steps, not 50k (the provisional fallback of 00:34): the canaries measured 10–15 h per 100k run, and the grid was released before Fri 12:00; the 50k selection stays computable from the same runs | DECISIONS 02:25 |
+| 2026-11-20 03:01 | Grid and finals may run on L40S, RTX 6000 Ada or A100 80 GB (not L40 or A6000: about half the TF32 rate) | DECISIONS 03:01 |
+| 2026-11-20 03:10 | PDC finals evaluate every level head at the final evaluation point only (project.md §6.6: "the final networks") | an evaluation at every point would add hours per run |
+| 2026-11-20 05:14 | A fresh restart truncates the run's log files (b362505); the finals use it, the grid runs keep their commits; training is unchanged | DECISIONS 05:14 |
+| 2026-11-20 06:11 | PDC finals' wall time 22 h → 30 h | 12 evaluations × ≈ 30 min plus 13.5–15 h of training left too little margin |
 
 ## 11. Audit and certification
 

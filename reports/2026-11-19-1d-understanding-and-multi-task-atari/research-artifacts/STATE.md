@@ -28,7 +28,7 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
 ## Uncertain
 - GPU budget: finals ≈ 250 GPU-h + diagnostic ≈ 30 from Fri evening on 8 general GPUs; preempt helps but preempted
   2 of 7 starts within 10 min (before the first checkpoint).
-- Evaluation ≈ 30–33 min (lockstep to the longest episode; FINDINGS 06:12); PDC finals wall raised to 30 h.
+- Evaluation ≈ 30–33 min (lockstep to the longest episode; FINDINGS 06:11); PDC finals wall raised to 30 h.
   Horizon check at 25k: 21–26 of 26 games have ≥ 20 kept windows at every level.
 - Part A: A1/A3/A5/A6 readings to write; A6 needs the step-size control (prepared, deferred to a free slot).
 - MLP stage: selection noise and one bimodal setting (PDC MSE+QR L4, κ 0.01); robustness runs running.
