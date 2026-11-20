@@ -40,7 +40,7 @@ class Config:
     n_tasks: int = 26
     embed_dim: int = 32
     width: int = 512
-    depth: int = 2
+    depth: int = 1                    # one Dense-512 -> LN -> ReLU block (sketch §1, BRC Fig. 14; audit 3 row 36)
     n_actions: int = 18
     augment: bool = True               # DrQ random shift [DrQ]
     pad: int = 4

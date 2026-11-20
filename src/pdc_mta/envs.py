@@ -141,7 +141,7 @@ class TrainEnvs:
             o, rr, te, tr, info = p.recv()
             rew[r, g] = rr[0]
             lives = int(info["lives"][0])
-            go = bool(te[0])
+            go = bool(te[0]) or ("terminated" in info and bool(info["terminated"][0]))  # audit 3 row 12
             game_over[r, g] = go
             trunc[r, g] = bool(tr[0]) and not go
             life_loss[r, g] = (lives < self.lives[r, g]) and not go

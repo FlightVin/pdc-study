@@ -82,7 +82,7 @@ def value_bias(traj: list, gbar: np.ndarray, gamma: float, reward_scale: float, 
     """Per-task value bias from evaluation games (mta-spec §6; project.md §6.8), in normalised units.
 
     For each state of an eval game: bias = Q(s_t, a_t) - G_t, with G_t the realised discounted return-to-go of the
-    same policy with the current normalisation r~ = r * 8 / max(Gbar, 1e-3), inside the segment (it ends at d = 1:
+    same policy with the current normalisation r~ = r * 8 / max(Gbar, gbar_floor), inside the segment (it ends at d = 1:
     life loss or game over, as the bootstrapping targets do). In a game ended by the step cap the tail is not
     observed: states within `trunc_margin` steps (gamma^margin <= 0.01) of the cap are left out.
     Returns {"bias", "q", "G", "n"} lists over tasks (NaN where no state).

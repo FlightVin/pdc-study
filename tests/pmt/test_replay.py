@@ -243,6 +243,7 @@ def test_return_normalisation_gbar_and_scaled_rewards():
     tr.cfg = cfg
     tr.gbar_max = np.zeros((1, 1))
     tr.gbar_seen = np.zeros((1, 1), bool)
+    tr.rmax_seen = np.zeros((1, 1))
     tr.seg = [[[]]]
     effs = []
     for seg in ([0.0, 0.0], [0.0, 2.0], [0.5]):
@@ -252,6 +253,13 @@ def test_return_normalisation_gbar_and_scaled_rewards():
         assert tr.seg[0][0] == []
     effs.append(float(tr.gbar_eff()[0, 0]))
     assert effs == [1.0, 0.0, 2.0, 2.0]
+    # before a game's first completed segment Gbar follows the largest |r| seen (audit 3 row 49): r~ <= 8 for any r
+    tr2 = TR.Trainer.__new__(TR.Trainer)
+    tr2.cfg = cfg
+    tr2.gbar_max = np.zeros((1, 1)); tr2.gbar_seen = np.zeros((1, 1), bool); tr2.rmax_seen = np.zeros((1, 1))
+    assert float(tr2.gbar_eff()[0, 0]) == 1.0
+    tr2.rmax_seen[0, 0] = 100.0
+    assert float(tr2.gbar_eff()[0, 0]) == 100.0
     # r~ = r * 8 / max(Gbar, gbar_floor) at sample time, with the current Gbar (floor 1.0: DECISIONS 2026-11-20)
     rs = RP.init(1, 8)
     for t in range(6):

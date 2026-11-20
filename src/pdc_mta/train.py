@@ -474,16 +474,15 @@ class Trainer:
         return acc
 
     def gbar_eff(self) -> np.ndarray:
-        """Gbar used for normalisation: running max over completed segments; gbar_init before the first one."""
-        # SPEC-QUESTION: literal reading of mta-spec §3: the initial 1.0 is a placeholder, not part of the max. If the
-        # first completed segments of a game pay nothing (e.g. Freeway or PrivateEye under random play), Gbar = 0 and
-        # r~ = r * 8 / 1e-3 = 8000 r until a segment with a non-zero return completes.
-        return np.where(self.gbar_seen, self.gbar_max, self.cfg.gbar_init)
+        """Gbar used for normalisation: running max over completed segments (BRC Eq. 2); before a game's first
+        completed segment, max(gbar_init, largest |r| seen so far in that game), so that no early reward is scaled
+        above 8 (audit 3 row 49; DECISIONS 2026-11-20). The replay applies the floor cfg.gbar_floor = 1 on top."""
+        return np.where(self.gbar_seen, self.gbar_max, np.maximum(self.cfg.gbar_init, self.rmax_seen))
 
     # ------------------------------------------------------------------------------------------ checkpoints
     def _host_state(self) -> dict:
         return dict(step=self.step, count=self.count, gbar_max=self.gbar_max.tolist(),
-                    gbar_seen=self.gbar_seen.tolist(), episodes=self.episodes, evals_done=sorted(self.evals_done),
+                    gbar_seen=self.gbar_seen.tolist(), rmax_seen=self.rmax_seen.tolist(), episodes=self.episodes, evals_done=sorted(self.evals_done),
                     wandb_ids=self.wandb_ids, seeds=self.seeds, lrs=self.lrs, wall=self._wall(),
                     state_cfg={k: getattr(self.cfg, k) for k in STATE_FIELDS}, cfg=self.cfg.to_dict(),
                     probe_draw_count=self.probe_draw_count)
@@ -584,6 +583,7 @@ class Trainer:
         self.step = int(host["step"])
         self.gbar_max = np.asarray(host["gbar_max"], np.float64)
         self.gbar_seen = np.asarray(host["gbar_seen"], bool)
+        self.rmax_seen = np.asarray(host.get("rmax_seen", np.zeros_like(self.gbar_max)), np.float64)
         self.episodes = [[tuple(e) for e in run] for run in host["episodes"]]
         self.evals_done = set(int(x) for x in host["evals_done"])
         self.wandb_ids = host["wandb_ids"]
@@ -907,6 +907,7 @@ class Trainer:
         self.count = 0
         self.gbar_max = np.zeros((K, G))
         self.gbar_seen = np.zeros((K, G), bool)
+        self.rmax_seen = np.zeros((K, G))
         self.episodes = [[] for _ in range(K)]
         self.evals_done = set()
         self.wandb_ids = []
@@ -980,6 +981,7 @@ class Trainer:
                 for k in range(K):
                     for g in range(G):
                         self.seg[k][g].append(float(rew[k, g]))
+                        self.rmax_seen[k, g] = max(self.rmax_seen[k, g], abs(float(rew[k, g])))
                         if done[k, g] or trunc[k, g]:
                             self._segment_end(k, g)
                 for (k, g, ret, length, how) in out.ended:

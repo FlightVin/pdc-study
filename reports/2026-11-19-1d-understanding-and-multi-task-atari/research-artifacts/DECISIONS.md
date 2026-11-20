@@ -103,3 +103,20 @@
   bias; quantile-level PIT by interpolation; training-score fallback to the last completed game when none ends in the
   last 10 %; unfinished segments dropped on resume; fused mode default) are accepted as recorded here; PDC final recipes
   must pass --eval-all-heads; anchor-4 "loss" logs the surrogate (the cross-entropy is logged separately).
+- 2026-11-20 01:46 **Audit 3 (protocol vs BRC / DrQ-ε / DQN Zoo; audits/2026-11-20-audit-3-protocol.md): 82 rows, 0 high,
+  8 medium.** BRC Table 4 values used by the spec all match the code; all 52 reference scores equal DQN Zoo; the 26
+  human scores equal BRC Table 5, whose mean row recomputes exactly. Resolutions (code changes before the grid; tests
+  re-run): (49) **Gbar before a game's first completed segment = max(1, largest |r| seen in that game)** — in Boxing,
+  Freeway and PrivateEye the first segment ends after learning starts (joint steps 1,785–2,698), and PrivateEye's
+  rewards of 100 would enter the targets as r̃ = 800 for ~1,100 steps. (36) **Critic: ONE Dense-512 → LayerNorm → ReLU
+  block before the dueling heads** — the sketch's owner-agreed network ("LayerNorm → dense 512 with LayerNorm →
+  dueling output") and BRC Fig. 14 agree; my O5 reading of Table 4's "critic depth 2" as two hidden blocks was wrong
+  (depth 2 = hidden + output). (12) A game over exactly at the 27,000-step cap is reported by envpool as truncated;
+  the env now also reads info["terminated"]. Recorded, not changed: (32) augmentation is random shift only, as the
+  sketch states; Dopamine's DrQ(ε) also applies intensity noise 1 + 0.05·clip(N(0,1), ±2). (5) BRC's "action repeat 1"
+  read as "no repeat beyond the ALE frame skip 4". (10) The acting stack is not reset at a life loss (Dopamine resets
+  it); acting and replay stacks agree. (13) One no-op per reset (envpool minimum) vs DrQ's 0–29 random no-ops; sticky
+  actions supply the stochasticity. (53, 54) **BRC comparison (audit 4) uses the mean HNS of the final evaluation
+  (10 games per task, ε = 0.001) against BRC's mean 0.849 (MT) / DrQ 0.465, with the IQM beside it** (BRC's own Table 5
+  IQM: MT 0.392, DrQ 0.321); the selection metric stays the sketch's IQM of the training return. Protocol differences
+  (sticky actions on, our evaluation size) make it approximate.

@@ -54,7 +54,7 @@ class AnchorConfig:
     n_tasks: int = 26
     embed_dim: int = 32
     width: int = 512
-    depth: int = 2
+    depth: int = 1
     n_actions: int = 18
     augment: bool = True            # DrQ random shift (pad 4, edge replicate, random crop)
     pad: int = 4

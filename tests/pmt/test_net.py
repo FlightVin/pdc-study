@@ -37,7 +37,7 @@ def test_real_configuration_shapes_and_param_count(anchor, capsys):
     c = a.cfg
     # the real generated configuration: centre values of mta-spec §2–§4
     assert (c.m, c.M, c.L, c.gamma, c.kappa, c.sigma_per_bin) == (101, 200, 8, 0.99, 1.0, 0.75)
-    assert c.channels == (128, 256, 256) and (c.n_tasks, c.embed_dim, c.width, c.depth) == (26, 32, 512, 2)
+    assert c.channels == (128, 256, 256) and (c.n_tasks, c.embed_dim, c.width, c.depth) == (26, 32, 512, 1)  # one block (audit 3 row 36)
     assert c.n_actions == 18 and c.augment and c.pad == 4 and c.dtype == "float32"
     assert [(s.name, s.kind, s.size, s.support) for s in a.specs] == EXPECTED[anchor]
     assert a.acting == EXPECTED[anchor][0][0]
@@ -51,8 +51,8 @@ def test_real_configuration_shapes_and_param_count(anchor, capsys):
     tr = params["trunk"]
     assert tr["task_embed"]["embedding"].shape == (26, 32)
     assert tr["dense_0"]["kernel"].shape == (11 * 11 * 256 + 32, 512)
-    assert tr["dense_1"]["kernel"].shape == (512, 512)
-    assert set(tr) == {"encoder", "task_embed", "ln_in", "dense_0", "dense_1", "ln_0", "ln_1"}
+    assert "dense_1" not in tr  # one Dense-512 block (audit 3 row 36)
+    assert set(tr) == {"encoder", "task_embed", "ln_in", "dense_0", "ln_0"}  # one block (audit 3 row 36)
     convs = [x.shape for path, x in jax.tree_util.tree_leaves_with_path(tr["encoder"])
              if jax.tree_util.keystr(path).endswith("['kernel']")]
     assert len(convs) == 15  # 3 stacks x (1 conv + 2 blocks x 2 convs)

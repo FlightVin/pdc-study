@@ -25,7 +25,8 @@ Def. 5.2 / Eq. 9 (verbatim); DQN Zoo `atari_data.py` (verbatim). Status tags: [o
 - Impala encoder, channels (128, 256, 256): per stack conv3×3 → maxpool 3×3 stride 2 → 2 residual blocks
   (ReLU-conv3×3-ReLU-conv3×3 + skip); final ReLU; flatten. Input uint8/255.
 - Task embedding: learned table 26×32, L2-normalised to unit norm [owner]. (BRC C.4 constrains the L1 norm; recorded.)
-- Torso: concat(features, embedding) → LayerNorm → [Dense 512 → LayerNorm → ReLU] × 2 [BRC: critic depth 2, width 512].
+- Torso: concat(features, embedding) → LayerNorm → Dense 512 → LayerNorm → ReLU (one block: sketch §1 and BRC Fig. 14;
+  Table 4's "critic depth 2" counts the output layer; audit 3 row 36, DECISIONS 2026-11-20).
 - Each head is dueling: out(a) = V + A(a) − mean_a A(a), applied per atom/quantile (logits or values). PDC heads each
   have their own dueling output on the shared torso.
 - AdamW, weight decay 1e-4 [BRC], Adam ε 1.5e-4 [DrQ], lr from the grid (centre 1e-4). No gradient clipping.
@@ -43,7 +44,7 @@ Def. 5.2 / Eq. 9 (verbatim); DQN Zoo `atari_data.py` (verbatim). Status tags: [o
 - Return normalisation [BRC Eq. 2–3; ±8 inside ±10, owner]: per game Ḡ_t = running max over completed segments (a segment
   ends at d = 1 or truncation) of |discounted return-to-go| (γ = 0.99, raw rewards, every step of the segment); a truncated
   segment's tail is not bootstrapped (conservative; recorded). r̃ = r · 8 / max(Ḡ_t, 1) (floor 1: DECISIONS 2026-11-20
-  01:43; Atari rewards are integers, so it binds only while Ḡ_t = 0); before the first completed segment Ḡ_t := 1. Applied at sample time with the current Ḡ_t. λ_t (entropy term) = 0.
+  01:43; Atari rewards are integers, so it binds only while Ḡ_t = 0); before a game's first completed segment Ḡ_t := max(1, largest |r| seen in the game) (audit 3 row 49). Applied at sample time with the current Ḡ_t. λ_t (entropy term) = 0.
 - Double Q [owner, R-P1]: at each bootstrap state s_j, a′_j = argmax_a mean_online(s_j, a) of the acting head (base for
   PDC); the target network evaluates it. Distributional heads take the target network's distribution at (s_j, a′_j).
 
@@ -82,5 +83,5 @@ task-embedding vectors (every eval), throughput (joint steps/s), GPU and host me
 
 ## 7. Open points (decided here; listed for audit 3)
 O1 terminal on life loss (DrQ) although BRC says "default episode lengths". O2 no reward clipping. O3 Ḡ from completed
-segments only. O4 dueling per head (sketch "dueling output"). O5 critic depth 2 (BRC) vs sketch "dense 512". O6 L2 vs BRC's L1
+segments only. O4 dueling per head (sketch "dueling output"). O5 critic: one hidden block (corrected 2026-11-20, audit 3). O6 L2 vs BRC's L1
 embedding norm (owner L2 holds). O7 stratified batch. O8 learning starts 1,600 (DrQ). O9 Adam ε 1.5e-4 (DrQ). O10 c_m rule.
