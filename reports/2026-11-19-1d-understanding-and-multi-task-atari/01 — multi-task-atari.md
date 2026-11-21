@@ -1,9 +1,9 @@
 # 01 — Multi-task Atari: classification, distributional and pseudo-distributional critics in one 26-game agent
 
 **Status: open — build, canaries and audits 1–3 done; the learning-rate grid (18 runs, 100k steps) is running
-(released 2026-11-20 02:25–02:59; 17 done, 1 running; c51's best value is at the grid edge, so a c51 run at lr 1e-3
-was added and runs); pdc-hl-c51, pdc-mse-qr, hl and qr are selected (lr 1e-4 each) and their final runs and diagnostics
-are released (the 3 pdc-hl-c51 finals and the 3 pdc-mse-qr finals run; the rest wait for `general` slots); no final or diagnostic result yet.** Updated 2026-11-20 21:55 EST.
+(released 2026-11-20 02:25–02:59; all 18 done; c51's best value is at the grid edge, so a c51 run at lr 1e-3
+was added and runs); pdc-hl-c51, pdc-mse-qr, hl, qr and c51-precond are selected (lr 1e-4 each) and their final runs and diagnostics
+are released (the 3 pdc-hl-c51 finals and the 3 pdc-mse-qr finals run; the rest wait for `general` slots); no final or diagnostic result yet.** Updated 2026-11-20 22:36 EST.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -136,14 +136,14 @@ of the 103 commits the file tree is byte-identical; the other 4 differ only in t
 **H1 due times:** G2.1 Fri 14:00 (M1); G2.2–G2.4 and grid release Fri 20:00 (M2); grid ends and selection
 Sat 04:00–12:00 (M4); diagnostic Sun 24:00 (M6); finals Mon 06:00 (M7); report Mon 10:30 (M8); delivery Mon 11:00.
 
-**Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 17 / 18 complete (1 running on `general`) + edge
-runs 0 / 1 (c51 lr 1e-3, running on `general` since 18:26); selected 4 / 6 (pdc-hl-c51, pdc-mse-qr, hl, qr: lr 1e-4);
-final 0 / 18 (12 released, 6 running); diagnostic 0 / 6 networks × 26 games.
+**Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 18 / 18 complete + edge
+runs 0 / 1 (c51 lr 1e-3, running on `general` since 18:26); selected 5 / 6 (pdc-hl-c51, pdc-mse-qr, hl, qr, c51-precond: lr 1e-4);
+final 0 / 18 (15 released, 6 running); diagnostic 0 / 6 networks × 26 games.
 
 **Forecast (measured, 2026-11-20 21:32).** A 100k-step run trains at 2.6–2.75 joint steps/s on L40S/6000Ada and
 3.7–3.8 on A100 for anchors 1–4, and 2.0–2.09 for the PDC anchors; an evaluation takes 10–33 min (§6), 4 per run,
 and the forecast counts 30 min each (an upper bound). Selection per anchor (no further preemption): pdc-hl-c51
-done 18:26, pdc-mse-qr done 18:56, hl done 19:07, qr done 20:24, c51-precond 22:36 (all Fri), and c51 Sat ≈ 06:31 (its edge run trains on an L40S): c51's grid
+done 18:26, pdc-mse-qr done 18:56, hl done 19:07, qr done 20:24, c51-precond done 22:35 (all Fri), and c51 Sat ≈ 06:31 (its edge run trains on an L40S): c51's grid
 put its best value at the edge (IQM HNS 0.540 at 3e-4 against 0.463 at 1e-4), so the §6.5 edge rule adds lr 1e-3
 for c51, and that run takes the next `general` slot (DECISIONS 18:10). Any anchor whose best value is an edge adds
 one such run. Six runs were preempted after
@@ -239,8 +239,8 @@ None yet.
 - hl-lr1e-4 completed at 2026-11-20 17:24 (step 100,000, final evaluation, DONE), but Slurm recorded the attempt as
   PREEMPTED and requeued the job on `general` (cause unknown). The requeued job was cancelled before it restarted, so
   its ledger state is CANCELLED; its results are complete (IMPLEMENTATION-LOG 17:29). The same happened to hl-lr3e-5
-  (19:04), qr-lr1e-4 (19:18), qr-lr3e-4 (20:23) and c51-precond-lr3e-5 (21:52): five of the six grid runs that moved
-  from `preempt` and finished on `general` (IMPLEMENTATION-LOG 19:08, 19:21, 21:55).
+  (19:04), qr-lr1e-4 (19:18), qr-lr3e-4 (20:23), c51-precond-lr3e-5 (21:52) and c51-precond-lr1e-4 (22:33): six of the
+  seven grid runs that moved from `preempt` and finished on `general` (IMPLEMENTATION-LOG 19:08, 19:21, 21:55, 22:36).
 - Checkpoints are deleted during the study; the permanent record is W&B plus the harvested distillates.
 - Two grid runs on `preempt` were interrupted before their first checkpoint and restarted from step 0; the grid
   runs' log readers drop the rows of an aborted attempt (code before b362505 appended them).

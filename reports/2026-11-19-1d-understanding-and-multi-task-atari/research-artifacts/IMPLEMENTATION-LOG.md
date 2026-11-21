@@ -134,3 +134,8 @@
   100,000) verified on Babel, cancelled, harvested; its slot went to pmt-final-pdc-mse-qr-s3 (runs 21:55:34).
 - Pattern: 5 of the 6 grid runs that were requeued on `preempt`, moved to `general` and finished there; c51-lr3e-4
   is the only exception. Cause: unknown. Rule unchanged; watch re-armed (bg13c6t2u).
+
+## 2026-11-20 22:36 — Sixth case: c51-precond-lr1e-4 recorded PREEMPTED at completion
+- pmt-grid-c51-precond-lr1e-4 (11221992, general, babel-x9-20): `AE JOB END status=0` 22:33:39; sacct PREEMPTED;
+  requeued. Held 22:34, DONE and 4 evaluation rows (step 100,000) verified, cancelled, harvested; slot → p1d-a-deep
+  (runs 22:35:32). Pattern now 6 of 7 moved grid runs (c51-lr3e-4 the exception). Watch re-armed (behpmgknz).
