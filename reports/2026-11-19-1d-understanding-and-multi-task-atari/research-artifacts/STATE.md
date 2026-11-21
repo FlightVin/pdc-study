@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-21 16:30 EST, after review 41)
+# STATE — pdc-study, study 2 (updated 2026-11-21 18:23 EST, review 42)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -48,10 +48,12 @@ None.
 
 ## Next actions
 1. Grid done (18 + c51 edge run at 1e-3). Selected: c51 lr 3e-4; pdc-hl-c51, pdc-mse-qr, hl, qr, c51-precond lr 1e-4
-   (report 01 §7). Finals: 18 released, 6 done (hl s1 0.2625, read as seed spread; pdc-hl-c51 s1–s3 complete, base 0.3746/0.3439/0.4458,
-   24 of 24 level heads below base; pdc-mse-qr s1–s2 base 0.2688/0.2012, 15 of 16 QR levels below base; FINDINGS 10:16–16:30),
-   8 on general. Next general slots (DECISIONS 2026-11-21 06:02): hl s3, qr s3, c51-precond s3, c51 s3, then the 5 diagnostics not done; pdc-mse-qr s3 ends Sat ≈ 17:10–18:40 (final evaluation of 9 heads
-   2.9–3.75 h for pdc-hl-c51, 4.5 h for pdc-mse-qr s1); last final Sun ≈ 10:45–13:30; diagnostics done Sun ≈ 02:00–05:00 (review 38); pdc-mse-qr diagnostic done 13:29 (FINDINGS 13:30). A moved job may be
+   (report 01 §7). Finals: 18 released, 8 done: both PDC anchors complete (pdc-hl-c51 base 0.3746/0.3439/0.4458,
+   pdc-mse-qr 0.2688/0.2012/0.2187; 47 of 48 level-head scores below base), hl s1–s2 0.2625/0.3020; FINDINGS 10:16–18:23.
+   6 run on general; hl s3, qr s3 moved 18:21. Next general slots (DECISIONS 2026-11-21 06:02): c51-precond s3, c51 s3,
+   then the 5 diagnostics not done (pdc-mse-qr diagnostic done 13:29). Last final Sun ≈ 10:45–13:25; diagnostics
+   done Sun ≈ 03:00–05:30 (review 42). A moved job may be
    recorded PREEMPTED at completion (IMPLEMENTATION-LOG 19:21): verify DONE, cancel, harvest. New watcher label at each re-arm.
 2. Part A deep check (H3): done; audited, fixes re-checked; report 00 complete (23:53). M5 met.
-3. Diagnostic: make_diag.sh + submit per anchor at its selection (preempt).
+3. Diagnostic: 6 submitted (preempt); 1 done (pdc-mse-qr, 13:29, table checked); 5 wait for preempt or the general
+   slots after the finals. Analysis (report 01 §9) once all 6 are done.

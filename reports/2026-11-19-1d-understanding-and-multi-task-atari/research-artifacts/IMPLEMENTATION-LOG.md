@@ -151,3 +151,10 @@
   with sacct COMPLETED. Of 8 grid runs that moved from preempt and finished on general, 6 were recorded PREEMPTED at
   completion and requeued (entries 19:21–22:36), and 2 ended COMPLETED (c51-lr3e-4, c51-lr1e-3). Cause still unknown.
 - Rule unchanged: the PREEMPTED-on-general watch stays armed for the finals (all moved from preempt).
+
+## 2026-11-21 18:23 Idle general GPUs while the orchestrator was paused
+- Symptom: two general GPUs idle 17:11–18:21 and 17:26–18:21 (about 2.1 GPU-h) while hl s3 and qr s3 waited on preempt.
+- Cause: the orchestrator was paused by a usage limit from about 16:35 to 18:21; ae-watch reported the first end but
+  nothing acted on it. By design (agent.md) a watcher only reports; it does not move jobs.
+- Fix: none to the harness. On resume, the queue is read first and idle slots are filled before anything else.
+- Rule: after any pause, check general RUNNING count against 8 before reading results.

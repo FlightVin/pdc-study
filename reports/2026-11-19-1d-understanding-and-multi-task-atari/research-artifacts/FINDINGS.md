@@ -169,3 +169,11 @@
   head 0.2012, training return 0.2469. QR level heads: L1 0.1593, L2 0.1446, L3 0.1146, L4 0.1255, L5 0.1188, L6 0.1462,
   L7 0.1820, L8 0.1814; all 8 below the base head (by 0.019–0.087). Over seeds 1–2, 15 of 16 pdc-mse-qr level-head
   scores are below the base head (exception: seed 1 L8, +0.0001). Final evaluation 17,690 s. Partial (report 01 §8.2).
+- 2026-11-21  **pmt-final-pdc-mse-qr-s3**  COMPLETED  sha=eab48d9176546a0aa855b773f3497af50b0b1bdd  job=11228944  results=slurm-agentic-engineering/results/pmt-final-pdc-mse-qr-s3/
+- 2026-11-21  **pmt-final-hl-s2**  COMPLETED  sha=ad4d17f15b3dd7daa3eba08c246f0fb9fa271f7a  job=11229010  results=slurm-agentic-engineering/results/pmt-final-hl-s2/
+- 2026-11-21 18:23 **pdc-mse-qr seed 3 done; pdc-mse-qr finals complete (3 of 3)** (job 11228944, COMPLETED 17:11:52;
+  harvest 565 KB). Base head 0.2187, training return 0.2756. QR level heads: L1 0.1704, L2 0.1551, L3 0.1561, L4 0.1637,
+  L5 0.1777, L6 0.1682, L7 0.1652, L8 0.1241; all 8 below base. pdc-mse-qr: 23 of 24 level-head scores below base (the
+  exception, seed 1 L8, is +0.0001); with pdc-hl-c51, 47 of 48. Count only; no interval analysis yet (report 01 §8.2).
+- 2026-11-21 18:23 **hl seed 2 done** (job 11229010, COMPLETED 17:26:32; harvest 281 KB). Evaluation HNS IQM at 100k
+  0.3020, training return 0.2935 (seed 1: 0.2625, 0.2603; selection seed 0: 0.3819, 0.3337). Partial (report 01 §8).
