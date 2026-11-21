@@ -164,3 +164,8 @@
   close to the base head, unlike pdc-hl-c51 (level heads 0.013–0.238 below base; corrected 14:56, it said
   "0.10–0.20"). Final evaluation 16,270 s (base 1,707 s).
   Partial (report 01 §8, §8.2).
+- 2026-11-21  **pmt-final-pdc-mse-qr-s2**  COMPLETED  sha=eab48d9176546a0aa855b773f3497af50b0b1bdd  job=11228943  results=slurm-agentic-engineering/results/pmt-final-pdc-mse-qr-s2/
+- 2026-11-21 16:30 **pdc-mse-qr seed 2 done** (job 11228943, COMPLETED 16:27:36; harvest 568 KB; wall 71,977 s). Base
+  head 0.2012, training return 0.2469. QR level heads: L1 0.1593, L2 0.1446, L3 0.1146, L4 0.1255, L5 0.1188, L6 0.1462,
+  L7 0.1820, L8 0.1814; all 8 below the base head (by 0.019–0.087). Over seeds 1–2, 15 of 16 pdc-mse-qr level-head
+  scores are below the base head (exception: seed 1 L8, +0.0001). Final evaluation 17,690 s. Partial (report 01 §8.2).
