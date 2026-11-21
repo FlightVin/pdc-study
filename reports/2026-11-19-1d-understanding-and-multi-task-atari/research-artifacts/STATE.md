@@ -50,7 +50,7 @@ None.
 1. Grid done (18 + c51 edge run at 1e-3). Selected: c51 lr 3e-4; pdc-hl-c51, pdc-mse-qr, hl, qr, c51-precond lr 1e-4
    (report 01 §7). Finals: 18 released, 8 done: both PDC anchors complete (pdc-hl-c51 base 0.3746/0.3439/0.4458,
    pdc-mse-qr 0.2688/0.2012/0.2187; 47 of 48 level-head scores below base), hl s1–s2 0.2625/0.3020; FINDINGS 10:16–18:23.
-   6 run on general; hl s3, qr s3 moved 18:21 (hl s3 running 18:24). Next general slots (DECISIONS 2026-11-21 06:02): c51-precond s3, c51 s3,
+   6 run on general; hl s3, qr s3 moved 18:21 (running 18:24, 18:26). Next general slots (DECISIONS 2026-11-21 06:02): c51-precond s3, c51 s3,
    then the 5 diagnostics not done (pdc-mse-qr diagnostic done 13:29). Last final Sun ≈ 10:45–13:25; diagnostics
    done Sun ≈ 03:00–05:30 (review 42). A moved job may be
    recorded PREEMPTED at completion (IMPLEMENTATION-LOG 19:21): verify DONE, cancel, harvest. New watcher label at each re-arm.
