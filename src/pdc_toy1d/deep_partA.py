@@ -521,7 +521,8 @@ def run_per_state(args) -> None:
     out = dict(item="V4", tag=args.tag, axes="stat(mean,lo,hi) x level x state (A1, A2); stat x state (A4)",
                runs={r["key"]: r for r in results})
     _write_json(os.path.join(args.out, f"deepA_v4_per_state_{args.tag}.json"), out)
-    lines = ["# V4 — exact per-state tables (seed mean [95 % interval], final checkpoint)", ""]
+    lines = ["# V4 — exact per-state tables (seed mean [95 % interval], final checkpoint)", "",
+             "A1 and A2 per state are written here for variant C; every variant is in the JSON file.", ""]
     for r in results:
         if "missing" in r:
             lines.append(f"- {r['key']}: missing {r['missing']}")
@@ -533,7 +534,7 @@ def run_per_state(args) -> None:
                 lines.append(f"| {s} | {_ci([x[s] for x in r['A4_w1']])} | {_f(r['A4_mad'][s])} | "
                              f"{_ci([x[s] for x in r['A4_diff']])} |")
             lines.append("")
-        if "A2_w1" in r:
+        if "A2_w1" in r and r["variant"] == "C":                    # per-state tables in Markdown for C only (size)
             N = len(r["A2_pred_C_formula"][0])
             lines += [f"## A1 and A2 — {r['key']} (seed means; A1 own target with true V | learned base value; A2 W1 "
                       "to the full GT, prediction in brackets, registered for C)", "",
