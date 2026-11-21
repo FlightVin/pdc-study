@@ -21,7 +21,9 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       - [x] Code sub-agent (worktree): fixedpoint.py, deep_partA.py, --report-updates, analyze_deepA.py, tests (8 commits). SA.
       - [x] Review diff (defaults unchanged; FP math; independence of V1 code); merged 20423ea (DECISIONS 20:02). O.
       - [~] Recipe p1d-a-deep (tests → D + V1 + V4 → S → V3 → N → M), phases syntax-checked; submitted 20:02 (11229404, fe774d1,
-            preempt); on general since 22:35:32 (babel-s5-28); test-result watch armed. O.
+            preempt); on general since 22:35:32 (babel-s5-28). Tests: 127 passed (V2); decompose ok 22:37:30; V1: 48,000 W1 values
+            recomputed, max |Δ| 2.9e-7, 0 over 1e-3. Harvest: if the results exceed the 2,048 KB cap, gzip the large JSON
+            files in place, harvest, gunzip on the laptop (cap unchanged). O.
       - [ ] Harvest; analyze_deepA.py on the laptop; verdicts. O.
       - [ ] Report 00 §6.7 + any corrections to certified statements (dated notes); audit of §6.7 (sub-agent); fixes. O/SA.
 
