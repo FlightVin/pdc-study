@@ -598,3 +598,12 @@
   select_lr.py: 3e-5 0.2898, 1e-4 0.3805, 3e-4 0.2834; the centre is best (margin 0.091 over the 0.0087 tie margin),
   no edge run. No game without a completed episode. Released (preempt; to general as slots free):
   pmt-final-c51-precond-s1..s3 and pmt-diag-c51-precond (anchor 4); recipes equal qr's up to the anchor.
+- 2026-11-20 23:20 **H3 deep check analysed; report 00 §6.7 written; two §6.4 statements corrected.** p1d-a-deep
+  (11229404, general 22:35–23:11, COMPLETED, all 6 phases ok; 1,505 KB) harvested; analyze_deepA.py (registered rules,
+  unchanged) → RA/results/deepA/. Verdicts: P-D1, P-D2, P-D4, P-D5, P-D6, P-N1, P-S1, P-M1, V1, V2, V3 supported;
+  P-D3 undecided (pc51 noisier with disjoint intervals in 2 of 4); V4 refuted (2 of 18 statements off; corrected in
+  §6.4 with dated notes, plus one clarification of which learner a state mean belongs to). One check added after the
+  fact and labelled so in §6.7: QR κ 1 learned W1 at moderate step sizes from the existing tab200 sweep (selection
+  seeds 0–2) against the exact FP; no new run. Correction to my 22:39 log entry: the registered N phase does not cover
+  QR κ 1 (it covers c51, PDC HL+C51 L8 and QR κ 0.01); the sweep check above answers that question instead. Next:
+  sub-agent audit of §6.7 against the harvested files (M5, due Sun 12:00).

@@ -1,0 +1,149 @@
+{
+ "P-D1": {
+  "verdict": "supported",
+  "kappa1": "supported",
+  "kappa001": "supported",
+  "ratio": {
+   "C": 1.0976754355774565,
+   "S": 1.0462577241629267,
+   "G": 0.995677158382667,
+   "T": 1.0595461557046482
+  },
+  "e_fp_k001": {
+   "C": 0.00839947,
+   "S": 0.00836003
+  }
+ },
+ "P-D2": {
+  "verdict": "supported",
+  "ratio": {
+   "C": 0.25100065897687357,
+   "S": 0.3055383784350322
+  }
+ },
+ "P-D3": {
+  "verdict": "undecided",
+  "n_disjoint_higher": 2,
+  "n_point_higher": 3,
+  "code_check": true
+ },
+ "P-D4": {
+  "verdict": "supported",
+  "ratio": {
+   "C": 0.9886029994235767,
+   "S": 1.003097569508595,
+   "G": 1.0128173828125,
+   "T": 1.0770823680701986
+  }
+ },
+ "P-D5": {
+  "verdict": "supported",
+  "e_fp_own": [
+   0.0133333,
+   0.0133333,
+   0.0133333,
+   0.0133333,
+   0.0133333,
+   0.0133333,
+   0.0133333,
+   0.0133333
+  ],
+  "e_sgd": [
+   0.0866889,
+   0.0857999,
+   0.0859513,
+   0.0863108,
+   0.0863305,
+   0.0863433,
+   0.0866455,
+   0.0867216
+  ]
+ },
+ "P-D6": {
+  "verdict": "supported",
+  "increasing": {
+   "C": true,
+   "S": true,
+   "G": true,
+   "T": true
+  }
+ },
+ "P-N1": {
+  "verdict": "supported",
+  "factors": {
+   "c51": 1.791068369646882,
+   "pdc_hlc51_L8": 1.6121394302304703,
+   "qr": 1.9562210325872167
+  },
+  "level_factors_s10": [
+   1.6996934033601891,
+   1.6947241615237596,
+   1.6922581354517061,
+   1.6924094544247235,
+   1.690753199237483,
+   1.6894024533129288,
+   1.6870430402728032,
+   1.6814601738447317
+  ]
+ },
+ "P-S1": {
+  "verdict": "supported",
+  "kappa_order_fails": [],
+  "kappa_vs_M_fails": []
+ },
+ "P-M1": {
+  "verdict": "supported",
+  "r5_part": true,
+  "lower_part": true,
+  "detail": {
+   "R5": {
+    "n": 40,
+    "k": 15,
+    "share": 0.375,
+    "wilson": [
+     0.24222979078963872,
+     0.5296756098249772
+    ],
+    "lr": 0.0015538424037693642
+   },
+   "lower neighbour": {
+    "n": 40,
+    "k": 0,
+    "share": 0.0,
+    "wilson": [
+     0.0,
+     0.08762160245846368
+    ],
+    "lr": 0.0005792093186649751
+   }
+  }
+ },
+ "V1": {
+  "verdict": "supported",
+  "max_abs_delta": 2.9363753797917447e-07,
+  "n_over_tol": 0
+ },
+ "V2": {
+  "verdict": "supported",
+  "summary": [
+   "127 passed in 88.55s (0:01:28)"
+  ]
+ },
+ "V3": {
+  "verdict": "supported",
+  "compared": [
+   "v3_C_c51",
+   "v3_G_pdc_mseqr_L8"
+  ]
+ },
+ "V4": {
+  "verdict": "refuted",
+  "off": [
+   "A2 C: MSE + QR levels, \u03ba = 1, L4 and L8: W1 at s = 0 (\u00a76.4)",
+   "A1 C, HL+C51 L8 own target (true V): about 0.04 between s = 10 \u2212 k and the coin (\u00a76.4)"
+  ],
+  "state_mean_off": [
+   "A1 state means, \u03ba = 1 QR levels, C (pdc_mseqr_L8): 0.037 at L1, 0.126 at L4"
+  ]
+ }
+}

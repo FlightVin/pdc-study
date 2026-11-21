@@ -2,13 +2,15 @@
 
 **Status: open for one addition — the certified report (gate G1, 09:10 EST) is unchanged in substance. Owner
 amendment H3 (2026-11-20, ≈ 19:10): Part B is superseded for now, and its sections are marked so (text kept, not
-deleted); the planned §7.4 (Part B mechanism checks, H2) is withdrawn and was not run. A deeper diagnosis and
-verification of Part A (H3) is being designed; it will be a new section with its own audit. Certified content: runs of Part A (tabular, 5 variants; MLP on C) and Part B (measurements 1–3) are done and harvested;
+deleted); the planned §7.4 (Part B mechanism checks, H2) is withdrawn and was not run. The deeper diagnosis and
+verification of Part A (H3) ran on 2026-11-20 and is reported in §6.7: 13 checks, 11 supported, 1 undecided (P-D3), 1
+refuted (V4: two per-state statements of §6.4 were off and are corrected there, dated); no hypothesis status changes;
+the audit of §6.7 is pending. Certified content: runs of Part A (tabular, 5 variants; MLP on C) and Part B (measurements 1–3) are done and harvested;
 the MLP κ 0.01 control and the rollout check (P1.7) are done; the Part A reading checks and the MLP step-size
 robustness runs are done; the A6 control is done; the G1 audit found 5 wrong statements and 20 unsupported or
 untraceable ones; all are corrected: an independent re-verification checked the first two rounds of fixes, and
 I checked the last round (§11). Phase 1 is certified at gate G1
-(§11).** Updated 2026-11-20 19:14 EST. Phase 1 of 2
+(§11).** Updated 2026-11-20 23:20 EST. Phase 1 of 2
 of study 2. **Deadline (Amendment H1): complete by Sunday 2026-11-22 12:00 EST (milestone M5); both reports by
 Monday 2026-11-23 11:00 EST.** Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §5. Source sketch (read-only):
@@ -334,7 +336,7 @@ s ≤ 10 − k and 0 beyond.
 | HL-Gauss + C51 levels, L4 and L8 | L1–L8 | 0.345–0.346 | 0.098–0.099 (s = 10, the coin state) |
 | MSE + QR levels, κ = 0.01, L4 | L1–L4 | 0.348 | 0.017–0.028 |
 | MSE + QR levels, κ = 0.01, L8 | L1–L8 | 0.346–0.349 | 0.029–0.044 |
-| MSE + QR levels, κ = 1, L4 and L8 | L1–L8 | 0.329–0.341 | 0.39–0.62 (s = 8–10) |
+| MSE + QR levels, κ = 1, L4 and L8 | L1–L8 | 0.328–0.341 (corrected 2026-11-20, §6.7 V4; was 0.329–0.341) | 0.39–0.62 (s = 8–10) |
 
 The L4 and L8 learners share the base head and levels 1–4. Where their step sizes match (C and T HL-Gauss + C51;
 S MSE + QR at κ = 0.01) these shared heads are identical, so the two learners are not independent replications in
@@ -348,11 +350,13 @@ probabilities keep fluctuating there (an order-of-magnitude estimate of this noi
 simulation of logit SGD at this step size and visit rate gives 0.108, audit row R53). A2 therefore holds up to this
 floor. A1 (each level against its own
 target): state-mean W1 0.011–0.03 for C51 and κ = 0.01 QR levels in C and S, 0.02–0.09 in G, 0.19–0.29 in T; κ = 1 QR
-levels grow with k (C: 0.037 at L1 to 0.126 at L4). The supports widen with the variant (atom spacing 0.03 in C and
+levels grow with k (C, L4 learner: 0.037 at L1 to 0.126 at L4; the L8 learner at its own step size: 0.043 to 0.122,
+added 2026-11-20 from the exact tables of §6.7). The supports widen with the variant (atom spacing 0.03 in C and
 S, 0.12 in G, 0.4 in T), so in atom spacings the errors are about 0.4–1.0 (C, S), 0.2–0.8 (G) and 0.5–0.7 (T): G and T
 are not worse on that scale. A1 is a per-state prediction. Per state (variant C, middle panel of the first ladder above; values read from the
 colour scale), a C51 level's own-target W1 is below about 0.02 at states left of s = 10 − k, about 0.06 on that
-diagonal, about 0.04 between it and the coin, and about 0.1 at the coin state (about 3 atom spacings): the same
+diagonal, 0.04–0.06 between it and the coin (0.06 at s = 9; corrected 2026-11-20 from the exact tables, §6.7 V4:
+was "about 0.04"), and about 0.1 at the coin state (about 3 atom spacings): the same
 noise floor as in A2, largest where the target is the ±1 coin. So A1 holds per state only up to a floor of 1–3 atom
 spacings near the coin. The per-state numbers stay on the
 cluster (`$S2/p1d/tab200_results/`).
@@ -419,6 +423,105 @@ states, mean (SD) over 10 seeds. Source: `slurm-agentic-engineering/results/p1d-
   learned C51 head's error in G and T. A rollout-based diagnostic at K = 100 therefore cannot resolve head errors
   below about these values; it can detect large shape errors (for example QR at κ = 1, MSE, HL-Gauss: W1 0.22–1.9),
   not small ones. This bounds what the Atari diagnostic (project.md §6.7, K = 100) can show.
+
+### 6.7 Deep check of Part A: why each head errs, and verification (owner amendment H3)
+
+**Purpose.** §6.3–§6.5 measure how far each learned head is from the exact return law. This section explains why
+(H3: "diagnose and verify part A ... with finer details") and re-verifies the certified numbers. Design and
+predictions were fixed before the run (DECISIONS 2026-11-20 19:19; coded readings 20:02). Job `p1d-a-deep`
+(11229404, commit fe774d1, 2026-11-20 22:35–23:11 on `general`). Analysis: `scripts/study2/analyze_deepA.py`;
+tables and verdicts: `research-artifacts/results/deepA/` (`deepA_tables.md`, `deepA_verdicts.json`). Written
+2026-11-20 23:19; its audit is pending.
+
+**Method.** For each tabular learner the code computes the exact fixed point (FP) of its expected update: the table
+at which the update averaged over transitions and reward noise is zero at every state. Every FP is within its
+tolerance: largest residual 2.2e-11 in D, C and S (tolerance 1e-8) and 5.0e-8 in G and T, where the reward noise is
+integrated numerically (tolerance 1e-6). Each error then splits into three distances, all W1, state means at
+the final checkpoint:
+- e_rep: the best law the head can represent (nearest atom or bin centre; the W1-optimal M quantiles) to the GT;
+- e_fp: the FP to the GT; this is the error the learner keeps with an exact expected update;
+- e_sgd: the learned table to the FP; this is the optimisation noise at the chosen step size;
+- e_tot: the learned table to the GT (the §6.3 number). W1 is a metric, so |e_fp − e_sgd| ≤ e_tot ≤ e_fp + e_sgd.
+
+**Verification.**
+
+| check | what | result | verdict |
+|---|---|---|---|
+| V1 | a separate W1 code (it imports neither `pdc_wdist` nor the run code) recomputes every stored final-checkpoint W1: 5 variants × 12 runs, every head, 20 states, 10 seeds | 48,000 values; largest difference 2.9e-7; none above 1e-3 | supported |
+| V2 | Phase 1 test suites plus the new FP tests, on Babel | 127 passed (88.6 s) | supported |
+| V3 | report phase rerun from scratch (C: C51; G: PDC MSE + QR L8) | every stored array bit-identical | supported |
+| V4 | exact per-state tables against the 18 per-state statements of §6.3–§6.4 | 16 hold; 2 are off by more than their stated precision | refuted; both corrected in §6.4 (dated notes) |
+
+The two statements that were off: the lowest W1 at s = 0 of the κ = 1 QR levels is 0.32845 (0.328, not 0.329: a
+rounding slip); a C51 level's own-target W1 between s = 10 − k and the coin is 0.04–0.06, not "about 0.04" (0.060–0.061
+at s = 9; §6.4 read it from a colour scale). Neither changes a hypothesis status.
+
+**Decomposition (state means; each cell: e_fp / e_sgd / e_tot).**
+
+| learner | C | S | G | T |
+|---|---|---|---|---|
+| MSE | 0.343 / 0.006 / 0.343 | 0.293 / 0.005 / 0.293 | 0.884 / 0.015 / 0.884 | 1.897 / 0.041 / 1.897 |
+| HL-Gauss | 0.293 / 0.014 / 0.297 | 0.255 / 0.009 / 0.254 | 0.456 / 0.050 / 0.451 | 1.139 / 0.169 / 1.058 |
+| C51 | 0.010 / 0.030 / 0.039 | 0.008 / 0.020 / 0.025 | 0.030 / 0.054 / 0.063 | 0.165 / 0.182 / 0.259 |
+| preconditioned C51 | 0.010 / 0.062 / 0.070 | 0.008 / 0.041 / 0.045 | 0.030 / 0.057 / 0.065 | 0.165 / 0.120 / 0.223 |
+| QR, κ = 1 | 0.271 / 0.182 / 0.247 | 0.234 / 0.055 / 0.224 | 0.459 / 0.177 / 0.461 | 0.798 / 0.521 / 0.753 |
+| QR, κ = 0.01 | 0.008 / 0.011 / 0.019 | 0.008 / 0.011 / 0.018 | 0.015 / 0.032 / 0.038 | 0.179 / 0.142 / 0.302 |
+| e_rep: C51 atoms / HL-Gauss bins / 200 quantiles | 0.003 / 0.004 / 0.000 | 0.004 / 0.004 / 0.001 | 0.030 / 0.030 / 0.009 | 0.145 / 0.145 / 0.101 |
+
+In D every head reaches its FP (e_sgd ≤ 6.2e-5); the FP equals the GT except for the HL-Gauss heads, which keep
+0.016 there (their smoothing cannot form a point mass).
+
+**Predictions (DECISIONS 2026-11-20 19:19).**
+
+| ID | prediction | result | verdict |
+|---|---|---|---|
+| P-D1 | QR κ = 1: e_fp ≥ 0.8 e_tot in C, S, G, T; κ = 0.01: e_fp ≤ 0.02 in C, S | e_fp / e_tot 1.10, 1.05, 1.00, 1.06; κ = 0.01: 0.008, 0.008 | supported |
+| P-D2 | C51: e_fp ≤ 0.5 e_tot in C, S | 0.25, 0.31 | supported |
+| P-D3 | preconditioned C51 has C51's FP, and more optimisation noise (higher e_sgd, disjoint intervals) in ≥ 3 of 4 variants | same FP (largest probability difference 0); higher and disjoint in C, S; overlapping in G; lower in T | undecided |
+| P-D4 | HL-Gauss: e_fp between 0.8 and 1.2 times e_tot | 0.99, 1.00, 1.01, 1.08 | supported |
+| P-D5 | C, coin state s = 10, C51 levels (L8): own-target e_fp ≤ 0.03 and e_sgd ≥ 0.06 | e_fp 0.013; e_sgd 0.086–0.087 | supported |
+| P-D6 | κ = 1 QR levels: own-target e_fp grows L1 < L4 < L8 in all 4 variants | C 0.019 < 0.110 < 0.214; the same order in S, G, T | supported |
+| P-N1 | step size ÷ 4 with 4 × the updates: e_sgd falls by a factor 1.5–2.7 (√4 = 2 for pure noise); levels at s = 10 by ≥ 1.5 | C51 1.79, PDC HL-Gauss + C51 L8 1.61, QR κ = 0.01 1.96; levels at s = 10 1.68–1.70 | supported |
+| P-S1 | QR: κ changes e_fp more than M (32 against 200) in C, S, G | κ effect 0.26, 0.23, 0.42; M effect 0.001, 0.001, 0.040 | supported |
+| P-M1 | MLP, PDC MSE + QR L4, κ = 0.01, C: ≥ 0.2 of seeds fail (metric > 0.05) at the R5 step size; ≤ 0.05 at the lower neighbour | 15 of 40 (0.375; 95 % interval 0.24–0.53); 0 of 40 (0–0.09) | supported |
+
+**What this shows, head by head.**
+1. **MSE** errs only through its representation, a point mass at the mean: e_tot = e_fp = e_rep within 0.001 (the
+   A4 identity). Its optimisation noise (e_sgd ≤ 0.041) barely moves the distance.
+2. **HL-Gauss** errs at its fixed point (e_fp / e_tot 0.99–1.08), not through its bins (e_rep ≤ 0.03 in C–G) or its
+   smoothing width: in C its e_fp is 0.2934, 0.2933 and 0.2932 at σ/bin 0.5, 0.75 and 1.0. Its target uses the
+   mean value of the next state, so its FP holds one step of randomness. This measures the reading of A3 in §6.3.
+3. **C51** has an FP close to the GT (C: 0.010, about three times e_rep), and that gap halves when the atoms double (C:
+   0.0196, 0.0097, 0.0048 at 51, 101, 201 atoms). Most of its error in C and S is optimisation noise at the chosen
+   step size: e_sgd 0.030 and 0.020 against e_tot 0.039 and 0.025. With the step size ÷ 4 its error in C falls from
+   0.039 to 0.026. In G the FP error equals the representation floor (0.030); in T it is close to it (0.165 against
+   0.145).
+4. **Preconditioned C51** has exactly C51's FP. Its extra error in C and S is optimisation noise (e_sgd about twice
+   C51's); in T it is less noisy than C51 (0.120 against 0.182). P-D3 stays undecided.
+5. **QR at κ = 1** errs at its fixed point: the exact FP is 0.23 (S) to 0.80 (T) from the GT. κ drives it: in C the
+   FP error is 0.271, 0.084 and 0.0084 at κ = 1, 0.1 and 0.01, and M (32 or 200 quantiles) changes it by 0.001 in
+   C and S. This turns the argument of §8 item 2 into a measurement. A second effect: R5 chose large step sizes for this
+   head (C 3.0, the largest before the error blows up at 6.78; S, T 1.33; G 0.59), and there the table stays
+   0.055–0.52 away from its FP. This
+   noise lowers the error below the FP's in C, S and T; in C and S it lowers it at s = 0–9 and raises it at the coin
+   state. A check not registered in advance, on the existing step-size sweep (seeds 0–2, 200,000 updates): at
+   moderate step sizes the learned error equals the FP error (C 0.2714 at step 0.115 against 0.2711; S 0.2332
+   against 0.2338; G 0.4604 against 0.4588; T 0.7991 against 0.7982). So R5, which picks the lowest W1, partly
+   selects step-size noise for this head.
+6. **QR at κ = 0.01** has a small FP error in C, S and G (0.008–0.015). In T its FP is 0.18 from the GT (the 200
+   quantiles alone leave 0.10 of heavy tail). Its optimisation noise falls 1.96 times with the step size ÷ 4.
+7. **PDC levels.** The FP of C51 level k approaches the full return as k grows (C: 0.294, 0.174, 0.065 at L1, L4,
+   L8), as A2 predicts, and each level's FP is close to its own target (state mean ≤ 0.007 in C). At the coin state
+   the own-target FP error is 0.013 while the learned level is 0.099 away: optimisation noise, and the step size ÷ 4
+   lowers it 1.70 times. This tests directly the noise floor that §6.4 estimated (about 0.1; audit simulation
+   0.108). κ = 1 QR levels move further from their own targets at each level (P-D6): the κ = 1 bias compounds.
+8. **MLP bimodality** (§6.5) is a step-size effect. At the R5 step size (1.55e-3) 15 of 40 seeds fail; in each,
+   level L4 sticks at a state-mean own-target W1 of 0.26 (0.86 at the coin state). At the lower neighbour
+   (5.8e-4) none of 40 fails.
+
+**Effect on the certified results.** No hypothesis status changes. Two per-state statements of §6.4 are corrected
+(V4). The QR finding sharpens §8 item 2: the κ = 1 bias is now measured, and the reported κ = 1 QR errors differ from
+the FP error by the step-size noise: −0.024 (C), −0.010 (S), +0.002 (G), −0.045 (T), state means.
 
 ## 7. Results — Part B — superseded for now
 
@@ -528,7 +631,8 @@ miss multi-step randomness (item 3).
 2. **QR with quantile Huber κ = 1 does not learn the distribution.** With errors of size about ±1, κ = 1 keeps most of
    the loss in the quadratic part of the Huber function, where its minimiser is an expectile, not a quantile; the
    heads are then expected to place their values between the possible returns instead of at them (an argument from
-   the loss, not measured here). QR's W1 is 0.22–0.75, and QR levels miss their own targets by more at each level (A1, A2). κ = 0.01 removes most of the gap. The Atari anchors use κ = 1. Whether their QR heads (anchor 3
+   the loss, not measured here; measured on 2026-11-20 in §6.7: the exact κ = 1 fixed point is 0.23–0.80 from the GT,
+   and in C its error is 0.271, 0.084 and 0.0084 at κ = 1, 0.1 and 0.01). QR's W1 is 0.22–0.75, and QR levels miss their own targets by more at each level (A1, A2). κ = 0.01 removes most of the gap. The Atari anchors use κ = 1. Whether their QR heads (anchor 3
    and the levels of anchor 6) carry the same bias depends on the size of their TD errors relative to κ, which
    Phase 1 did not measure; it is a hypothesis for the Phase 2 diagnostic.
 3. **Mean-type heads lose the multi-step randomness.** MSE has W1 equal to the mean absolute deviation (A4). HL-Gauss
@@ -609,6 +713,7 @@ bias. The diagnostic measures it.
 | 2026-11-20 05:18 | MLP κ = 0.01 control rerun with JAX on the GPU (p1d-a-mlp-C-k001g), as the κ = 1 MLP runs | the CPU run was more than 30 times slower |
 | 2026-11-20 05:35, 07:28 | A6 control added: each base learner's step size chosen by mean error in a lower range (seeds 0–2), reported on seeds 100–109; run on a `preempt` GPU allocation with the GPU unused | R5 chooses C51 and QR step sizes on W1, and their mean-error optimum sat at the low edge of the main grid; A6 is stated at each method's best step size for the mean |
 | 2026-11-20 19:10 | Amendment H3: Part B stopped; its sections marked "superseded for now" (text kept); the H2 mechanism checks (planned §7.4) withdrawn, their jobs cancelled before they started; Part A gets a deeper diagnosis and verification with the freed compute, in a new section with its own audit | owner instruction H3 |
+| 2026-11-20 23:20 | H3 deep check run (job p1d-a-deep) and analysed; new §6.7; two per-state statements of §6.4 corrected, one clarified; §8 item 2 notes the measurement | predictions fixed in DECISIONS 19:19 before the run; V4 found the two statements off by more than their stated precision |
 
 ## 11. Audit and certification
 

@@ -108,3 +108,15 @@
 - 2026-11-21  **pmt-grid-qr-lr3e-4**  CANCELLED by 6010497  sha=36ba683afb19ff81157bc353b987ce7daea881d1  job=11221990  results=slurm-agentic-engineering/results/pmt-grid-qr-lr3e-4/
 - 2026-11-21  **pmt-grid-c51-precond-lr3e-5**  CANCELLED by 6010497  sha=36ba683afb19ff81157bc353b987ce7daea881d1  job=11221993  results=slurm-agentic-engineering/results/pmt-grid-c51-precond-lr3e-5/
 - 2026-11-21  **pmt-grid-c51-precond-lr1e-4**  CANCELLED by 6010497  sha=36ba683afb19ff81157bc353b987ce7daea881d1  job=11221992  results=slurm-agentic-engineering/results/pmt-grid-c51-precond-lr1e-4/
+- 2026-11-21  **p1d-a-deep**  COMPLETED  sha=fe774d1c9e35bcc52f69e669ce3e4a3feb6ca4aa  job=11229404  results=slurm-agentic-engineering/results/p1d-a-deep/
+- 2026-11-20 23:20 EST  **H3 Part A deep check (p1d-a-deep, 11229404, fe774d1; report 00 §6.7; RA/results/deepA/).**
+  Verification: V1 48,000 stored W1 values recomputed by independent code, max |Δ| 2.9e-7; V2 127 tests pass; V3 two
+  report-phase reruns bit-identical; V4 refuted: 2 of 18 per-state statements of §6.4 off (0.329 → 0.328; "about 0.04"
+  → 0.04–0.06), corrected. Decomposition (exact fixed points): MSE = representation; HL-Gauss and QR κ 1 err at their
+  fixed points (e_fp/e_tot 0.99–1.10); HL-Gauss insensitive to σ (0.2932–0.2934, C), QR κ 1 driven by κ (C: 0.271,
+  0.084, 0.0084 at κ 1, 0.1, 0.01; M effect 0.001); C51 FP near GT (C 0.010; halves with 2× atoms), error mostly
+  optimisation noise (e_sgd 0.030 of 0.039), α/4 → ×1.79 less; pc51 same FP, 2× noise in C, S, less in T (P-D3
+  undecided); C51 levels' coin-state error is noise (own FP 0.013, learned 0.099, α/4 → ×1.70). QR κ 1: R5 picks
+  large steps whose noise lowers W1 below the FP's (C 0.247 vs 0.271); post hoc (existing sweep) moderate steps land
+  on the FP (C 0.2714 vs 0.2711). MLP bimodality: 15/40 seeds fail at R5, 0/40 at the lower step. Verdicts: 11
+  supported, P-D3 undecided, V4 refuted.

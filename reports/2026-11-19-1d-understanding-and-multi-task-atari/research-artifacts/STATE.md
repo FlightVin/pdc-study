@@ -32,10 +32,10 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
 - Evaluation 10–33 min (lockstep to the longest episode; FINDINGS 06:11, 12:28); PDC finals wall raised to 30 h.
   Horizon check at 25k: 21–26 of 26 games have ≥ 20 kept windows at every level.
 - Phase 1 closed: report 00 audited (97 rows), fixes re-verified, G1 certified 09:10 (two days early).
-- MLP stage: selection noise and one bimodal setting (PDC MSE+QR L4, κ 0.01); robustness runs running.
-- Part A deep check (H3): why each head errs (exact fixed-point decomposition), verification of the certified
-  numbers (independent W1, tests, reproduction, per-state tables), representation sensitivity, MLP bimodality.
-  Predictions fixed in DECISIONS 19:19; code by sub-agent (brief p1d-deepA); not yet run.
+- MLP stage: selection noise; the bimodal setting (PDC MSE+QR L4, κ 0.01) is a step-size effect (15/40 seeds fail at
+  R5, 0/40 at the lower step; report 00 §6.7).
+- Part A deep check (H3) DONE, audit pending (report 00 §6.7, FINDINGS 23:20): V1–V3 pass; V4 corrected 2 statements; MSE errs by
+  representation, HL-Gauss and QR κ 1 at their fixed points, C51 by optimisation noise; MLP bimodality = step size.
 
 ## Decisions (and why) — DECISIONS.md
 - Grid at 100k (released early); the 50k selection stays available from the same runs (no schedule depends on the
@@ -48,10 +48,10 @@ None.
 
 ## Next actions
 1. Grid: 18 of 18 done; c51 edge run Sat ≈ 06:31. Selected: pdc-hl-c51, pdc-mse-qr, hl, qr,
-   c51-precond (lr 1e-4). Finals: 6 run (pdc-hl-c51 s1–s3, pdc-mse-qr s1–s3); the H3 job runs on general
-   since 22:35; next general slots: hl/qr/c51-precond/c51 finals; last final Sun ≈ 14:00. At each selection: select_lr.py →
+   c51-precond (lr 1e-4). Finals: 7 run (pdc-hl-c51 s1–s3, pdc-mse-qr s1–s3, hl s1 since 23:14 in the H3
+   job's slot); next general slots: hl s2–s3, qr, c51-precond, c51 finals; last final Sun ≈ 14:00. At each selection: select_lr.py →
    make_finals.sh (preempt) + make_diag.sh → commit → push → submit. A moved job may be recorded PREEMPTED at
    completion (IMPLEMENTATION-LOG 19:21): verify DONE, cancel, harvest. New watcher label at each re-arm.
-2. Part A deep check (H3): sub-agent code → review/merge → recipe p1d-a-deep (tests first) → on general since 22:35
-   → harvest → analyze_deepA.py → report 00 §6.7 → audit (due M5, Sun 12:00).
+2. Part A deep check (H3): run, analysed, report 00 §6.7 written (23:20) → sub-agent audit of §6.7 → fixes →
+   re-verify (due M5, Sun 12:00).
 3. Diagnostic: make_diag.sh + submit per anchor at its selection (preempt).
