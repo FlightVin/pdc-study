@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-20 20:27 EST, review 21)
+# STATE — pdc-study, study 2 (updated 2026-11-20 21:33 EST, review 22)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -47,11 +47,11 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
 None.
 
 ## Next actions
-1. Grid: 16 of 18 done; c51-precond ≈ 22:34, c51 (edge run) Sat ≈ 06:30. Selected: pdc-hl-c51, pdc-mse-qr, hl, qr
+1. Grid: 16 of 18 done; c51-precond ≈ 22:36, c51 (edge run) Sat ≈ 06:31. Selected: pdc-hl-c51, pdc-mse-qr, hl, qr
    (lr 1e-4). Finals: 5 run (pdc-hl-c51 s1–s3, pdc-mse-qr s1–s2); next general slots pdc-mse-qr s3 (≈ 21:52), the H3
-   job (≈ 22:34), then hl/qr/c51-precond/c51 finals; last final Sun ≈ 14:00. At each selection: select_lr.py →
+   job (≈ 22:36), then hl/qr/c51-precond/c51 finals; last final Sun ≈ 14:00. At each selection: select_lr.py →
    make_finals.sh (preempt) + make_diag.sh → commit → push → submit. A moved job may be recorded PREEMPTED at
    completion (IMPLEMENTATION-LOG 19:21): verify DONE, cancel, harvest. New watcher label at each re-arm.
-2. Part A deep check (H3): sub-agent code → review/merge → recipe p1d-a-deep (tests first) → general slot ≈ 22:57
+2. Part A deep check (H3): sub-agent code → review/merge → recipe p1d-a-deep (tests first) → general slot ≈ 22:36
    → harvest → analyze_deepA.py → report 00 §6.7 → audit (due M5, Sun 12:00).
 3. Diagnostic: make_diag.sh + submit per anchor at its selection (preempt).
