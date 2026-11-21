@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Generate the final-run recipes (project.md §6.6; H1 C1, C8): one anchor, its selected lr, seeds 1–3 (or given), 100k.
 # Usage: exp/make_finals.sh <steps> <general|preempt> <anchor> <lr> [seed ...]
-# PDC anchors also evaluate every head at each evaluation point (--eval-all-heads; audit 1 resolution).
+# PDC anchors also evaluate every level head at the FINAL evaluation point only (--eval-all-heads; audit 1
+# resolution; train.py evaluate(); comment corrected 2026-11-21 06:27: it said "at each evaluation point").
 set -euo pipefail
 STEPS=$1; POOL=$2; A=$3; LR=$4; shift 4
 SEEDS=${*:-1 2 3}

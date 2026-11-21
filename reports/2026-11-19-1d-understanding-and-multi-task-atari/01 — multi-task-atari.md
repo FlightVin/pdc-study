@@ -3,7 +3,7 @@
 **Status: open — build, canaries and audits 1–3 done; the learning-rate grid is complete (18 runs plus the c51 edge
 run at lr 1e-3, all 100k steps; §7) and all six anchors are selected (c51 at lr 3e-4, the other five at 1e-4); all 18
 final runs and 6 diagnostics are released (the 6 PDC finals and hl seeds 1–2 run on `general`; the rest wait for
-`general` slots); no final or diagnostic result yet.** Updated 2026-11-21 06:01 EST.
+`general` slots); no final or diagnostic result yet.** Updated 2026-11-21 06:27 EST.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -151,11 +151,14 @@ a checkpoint; each restarts from it (c51-precond-lr1e-4 at 15:24 and c51-lr3e-4 
 other four (hl-lr3e-5, qr-lr3e-4, qr-lr1e-4, c51-precond-lr3e-5) restarted on `general` at 17:38–18:10. Finals: the `preempt` partition gives this study no starts (640 jobs waiting at 16:27; Slurm
 estimated Sun 19:35 or later for our waiting jobs), so the plan is the 8 `general` GPUs alone: about 255 GPU-h of
 finals (a PDC final takes 16–19.5 h, because its last evaluation covers all 9 heads) plus the c51 edge run (≈ 12 h)
-against about 470 GPU-h from Fri evening to Mon 06:00. The six PDC finals start first (all six run, started 18:47–21:55) and end Sat ≈ 11:00–17:30; their first evaluation
-(step 25,000, every head plus the horizon check) took 8–33 min (all 6 runs; the evaluation row's `seconds_total`,
-498–1,954 s; checked 2026-11-21 01:27). hl seed 1 runs since 23:14. The last final
-ends Sun ≈ 12:00–14:00. Diagnostic: on
-`general` when the second wave frees slots (Sun ≈ 01:30–08:00; M6 is Sun 24:00).
+against about 470 GPU-h from Fri evening to Mon 06:00. The six PDC finals start first (all six run, started 18:47–21:55). Their first evaluation (step 25,000: the acting
+head, value bias and the horizon check) took 8–33 min (all 6 runs; the evaluation row's `seconds_total`, 498–1,954 s;
+checked 2026-11-21 01:27). *Corrected 2026-11-21 06:27: this sentence said "every head"; the code evaluates the level heads only
+at the final point (`train.py` lines 737–743), so the last evaluation is 9 head evaluations.* Measured 06:27
+(1.99–2.08 steps/s): the six reach step 100,000 at Sat ≈ 09:14–12:37 and end Sat ≈ 10:30–17:40 (9 head evaluations of
+8–33 min each). hl seed 1 runs since 23:14. The last final
+ends Sun ≈ 11:15–14:50 (slot order: seeds 1–2 of every anchor first; DECISIONS 2026-11-21 06:01). Diagnostic: on
+`general` when the second wave frees slots (Sun ≈ 01:30–10:30; M6 is Sun 24:00).
 No §0.1 fallback is triggered.
 
 ## 6. Results — build, canaries and audits (final)

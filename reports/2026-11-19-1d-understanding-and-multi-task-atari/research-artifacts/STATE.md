@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-21 06:02 EST, after review 30)
+# STATE — pdc-study, study 2 (updated 2026-11-21 06:27 EST, review 31)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -49,7 +49,8 @@ None.
 ## Next actions
 1. Grid done (18 + c51 edge run at 1e-3). Selected: c51 lr 3e-4; pdc-hl-c51, pdc-mse-qr, hl, qr, c51-precond lr 1e-4
    (report 01 §7). Finals: 18 released, 8 run (6 PDC, hl s1–s2). Next general slots (DECISIONS 2026-11-21 06:02): seeds 1–2 of
-   qr, c51-precond, c51, then the seed-3 runs, then 6 diagnostics; last final Sun ≈ 12:00–14:00. A moved job may be
+   qr, c51-precond, c51, then the seed-3 runs, then 6 diagnostics; PDC finals end Sat ≈ 10:30–17:40 (9 head evaluations at
+   the final point); last final Sun ≈ 11:15–14:50. A moved job may be
    recorded PREEMPTED at completion (IMPLEMENTATION-LOG 19:21): verify DONE, cancel, harvest. New watcher label at each re-arm.
 2. Part A deep check (H3): done; audited, fixes re-checked; report 00 complete (23:53). M5 met.
 3. Diagnostic: make_diag.sh + submit per anchor at its selection (preempt).
