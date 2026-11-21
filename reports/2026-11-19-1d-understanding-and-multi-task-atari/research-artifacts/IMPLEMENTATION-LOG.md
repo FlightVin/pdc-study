@@ -145,3 +145,9 @@
   is unchanged; `ae harvest` reads the value from `config.sh` (bin/ae line 42 default, line 615 check).
 - Reason: p1d-a-deep had 1.15 MB of compact outputs after 2 of 6 phases, so the 2,048 KB cap was at risk.
 - Rule: jobs still emit compact summaries; the cap is a limit, not a target.
+
+## 2026-11-21 06:02 — Moved job ended COMPLETED (c51-lr1e-3): 2 of 8 moved jobs avoid the PREEMPTED record
+- Observed: pmt-grid-c51-lr1e-3 (11228612; submitted to preempt, moved to general before it started) ended 05:56:29
+  with sacct COMPLETED. Of 8 grid runs that moved from preempt and finished on general, 6 were recorded PREEMPTED at
+  completion and requeued (entries 19:21–22:36), and 2 ended COMPLETED (c51-lr3e-4, c51-lr1e-3). Cause still unknown.
+- Rule unchanged: the PREEMPTED-on-general watch stays armed for the finals (all moved from preempt).

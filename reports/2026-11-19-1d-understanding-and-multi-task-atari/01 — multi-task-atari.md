@@ -1,9 +1,9 @@
 # 01 — Multi-task Atari: classification, distributional and pseudo-distributional critics in one 26-game agent
 
-**Status: open — build, canaries and audits 1–3 done; the learning-rate grid (18 runs, 100k steps) is running
-(released 2026-11-20 02:25–02:59; all 18 done; c51's best value is at the grid edge, so a c51 run at lr 1e-3
-was added and runs); pdc-hl-c51, pdc-mse-qr, hl, qr and c51-precond are selected (lr 1e-4 each) and their final runs and diagnostics
-are released (the 3 pdc-hl-c51 finals, the 3 pdc-mse-qr finals and hl seed 1 run; the rest wait for `general` slots); no final or diagnostic result yet.** Updated 2026-11-21 01:27 EST.
+**Status: open — build, canaries and audits 1–3 done; the learning-rate grid is complete (18 runs plus the c51 edge
+run at lr 1e-3, all 100k steps; §7) and all six anchors are selected (c51 at lr 3e-4, the other five at 1e-4); all 18
+final runs and 6 diagnostics are released (the 6 PDC finals and hl seeds 1–2 run on `general`; the rest wait for
+`general` slots); no final or diagnostic result yet.** Updated 2026-11-21 06:01 EST.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -137,13 +137,13 @@ of the 103 commits the file tree is byte-identical; the other 4 differ only in t
 Sat 04:00–12:00 (M4); diagnostic Sun 24:00 (M6); finals Mon 06:00 (M7); report Mon 10:30 (M8); delivery Mon 11:00.
 
 **Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 18 / 18 complete + edge
-runs 0 / 1 (c51 lr 1e-3, running on `general` since 18:26); selected 5 / 6 (pdc-hl-c51, pdc-mse-qr, hl, qr, c51-precond: lr 1e-4);
-final 0 / 18 (15 released, 7 running); diagnostic 0 / 6 networks × 26 games.
+runs 1 / 1 (c51 lr 1e-3, done Sat 05:56); selected 6 / 6 (c51: lr 3e-4; pdc-hl-c51, pdc-mse-qr, hl, qr, c51-precond:
+lr 1e-4); final 0 / 18 (18 released, 8 running, 06:01); diagnostic 0 / 6 networks × 26 games (6 released).
 
 **Forecast (measured, 2026-11-20 23:25).** A 100k-step run trains at 2.6–2.75 joint steps/s on L40S/6000Ada and
 3.7–3.8 on A100 for anchors 1–4, and 2.0–2.09 for the PDC anchors; an evaluation takes 10–33 min (§6), 4 per run,
 and the forecast counts 30 min each (an upper bound). Selection per anchor (no further preemption): pdc-hl-c51
-done 18:26, pdc-mse-qr done 18:56, hl done 19:07, qr done 20:24, c51-precond done 22:35 (all Fri), and c51 Sat ≈ 06:31 (its edge run trains on an L40S): c51's grid
+done 18:26, pdc-mse-qr done 18:56, hl done 19:07, qr done 20:24, c51-precond done 22:35 (all Fri), and c51 done Sat 05:59 (after its edge run, which ended 05:56): c51's grid
 put its best value at the edge (IQM HNS 0.540 at 3e-4 against 0.463 at 1e-4), so the §6.5 edge rule adds lr 1e-3
 for c51, and that run takes the next `general` slot (DECISIONS 18:10). Any anchor whose best value is an edge adds
 one such run. Six runs were preempted after
@@ -196,8 +196,36 @@ kept windows 2,000 at L1 to 36 at L8).
 
 ## 7. Results — grid and selection
 
-Running (18 runs, seed 0, learning rates 3e-5 / 1e-4 / 3e-4). Selection: `scripts/study2/select_lr.py` (IQM of HNS of
-the training return in the last 10 %, tie margin 0.0087, edge rule). No result yet.
+**Selection complete (2026-11-21 06:01); not yet audited (audit 4 is due before certification).** 19 runs: the 18 grid runs
+(seed 0, learning rates 3e-5 / 1e-4 / 3e-4) and the c51 edge run at 1e-3. All 19 end with status `done` at step
+100,000. Metric: IQM of HNS over the 26 games of the training return in the last 10 % of training (project.md §6.4
+item 4). A game with no episode ending in that window uses its last completed episode (`train_fallback`); 3 runs have
+one such game (c51 1e-4, c51 1e-3, qr 3e-5). Selection: `scripts/study2/select_lr.py` (centre 1e-4, tie margin 0.0087
+HNS, edge rule). The script recomputes each IQM from the per-game scores; all 19 agree with the run's stored value
+within 5e-6 (the stored precision).
+
+| anchor | 3e-5 | 1e-4 | 3e-4 | 1e-3 | selected | rule |
+|---|---|---|---|---|---|---|
+| hl | 0.3370 | 0.3337 | 0.3370 | — | 1e-4 | centre kept: best other value within the margin (+0.0032) |
+| c51 | 0.3725 | 0.4628 | 0.5402 | 0.3181 | 3e-4 | beats the centre by 0.0774; the edge run at 1e-3 is lower |
+| qr | 0.3698 | 0.3807 | 0.3241 | — | 1e-4 | centre best |
+| c51-precond | 0.2898 | 0.3805 | 0.2834 | — | 1e-4 | centre best |
+| pdc-hl-c51 | 0.3075 | 0.4221 | 0.3059 | — | 1e-4 | centre best |
+| pdc-mse-qr | 0.2385 | 0.2622 | 0.1568 | — | 1e-4 | centre best |
+
+What this shows, and what it does not:
+1. Five anchors keep lr 1e-4. c51 takes 3e-4: its best grid value was at the edge (3e-4), so the §6.5 edge rule added
+   one run at 1e-3 (DECISIONS 2026-11-20 18:10). That run scores 0.3181, lower than 3e-4, so the best c51 value lies
+   inside the extended grid and no further run is needed (reading fixed before the run ended: log, review 30).
+2. hl is flat over the grid (0.3337–0.3370, a spread of 0.0033, below the 0.0087 margin). One seed does not identify
+   its learning rate; the tie rule keeps 1e-4.
+3. Each value is one seed (seed 0) of the training return, used only for selection. It is not the reported
+   comparison: §8 uses the final seeds 1–3, kept apart from the selection seed (project.md §6.6). Differences between
+   anchors in this table are not evidence about the anchors.
+4. Only the learning rate was varied (H1 C5). Atoms, quantiles, levels and σ stay at their centre values (§3). The
+   selection assumes these settings interact weakly with the learning rate; this is not tested.
+5. Result at the shared lr 1e-4 (project.md §6.5 asks for it): the 1e-4 column. c51 at 1e-4 scores 0.4628 against
+   0.5402 at its selected 3e-4.
 
 ## 8. Results — final comparison (H1: 100k steps, 3 seeds; more under the upside rule)
 

@@ -628,3 +628,9 @@
   pmt-grid-c51-lr3e-4, its 100k checkpoint) released on preempt; they take general slots in the order of review 30.
   The final recipe equals c51-precond's apart from the anchor and the lr (diff checked). (4) hl s2 (11229010) moved to
   general at 05:58 (slot free from 05:56:29).
+- 2026-11-21 06:01 **Finals slot order: seeds 1–2 of every anchor first, then the seed-3 runs.** The order of review 30 (hl s3,
+  qr s1–s3, c51-precond s1–s3, c51 s1–s3) would leave c51, the last anchor, with no finished seed if the schedule
+  slips; the §0.1 fallback for Mon 06:00 then reports only completed seeds. New order for the next general slots:
+  qr s1, qr s2, c51-precond s1, c51-precond s2, c51 s1, c51 s2, then hl s3, qr s3, c51-precond s3, c51 s3, then the
+  6 diagnostics. Same jobs on the same slots, so the forecast end does not change; a slip now costs only third seeds.
+  Same principle as project.md §6.7 item 8 ("so that a complete smaller result exists early").

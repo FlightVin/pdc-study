@@ -131,7 +131,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] pdc-mse-qr-lr1e-4 done 17:38 and harvested (5 of 18); hl-lr3e-5 → general 17:38. O.
 - [x] qr-lr3e-5 17:42, pdc-hl-c51-lr3e-5 17:45, pdc-hl-c51-lr1e-4 17:48, c51-lr3e-4 18:06 done, harvested (9 of 18). O.
 - [x] c51 grid read: best 3e-4 at the edge → edge run pmt-grid-c51-lr1e-3 (11228612, submitted 18:11; DECISIONS 18:10). O.
-- [~] c51-lr1e-3 on general since 18:26 (11228612); c51 selection after it (Sat ≈ 06:17; step 96,000 at 05:22; selection reading fixed in log review 30), then c51 finals. O.
+- [x] c51-lr1e-3 COMPLETED 05:56 (11228612; not PREEMPTED), harvested. c51 selected lr 3e-4 (0.3725 / 0.4628 / 0.5402 / 0.3181 at
+      1e-3; reading of review 30, case a); finals s1–s3 (11234009/10/14) + pmt-diag-c51 (11234015) at ae47eb5 (preempt). hl s2 → general 05:58, runs 05:59. O.
 - [x] c51-precond-lr3e-4 18:12, pdc-hl-c51-lr3e-4 18:25 done, harvested (11 of 18). O.
 - [x] pdc-mse-qr-lr3e-5 done 18:42, harvested (12 of 18). pdc-hl-c51 final s1 → general 18:45. O.
 - [x] pdc-mse-qr-lr3e-4 done 18:55 (13 of 18). pdc-mse-qr selected lr 1e-4 (0.2385 / 0.2622 / 0.1568); finals s1–s3
@@ -155,8 +156,10 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] Grid health at 25k: eval 29–33 min (bounded by the 27k-step cap; FINDINGS 06:11); horizon ≥ 20 kept windows in 21–26/26 games per level;
       PDC finals wall 22 → 30 h (DECISIONS 06:11). O.
 - [ ] Upside: 10 other grid settings on preempt if running at release. O.
-- [ ] Selection per anchor with tie rule (+ edge lr if best at edge) → release that anchor's finals at once (C8). O. (M4)
-- [ ] Finals: 6 × seeds 1–3 at 100k (18 runs); upside seeds 4–5, 200k target; per-head PDC eval. O. (M7 Mon 06:00)
+- [x] Selection per anchor with tie rule (+ edge lr if best at edge) → release that anchor's finals at once (C8). 6 of 6 done 05:59 Sat; report 01 §7 written. O. (M4)
+- [~] Finals: 6 × seeds 1–3 at 100k (18 runs); upside seeds 4–5, 200k target; per-head PDC eval. O. (M7 Mon 06:00)
+      18 released; 8 run on general. Slot order (DECISIONS 2026-11-21 06:02): qr s1, qr s2, c51-precond s1, c51-precond s2, c51 s1, c51 s2,
+      then hl s3, qr s3, c51-precond s3, c51 s3, then the 6 diagnostics.
       Generator: copy make_grid.sh → make_finals.sh (seeds 1–3, selected lr, group pmt-final, --eval-all-heads for PDC,
       constraint L40S|6000Ada|A100_80GB; DECISIONS 03:01). P1.6b MLP κ 0.01 control p1d-a-mlp-C-k001 (11222002, CPU) queued.
 - [ ] Diagnostic on 6 grid networks (seed 0, selected lr), 100 states/game, K = 100. O. (M6 Sun 24:00)

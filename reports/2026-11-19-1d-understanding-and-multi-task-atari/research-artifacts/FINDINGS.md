@@ -121,3 +121,7 @@
   on the FP (C 0.2714 vs 0.2711). MLP bimodality: 15/40 seeds fail at R5, 0/40 at the lower step. Verdicts: 11
   supported, P-D3 undecided, V4 refuted.
 - 2026-11-20 23:54 EST  **Correction to report 00 (certified §6.2, §9; audit H53).** The distances of Part A runs still drifting at their budget are not upper bounds of the fixed point's: 5 of the 14 flagged runs have e_tot wholly below e_fp (T HL-Gauss 1.058 vs 1.139; S PDC levels up to 0.0054); cause (constant-step spread or drift) not tested. Report 00 complete (G1 + H3 §6.7 audited).
+- 2026-11-21  **pmt-grid-c51-lr1e-3**  COMPLETED  sha=5a65ee9ee25b9a9c41460a35beb4ee9f8e602496  job=11228612  results=slurm-agentic-engineering/results/pmt-grid-c51-lr1e-3/
+- 2026-11-21 06:02 EST  **c51 edge run and selection (report 01 §7).** pmt-grid-c51-lr1e-3 (seed 0, 100k): IQM HNS of the training
+  return (last 10 %) 0.3181, below 0.5402 at 3e-4. c51 selected lr 3e-4; the other five anchors 1e-4. All 19 grid
+  runs done; hl is flat over the grid (0.3337–0.3370). Selection values only (one seed); not the reported comparison.
