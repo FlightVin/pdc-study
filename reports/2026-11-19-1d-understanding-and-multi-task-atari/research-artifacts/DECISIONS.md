@@ -516,7 +516,7 @@
   Released at ad4d17f: pmt-final-hl-s1..s3 (11229008, 11229010, 11229012; 17 h; no all-heads flag) and pmt-diag-hl
   (11229013), all on preempt. A second watcher (bexo9zk8w) now reports any general attempt recorded as PREEMPTED,
   because ae-watch treats PREEMPTED as non-terminal.
-- 2026-11-20 19:16 **Owner amendment H3 applied: Part B stopped; Part A deeper diagnosis and verification.** Cancelled
+- 2026-11-20 19:14 **Owner amendment H3 applied: Part B stopped; Part A deeper diagnosis and verification.** Cancelled
   p1d-b-mech (11226775) and p1d-b-mech3 (11226776) at 19:13; neither had started (sacct Start None). Report 00: every
   Part B passage marked "superseded for now" (§1 question B, §3.2, B1–B4 in §4, P1.8 and the Part B coverage rows in
   §5, §7 with a note and §7.1–§7.3, §8 Part B, two §9 limitations, a §10 row, a note after the §11 certification);
