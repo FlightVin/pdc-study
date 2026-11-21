@@ -575,3 +575,14 @@
   that statement in report 00 with a dated note. Results go into report 00 §6.7 (new) with their own audit. Compute:
   one job on the general slot freed by Part B (≈ 22:57, 16 CPUs, GPU only for item M); code by a sub-agent from
   brief RA/briefs/p1d-deepA.md, tests on Babel as the job's first phase.
+- 2026-11-20 20:02 **H3 code accepted (20423ea) and job p1d-a-deep written.** Review of the sub-agent branch (8 commits,
+  5 files, 2,670 lines): scope as briefed; run_partA defaults unchanged (the new key is written only with the
+  option); FP equations as DECISIONS 19:19 (base first, level 1 from the base value, level k from level k − 1, the
+  S self-loop iterated; QR closed form E[ψ] for symmetric noise, sign checked against qr_grad_np); V1 code imports
+  neither pdc_wdist nor run_partA. Not run yet: the job's first phase runs the Phase 1 suites plus
+  test_fixedpoint.py and stops on any failure. Coded readings the sub-agent added where DECISIONS was silent, kept:
+  P-N1 uses the mean e_sgd over a PDC learner's heads; P-S1's κ effect = min over M of e_fp(κ 1) − e_fp(κ 0.01), M
+  effect = max over κ of |e_fp(M 32) − e_fp(M 200)|; P-M1 is refuted if either part fails (no rule was written).
+  Input path correction: per-seed tables are in $S2/p1d/raw/tab200_<V>[_k001]/ (the brief named the aggregate
+  folder). Job: tests → D + V1 + V4 → S → V3 → N → M; submitted to preempt for age, moved to the general slot of
+  c51-precond-lr1e-4 (≈ 22:53). CPU pool start estimate for 16 cores: Wed 11-25 (sbatch --test-only, 20:02).
