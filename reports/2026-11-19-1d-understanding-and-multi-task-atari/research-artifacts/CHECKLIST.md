@@ -158,7 +158,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [ ] Upside: 10 other grid settings on preempt if running at release. O.
 - [x] Selection per anchor with tie rule (+ edge lr if best at edge) → release that anchor's finals at once (C8). 6 of 6 done 05:59 Sat; report 01 §7 written. O. (M4)
 - [~] Finals: 6 × seeds 1–3 at 100k (18 runs); upside seeds 4–5, 200k target; per-head PDC eval. O. (M7 Mon 06:00)
-      18 released; 3 done (hl s1 10:14, pdc-hl-c51 s1 12:49, s3 13:11; FINDINGS 10:16, 12:52, 13:12); 8 run on general (4 PDC, hl s2, qr s1, qr s2, c51-precond s1 since ≈ 13:12); PDC final evaluation measured 3.6–3.75 h; PDC finals end Sat ≈ 14:00–16:30 if alike (bound 17:37), last final Sun ≈ 11:15–14:50 (review 37). Next slot: c51-precond s2. Diagnostics on preempt: pdc-mse-qr running since 11:34 (11 of 26 games at 12:17); pdc-hl-c51 preempted 11:25, requeued. Slot order (DECISIONS 2026-11-21 06:02): qr s1, qr s2, c51-precond s1, c51-precond s2, c51 s1, c51 s2,
+      18 released; 4 done (hl s1 10:14; pdc-hl-c51 s1–s3 12:49–13:21, anchor complete; FINDINGS 10:16–13:26); 8 on general (3 pdc-mse-qr, hl s2, qr s1, qr s2, c51-precond s1 since 13:22, c51-precond s2 since 13:27); pdc-mse-qr ends Sat ≈ 13:50–16:25 (bound 17:37), last final Sun ≈ 10:30–13:30 (review 38). Next slot: c51 s1. Diagnostics on preempt: pdc-mse-qr running since 11:34 (11 of 26 games at 12:17); pdc-hl-c51 preempted 11:25, requeued. Slot order (DECISIONS 2026-11-21 06:02): qr s1, qr s2, c51-precond s1, c51-precond s2, c51 s1, c51 s2,
       then hl s3, qr s3, c51-precond s3, c51 s3, then the 6 diagnostics.
       Generator: copy make_grid.sh → make_finals.sh (seeds 1–3, selected lr, group pmt-final, --eval-all-heads for PDC,
       constraint L40S|6000Ada|A100_80GB; DECISIONS 03:01). P1.6b MLP κ 0.01 control p1d-a-mlp-C-k001 (11222002, CPU) queued.
@@ -166,7 +166,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       - [x] Check select_lr.py on runs with an early restart: safe (DECISIONS 08:28). O.
       - [x] Canary pmt-diag-canary (11224087): passed; 9.1–9.4k agent steps/s; ≈ 1–4 h per network (FINDINGS). O.
       - [x] Generator exp/make_diag.sh <anchor> <lr> (final 100k checkpoint only). O.
-      - [ ] At each selection: make_diag.sh + ae submit pmt-diag-<anchor> (preempt). O.
+      - [x] At each selection: make_diag.sh + ae submit pmt-diag-<anchor> (preempt): 6 released. O.
+      - [~] Runs: pdc-mse-qr on preempt since 11:34 (25 of 26 games at 13:25); pdc-hl-c51 preempted 11:25, requeued; 4 wait. M6 Sun ≈ 02:00–05:00. O.
 - [ ] Storage rules: replay ckpts only for stoppable runs; latest only; delete grid ckpts after evaluation; keep 6 grid weights. O.
 
 ## 8. Phase 2 close — G2.8 (due M8 Mon 10:30)

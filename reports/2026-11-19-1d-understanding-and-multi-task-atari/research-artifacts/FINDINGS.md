@@ -146,3 +146,9 @@
   at 100k: L1 0.2077, L2 0.2903, L3 0.2741, L4 0.2887, L5 0.2679, L6 0.3215, L7 0.3097, L8 0.2830; again every level
   head is below the base head (2 of 2 seeds); the order by level differs from seed 1. Final evaluation 13,510 s.
   Partial (report 01 §8, §8.2).
+- 2026-11-21  **pmt-final-pdc-hl-c51-s2**  COMPLETED  sha=16c5763b9083c34c9912789e1d31fa830b94a80d  job=11228735  results=slurm-agentic-engineering/results/pmt-final-pdc-hl-c51-s2/
+- 2026-11-21 13:26 **pdc-hl-c51 seed 2 done; pdc-hl-c51 finals complete (3 of 3 seeds)** (job 11228735, COMPLETED
+  13:21:18; harvest 557 KB; wall 66,136 s). Base head 0.3439, training return 0.3685. Level heads: L1 0.1970, L2 0.2560,
+  L3 0.2758, L4 0.3114, L5 0.3185, L6 0.3061, L7 0.3080, L8 0.3306. Over seeds 1–3, 24 of 24 level-head scores are below
+  the base head of the same run, and L1 is the lowest level head in each seed (count only; no interval analysis yet).
+  Base head over seeds 1–3: 0.3746, 0.3439, 0.4458. Partial for the comparison (report 01 §8, §8.2).
