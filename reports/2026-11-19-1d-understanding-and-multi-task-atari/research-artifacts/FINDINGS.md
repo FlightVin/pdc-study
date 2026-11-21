@@ -107,3 +107,4 @@
 - 2026-11-21  **pmt-grid-qr-lr1e-4**  CANCELLED by 6010497  sha=36ba683afb19ff81157bc353b987ce7daea881d1  job=11221987  results=slurm-agentic-engineering/results/pmt-grid-qr-lr1e-4/
 - 2026-11-21  **pmt-grid-qr-lr3e-4**  CANCELLED by 6010497  sha=36ba683afb19ff81157bc353b987ce7daea881d1  job=11221990  results=slurm-agentic-engineering/results/pmt-grid-qr-lr3e-4/
 - 2026-11-21  **pmt-grid-c51-precond-lr3e-5**  CANCELLED by 6010497  sha=36ba683afb19ff81157bc353b987ce7daea881d1  job=11221993  results=slurm-agentic-engineering/results/pmt-grid-c51-precond-lr3e-5/
+- 2026-11-21  **pmt-grid-c51-precond-lr1e-4**  CANCELLED by 6010497  sha=36ba683afb19ff81157bc353b987ce7daea881d1  job=11221992  results=slurm-agentic-engineering/results/pmt-grid-c51-precond-lr1e-4/

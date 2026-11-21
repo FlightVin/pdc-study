@@ -592,3 +592,9 @@
   0.3807, 3e-4 0.3241; the centre is best. One game of qr-lr3e-5 (and one of c51-lr1e-4) has no completed episode in
   the last 10 % and uses its last completed game (registered rule, DECISIONS 2026-11-19; column "fallback").
   Released at 6c11bc6: pmt-final-qr-s1..s3 (11229539–41) and pmt-diag-qr (11229542), on preempt.
+- 2026-11-20 22:35 **c51-precond selected: lr 1e-4; finals and diagnostic released (C8).** c51-precond-lr1e-4 finished
+  22:33:39 (DONE, 4 evaluation rows, step 100,000) and was recorded PREEMPTED and requeued, the sixth such case
+  (IMPLEMENTATION-LOG 17:29, 19:21, 21:55): held, cancelled, harvested; p1d-a-deep (11229404) moved to its slot 22:34.
+  select_lr.py: 3e-5 0.2898, 1e-4 0.3805, 3e-4 0.2834; the centre is best (margin 0.091 over the 0.0087 tie margin),
+  no edge run. No game without a completed episode. Released (preempt; to general as slots free):
+  pmt-final-c51-precond-s1..s3 and pmt-diag-c51-precond (anchor 4); recipes equal qr's up to the anchor.
