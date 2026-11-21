@@ -167,7 +167,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       - [x] Canary pmt-diag-canary (11224087): passed; 9.1–9.4k agent steps/s; ≈ 1–4 h per network (FINDINGS). O.
       - [x] Generator exp/make_diag.sh <anchor> <lr> (final 100k checkpoint only). O.
       - [x] At each selection: make_diag.sh + ae submit pmt-diag-<anchor> (preempt): 6 released. O.
-      - [~] Runs: pdc-mse-qr on preempt since 11:34 (25 of 26 games at 13:25); pdc-hl-c51 preempted 11:25, requeued; 4 wait. M6 Sun ≈ 02:00–05:00. O.
+      - [~] Runs: 1 of 6 done (pdc-mse-qr, preempt, 13:29; table checked; FINDINGS 13:30); pdc-hl-c51 preempted 11:25, requeued; 4 wait. M6 Sun ≈ 02:00–05:00. O.
 - [ ] Storage rules: replay ckpts only for stoppable runs; latest only; delete grid ckpts after evaluation; keep 6 grid weights. O.
 
 ## 8. Phase 2 close — G2.8 (due M8 Mon 10:30)

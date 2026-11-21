@@ -152,3 +152,8 @@
   L3 0.2758, L4 0.3114, L5 0.3185, L6 0.3061, L7 0.3080, L8 0.3306. Over seeds 1–3, 24 of 24 level-head scores are below
   the base head of the same run, and L1 is the lowest level head in each seed (count only; no interval analysis yet).
   Base head over seeds 1–3: 0.3746, 0.3439, 0.4458. Partial for the comparison (report 01 §8, §8.2).
+- 2026-11-21  **pmt-diag-pdc-mse-qr**  COMPLETED  sha=eab48d9176546a0aa855b773f3497af50b0b1bdd  job=11228945  results=slurm-agentic-engineering/results/pmt-diag-pdc-mse-qr/
+- 2026-11-21 13:30 **First diagnostic done: pdc-mse-qr** (job 11228945, preempt, 11:34:01–13:29:56, COMPLETED, no
+  preemption; harvest 594 KB). `diag/table.csv`: 442 rows (26 games × 17: base, and L1–L8 against the `full` and `level`
+  references), n_states 100 in every row, no NaN or inf, no negative W1. 2.5–5.5 min per game (9,000–11,000 agent
+  steps/s). Not analysed (report 01 §9).

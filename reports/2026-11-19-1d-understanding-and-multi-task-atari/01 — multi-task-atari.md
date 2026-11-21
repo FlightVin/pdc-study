@@ -4,7 +4,8 @@
 run at lr 1e-3, all 100k steps; §7) and all six anchors are selected (c51 at lr 3e-4, the other five at 1e-4); all 18
 final runs and 6 diagnostics are released (the 6 PDC finals and hl seeds 1–2 run on `general`; the rest wait for
 `general` slots); 4 of 18 final runs are done (hl seed 1, Sat 10:14; pdc-hl-c51 seeds 1–3, Sat 12:49–13:21; §8,
-partial); no comparison or diagnostic result yet.** Updated 2026-11-21 13:26 EST.
+partial); 1 of 6 diagnostics is done (pdc-mse-qr, Sat 13:29; §9, not analysed); no comparison yet.** Updated
+2026-11-21 13:30 EST.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -139,7 +140,7 @@ Sat 04:00–12:00 (M4); diagnostic Sun 24:00 (M6); finals Mon 06:00 (M7); report
 
 **Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 18 / 18 complete + edge
 runs 1 / 1 (c51 lr 1e-3, done Sat 05:56); selected 6 / 6 (c51: lr 3e-4; pdc-hl-c51, pdc-mse-qr, hl, qr, c51-precond:
-lr 1e-4); final 4 / 18 (hl s1 done Sat 10:14, pdc-hl-c51 s1–s3 Sat 12:49–13:21; 8 running or starting, 6 waiting; 13:26); diagnostic 0 / 6 networks × 26 games (6 released).
+lr 1e-4); final 4 / 18 (hl s1 done Sat 10:14, pdc-hl-c51 s1–s3 Sat 12:49–13:21; 8 running or starting, 6 waiting; 13:26); diagnostic 1 / 6 networks × 26 games (pdc-mse-qr done Sat 13:29; 6 released).
 
 **Forecast (measured, 2026-11-20 23:25).** A 100k-step run trains at 2.6–2.75 joint steps/s on L40S/6000Ada and
 3.7–3.8 on A100 for anchors 1–4, and 2.0–2.09 for the PDC anchors; an evaluation takes 10–33 min (§6), 4 per run,
@@ -283,6 +284,11 @@ No results yet.
 
 No results yet. Plan: one `preempt` job per anchor (`exp/make_diag.sh`), submitted at that anchor's selection, on
 the selected grid network's final 100k checkpoint (§6, canary).
+
+**Coverage (2026-11-21 13:30): 1 of 6 networks done; not analysed.** pmt-diag-pdc-mse-qr (job 11228945, `preempt`,
+11:34–13:29, COMPLETED) wrote `diag/table.csv`: 442 rows = 26 games × (base head + 8 QR level heads × 2 references),
+100 states per row, no NaN or infinite value, no negative W1 (checked with numpy on the harvested file). The
+analysis waits for the other networks.
 
 ## 10. Interpretation, limitations and decisions
 
