@@ -161,5 +161,6 @@
 - 2026-11-21 14:55 **pdc-mse-qr seed 1 done** (job 11228941, COMPLETED 14:54:32; harvest 565 KB; wall 70,363 s). Base
   head 0.2688, training return 0.2534 (selection run, seed 0: 0.3171 and 0.2623). QR level heads at 100k: L1 0.2504,
   L2 0.2436, L3 0.2349, L4 0.2274, L5 0.2408, L6 0.2490, L7 0.2621, L8 0.2690 (stored 0.26896 against base 0.26882):
-  close to the base head, unlike pdc-hl-c51 (level heads 0.10–0.20 below base). Final evaluation 16,270 s (base 1,707 s).
+  close to the base head, unlike pdc-hl-c51 (level heads 0.013–0.238 below base; corrected 15:00, it said
+  "0.10–0.20"). Final evaluation 16,270 s (base 1,707 s).
   Partial (report 01 §8, §8.2).
