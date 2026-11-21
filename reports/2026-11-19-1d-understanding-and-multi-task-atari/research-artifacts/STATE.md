@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-21 01:28 EST, review 26)
+# STATE — pdc-study, study 2 (updated 2026-11-21 02:26 EST, review 27)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -47,7 +47,7 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
 None.
 
 ## Next actions
-1. Grid: 18 of 18 done; c51 edge run Sat ≈ 06:28. Selected: pdc-hl-c51, pdc-mse-qr, hl, qr,
+1. Grid: 18 of 18 done; c51 edge run Sat ≈ 06:30. Selected: pdc-hl-c51, pdc-mse-qr, hl, qr,
    c51-precond (lr 1e-4). Finals: 7 run (pdc-hl-c51 s1–s3, pdc-mse-qr s1–s3, hl s1 since 23:14 in the H3
    job's slot); next general slots: hl s2–s3, qr, c51-precond, c51 finals; last final Sun ≈ 12:00–14:00. At each selection: select_lr.py →
    make_finals.sh (preempt) + make_diag.sh → commit → push → submit. A moved job may be recorded PREEMPTED at
