@@ -133,3 +133,10 @@
   gate). Seed 1 is lower in 16 of 26 games (median −0.023 HNS); largest drops DemonAttack 0.77 → 0.13, Kangaroo
   1.51 → 0.90, Breakout 0.87 → 0.38, CrazyClimber 0.48 → 0.01. Read as seed spread; partial (1 of 3 hl seeds; report
   01 §8). Its evaluation points took 490, 1,888, 334 and 412 s.
+- 2026-11-21  **pmt-final-pdc-hl-c51-s1**  COMPLETED  sha=16c5763b9083c34c9912789e1d31fa830b94a80d  job=11228734  results=slurm-agentic-engineering/results/pmt-final-pdc-hl-c51-s1/
+- 2026-11-21 12:52 **pdc-hl-c51 seed 1 done** (job 11228734, COMPLETED 12:49:13 on general; 100,000 steps; 4 evaluation
+  rows; harvest 557 KB; wall 64,893 s). Base-head evaluation HNS IQM at 100k 0.3746; training return (last 10 %)
+  0.3345 (selection run, seed 0: 0.3930 and 0.4221). Per-head evaluation at 100k (each head acts greedily, 10 games per
+  task): L1 0.1700, L2 0.2228, L3 0.1996, L4 0.2025, L5 0.2066, L6 0.1705, L7 0.2236, L8 0.2120; every C51 level head
+  is below the base head, with no order by level. One seed; partial (report 01 §8.2). The final evaluation took
+  12,870 s (base 699 s; ≈ 25 min per level head), inside the 1.2–5 h bound of review 31.
