@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-21 14:55 EST, after review 39)
+# STATE — pdc-study, study 2 (updated 2026-11-21 15:26 EST, review 40)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -51,7 +51,7 @@ None.
    (report 01 §7). Finals: 18 released, 5 done (hl s1 0.2625, read as seed spread; pdc-hl-c51 s1–s3 complete, base 0.3746/0.3439/0.4458,
    24 of 24 level heads below base; pdc-mse-qr s1 base 0.2688, QR levels 0.227–0.269, close to base; FINDINGS 10:16–14:55),
    8 on general. Next general slots (DECISIONS 2026-11-21 06:02): c51 s2, then the seed-3 runs, then 6 diagnostics; pdc-mse-qr s2, s3 end Sat ≈ 16:00–16:30, 17:10–17:40 (final evaluation of 9 heads
-   2.9–3.75 h for pdc-hl-c51, 4.5 h for pdc-mse-qr s1); last final Sun ≈ 10:30–13:30; diagnostics done Sun ≈ 02:00–05:00 (review 38); pdc-mse-qr diagnostic done 13:29 (FINDINGS 13:30). A moved job may be
+   2.9–3.75 h for pdc-hl-c51, 4.5 h for pdc-mse-qr s1); last final Sun ≈ 10:20–13:25; diagnostics done Sun ≈ 02:00–05:00 (review 38); pdc-mse-qr diagnostic done 13:29 (FINDINGS 13:30). A moved job may be
    recorded PREEMPTED at completion (IMPLEMENTATION-LOG 19:21): verify DONE, cancel, harvest. New watcher label at each re-arm.
 2. Part A deep check (H3): done; audited, fixes re-checked; report 00 complete (23:53). M5 met.
 3. Diagnostic: make_diag.sh + submit per anchor at its selection (preempt).
