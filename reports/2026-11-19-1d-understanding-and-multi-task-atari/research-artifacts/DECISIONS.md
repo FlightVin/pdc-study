@@ -607,3 +607,13 @@
   seeds 0–2) against the exact FP; no new run. Correction to my 22:39 log entry: the registered N phase does not cover
   QR κ 1 (it covers c51, PDC HL+C51 L8 and QR κ 0.01); the sweep check above answers that question instead. Next:
   sub-agent audit of §6.7 against the harvested files (M5, due Sun 12:00).
+- 2026-11-20 23:49 **H3 audit fixes.** Audit of report 00 §6.7 (sub-agent; 62 rows: 1 high, 2 medium, 17 low). I
+  verified each finding against the harvested JSON before fixing: H53 (high) the §6.2/§9 statement "distances of runs
+  still drifting are upper bounds of the fixed point" is false (T HL-Gauss e_tot 1.058 [1.052, 1.063] < e_fp 1.139;
+  S PDC levels up to 0.0054 below): corrected with dated notes. H33: the P-D3 code check (largest |Δp|) compares one
+  solver with itself; the evidence is now the pc51 residual at the C51 FP (≤ 1e-16 C, S; ≤ 1.8e-9 G, T). Coded
+  readings recorded here as the audit asks: P-D3's code check also requires residual ≤ 1e-9 (from the brief);
+  P-N1's s = 10 condition is applied per level with the true-V target (verdict holds under the alternatives: e_sgd
+  factor 1.88–1.91, base head alone 1.66; audit H37); V4 is refuted if any statement is off (statements and precisions
+  committed before the run, 0973342). H48: the QR κ = 1 sweep check restated per variant; it holds in C, S, G, not T.
+  Rounding: C51 in G W1 0.06249 → 0.062 (§6.3, §6.6, §6.7); 0.223, 0.053, 0.109 in §6.7.

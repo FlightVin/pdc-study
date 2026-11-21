@@ -27,8 +27,10 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       - [x] Harvested 23:13; analyze_deepA.py → RA/results/deepA/: 11 supported, P-D3 undecided, V4 refuted (2 of 18). O.
       - [x] Post-hoc check (labelled): QR κ 1 moderate-step sweep W1 = exact FP (C 0.2714 vs 0.2711). O.
       - [x] Report 00 §6.7 written (23:20); §6.4 corrected (2 statements + 1 clarification, dated); §8 item 2 note. O.
-      - [~] Audit of §6.7 and the corrections against the harvested files (sub-agent, read-only; brief
-            RA/briefs/p1d-audit-h3.md, 541a3eb; started 23:22); fixes; re-verify. O/SA.
+      - [x] Audit of §6.7 (sub-agent; RA/audits/2026-11-20-audit-H3-report00-s6.7.md): 62 rows, 1 high (H53: §6.2/§9
+            "upper bounds" false), 2 medium (H33, H48), 17 low. All fixed in report 00 at 23:49 (each checked against the
+            harvested JSON first). O/SA.
+      - [ ] Auditor re-checks the fixes; then report 00 status → complete (G1 + H3 addition). SA/O.
 
 ## 1. Start-up (project.md §2) — P1.0 / G2.0 (part)
 - [x] `bin/ae paths`; PROJECT.md symlink; required reading in full (log 23:30). O.
