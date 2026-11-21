@@ -524,3 +524,54 @@
   slot reserved for the checks (≈ 22:57, DECISIONS 18:28) now goes to the Part A work once it is designed, or to a
   final if the Part A jobs are not ready by then. The Part A design and its predictions come in a separate entry,
   before any run.
+- 2026-11-20 19:19 **H3 Part A deep check: design and predictions (fixed before any code or run).**
+  Aim: explain WHY each Part A head has the error it has, verify the certified numbers where the G1 audit could not,
+  and test the explanations that report 00 §6 and §8 state without a test. Scope: the tabular stage (all 5 variants,
+  the 9 learners at κ = 1, the 3 QR learners at κ = 0.01, registered settings m = 101 atoms, M = 200 quantiles,
+  σ = 0.75 bin, γ = 0.9), plus one MLP item. Seeds 100–109 as registered. No new learner, task or variant.
+  **D. Error decomposition (finer lens).** For each tabular learner, compute the exact fixed point (FP) of its
+  expected update: the parameters where the update, averaged over the chain's exact outcomes and reward noise, is
+  zero at every state (states are sampled uniformly, so the FP does not depend on the sampling). Per state and head:
+  e_rep = W1(best law the representation can hold, GT) (categorical: nearest-atom law and Cramér projection of the
+  GT; quantile: the W1-optimal M-quantile law of the GT; value: point mass at V); e_fp = W1(FP, GT); e_sgd =
+  W1(learned, FP) per seed; e_tot = W1(learned, GT). PDC levels also against their own level-k target (registered
+  definition; for the FP, built from the FP base). So e_tot ≤ e_fp + e_sgd, and e_fp − e_rep is the bias that
+  bootstrapping and the loss add beyond the representation. Predictions (state means; "learned" = §6 values):
+  - P-D1 QR at κ = 1: e_fp ≥ 0.8 × e_tot in each of C, S, G, T (the floor is a property of the loss's FP, not of
+    SGD or budget). Refuted if e_fp < 0.5 × e_tot in any; else undecided. QR at κ = 0.01: e_fp ≤ 0.02 in C and S
+    (refuted if > 0.05).
+  - P-D2 C51: e_fp ≤ 0.5 × e_tot in C and S (its error is mostly optimisation noise, not projection bias).
+    Refuted if e_fp ≥ 0.8 × e_tot in either; else undecided.
+  - P-D3 preconditioned C51: same FP as C51 (code check: max |Δp| ≤ 1e-9); its larger error is optimisation
+    noise: e_sgd(pc51) > e_sgd(c51) with disjoint 95 % intervals in ≥ 3 of C, S, G, T. Refuted if pc51's point
+    estimate is higher in ≤ 1 of 4; else undecided.
+  - P-D4 HL-Gauss: e_fp within [0.8, 1.2] × e_tot in each of C, S, G, T (its shape error is structural: one-step
+    targets). Refuted if e_fp < 0.6 × e_tot in any; else undecided.
+  - P-D5 C51 levels at the coin state (C, s = 10, PDC HL+C51 L8, every level): own-target e_fp ≤ 0.03 (one atom
+    spacing) and e_sgd ≥ 0.06 (the certified ≈ 0.1 floor is optimisation noise). Refuted if e_fp ≥ 0.06 for any level.
+  - P-D6 κ = 1 QR levels (PDC MSE+QR L8): own-target e_fp increases L1 < L4 < L8 in each of C, S, G, T (the growth
+    with k is a FP property). Refuted if not increasing in ≥ 2 variants; else undecided.
+  **N. Step-size test of the noise floor.** Variant C, tabular, seeds 100–109: C51, PDC HL+C51 L8 and QR κ = 0.01 at
+  step size α/4 for 4 × the reported updates (same seeds; streams are prefix-stable). P-N1: state-mean e_sgd falls by
+  a factor in [1.5, 2.7] (constant-step noise scales with √α; √4 = 2) for each learner, and the C51 levels' own-target
+  W1 at s = 10 falls by ≥ 1.5. Refuted if the factor is < 1.2 for any learner; else undecided.
+  **V. Verification of the certified numbers.** V1: independent recomputation (new numpy code, not pdc_wdist or the
+  run_partA measurement) of every stored final-checkpoint W1 (variant × learner × head × state × seed) from the stored
+  tables; pass if max |Δ| ≤ 1e-3. V2: Phase 1 test suites (tests/p1d/test_chain_gt.py, test_heads_learn.py,
+  test_wdist.py) pass on Babel (the audit did not re-run them). V3: rerun the report phase of (C, c51) and
+  (G, pdc_mseqr_L8) at the registered settings; tables bit-identical to the stored ones. V4: exact per-state tables
+  for A1, A2, A4 (the audit read these from figures and state means); every certified per-state statement is
+  checked against them, and any statement off by more than its own stated precision (or 0.02 absolute where none is
+  stated) is listed and corrected in report 00.
+  **S. Representation sensitivity (FP only, no SGD).** C, S, G, T: C51 and C51 levels (L8) with m ∈ {51, 101, 201};
+  QR with M ∈ {32, 200} × κ ∈ {1, 0.1, 0.01}; HL-Gauss σ/bin ∈ {0.5, 0.75, 1.0}. Descriptive tables of e_rep and
+  e_fp. P-S1: QR's e_fp at κ = 1 exceeds its e_fp at κ = 0.01 for every variant and M, and the κ effect is larger
+  than the M effect (32 against 200) in C, S and G. Refuted if either fails in ≥ 2 variants. (Relevance: the Atari
+  grid's lapsed settings 51 atoms / 32 quantiles / σ 0.5, 1.0, and κ = 1 in the Atari anchors.)
+  **M. MLP bimodality.** PDC MSE+QR L4, κ = 0.01, variant C, MLP: seeds 100–139 at the R5 step size (1.55e-3) and at
+  its lower neighbour. P-M1: at R5 the share of seeds with selection metric > 0.05 is ≥ 0.2 with a 95 % Wilson
+  interval above 0; at the lower neighbour ≤ 0.05. Failing seeds are described by head and state.
+  **Rules.** Verdict rules are fixed here and coded once. A result that contradicts a certified statement changes
+  that statement in report 00 with a dated note. Results go into report 00 §6.7 (new) with their own audit. Compute:
+  one job on the general slot freed by Part B (≈ 22:57, 16 CPUs, GPU only for item M); code by a sub-agent from
+  brief RA/briefs/p1d-deepA.md, tests on Babel as the job's first phase.
