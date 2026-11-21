@@ -508,3 +508,11 @@
   recipes equal to pdc-hl-c51's except the anchor (diff-checked). Finals-family check: pdc-hl-c51 s1 (L40S, started
   18:47) wrote curve rows to step 2,000 by 18:55, so the family is released. pdc-hl-c51 s2 moved to the general slot
   of pdc-mse-qr-lr3e-4 (18:56). The slot plan of 18:28 stands.
+- 2026-11-20 19:08 **hl selected: lr 1e-4 (tie rule); finals and diagnostic released; second requeue after completion.**
+  hl-lr3e-5 finished at 19:04:25 (step 100,000, 4 evaluation rows, DONE, `AE JOB END status=0`); sacct again recorded
+  the general attempt as PREEMPTED and Slurm requeued it. Held, DONE verified on Babel, cancelled, harvested (rule of
+  17:29). Its slot went to pdc-hl-c51 s3 (11228736, moved 19:06). hl (IQM HNS): 3e-5 0.3370, 1e-4 0.3337,
+  3e-4 0.3370; the best other value beats the centre by 0.0032 < 0.0087, so the tie rule keeps lr 1e-4; no edge run.
+  Released at ad4d17f: pmt-final-hl-s1..s3 (11229008, 11229010, 11229012; 17 h; no all-heads flag) and pmt-diag-hl
+  (11229013), all on preempt. A second watcher (bexo9zk8w) now reports any general attempt recorded as PREEMPTED,
+  because ae-watch treats PREEMPTED as non-terminal.

@@ -103,3 +103,12 @@
 - **Cost.** Two general GPUs idle ≈ 20 min, one ≈ 2 min (DECISIONS 18:10).
 - **Rule.** Give every re-armed group event a new label (for example general-slot-3, -4, …). No harness change: the
   watermark works as documented ("records events already reported").
+
+## 2026-11-20 19:08 — Second general job recorded as PREEMPTED at completion (hl-lr3e-5)
+- Same symptom as 17:29: pmt-grid-hl-lr3e-5 (11221960, general, babel-x5-20) logged `AE JOB END status=0` at
+  19:04:25; sacct shows PREEMPTED with End 19:04:25 and the job PENDING again. Handled by the 17:29 rule.
+- Pattern so far: both affected jobs are hl grid runs that started on `preempt`, were requeued there once, and were
+  moved to `general`. c51-lr3e-4 had the same history and ended COMPLETED (18:06), so the history alone does not
+  explain it. Cause: unknown.
+- Detection: ae-watch does not report PREEMPTED (non-terminal). A loop (bexo9zk8w) polls sacct every 120 s for an
+  attempt with State PREEMPTED on partition general and wakes the orchestrator.
