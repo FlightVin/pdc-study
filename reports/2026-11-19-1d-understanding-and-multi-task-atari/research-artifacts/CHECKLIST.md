@@ -13,7 +13,10 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [ ] Every research artifact under reports/2026-11-19-…/research-artifacts/, mirrored at each review; commit + push.
 - [ ] Deadline Mon 11:00 holds; apply §0.1 fallbacks at their triggers; preempt/spare speed by the upside rule.
 - [x] H2 (owner 12:39–13:25): username removed from all three commits; history rewritten, pushed 13:25 (IMPLEMENTATION-LOG). O.
-- [~] H2: Part B mechanism checks C1–C3, all three; tradeoffs stated in report 00 (DECISIONS 13:30). O.
+- [x] H2: Part B mechanism checks C1–C3 — SUPERSEDED by H3 (19:10): jobs 11226775/76 cancelled 19:13 before start. O.
+- [ ] H3 (owner ≈ 19:10): Part B stopped; its report 00 sections marked "Superseded for now" (text kept). O.
+- [ ] H3: Part A deeper diagnosis and verification with the freed compute; design + predictions in DECISIONS before
+      runs; new report 00 section with its own audit. Priority: Phase 2 critical path, then this, then upside. O.
 
 ## 1. Start-up (project.md §2) — P1.0 / G2.0 (part)
 - [x] `bin/ae paths`; PROJECT.md symlink; required reading in full (log 23:30). O.
@@ -48,7 +51,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] Predictions A1–A6 marked with evidence in report 00 (A6 from its control, 07:48). O.
 - [ ] Optional controls (only if time): two-path control; PDC with 3-step base. O decides.
 
-## 3. Phase 1 — Part B (1-D sketch §8; project.md §5.3) — built Sat, run Sat–Sun
+## 3. Phase 1 — Part B (1-D sketch §8; project.md §5.3) — built Sat, run Sat–Sun — SUPERSEDED FOR NOW (H3, 2026-11-20 19:10)
 - [x] Code: task B, B2, tabular PDC critic (N = 4 next actions, 101 atoms), 6 arm types, oracle enumeration, actions-only U_k,
       evaluation; tests incl. reproduce §4.5 table to 3 decimals. SA-explore; 187ca78, 47 tests (R14 data-consistent oracle, R15 m3 warm-up).
 - [x] Part B jobs (E3, DECISIONS 04:28): p1d-b-m2 (11221702) done 04:40, p1d-b-m13 (11221703) done 04:51; both harvested. O.
@@ -58,11 +61,11 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       - [x] Brief RA/briefs/p1d-mech.md (689fbc9); code sub-agent (7 commits, merged ff to main 7db438e after review): options q_step 1/n, frozen exact Q0 target, level step,
             n_cand 16 (superset stream), choice share, Q0 snapshots, warm-up-end levels; defaults bit-identical; tests. SA-mech.
       - [x] Review diff (critic, control loop, driver; defaults unchanged); merged; verdict rules fixed (DECISIONS 14:06). O.
-      - [~] Jobs p1d-b-mech (11226775: tests, reproduction, C1, C2, k 8 baseline) and p1d-b-mech3 (11226776: tests, C3a, C3b),
+      - [x] SUPERSEDED (H3): jobs p1d-b-mech (11226775: tests, reproduction, C1, C2, k 8 baseline) and p1d-b-mech3 (11226776: tests, C3a, C3b), cancelled 19:13 before start;
             submitted 14:05 at 420650a; pending (preempt: 640 waiting at 16:27, start estimate Sun 20:45). If not started by
             21:30 → general slots ≈ 21:51 and 22:59 (DECISIONS 16:28). Tests are each job's first phase. O.
-      - [ ] Analysis on the laptop (tables per prediction P1.1–P3.5, paired bootstrap intervals). O.
-      - [ ] Report 00 §7.4 + §8 mechanism statuses + tradeoffs; §11 note; audit of the new section (sub-agent); fixes. O/SA.
+      - [-] SUPERSEDED (H3): analysis on the laptop (tables per prediction P1.1–P3.5). O.
+      - [-] SUPERSEDED (H3): report 00 §7.4 + §8 mechanism statuses; audit of the new section. O/SA.
 - [x] Measurement 1 spread check (p ∈ {0.5, 0.7, 0.9, 0.99}); §4.5 reproduced to 3 decimals (report 00 §7.1). O.
 - [x] Measurement 2 control: 16 configs × N {10, 20, 40} × T {0.02, 0.05, 0.2} × 30 seeds (registered sizes; report 00 §7.2). O.
 - [x] Measurement 3 B2a/B2b (report 00 §7.3). O.

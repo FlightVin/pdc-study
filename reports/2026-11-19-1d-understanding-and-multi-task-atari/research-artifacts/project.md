@@ -1208,3 +1208,22 @@ Verbatim, in order (each answers a question the orchestrator asked):
 before any code; results go into report 00 as a new section with their tradeoffs stated, and that section gets its
 own audit. The registered predictions B1–B4 and the certified sections keep their statuses. Phase 2 events keep
 priority over this work.
+
+### Amendment H3 (owner, 2026-11-20, ≈ 19:10 EST) — Part B stopped; deeper Part A
+
+Verbatim:
+
+> Let's not do part B of phase 1. Please mark it's relevant sections within the report as "Superseded for now".
+>
+> Please also diagnose and verify part A of phase 1 with finer details and lens with the extra compute you attain by
+> skipping part B. Continue autonomously with precision and accuracy.
+
+**Reading applied.** (1) Part B of Phase 1 stops. This covers the registered measurements 1–3 (done) and the H2
+mechanism checks C1–C3 (not started). The two pending check jobs (p1d-b-mech 11226775, p1d-b-mech3 11226776) were
+cancelled at 19:13 before they started. H3 supersedes H2 item (2). (2) In report 00, every Part B section is marked
+"Superseded for now". Its text and numbers stay in place unchanged, so the work can resume; nothing is deleted.
+(3) Part A gets a deeper diagnosis and verification ("finer details and lens") with the compute that Part B would
+have used. The design and its predictions are fixed in DECISIONS before any run; the results go into report 00 as a
+new section with their own audit; the certified Part A sections keep their statuses unless the new evidence
+contradicts them, and any such change is stated where it applies. (4) Priority: the Phase 2 critical path (H1) first,
+then this Part A work, then the H1 upside items.
