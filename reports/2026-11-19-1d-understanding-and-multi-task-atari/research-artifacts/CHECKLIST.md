@@ -131,6 +131,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] hl-lr3e-5 done 19:04 (requeued by Slurm → held, cancelled, harvested; 14 of 18). hl selected lr 1e-4 (tie rule,
       +0.0032); finals s1–s3 (11229008/10/12) + pmt-diag-hl (11229013) submitted at ad4d17f. pdc-hl-c51 s2 runs 18:59, s3 19:08. O.
 - [x] qr-lr1e-4 done 19:18 (requeued by Slurm → held, cancelled, harvested; 15 of 18). pdc-mse-qr s1 → general 19:21. O.
+- [x] qr-lr3e-4 done 20:23 (requeue handled; 16 of 18). qr selected lr 1e-4 (0.3698 / 0.3807 / 0.3241); finals s1–s3
+      (11229539–41) + pmt-diag-qr (11229542) at 6c11bc6. pdc-mse-qr s2 → general 20:24. O.
 - [x] pdc-hl-c51 selected lr 1e-4 (centre best: 0.3075 / 0.4221 / 0.3059); finals s1–s3 (11228734–36) and
       pmt-diag-pdc-hl-c51 (11228737) submitted 18:28 at 16c5763 (preempt; to general by DECISIONS 18:28). O.
 - [x] c51-lr1e-4 done 15:19 and harvested (3 of 18 grid runs done). O.

@@ -586,3 +586,9 @@
   Input path correction: per-seed tables are in $S2/p1d/raw/tab200_<V>[_k001]/ (the brief named the aggregate
   folder). Job: tests → D + V1 + V4 → S → V3 → N → M; submitted to preempt for age, moved to the general slot of
   c51-precond-lr1e-4 (≈ 22:53). CPU pool start estimate for 16 cores: Wed 11-25 (sbatch --test-only, 20:02).
+- 2026-11-20 20:26 **qr selected: lr 1e-4; finals and diagnostic released (C8).** qr-lr3e-4 finished 20:23:03 (DONE,
+  4 evaluation rows) and was recorded PREEMPTED and requeued, the fourth such case (IMPLEMENTATION-LOG 17:29, 19:21):
+  held, cancelled, harvested; pdc-mse-qr s2 (11228943) moved to its slot 20:24. select_lr.py: 3e-5 0.3698, 1e-4
+  0.3807, 3e-4 0.3241; the centre is best. One game of qr-lr3e-5 (and one of c51-lr1e-4) has no completed episode in
+  the last 10 % and uses its last completed game (registered rule, DECISIONS 2026-11-19; column "fallback").
+  Released at 6c11bc6: pmt-final-qr-s1..s3 (11229539–41) and pmt-diag-qr (11229542), on preempt.
