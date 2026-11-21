@@ -34,7 +34,7 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
 - Phase 1 closed: report 00 audited (97 rows), fixes re-verified, G1 certified 09:10 (two days early).
 - MLP stage: selection noise; the bimodal setting (PDC MSE+QR L4, κ 0.01) is a step-size effect (15/40 seeds fail at
   R5, 0/40 at the lower step; report 00 §6.7).
-- Part A deep check (H3) DONE, audit pending (report 00 §6.7, FINDINGS 23:20): V1–V3 pass; V4 corrected 2 statements; MSE errs by
+- Part A deep check (H3) DONE and audited; report 00 complete (§6.7; §6.2/§9 "upper bound" statement corrected, FINDINGS 23:20): V1–V3 pass; V4 corrected 2 statements; MSE errs by
   representation, HL-Gauss and QR κ 1 at their fixed points, C51 by optimisation noise; MLP bimodality = step size.
 
 ## Decisions (and why) — DECISIONS.md
@@ -52,6 +52,5 @@ None.
    job's slot); next general slots: hl s2–s3, qr, c51-precond, c51 finals; last final Sun ≈ 12:00–14:00. At each selection: select_lr.py →
    make_finals.sh (preempt) + make_diag.sh → commit → push → submit. A moved job may be recorded PREEMPTED at
    completion (IMPLEMENTATION-LOG 19:21): verify DONE, cancel, harvest. New watcher label at each re-arm.
-2. Part A deep check (H3): run, analysed, report 00 §6.7 written (23:20) → sub-agent audit of §6.7 → fixes →
-   re-verify (due M5, Sun 12:00).
+2. Part A deep check (H3): done; audited, fixes re-checked; report 00 complete (23:53). M5 met.
 3. Diagnostic: make_diag.sh + submit per anchor at its selection (preempt).

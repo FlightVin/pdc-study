@@ -180,3 +180,52 @@ Counted by `<SCRATCH>/audit-h3/a6_count.py` from the table above.
 - The MLP runs beyond the item M counts and profiles.
 
 This audit lowers the chance of errors in §6.7; it does not guarantee that none remain.
+
+## Re-check of fixes (report 00 at 53fa1d3)
+
+**Date:** 2026-11-20. **Object:** report 00 at commit `53fa1d3`, read with
+`git diff 10f759b 53fa1d3 -- <report path>`, and the DECISIONS entry 2026-11-20 23:49. **Method:** each of the 20
+findings was checked against its fix; every new number was recomputed from the harvested JSON
+(`<SCRATCH>/audit-h3/a7_recheck.py`); the status header, the dated notes, the §10 row and the §11 note were read for new
+errors. Line numbers refer to `53fa1d3`. Same rules as the brief: read only, numpy and json only.
+
+| id | fix location | status (fixed / partly / not fixed / new issue) | note |
+|---|---|---|---|
+| H07 | §6.7 l.438 (harvested outputs), item 5 l.523 (sweep path) | fixed | Both source paths are named. |
+| H15 | §6.7 Method l.449–451 | partly | Present, but the widest zero set is 0.7647, so "up to 0.77 wide" should read "up to 0.76 wide". "Any other point of the set moves a state mean by ≤ 0.0006" overstates the test: only the two ends were tried. Write "putting every root at either end of its set moves a state mean by ≤ 0.0006". |
+| H17 | §6.7 Method l.455–456 | fixed | |
+| H19 | §6.7 item 1 l.504–505 | fixed | |
+| H21 | §6.7 V1 row l.463 | fixed | |
+| H26 | §6.4 l.361–362 | fixed | Values ≥ 0.02 left of the diagonal are 0.0204–0.0352, all within two states of it (`a7`). |
+| H27 | §6.7 table l.480, 482 | fixed | 0.053, 0.062, 0.223. |
+| H28 | §6.3 l.263, §6.6 l.422, §6.7 l.548 | fixed | 0.06249 → 0.062 in all three places; no 0.063 is left for this value. |
+| H33 | §6.7 P-D3 row l.495; DECISIONS 23:49 | fixed | Residuals 6.1e-17, 9.4e-17 (C, S); 1.8e-9, 4.8e-10 (G, T), below the integration errors 1.6e-8 and 5.0e-8. The extra coded condition is recorded in DECISIONS. |
+| H36 | §6.7 P-D6 row l.498 | fixed | |
+| H37 | DECISIONS 23:49 | fixed | The P-N1 readings are recorded, with the alternatives. |
+| H41 | §6.7 l.470–472; DECISIONS 23:49 | fixed | `0973342` was committed at 19:59:40 (author time 19:56:42); `fe774d1` at 20:02:18. |
+| H44 | §6.7 items 3 and 6, l.512, 530 | fixed | |
+| H47 | §6.7 item 5 l.521; Effect l.550 | fixed | |
+| H48 | §6.7 item 5 l.522–528 | partly | The steps, source, values and the T crossing are right (C, S, G within 0.003 of the FP at 0.05–0.59, 0.05–0.26, 0.023–0.115). The new last sentence restricts "R5 partly selects this step-size effect" to C, S and G. But R5 also selects it in T: 0.744 at its step 1.33 against the FP's 0.798, and the reported 0.753. In G the reported error is above the FP (+0.002), so the effect shows only on the selection seeds (0.4426 against 0.4588). Write: "So R5, which picks the lowest W1, partly selects this step-size effect (in T too: 0.744 at its step 1.33 against 0.798; in G only on the selection seeds: 0.4426 against 0.4588)." |
+| H50 | §6.7 item 7 l.534–535 | fixed | |
+| H51 | §6.7 item 8 l.538 | fixed | |
+| H53 | §6.2 l.211–213; §9 l.724–725; §6.7 Effect l.543–547 | partly | Present in all three places with dated notes. The numbers are right: 5 of 14 runs; 1.058 [1.052, 1.063] against 1.139; up to 0.0054 (0.005435; my 0.0055 came from 4-digit values). Two problems remain. (1) The cause is stated as fact, but the drift of runs that have not converged fits equally well, and these runs are by definition still drifting. (2) §9's "are not upper bounds" reads as "never", yet 9 of the 14 runs are above their FP. Write in §6.2: "that is wrong: the learned W1 can lie below the FP's, through the table's spread at a constant step size or through drift in a run that has not converged (5 of these 14 runs; the cause is not tested)". Use the same cause wording in §6.7 Effect. Write in §9: "Their distances are not necessarily upper bounds of the fixed point's (5 of the 14 are below it; §6.7)". |
+| H57 | §8 item 2 l.660–663 | fixed | The formula and its location are right. |
+| H60 | §6.7 Purpose l.435–436 | partly | The exclusion list omits own-target W1 (V1 covered W1 to the full GT only; V4 read the stored own-target values). Write "(not W2, own-target W1, the mean errors, the A6 control or the MLP numbers)". |
+| N1 | §6.7 Purpose l.442–444; §11 note l.795–796 | new issue | "The audit solved every fixed point of D, C and S … they match to 6.3e-7" overstates what was checked. The audit compared per-state W1, not the FP tables. It covered the main-decomposition learners (L4 learners through the shared heads of the L8 learners) and the C sensitivity rows except PDC HL+C51, not the S sensitivity rows. Write "The audit recomputed, with its own code, the fixed points of every main-decomposition learner in D, C and S and of HL-Gauss, C51 and QR in G; their per-state W1 values agree with the harvested ones to 6.3e-7." Low. |
+| N2 | §10 row 2026-11-20 23:49 (l.745) | new issue | The rounding list names only C51 in G. Write "rounding (C51 in G 0.062 in §6.3, §6.6, §6.7; 0.053, 0.223, 0.109 in §6.7)", as DECISIONS 23:49 does. Low. |
+
+The status header (l.3–15) is correct: 62 rows, 1 high, 2 medium, 17 low; re-check pending; updated 23:49. The dated
+notes in §6.2, §6.3, §6.4, §6.6, §9 and the DECISIONS 23:49 entry carry correct numbers apart from the points above.
+
+**Counts of the re-check** (computed by `<SCRATCH>/audit-h3/a8_count_recheck.py`):
+
+rows: 22 (20 audit findings re-checked, 2 new issues)
+
+| status | rows | ids |
+|---|---|---|
+| fixed | 16 |  |
+| partly | 4 | H15, H48, H53, H60 |
+| not fixed | 0 |  |
+| new issue | 2 | N1, N2 |
+
+The new issues are low. This re-check does not guarantee that no error remains.

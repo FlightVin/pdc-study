@@ -1,18 +1,18 @@
 # 00 — 1-D understanding: do critic heads learn the distributions they are meant to learn?
 
-**Status: open for one addition — the certified report (gate G1, 09:10 EST) is unchanged in substance. Owner
+**Status: complete — certified at gate G1 (09:10 EST); the H3 addition (§6.7) is audited and its fixes re-checked
+(2026-11-20 23:53); where its evidence contradicts certified text, the text is corrected with dated notes. Owner
 amendment H3 (2026-11-20, ≈ 19:10): Part B is superseded for now, and its sections are marked so (text kept, not
 deleted); the planned §7.4 (Part B mechanism checks, H2) is withdrawn and was not run. The deeper diagnosis and
 verification of Part A (H3) ran on 2026-11-20 and is reported in §6.7: 13 checks, 11 supported, 1 undecided (P-D3), 1
 refuted (V4: two per-state statements of §6.4 were off and are corrected there, dated); no hypothesis status changes.
-§6.7 was audited (62 rows: 1 high, 2 medium, 17 low); every finding has a fix (2026-11-20 23:49), and the high one
-corrects a certified statement of §6.2 and §9 ("upper bounds of the fixed point"); the auditor's re-check of the fixes
-is pending. Certified content: runs of Part A (tabular, 5 variants; MLP on C) and Part B (measurements 1–3) are done and harvested;
+§6.7 was audited (62 rows: 1 high, 2 medium, 17 low); every finding is fixed (2026-11-20 23:49 and 23:53, after the auditor's
+re-check), and the high one corrects a certified statement of §6.2 and §9 ("upper bounds of the fixed point"). Certified content: runs of Part A (tabular, 5 variants; MLP on C) and Part B (measurements 1–3) are done and harvested;
 the MLP κ 0.01 control and the rollout check (P1.7) are done; the Part A reading checks and the MLP step-size
 robustness runs are done; the A6 control is done; the G1 audit found 5 wrong statements and 20 unsupported or
 untraceable ones; all are corrected: an independent re-verification checked the first two rounds of fixes, and
 I checked the last round (§11). Phase 1 is certified at gate G1
-(§11).** Updated 2026-11-20 23:49 EST. Phase 1 of 2
+(§11).** Updated 2026-11-20 23:53 EST. Phase 1 of 2
 of study 2. **Deadline (Amendment H1): complete by Sunday 2026-11-22 12:00 EST (milestone M5); both reports by
 Monday 2026-11-23 11:00 EST.** Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §5. Source sketch (read-only):
@@ -208,9 +208,9 @@ updates when the selection metric still fell by more than 5 % over the last tent
   HL-Gauss 0.0079, 0.0079, 0.0046). 4 go up and down (for example S HL-Gauss 0.0073, 0.0043, 0.0079: the metric is at
   its noise floor), and 2 rise (S PDC MSE+QR L4 and L8 at κ = 0.01: 0.0128 to 0.0201 and 0.0140 to 0.0195). Source:
   `sweep_tabular_<V>_<L>.json` (`metric`, or `extension.metric_curve`). The reported distances of the falling runs
-  were read as upper bounds of the fixed point; that is wrong (corrected 2026-11-20, §6.7, audit H53): at a constant
-  step size the table fluctuates around its fixed point, and this can lower W1 below the fixed point's (5 of these 14
-  runs). The rising ones may have passed their best point. All
+  were read as upper bounds of the fixed point; that is wrong (corrected 2026-11-20, §6.7, audit H53): the learned W1 can lie
+  below the fixed point's, through the table's spread at a constant step size or through drift in a run that has not
+  converged (5 of these 14 runs; the cause is not tested). The rising ones may have passed their best point. All
   these values are small (0.005–0.045) next to the differences between learners (for example QR at κ = 1: 0.25).
 - **Quantile Huber κ.** At κ = 1 (the Atari setting) QR stays far from the GT; κ = 0.01 removes most of the gap
   (selection metric, seed mean of 10):
@@ -432,23 +432,23 @@ states, mean (SD) over 10 seeds. Source: `slurm-agentic-engineering/results/p1d-
 ### 6.7 Deep check of Part A: why each head errs, and verification (owner amendment H3)
 
 **Purpose.** §6.3–§6.5 measure how far each learned head is from the exact return law. This section explains why
-(H3: "diagnose and verify part A ... with finer details") and re-verifies the stored final-checkpoint W1 values and the per-state statements (not W2, the mean errors, the
-A6 control or the MLP numbers). Design and
+(H3: "diagnose and verify part A ... with finer details") and re-verifies the stored final-checkpoint W1 values and the per-state statements (not W2, own-target W1, the mean errors,
+the A6 control or the MLP numbers). Design and
 predictions were fixed before the run (DECISIONS 2026-11-20 19:19; coded readings 20:02). Job `p1d-a-deep`
 (11229404, commit fe774d1, 2026-11-20 22:35–23:11 on `general`). Harvested outputs: `slurm-agentic-engineering/results/p1d-a-deep/deepA/`.
 Analysis: `scripts/study2/analyze_deepA.py`; tables and verdicts: `research-artifacts/results/deepA/`
 (`deepA_tables.md`, `deepA_verdicts.json`). Written 2026-11-20 23:19. Audited by a sub-agent that wrote neither the
 code nor this section (`research-artifacts/audits/2026-11-20-audit-H3-report00-s6.7.md`: 62 rows; 1 high, 2 medium,
-17 low); its findings are fixed here and in §6.2, §6.3, §6.4, §6.6, §8 and §9 (2026-11-20 23:49). The audit solved
-every fixed point of D, C and S, and the G fixed points of HL-Gauss, C51 and QR, with its own code; they match to
-6.3e-7. The T fixed points were not recomputed independently.
+17 low); its findings are fixed here and in §6.2, §6.3, §6.4, §6.6, §8 and §9 (2026-11-20 23:49). The audit recomputed,
+with its own code, the fixed points of every main-decomposition learner in D, C and S and of HL-Gauss, C51 and QR in
+G; their per-state W1 values agree with the harvested ones to 6.3e-7. The T fixed points were not recomputed independently.
 
 **Method.** For each tabular learner the code computes the exact fixed point (FP) of its expected update: the table
 at which the update averaged over transitions and reward noise is zero at every state. Every FP is within its
 tolerance: largest residual 2.2e-11 in D, C and S (tolerance 1e-8) and 5.0e-8 in G and T, where the reward noise is
 integrated numerically (tolerance 1e-6). In S at κ = 0.01 (QR and the PDC MSE + QR levels) some quantile equations
-have a flat zero set (up to 106 equations in one learner, up to 0.77 wide); the code takes the midpoint, and any other
-point of the set moves a state mean by ≤ 0.0006. Each error then splits into three distances, all W1, state means at
+have a flat zero set (up to 106 equations in one learner, up to 0.76 wide); the code takes the midpoint, and putting
+every root at either end of its set moves a state mean by ≤ 0.0006. Each error then splits into three distances, all W1, state means at
 the final checkpoint:
 - e_rep: the best law the head can represent (nearest atom or bin centre; the W1-optimal M quantiles) to the GT;
 - e_fp: the FP to the GT; this is the error the learner keeps with an exact expected update;
@@ -524,8 +524,9 @@ In D every head reaches its FP (e_sgd ≤ 6.2e-5); the FP equals the GT except f
    seeds 0–2, 200,000 updates). In C, S and G the learned error stays within 0.003 of the FP error over moderate step
    sizes (C 0.2714 at step 0.115 against 0.2711; S 0.2332 at 0.115 against 0.2338; G 0.4604 at 0.051 against
    0.4588). In T the sweep error falls steadily with the step size (1.073 at 0.01, 0.848 at 0.115, 0.799 at 0.26,
-   0.761 at 0.59) and crosses the FP's 0.798 once without levelling at it. So in C, S and G, R5, which picks the
-   lowest W1, partly selects this step-size effect.
+   0.761 at 0.59) and crosses the FP's 0.798 once without levelling at it. So R5, which picks the lowest W1, partly
+   selects this step-size effect (in T too: 0.744 at its step 1.33 against 0.798; in G only on the selection seeds:
+   0.4426 at 0.59 against 0.4588, while the reporting seeds give 0.4608).
 6. **QR at κ = 0.01** has a small FP error in C, S and G (0.008–0.015). In T its FP is 0.18 from the GT (the 200
    quantiles alone leave 0.10 of heavy tail). Its e_sgd falls 1.96 times with the step size ÷ 4 and 4 × the
    updates.
@@ -541,8 +542,8 @@ In D every head reaches its FP (e_sgd ≤ 6.2e-5); the FP equals the GT except f
 **Effect on the certified results.** No hypothesis status changes. Corrected, with dated notes where they apply:
 - two per-state statements of §6.4 (V4), and one made more precise (audit H26);
 - §6.2 and §9 called the distances of runs still drifting "upper bounds of the fixed point". That is wrong (audit
-  H53). At a constant step size the table fluctuates around its FP, and this can lower W1 below the FP's: in 5 of the
-  14 runs that §6.2 flags, the 95 % interval of e_tot lies wholly below e_fp (T HL-Gauss 1.058 [1.052, 1.063]
+  H53). The learned W1 can lie below the FP's, through the table's spread at a constant step size or through drift in
+  a run that has not converged (the cause is not tested): in 5 of the 14 runs that §6.2 flags, the 95 % interval of e_tot lies wholly below e_fp (T HL-Gauss 1.058 [1.052, 1.063]
   against 1.139; in S the PDC HL-Gauss + C51 levels L1–L3 and the L8 base head, and the PDC MSE + QR levels L1–L4 at
   κ = 0.01, by up to 0.0054). The QR κ = 1 errors in C, S and T are also below their FP's (item 5);
 - §6.3 and §6.6 print 0.063 for C51's W1 in G; it is 0.06249, so 0.062.
@@ -721,8 +722,8 @@ bias. The diagnostic measures it.
 - The step from these results to Atari is an argument, not a measurement.
 - *(Part B: superseded for now, H3.)* Part B uses the registered 2,000 episodes per run; most commitment times are censored at that budget, so
   "no commitment" means "none within 2,000 episodes".
-- Several Part A runs are still drifting at their final budget (§6.2). Their distances are not upper bounds of the
-  fixed point's (corrected 2026-11-20, §6.7: constant-step noise can lower W1 below it). The relative 0.9 T-to-T rule is noisy at the metric's floor.
+- Several Part A runs are still drifting at their final budget (§6.2). Their distances are not necessarily upper bounds of the
+  fixed point's (corrected 2026-11-20: 5 of the 14 are below it; §6.7). The relative 0.9 T-to-T rule is noisy at the metric's floor.
 - Part A was selected and reported on the registered metric (R5); the per-state reading may still change what the
   numbers mean.
 
@@ -742,7 +743,8 @@ bias. The diagnostic measures it.
 | 2026-11-20 05:35, 07:28 | A6 control added: each base learner's step size chosen by mean error in a lower range (seeds 0–2), reported on seeds 100–109; run on a `preempt` GPU allocation with the GPU unused | R5 chooses C51 and QR step sizes on W1, and their mean-error optimum sat at the low edge of the main grid; A6 is stated at each method's best step size for the mean |
 | 2026-11-20 19:10 | Amendment H3: Part B stopped; its sections marked "superseded for now" (text kept); the H2 mechanism checks (planned §7.4) withdrawn, their jobs cancelled before they started; Part A gets a deeper diagnosis and verification with the freed compute, in a new section with its own audit | owner instruction H3 |
 | 2026-11-20 23:20 | H3 deep check run (job p1d-a-deep) and analysed; new §6.7; two per-state statements of §6.4 corrected, one clarified; §8 item 2 notes the measurement | predictions fixed in DECISIONS 19:19 before the run; V4 found the two statements off by more than their stated precision |
-| 2026-11-20 23:49 | §6.7 audit fixes: §6.2 and §9 "upper bounds" statement corrected (H53); P-D3 evidence and the QR κ = 1 sweep check restated (H33, H48); rounding (C51 in G 0.062 in §6.3, §6.6, §6.7); precision added in §6.4 and §8 | audit `2026-11-20-audit-H3-report00-s6.7.md` |
+| 2026-11-20 23:49 | §6.7 audit fixes: §6.2 and §9 "upper bounds" statement corrected (H53); P-D3 evidence and the QR κ = 1 sweep check restated (H33, H48); rounding (C51 in G 0.062 in §6.3, §6.6, §6.7; 0.053, 0.223, 0.109 in §6.7); precision added in §6.4 and §8 | audit `2026-11-20-audit-H3-report00-s6.7.md` |
+| 2026-11-20 23:53 | Re-check of the audit fixes: 4 partly fixed (H15, H48, H53, H60) and 2 new low issues (N1, N2) corrected as the auditor worded them | audit file, section "Re-check of fixes" |
 
 ## 11. Audit and certification
 
@@ -792,8 +794,8 @@ called complete.
 **H3 addition (§6.7), 2026-11-20.** A sub-agent that wrote neither the code nor §6.7 audited the section against the
 harvested files (`research-artifacts/audits/2026-11-20-audit-H3-report00-s6.7.md`; brief
 `research-artifacts/briefs/p1d-audit-h3.md`). It checked, line by line, that each fixed point is the zero of the
-update the tabular learner performs, recomputed the fixed points of D, C, S (and G for HL-Gauss, C51, QR) with its
-own code (agreement 6.3e-7), and re-coded all 13 verdict rules from DECISIONS (all reproduce). Findings: 1 high (the
-§6.2/§9 "upper bounds" statement), 2 medium, 17 low; all fixed at 23:49 and each fix re-read against the audit's
-numbers by me. Not checked: the per-seed tables and bootstrap intervals (on the cluster) and the T fixed points.
+update the tabular learner performs, recomputed with its own code the fixed points of every main-decomposition
+learner in D, C and S and of HL-Gauss, C51 and QR in G (per-state W1 values agree with the harvested ones to 6.3e-7), and re-coded all 13 verdict rules from DECISIONS (all reproduce). Findings: 1 high (the
+§6.2/§9 "upper bounds" statement), 2 medium, 17 low; fixed at 23:49; the auditor re-checked the fixes (16 fixed, 4 partly, 2 new low issues) and the
+remaining 6 corrections were applied at 23:53 as worded by the auditor. Not checked: the per-seed tables and bootstrap intervals (on the cluster) and the T fixed points.
 The audit does not guarantee the absence of all errors.

@@ -120,3 +120,4 @@
   large steps whose noise lowers W1 below the FP's (C 0.247 vs 0.271); post hoc (existing sweep) moderate steps land
   on the FP (C 0.2714 vs 0.2711). MLP bimodality: 15/40 seeds fail at R5, 0/40 at the lower step. Verdicts: 11
   supported, P-D3 undecided, V4 refuted.
+- 2026-11-20 23:54 EST  **Correction to report 00 (certified §6.2, §9; audit H53).** The distances of Part A runs still drifting at their budget are not upper bounds of the fixed point's: 5 of the 14 flagged runs have e_tot wholly below e_fp (T HL-Gauss 1.058 vs 1.139; S PDC levels up to 0.0054); cause (constant-step spread or drift) not tested. Report 00 complete (G1 + H3 §6.7 audited).

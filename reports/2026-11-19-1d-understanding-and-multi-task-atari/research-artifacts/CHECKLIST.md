@@ -16,7 +16,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] H2: Part B mechanism checks C1–C3 — SUPERSEDED by H3 (19:10): jobs 11226775/76 cancelled 19:13 before start. O.
 - [x] H3 (owner ≈ 19:10): Part B stopped; its report 00 sections marked "Superseded for now" (text kept, 19:14). O.
 - [x] H4 (owner, received by 22:45): harvest cap may be raised to 10 MB → `AE_HARVEST_MAX_KB=10240` in config.sh (22:45). O.
-- [~] H3: Part A deeper diagnosis and verification with the freed compute; design + predictions in DECISIONS before
+- [x] H3: Part A deeper diagnosis and verification with the freed compute; design + predictions in DECISIONS before
       runs; new report 00 section with its own audit. Priority: Phase 2 critical path, then this, then upside. O.
       - [x] Design + predictions P-D1…D6, P-N1, V1–V4, P-S1, P-M1 (DECISIONS 19:19); brief RA/briefs/p1d-deepA.md (861190f). O.
       - [x] Code sub-agent (worktree): fixedpoint.py, deep_partA.py, --report-updates, analyze_deepA.py, tests (8 commits). SA.
@@ -30,7 +30,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       - [x] Audit of §6.7 (sub-agent; RA/audits/2026-11-20-audit-H3-report00-s6.7.md): 62 rows, 1 high (H53: §6.2/§9
             "upper bounds" false), 2 medium (H33, H48), 17 low. All fixed in report 00 at 23:49 (each checked against the
             harvested JSON first). O/SA.
-      - [ ] Auditor re-checks the fixes; then report 00 status → complete (G1 + H3 addition). SA/O.
+      - [x] Auditor re-checked the fixes (16 fixed, 4 partly, 2 new low): the 6 remaining corrections applied at 23:53;
+            report 00 status → complete (G1 + H3 addition). M5 met (due Sun 12:00). SA/O.
 
 ## 1. Start-up (project.md §2) — P1.0 / G2.0 (part)
 - [x] `bin/ae paths`; PROJECT.md symlink; required reading in full (log 23:30). O.
