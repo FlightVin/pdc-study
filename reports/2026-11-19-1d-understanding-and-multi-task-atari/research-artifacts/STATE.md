@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-20 18:29 EST, review 19)
+# STATE — pdc-study, study 2 (updated 2026-11-20 19:20 EST, review 19 + H3)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -21,7 +21,7 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
   not κ 1 QR levels; κ 1 leaves a large QR floor (0.22–0.75), κ 0.01 removes most of it. A6 (control, 10 seeds): QR beats MSE in mean error in S, G, T; C51 only in T; both categorical heads worse in S.
 - Rollout check (P1.7): at K = 100 the rollout W1 (0.024–0.50) ≥ learned-head errors in G, T: the Atari diagnostic
   at K = 100 resolves only large shape errors.
-- Part B (registered sizes; provisional readings): Q⁰ lock-in to the first reward; commitment only at N 10 (oracle
+- Part B — SUPERSEDED FOR NOW (owner H3, 19:10; report 00 marked, text kept). Certified readings: Q⁰ lock-in to the first reward; commitment only at N 10 (oracle
   k 8; learned k 2 at T 0.2); learned levels carry spread the exact law lacks: 0.6–4.6 atom spacings below one spacing, and +18–86 % over the
   exact gap at p = 0.7 (B1 not supported; G1 audit).
 - Report 01 analysis package (fbe7b88, 10 tests pass on Babel). Logging fix for fresh restarts (b362505).
@@ -33,8 +33,9 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
   Horizon check at 25k: 21–26 of 26 games have ≥ 20 kept windows at every level.
 - Phase 1 closed: report 00 audited (97 rows), fixes re-verified, G1 certified 09:10 (two days early).
 - MLP stage: selection noise and one bimodal setting (PDC MSE+QR L4, κ 0.01); robustness runs running.
-- Part B: mechanisms (lock-in, re-ranking, spurious spread, deep-level lag) are inferred; checks C1–C3 approved (H2),
-  predictions fixed in DECISIONS 13:30, not yet run.
+- Part A deep check (H3): why each head errs (exact fixed-point decomposition), verification of the certified
+  numbers (independent W1, tests, reproduction, per-state tables), representation sensitivity, MLP bimodality.
+  Predictions fixed in DECISIONS 19:19; code by sub-agent (brief p1d-deepA); not yet run.
 
 ## Decisions (and why) — DECISIONS.md
 - Grid at 100k (released early); the 50k selection stays available from the same runs (no schedule depends on the
@@ -52,6 +53,6 @@ None.
    qr ≈ 20:21, c51-precond ≈ 22:57; at each: select_lr.py → make_finals.sh (preempt) + make_diag.sh → commit → submit.
    Check sacct at each general end (IMPLEMENTATION-LOG 17:29); new watcher label at each re-arm (18:10). Preempt gives
    no starts (estimates Sun 19:35+): finals on general alone, PDC first; last final Sun ≈ 12:00–16:00.
-2. Part B mechanism checks C1–C3 (owner H2): jobs wait on preempt; if not started by then, both run in sequence
-   in the general slot of ≈ 22:57 (DECISIONS 18:28) → harvest → analyze_mech.py → report 00 §7.4 → audit.
+2. Part A deep check (H3): sub-agent code → review/merge → recipe p1d-a-deep (tests first) → general slot ≈ 22:57
+   → harvest → analyze_deepA.py → report 00 §6.7 → audit (due M5, Sun 12:00).
 3. Diagnostic: make_diag.sh + submit per anchor at its selection (preempt).

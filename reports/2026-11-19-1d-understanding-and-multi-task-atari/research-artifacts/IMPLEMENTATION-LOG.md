@@ -112,3 +112,12 @@
   explain it. Cause: unknown.
 - Detection: ae-watch does not report PREEMPTED (non-terminal). A loop (bexo9zk8w) polls sacct every 120 s for an
   attempt with State PREEMPTED on partition general and wakes the orchestrator.
+
+## 2026-11-20 19:21 — Third general job recorded as PREEMPTED at completion (qr-lr1e-4)
+- pmt-grid-qr-lr1e-4 (11221987, general, babel-q9-28): `done: step 100000` 19:18:30, `AE JOB END status=0` 19:18:34;
+  sacct PREEMPTED, End 19:18:34; requeued (BeginTime). The PREEMPTED watch (bexo9zk8w) reported it at once. Held,
+  DONE and 4 evaluation rows verified on Babel, cancelled, harvested; its slot went to pmt-final-pdc-mse-qr-s1.
+- Pattern: 3 of the 4 grid runs that were requeued on `preempt`, moved to `general` and finished there were recorded
+  as PREEMPTED at completion (hl-lr1e-4, hl-lr3e-5, qr-lr1e-4); c51-lr3e-4 ended COMPLETED. No case among the runs
+  that started on `general`. Cause: unknown. The final runs are also moved from `preempt`, so the same may happen at
+  their end; the 17:29 rule (verify DONE, cancel, harvest) covers it. The watch is re-armed (bp0bd10dw).
