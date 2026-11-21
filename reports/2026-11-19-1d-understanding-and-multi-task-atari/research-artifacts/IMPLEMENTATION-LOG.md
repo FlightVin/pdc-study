@@ -139,3 +139,9 @@
 - pmt-grid-c51-precond-lr1e-4 (11221992, general, babel-x9-20): `AE JOB END status=0` 22:33:39; sacct PREEMPTED;
   requeued. Held 22:34, DONE and 4 evaluation rows (step 100,000) verified, cancelled, harvested; slot → p1d-a-deep
   (runs 22:35:32). Pattern now 6 of 7 moved grid runs (c51-lr3e-4 the exception). Watch re-armed (behpmgknz).
+
+## 2026-11-20 22:45 — Harvest cap raised to 10 MB (owner amendment H4)
+- Change: `config.sh` `AE_HARVEST_MAX_KB` 2048 → 10240, on the owner's instruction (PROJECT.md H4). The harness code
+  is unchanged; `ae harvest` reads the value from `config.sh` (bin/ae line 42 default, line 615 check).
+- Reason: p1d-a-deep had 1.15 MB of compact outputs after 2 of 6 phases, so the 2,048 KB cap was at risk.
+- Rule: jobs still emit compact summaries; the cap is a limit, not a target.

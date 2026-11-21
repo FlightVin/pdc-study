@@ -15,6 +15,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] H2 (owner 12:39–13:25): username removed from all three commits; history rewritten, pushed 13:25 (IMPLEMENTATION-LOG). O.
 - [x] H2: Part B mechanism checks C1–C3 — SUPERSEDED by H3 (19:10): jobs 11226775/76 cancelled 19:13 before start. O.
 - [ ] H3 (owner ≈ 19:10): Part B stopped; its report 00 sections marked "Superseded for now" (text kept). O.
+- [x] H4 (owner, received by 22:45): harvest cap may be raised to 10 MB → `AE_HARVEST_MAX_KB=10240` in config.sh (22:45). O.
 - [~] H3: Part A deeper diagnosis and verification with the freed compute; design + predictions in DECISIONS before
       runs; new report 00 section with its own audit. Priority: Phase 2 critical path, then this, then upside. O.
       - [x] Design + predictions P-D1…D6, P-N1, V1–V4, P-S1, P-M1 (DECISIONS 19:19); brief RA/briefs/p1d-deepA.md (861190f). O.
@@ -22,8 +23,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       - [x] Review diff (defaults unchanged; FP math; independence of V1 code); merged 20423ea (DECISIONS 20:02). O.
       - [~] Recipe p1d-a-deep (tests → D + V1 + V4 → S → V3 → N → M), phases syntax-checked; submitted 20:02 (11229404, fe774d1,
             preempt); on general since 22:35:32 (babel-s5-28). Tests: 127 passed (V2); decompose ok 22:37:30; V1: 48,000 W1 values
-            recomputed, max |Δ| 2.9e-7, 0 over 1e-3. Harvest: if the results exceed the 2,048 KB cap, gzip the large JSON
-            files in place, harvest, gunzip on the laptop (cap unchanged). O.
+            recomputed, max |Δ| 2.9e-7, 0 over 1e-3. Harvest cap now 10,240 KB (H4), so the
+            results come back whole. O.
       - [ ] Harvest; analyze_deepA.py on the laptop; verdicts. O.
       - [ ] Report 00 §6.7 + any corrections to certified statements (dated notes); audit of §6.7 (sub-agent); fixes. O/SA.
 

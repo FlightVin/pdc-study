@@ -253,7 +253,7 @@ Phase 2 is complete when all of these hold:
 | `AE_INV_PREFIX` | `pdc-inv` (tinker branches `pdc-inv/<id>`; give ids the prefixes below) |
 | standby names | `ae-pdc-dbg-cpu`, `ae-pdc-dbg`, `ae-pdc-dbg-gen`; all pool sizes 0 by default |
 | `AE_DBG_EXCLUDE` | `babel-p9-28,babel-u9-20,babel-v9-28,babel-s5-32,babel-x5-24,babel-x5-28,babel-n9-28,babel-x5-32` |
-| `AE_DEFAULT_TIME` / `AE_HARVEST_MAX_KB` | `08:00:00` / `2048` |
+| `AE_DEFAULT_TIME` / `AE_HARVEST_MAX_KB` | `08:00:00` / `10240` (was `2048`; raised by owner amendment H4, 2026-11-20) |
 | **expid prefixes (new)** | `p1d-` for Phase 1, `pmt-` for Phase 2. Never reuse `pdc-`: it names the first study's results. |
 | `PROJ_DATA` | `/data/user_data/$USER/pdc-study` (unchanged). Write this study's data under `$PROJ_DATA/study2/` (`p1d/`, `pmt/`, `du-log/`). |
 
@@ -1227,3 +1227,16 @@ have used. The design and its predictions are fixed in DECISIONS before any run;
 new section with their own audit; the certified Part A sections keep their statuses unless the new evidence
 contradicts them, and any such change is stated where it applies. (4) Priority: the Phase 2 critical path (H1) first,
 then this Part A work, then the H1 upside items.
+
+### Amendment H4 (owner, 2026-11-20, received by 22:45 EST) — harvest cap
+
+Verbatim (in reply to "If the final size exceeds the cap, I will compress the large files on Babel before
+harvesting, without raising the cap."):
+
+> You are allowed to raise the cap to 10MB.
+
+**Reading applied.** The per-experiment harvest cap (`AE_HARVEST_MAX_KB`, `config.sh`) is raised from 2,048 KB to
+10,240 KB (10 MB) for every experiment of this study, at 22:45. Everything else about harvests stays: only distillates
+come back; checkpoints, raw arrays and environments stay on compute. The raise is a permission, not a target: jobs
+keep emitting compact summaries.
+
