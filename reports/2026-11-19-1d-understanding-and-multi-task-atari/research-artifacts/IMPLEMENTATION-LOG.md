@@ -121,3 +121,9 @@
   as PREEMPTED at completion (hl-lr1e-4, hl-lr3e-5, qr-lr1e-4); c51-lr3e-4 ended COMPLETED. No case among the runs
   that started on `general`. Cause: unknown. The final runs are also moved from `preempt`, so the same may happen at
   their end; the 17:29 rule (verify DONE, cancel, harvest) covers it. The watch is re-armed (bp0bd10dw).
+
+## 2026-11-20 20:02 — A sub-agent worktree makes the project tree dirty
+- Symptom: `ae submit p1d-a-deep` refused: "working tree is dirty". Cause: the untracked `.claude/worktrees/agent-…`
+  folder of the code sub-agent (isolation: worktree) inside the project repo.
+- Fix: after merging, check the worktree is clean and its tip is in main, then `git worktree remove`, `git branch -d`
+  (refuses unmerged work), remove the empty `.claude/` folders. Then submit. Rule: do this right after each merge.

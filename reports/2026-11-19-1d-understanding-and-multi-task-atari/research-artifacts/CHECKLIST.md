@@ -18,9 +18,10 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [~] H3: Part A deeper diagnosis and verification with the freed compute; design + predictions in DECISIONS before
       runs; new report 00 section with its own audit. Priority: Phase 2 critical path, then this, then upside. O.
       - [x] Design + predictions P-D1…D6, P-N1, V1–V4, P-S1, P-M1 (DECISIONS 19:19); brief RA/briefs/p1d-deepA.md (861190f). O.
-      - [~] Code sub-agent (worktree): fixedpoint.py, deep_partA.py, --report-updates, analyze_deepA.py, tests. SA.
-      - [ ] Review diff (defaults unchanged; FP math; independence of V1 code); merge. O.
-      - [ ] Recipe p1d-a-deep: tests → V3 repro → D + V1 + V4 → S → N runs → M (GPU) → compact outputs; general slot ≈ 22:57. O.
+      - [x] Code sub-agent (worktree): fixedpoint.py, deep_partA.py, --report-updates, analyze_deepA.py, tests (8 commits). SA.
+      - [x] Review diff (defaults unchanged; FP math; independence of V1 code); merged 20423ea (DECISIONS 20:02). O.
+      - [~] Recipe p1d-a-deep (tests → D + V1 + V4 → S → V3 → N → M), phases syntax-checked; submitted 20:02 (11229404, fe774d1,
+            preempt); move to general at the c51-precond-lr1e-4 slot (≈ 22:53). O.
       - [ ] Harvest; analyze_deepA.py on the laptop; verdicts. O.
       - [ ] Report 00 §6.7 + any corrections to certified statements (dated notes); audit of §6.7 (sub-agent); fixes. O/SA.
 
