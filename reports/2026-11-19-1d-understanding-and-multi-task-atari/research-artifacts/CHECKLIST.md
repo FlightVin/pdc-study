@@ -135,7 +135,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       (11229539–41) + pmt-diag-qr (11229542) at 6c11bc6. pdc-mse-qr s2 → general 20:24. O.
 - [x] c51-precond-lr3e-5 done 21:52 (IQM HNS 0.2898; recorded PREEMPTED and requeued → held, DONE and 4 evaluation
       rows verified, cancelled, harvested; 17 of 18). pdc-mse-qr s3 (11228944) → general, runs 21:55. O.
-- [~] c51-precond-lr1e-4 (step 94,000 at 21:28) ends ≈ 22:36 → p1d-a-deep (11229404) to its slot; c51-precond
+- [~] c51-precond-lr1e-4 (step 100,000 at ≈ 22:06, last evaluation runs) ends ≈ 22:36 → p1d-a-deep (11229404) to its slot; c51-precond
       selection (3e-5 0.2898, 3e-4 0.2834, 1e-4 pending). O.
 - [x] pdc-hl-c51 selected lr 1e-4 (centre best: 0.3075 / 0.4221 / 0.3059); finals s1–s3 (11228734–36) and
       pmt-diag-pdc-hl-c51 (11228737) submitted 18:28 at 16c5763 (preempt; to general by DECISIONS 18:28). O.
