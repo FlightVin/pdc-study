@@ -3,9 +3,9 @@
 **Status: open — build, canaries and audits 1–3 done; the learning-rate grid is complete (18 runs plus the c51 edge
 run at lr 1e-3, all 100k steps; §7) and all six anchors are selected (c51 at lr 3e-4, the other five at 1e-4); all 18
 final runs and 6 diagnostics are released (the 6 PDC finals and hl seeds 1–2 run on `general`; the rest wait for
-`general` slots); 4 of 18 final runs are done (hl seed 1, Sat 10:14; pdc-hl-c51 seeds 1–3, Sat 12:49–13:21; §8,
-partial); 1 of 6 diagnostics is done (pdc-mse-qr, Sat 13:29; §9, not analysed); no comparison yet.** Updated
-2026-11-21 13:30 EST.
+`general` slots); 5 of 18 final runs are done (hl seed 1, Sat 10:14; pdc-hl-c51 seeds 1–3, Sat 12:49–13:21; pdc-mse-qr
+seed 1, Sat 14:54; §8, partial); 1 of 6 diagnostics is done (pdc-mse-qr, Sat 13:29; §9, not analysed); no comparison yet.** Updated
+2026-11-21 14:55 EST.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -140,7 +140,8 @@ Sat 04:00–12:00 (M4); diagnostic Sun 24:00 (M6); finals Mon 06:00 (M7); report
 
 **Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 18 / 18 complete + edge
 runs 1 / 1 (c51 lr 1e-3, done Sat 05:56); selected 6 / 6 (c51: lr 3e-4; pdc-hl-c51, pdc-mse-qr, hl, qr, c51-precond:
-lr 1e-4); final 4 / 18 (hl s1 done Sat 10:14, pdc-hl-c51 s1–s3 Sat 12:49–13:21; 8 running or starting, 6 waiting; 13:26); diagnostic 1 / 6 networks × 26 games (pdc-mse-qr done Sat 13:29; 6 released).
+lr 1e-4); final 5 / 18 (hl s1 done Sat 10:14, pdc-hl-c51 s1–s3 Sat 12:49–13:21, pdc-mse-qr s1 Sat 14:54; 8 running or starting,
+5 waiting; 14:55); diagnostic 1 / 6 networks × 26 games (pdc-mse-qr done Sat 13:29; 6 released).
 
 **Forecast (measured, 2026-11-20 23:25).** A 100k-step run trains at 2.6–2.75 joint steps/s on L40S/6000Ada and
 3.7–3.8 on A100 for anchors 1–4, and 2.0–2.09 for the PDC anchors; an evaluation takes 10–33 min (§6), 4 per run,
@@ -234,7 +235,7 @@ What this shows, and what it does not:
 
 ## 8. Results — final comparison (H1: 100k steps, 3 seeds; more under the upside rule)
 
-**Partial: 4 of 18 runs done (2026-11-21 13:26). No comparison yet.** An anchor enters the comparison only when its
+**Partial: 5 of 18 runs done (2026-11-21 14:55). No comparison yet.** An anchor enters the comparison only when its
 seeds 1–3 are done (project.md §6.6).
 
 Run status, from the harvested files (`slurm-agentic-engineering/results/pmt-final-<anchor>-s<seed>/`):
@@ -245,6 +246,7 @@ Run status, from the harvested files (`slurm-agentic-engineering/results/pmt-fin
 | pdc-hl-c51 seed 1 | 11228734 | Sat 12:49, COMPLETED | 100,000 | 0.3746 (base head) | 0.3345 |
 | pdc-hl-c51 seed 2 | 11228735 | Sat 13:21, COMPLETED | 100,000 | 0.3439 (base head) | 0.3685 |
 | pdc-hl-c51 seed 3 | 11228736 | Sat 13:11, COMPLETED | 100,000 | 0.4458 (base head) | 0.4174 |
+| pdc-mse-qr seed 1 | 11228941 | Sat 14:54, COMPLETED | 100,000 | 0.2688 (base head) | 0.2534 |
 
 For reference only, the selection run of the same setting (hl, lr 1e-4, seed 0; §7) has 0.3819 and 0.3337. Seed 0 is
 selection data and is not part of the comparison. The two configurations differ only in the seed and the commit; the
@@ -252,7 +254,7 @@ code changes between the two commits do not touch hl training (`git diff 36ba683
 src/pdc_mta/config.py`: restart log truncation and the PDC all-heads gate). Seed 1 is lower in 16 of 26 games (median
 per-game difference −0.023 HNS); the largest drops are in 4 games (DemonAttack 0.77 → 0.13, Kangaroo 1.51 → 0.90,
 Breakout 0.87 → 0.38, CrazyClimber 0.48 → 0.01). We read this as seed spread at 100k steps. Seeds 2–3 will show its
-size. For pdc-hl-c51 the selection run (seed 0) has 0.3930 and 0.4221.
+size. For pdc-hl-c51 the selection run (seed 0) has 0.3930 and 0.4221; for pdc-mse-qr 0.3171 and 0.2623.
 
 ### 8.1 Scores (IQM with intervals; per-game wins; 100k readout)
 No results yet.
@@ -273,6 +275,16 @@ in each seed; the order of the other levels differs between seeds. 24 of 24 leve
 the base head of the same run. This is a plain count, not yet the interval analysis of §8.1; pdc-mse-qr is not done.
 The final evaluation took 12,870 s (seed 1; base head 699 s), 10,380 s (seed 2; 489 s) and 13,510 s (seed 3; 411 s),
 so ≈ 20–27 min per level head.
+
+**pdc-mse-qr (partial: seed 1 of 3; 2026-11-21 14:55).** Same procedure with the 8 QR level heads:
+
+| acting head | base | L1 | L2 | L3 | L4 | L5 | L6 | L7 | L8 |
+|---|---|---|---|---|---|---|---|---|---|
+| seed 1, evaluation HNS IQM | 0.2688 | 0.2504 | 0.2436 | 0.2349 | 0.2274 | 0.2408 | 0.2490 | 0.2621 | 0.2690 |
+
+Here the level heads lie close to the base head (0.227–0.269): 7 are below it and L8 is above it by 0.0001 (stored
+values 0.26896 and 0.26882), a difference far smaller than the seed-to-seed spread seen above. The final evaluation
+took 16,270 s (base head 1,707 s).
 
 ### 8.3 Mechanism logs (value bias, gradient norms, task embeddings)
 No results yet.
