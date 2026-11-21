@@ -47,8 +47,8 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
 None.
 
 ## Next actions
-1. Grid: 16 of 18 done; c51-precond ≈ 22:36, c51 (edge run) Sat ≈ 06:31. Selected: pdc-hl-c51, pdc-mse-qr, hl, qr
-   (lr 1e-4). Finals: 5 run (pdc-hl-c51 s1–s3, pdc-mse-qr s1–s2); next general slots pdc-mse-qr s3 (≈ 21:52), the H3
+1. Grid: 17 of 18 done; c51-precond-lr1e-4 ≈ 22:36, c51 (edge run) Sat ≈ 06:31. Selected: pdc-hl-c51, pdc-mse-qr, hl, qr
+   (lr 1e-4). Finals: 6 run (pdc-hl-c51 s1–s3, pdc-mse-qr s1–s3); next general slots: the H3
    job (≈ 22:36), then hl/qr/c51-precond/c51 finals; last final Sun ≈ 14:00. At each selection: select_lr.py →
    make_finals.sh (preempt) + make_diag.sh → commit → push → submit. A moved job may be recorded PREEMPTED at
    completion (IMPLEMENTATION-LOG 19:21): verify DONE, cancel, harvest. New watcher label at each re-arm.

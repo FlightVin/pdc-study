@@ -127,3 +127,10 @@
   folder of the code sub-agent (isolation: worktree) inside the project repo.
 - Fix: after merging, check the worktree is clean and its tip is in main, then `git worktree remove`, `git branch -d`
   (refuses unmerged work), remove the empty `.claude/` folders. Then submit. Rule: do this right after each merge.
+
+## 2026-11-20 21:55 — Fifth general job recorded as PREEMPTED at completion (c51-precond-lr3e-5)
+- pmt-grid-c51-precond-lr3e-5 (11221993, general, babel-x9-32): `AE JOB END status=0` 21:52:09; sacct PREEMPTED, End
+  21:52:09; requeued. The PREEMPTED watch (bm9z6fg15) reported it. Held 21:54, DONE and 4 evaluation rows (step
+  100,000) verified on Babel, cancelled, harvested; its slot went to pmt-final-pdc-mse-qr-s3 (runs 21:55:34).
+- Pattern: 5 of the 6 grid runs that were requeued on `preempt`, moved to `general` and finished there; c51-lr3e-4
+  is the only exception. Cause: unknown. Rule unchanged; watch re-armed (bg13c6t2u).

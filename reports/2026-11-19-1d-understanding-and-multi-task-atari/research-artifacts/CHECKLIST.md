@@ -133,8 +133,10 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] qr-lr1e-4 done 19:18 (requeued by Slurm → held, cancelled, harvested; 15 of 18). pdc-mse-qr s1 → general 19:21. O.
 - [x] qr-lr3e-4 done 20:23 (requeue handled; 16 of 18). qr selected lr 1e-4 (0.3698 / 0.3807 / 0.3241); finals s1–s3
       (11229539–41) + pmt-diag-qr (11229542) at 6c11bc6. pdc-mse-qr s2 → general 20:24. O.
-- [~] 21:32: c51-precond-lr3e-5 at step 100,000 since ≈ 21:20 (last evaluation runs); c51-precond-lr1e-4 at 94,000.
-      Slots: ≈ 21:52 → pdc-mse-qr s3 (11228944); ≈ 22:36 → p1d-a-deep (11229404); then c51-precond selection. O.
+- [x] c51-precond-lr3e-5 done 21:52 (IQM HNS 0.2898; recorded PREEMPTED and requeued → held, DONE and 4 evaluation
+      rows verified, cancelled, harvested; 17 of 18). pdc-mse-qr s3 (11228944) → general, runs 21:55. O.
+- [~] c51-precond-lr1e-4 (step 94,000 at 21:28) ends ≈ 22:36 → p1d-a-deep (11229404) to its slot; c51-precond
+      selection (3e-5 0.2898, 3e-4 0.2834, 1e-4 pending). O.
 - [x] pdc-hl-c51 selected lr 1e-4 (centre best: 0.3075 / 0.4221 / 0.3059); finals s1–s3 (11228734–36) and
       pmt-diag-pdc-hl-c51 (11228737) submitted 18:28 at 16c5763 (preempt; to general by DECISIONS 18:28). O.
 - [x] c51-lr1e-4 done 15:19 and harvested (3 of 18 grid runs done). O.
