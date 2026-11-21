@@ -89,7 +89,7 @@ from .tabular import directions
 BISECT_TOL = 1e-12           # bracket width at which the quantile bisection stops
 FLAT_PROBE = 1e-6            # a quantile root is non-unique if g is ~0 this far from it ...
 FLAT_TOL = 1e-13             # ... within this tolerance (only possible without noise)
-ITER_TOL = {"hl": 1e-15, "cat": 1e-15, "quant": 1e-11}   # self-loop iteration: max change between iterates
+ITER_TOL = {"hl": 1e-14, "cat": 1e-14, "quant": 1e-11}   # self-loop iteration: max change between iterates
 MAX_ITER = 20_000
 LOGIT_FLOOR = 1e-300         # logits = log(max(p, LOGIT_FLOOR)): atoms with p = 0 get mass <= 1e-298
 HL_GL_ORDER = 10

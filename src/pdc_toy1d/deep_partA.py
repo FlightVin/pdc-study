@@ -133,6 +133,14 @@ def _ci(stats, nd: int = 4) -> str:
     return f"{_f(stats[0], nd)} [{_f(stats[1], nd)}, {_f(stats[2], nd)}]"
 
 
+def _need_per_seed(d, path: str) -> None:
+    """Fail clearly when ``--tables`` points at a seed-aggregate report (run_partA ``--out``) instead of the per-seed
+    report (run_partA ``--raw``; same file name)."""
+    if "per_seed" not in d.files or not any(k.startswith("table_") for k in d.files):
+        raise ValueError(f"{path}: no per-seed arrays (keys {sorted(d.files)}); --tables must point at the report npz "
+                         "that run_partA writes to --raw (table_<head>, per_seed, metrics, seeds, checkpoints)")
+
+
 def _write_json(path: str, obj) -> None:
     with open(path, "w") as fh:
         json.dump(obj, fh, separators=(",", ":"))
@@ -226,6 +234,7 @@ def _decompose_job(task: dict) -> dict:
         if abs(float(meta["kappa"]) - kappa) > 1e-12:
             raise ValueError(f"{task['meta']}: kappa {meta['kappa']} != {kappa}")
     with np.load(task["tables"]) as d:
+        _need_per_seed(d, task["tables"])
         learned = [np.asarray(d[f"table_{n}"][-1:], dtype=np.float64) for n, _ in spec.heads]     # (1, R, N, dim)
         seeds = [int(x) for x in d["seeds"]]
         ckpt = int(d["checkpoints"][-1])
@@ -412,6 +421,7 @@ def _verify_job(task: dict) -> dict:
         z = np.asarray(g["z"], dtype=np.float64)
         gt = np.asarray(g["gt"], dtype=np.float64)
     with np.load(task["tables"]) as d:
+        _need_per_seed(d, task["tables"])
         tabs = [np.asarray(d[f"table_{n}"][-1], dtype=np.float64) for n, _ in spec.heads]          # (R, N, dim)
         metrics = [str(x) for x in d["metrics"]]
         stored = np.asarray(d["per_seed"][:, metrics.index("w1"), :, -1, :], dtype=np.float64)    # (R, H, N)
@@ -482,6 +492,7 @@ def _per_state_job(task: dict) -> dict:
     if not os.path.exists(task["tables"]):
         return dict(key=key, missing=task["tables"])
     with np.load(task["tables"]) as d:
+        _need_per_seed(d, task["tables"])
         metrics = [str(x) for x in d["metrics"]]
         final = np.asarray(d["per_seed"][:, :, :, -1, :], dtype=np.float64)              # (R, n_metrics, H, N)
     p = make_variant(V)
