@@ -617,3 +617,14 @@
   factor 1.88–1.91, base head alone 1.66; audit H37); V4 is refuted if any statement is off (statements and precisions
   committed before the run, 0973342). H48: the QR κ = 1 sweep check restated per variant; it holds in C, S, G, not T.
   Rounding: C51 in G W1 0.06249 → 0.062 (§6.3, §6.6, §6.7); 0.223, 0.053, 0.109 in §6.7.
+- 2026-11-21 05:59 **c51 selected: lr 3e-4 (edge run done); c51 finals and diagnostic released; hl s2 → general.**
+  (1) pmt-grid-c51-lr1e-3 (11228612) ended 05:56:29 on general with sacct COMPLETED (not PREEMPTED); harvested
+  (282 KB): status done, step 100,000, 4 evaluations. (2) select_lr.py over the four values (IQM HNS, training return,
+  last 10 %): 3e-5 0.3725, 1e-4 0.4628, 3e-4 0.5402, 1e-3 0.3181. 3e-4 beats the centre by 0.0774 > 0.0087. The
+  script also prints "EDGE: add lr 0.001"; by the reading fixed at 05:26 before the run ended (log review 30, case a)
+  this is moot: 1e-3 ran and scored lower, so the best value lies inside the extended grid. c51 is the only anchor
+  selected away from lr 1e-4. Train-score fallback: 1 game at 1e-3 (as at 1e-4). (3) Finals s1–s3
+  (`make_finals.sh 100000 preempt c51 3e-4`, 17 h wall) and pmt-diag-c51 (`make_diag.sh c51 3e-4`: grid network
+  pmt-grid-c51-lr3e-4, its 100k checkpoint) released on preempt; they take general slots in the order of review 30.
+  The final recipe equals c51-precond's apart from the anchor and the lr (diff checked). (4) hl s2 (11229010) moved to
+  general at 05:58 (slot free from 05:56:29).
