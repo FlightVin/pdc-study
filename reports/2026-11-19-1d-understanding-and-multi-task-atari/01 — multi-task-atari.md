@@ -1,9 +1,9 @@
 # 01 — Multi-task Atari: classification, distributional and pseudo-distributional critics in one 26-game agent
 
 **Status: open — build, canaries and audits 1–3 done; the learning-rate grid (18 runs, 100k steps) is running
-(released 2026-11-20 02:25–02:59; 14 done, 4 running; c51's best value is at the grid edge, so a c51 run at lr 1e-3
+(released 2026-11-20 02:25–02:59; 15 done, 3 running; c51's best value is at the grid edge, so a c51 run at lr 1e-3
 was added and runs); pdc-hl-c51, pdc-mse-qr and hl are selected (lr 1e-4 each) and their final runs and diagnostics
-are released (the 3 pdc-hl-c51 finals run; the rest wait for `general` slots); no final or diagnostic result yet.** Updated 2026-11-20 19:08 EST.
+are released (the 3 pdc-hl-c51 finals and pdc-mse-qr seed 1 run; the rest wait for `general` slots); no final or diagnostic result yet.** Updated 2026-11-20 19:26 EST.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -136,14 +136,14 @@ of the 103 commits the file tree is byte-identical; the other 4 differ only in t
 **H1 due times:** G2.1 Fri 14:00 (M1); G2.2–G2.4 and grid release Fri 20:00 (M2); grid ends and selection
 Sat 04:00–12:00 (M4); diagnostic Sun 24:00 (M6); finals Mon 06:00 (M7); report Mon 10:30 (M8); delivery Mon 11:00.
 
-**Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 14 / 18 complete (4 running on `general`) + edge
+**Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 15 / 18 complete (3 running on `general`) + edge
 runs 0 / 1 (c51 lr 1e-3, running on `general` since 18:26); selected 3 / 6 (pdc-hl-c51, pdc-mse-qr, hl: lr 1e-4);
-final 0 / 18 (9 released, 3 running); diagnostic 0 / 6 networks × 26 games.
+final 0 / 18 (9 released, 4 running); diagnostic 0 / 6 networks × 26 games.
 
-**Forecast (measured, 2026-11-20 18:25).** A 100k-step run trains at 2.6–2.75 joint steps/s on L40S/6000Ada and
+**Forecast (measured, 2026-11-20 19:25).** A 100k-step run trains at 2.6–2.75 joint steps/s on L40S/6000Ada and
 3.7–3.8 on A100 for anchors 1–4, and 2.0–2.09 for the PDC anchors; an evaluation takes 10–33 min (§6), 4 per run,
 and the forecast counts 30 min each (an upper bound). Selection per anchor (no further preemption): pdc-hl-c51
-done 18:26, pdc-mse-qr done 18:56, hl done 19:07, qr 20:21, c51-precond 22:57 (all Fri), and c51 Sat ≈ 03:50–06:45: c51's grid
+done 18:26, pdc-mse-qr done 18:56, hl done 19:07, qr 20:21, c51-precond 22:53 (all Fri), and c51 Sat ≈ 06:33 (its edge run trains on an L40S): c51's grid
 put its best value at the edge (IQM HNS 0.540 at 3e-4 against 0.463 at 1e-4), so the §6.5 edge rule adds lr 1e-3
 for c51, and that run takes the next `general` slot (DECISIONS 18:10). Any anchor whose best value is an edge adds
 one such run. Six runs were preempted after
@@ -151,8 +151,9 @@ a checkpoint; each restarts from it (c51-precond-lr1e-4 at 15:24 and c51-lr3e-4 
 other four (hl-lr3e-5, qr-lr3e-4, qr-lr1e-4, c51-precond-lr3e-5) restarted on `general` at 17:38–18:10. Finals: the `preempt` partition gives this study no starts (640 jobs waiting at 16:27; Slurm
 estimated Sun 19:35 or later for our waiting jobs), so the plan is the 8 `general` GPUs alone: about 255 GPU-h of
 finals (a PDC final takes 16–19.5 h, because its last evaluation covers all 9 heads) plus the c51 edge run (≈ 12 h)
-against about 470 GPU-h from Fri evening to Mon 06:00. The six PDC finals start first (Fri ≈ 18:40–21:46); the last
-final ends Sun ≈ 12:00–16:00. Diagnostic: on `general` in wave 2 (Sat ≈ 07:00 – Sun ≈ 05:00; M6 is Sun 24:00).
+against about 470 GPU-h from Fri evening to Mon 06:00. The six PDC finals start first (four run since 18:47–19:21; the
+other two follow at ≈ 20:21 and 21:52) and end Sat ≈ 13:00–15:00; the last final ends Sun ≈ 14:00. Diagnostic: on
+`general` when the second wave frees slots (Sun ≈ 01:30–08:00; M6 is Sun 24:00).
 No §0.1 fallback is triggered.
 
 ## 6. Results — build, canaries and audits (final)

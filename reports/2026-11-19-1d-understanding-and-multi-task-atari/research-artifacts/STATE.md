@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-20 19:20 EST, review 19 + H3)
+# STATE — pdc-study, study 2 (updated 2026-11-20 19:26 EST, review 20)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -47,12 +47,11 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
 None.
 
 ## Next actions
-1. Grid: 11 of 18 done. pdc-hl-c51 selected lr 1e-4 → finals s1–s3 + diagnostic released 18:28 (wait on preempt,
-   move to general by the slot plan, DECISIONS 18:28). c51: best lr 3e-4 at the edge → edge run c51 lr 1e-3 running
-   on general since 18:26; c51 selection Sat ≈ 03:50–06:45. Other selections: pdc-mse-qr ≈ 18:58, hl ≈ 19:05,
-   qr ≈ 20:21, c51-precond ≈ 22:57; at each: select_lr.py → make_finals.sh (preempt) + make_diag.sh → commit → submit.
-   Check sacct at each general end (IMPLEMENTATION-LOG 17:29); new watcher label at each re-arm (18:10). Preempt gives
-   no starts (estimates Sun 19:35+): finals on general alone, PDC first; last final Sun ≈ 12:00–16:00.
+1. Grid: 15 of 18 done; qr ≈ 20:21, c51-precond ≈ 22:53, c51 (edge run, L40S) Sat ≈ 06:33. Selected: pdc-hl-c51,
+   pdc-mse-qr, hl (lr 1e-4). Finals: 4 run (pdc-hl-c51 s1–s3, pdc-mse-qr s1); next general slots pdc-mse-qr s2, s3,
+   then the H3 job (≈ 22:53), then hl/qr/c51-precond/c51 finals; last final Sun ≈ 14:00. At each selection:
+   select_lr.py → make_finals.sh (preempt) + make_diag.sh → commit → submit. A moved job may be recorded PREEMPTED at
+   completion (IMPLEMENTATION-LOG 19:21): verify DONE, cancel, harvest. New watcher label at each re-arm.
 2. Part A deep check (H3): sub-agent code → review/merge → recipe p1d-a-deep (tests first) → general slot ≈ 22:57
    → harvest → analyze_deepA.py → report 00 §6.7 → audit (due M5, Sun 12:00).
 3. Diagnostic: make_diag.sh + submit per anchor at its selection (preempt).
