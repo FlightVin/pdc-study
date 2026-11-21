@@ -361,8 +361,9 @@ def rule_pm1(m_r5, m_lower, prof_r5=None, prof_lower=None):
         return _missing("item M report JSONs")
     rows, res = [], {}
     for name, meta in (("R5", m_r5), ("lower neighbour", m_lower)):
-        x = np.array([_num(v) for v in meta["selection_metric_final"]["per_seed"]])
-        n, k = int(np.isfinite(x).sum()), int(np.sum(x > 0.05))
+        # a seed whose metric is not finite (stored as null: a diverged run) counts as a seed above 0.05
+        x = np.array([np.inf if v is None else float(v) for v in meta["selection_metric_final"]["per_seed"]])
+        n, k = int(x.size), int(np.sum(~(x <= 0.05)))
         lo, hi = wilson(k, n)
         res[name] = dict(n=n, k=k, share=k / n if n else float("nan"), wilson=(lo, hi), lr=meta.get("lr"))
         rows.append([name, f"{meta.get('lr')}", n, k, _f(k / n if n else float("nan"), 3), f"[{_f(lo, 3)}, {_f(hi, 3)}]"])
