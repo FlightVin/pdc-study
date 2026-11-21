@@ -3,7 +3,7 @@
 **Status: open — build, canaries and audits 1–3 done; the learning-rate grid (18 runs, 100k steps) is running
 (released 2026-11-20 02:25–02:59; all 18 done; c51's best value is at the grid edge, so a c51 run at lr 1e-3
 was added and runs); pdc-hl-c51, pdc-mse-qr, hl, qr and c51-precond are selected (lr 1e-4 each) and their final runs and diagnostics
-are released (the 3 pdc-hl-c51 finals and the 3 pdc-mse-qr finals run; the rest wait for `general` slots); no final or diagnostic result yet.** Updated 2026-11-20 22:36 EST.
+are released (the 3 pdc-hl-c51 finals, the 3 pdc-mse-qr finals and hl seed 1 run; the rest wait for `general` slots); no final or diagnostic result yet.** Updated 2026-11-20 23:26 EST.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -138,9 +138,9 @@ Sat 04:00–12:00 (M4); diagnostic Sun 24:00 (M6); finals Mon 06:00 (M7); report
 
 **Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 18 / 18 complete + edge
 runs 0 / 1 (c51 lr 1e-3, running on `general` since 18:26); selected 5 / 6 (pdc-hl-c51, pdc-mse-qr, hl, qr, c51-precond: lr 1e-4);
-final 0 / 18 (15 released, 6 running); diagnostic 0 / 6 networks × 26 games.
+final 0 / 18 (15 released, 7 running); diagnostic 0 / 6 networks × 26 games.
 
-**Forecast (measured, 2026-11-20 21:32).** A 100k-step run trains at 2.6–2.75 joint steps/s on L40S/6000Ada and
+**Forecast (measured, 2026-11-20 23:25).** A 100k-step run trains at 2.6–2.75 joint steps/s on L40S/6000Ada and
 3.7–3.8 on A100 for anchors 1–4, and 2.0–2.09 for the PDC anchors; an evaluation takes 10–33 min (§6), 4 per run,
 and the forecast counts 30 min each (an upper bound). Selection per anchor (no further preemption): pdc-hl-c51
 done 18:26, pdc-mse-qr done 18:56, hl done 19:07, qr done 20:24, c51-precond done 22:35 (all Fri), and c51 Sat ≈ 06:31 (its edge run trains on an L40S): c51's grid
@@ -151,7 +151,9 @@ a checkpoint; each restarts from it (c51-precond-lr1e-4 at 15:24 and c51-lr3e-4 
 other four (hl-lr3e-5, qr-lr3e-4, qr-lr1e-4, c51-precond-lr3e-5) restarted on `general` at 17:38–18:10. Finals: the `preempt` partition gives this study no starts (640 jobs waiting at 16:27; Slurm
 estimated Sun 19:35 or later for our waiting jobs), so the plan is the 8 `general` GPUs alone: about 255 GPU-h of
 finals (a PDC final takes 16–19.5 h, because its last evaluation covers all 9 heads) plus the c51 edge run (≈ 12 h)
-against about 470 GPU-h from Fri evening to Mon 06:00. The six PDC finals start first (all six run, started 18:47–21:55) and end Sat ≈ 11:00–17:30; the last final ends Sun ≈ 14:00. Diagnostic: on
+against about 470 GPU-h from Fri evening to Mon 06:00. The six PDC finals start first (all six run, started 18:47–21:55) and end Sat ≈ 11:00–17:30; their first evaluation
+(step 25,000, every head plus the horizon check) took 14–32 min (4 runs). hl seed 1 runs since 23:14. The last final
+ends Sun ≈ 12:00–14:00. Diagnostic: on
 `general` when the second wave frees slots (Sun ≈ 01:30–08:00; M6 is Sun 24:00).
 No §0.1 fallback is triggered.
 

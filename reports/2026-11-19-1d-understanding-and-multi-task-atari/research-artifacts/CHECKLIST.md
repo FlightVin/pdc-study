@@ -27,7 +27,8 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       - [x] Harvested 23:13; analyze_deepA.py → RA/results/deepA/: 11 supported, P-D3 undecided, V4 refuted (2 of 18). O.
       - [x] Post-hoc check (labelled): QR κ 1 moderate-step sweep W1 = exact FP (C 0.2714 vs 0.2711). O.
       - [x] Report 00 §6.7 written (23:20); §6.4 corrected (2 statements + 1 clarification, dated); §8 item 2 note. O.
-      - [ ] Audit of §6.7 and the corrections against the harvested files (sub-agent, read-only); fixes; re-verify. O/SA.
+      - [~] Audit of §6.7 and the corrections against the harvested files (sub-agent, read-only; brief
+            RA/briefs/p1d-audit-h3.md, 541a3eb; started 23:22); fixes; re-verify. O/SA.
 
 ## 1. Start-up (project.md §2) — P1.0 / G2.0 (part)
 - [x] `bin/ae paths`; PROJECT.md symlink; required reading in full (log 23:30). O.
@@ -127,7 +128,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] pdc-mse-qr-lr1e-4 done 17:38 and harvested (5 of 18); hl-lr3e-5 → general 17:38. O.
 - [x] qr-lr3e-5 17:42, pdc-hl-c51-lr3e-5 17:45, pdc-hl-c51-lr1e-4 17:48, c51-lr3e-4 18:06 done, harvested (9 of 18). O.
 - [x] c51 grid read: best 3e-4 at the edge → edge run pmt-grid-c51-lr1e-3 (11228612, submitted 18:11; DECISIONS 18:10). O.
-- [~] c51-lr1e-3 on general since 18:26 (11228612); c51 selection after it (Sat ≈ 06:31; step 26,000 at 21:29), then c51 finals. O.
+- [~] c51-lr1e-3 on general since 18:26 (11228612); c51 selection after it (Sat ≈ 06:31; step 45,000 at 23:25), then c51 finals. O.
 - [x] c51-precond-lr3e-4 18:12, pdc-hl-c51-lr3e-4 18:25 done, harvested (11 of 18). O.
 - [x] pdc-mse-qr-lr3e-5 done 18:42, harvested (12 of 18). pdc-hl-c51 final s1 → general 18:45. O.
 - [x] pdc-mse-qr-lr3e-4 done 18:55 (13 of 18). pdc-mse-qr selected lr 1e-4 (0.2385 / 0.2622 / 0.1568); finals s1–s3
