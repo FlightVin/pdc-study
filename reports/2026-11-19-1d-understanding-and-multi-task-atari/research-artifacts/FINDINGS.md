@@ -140,3 +140,9 @@
   task): L1 0.1700, L2 0.2228, L3 0.1996, L4 0.2025, L5 0.2066, L6 0.1705, L7 0.2236, L8 0.2120; every C51 level head
   is below the base head, with no order by level. One seed; partial (report 01 §8.2). The final evaluation took
   12,870 s (base 699 s; ≈ 25 min per level head), inside the 1.2–5 h bound of review 31.
+- 2026-11-21  **pmt-final-pdc-hl-c51-s3**  COMPLETED  sha=16c5763b9083c34c9912789e1d31fa830b94a80d  job=11228736  results=slurm-agentic-engineering/results/pmt-final-pdc-hl-c51-s3/
+- 2026-11-21 13:12 **pdc-hl-c51 seed 3 done** (job 11228736, COMPLETED 13:11:57 on general; 100,000 steps; harvest
+  556 KB; wall 65,054 s). Base-head evaluation HNS IQM at 100k 0.4458; training return (last 10 %) 0.4174. Level heads
+  at 100k: L1 0.2077, L2 0.2903, L3 0.2741, L4 0.2887, L5 0.2679, L6 0.3215, L7 0.3097, L8 0.2830; again every level
+  head is below the base head (2 of 2 seeds); the order by level differs from seed 1. Final evaluation 13,510 s.
+  Partial (report 01 §8, §8.2).
