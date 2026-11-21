@@ -125,3 +125,11 @@
 - 2026-11-21 06:02 EST  **c51 edge run and selection (report 01 §7).** pmt-grid-c51-lr1e-3 (seed 0, 100k): IQM HNS of the training
   return (last 10 %) 0.3181, below 0.5402 at 3e-4. c51 selected lr 3e-4; the other five anchors 1e-4. All 19 grid
   runs done; hl is flat over the grid (0.3337–0.3370). Selection values only (one seed); not the reported comparison.
+- 2026-11-21  **pmt-final-hl-s1**  COMPLETED  sha=ad4d17f15b3dd7daa3eba08c246f0fb9fa271f7a  job=11229008  results=slurm-agentic-engineering/results/pmt-final-hl-s1/
+- 2026-11-21 10:16 **First final run done: hl seed 1** (job 11229008, COMPLETED 10:14:22 on general; 100,000 steps;
+  4 evaluation rows; harvest 283 KB). Evaluation HNS IQM at 100k 0.2625; training return (last 10 %) 0.2603. The
+  selection run of the same setting (hl lr 1e-4, seed 0) has 0.3819 and 0.3337. Configurations differ only in seed and
+  commit; the code changes between 36ba683 and ad4d17f do not touch hl training (restart log truncation, PDC all-heads
+  gate). Seed 1 is lower in 16 of 26 games (median −0.023 HNS); largest drops DemonAttack 0.77 → 0.13, Kangaroo
+  1.51 → 0.90, Breakout 0.87 → 0.38, CrazyClimber 0.48 → 0.01. Read as seed spread; partial (1 of 3 hl seeds; report
+  01 §8). Its evaluation points took 490, 1,888, 334 and 412 s.

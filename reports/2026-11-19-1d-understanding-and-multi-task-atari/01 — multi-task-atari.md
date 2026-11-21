@@ -3,7 +3,8 @@
 **Status: open — build, canaries and audits 1–3 done; the learning-rate grid is complete (18 runs plus the c51 edge
 run at lr 1e-3, all 100k steps; §7) and all six anchors are selected (c51 at lr 3e-4, the other five at 1e-4); all 18
 final runs and 6 diagnostics are released (the 6 PDC finals and hl seeds 1–2 run on `general`; the rest wait for
-`general` slots); no final or diagnostic result yet.** Updated 2026-11-21 06:27 EST.
+`general` slots); 1 of 18 final runs is done (hl seed 1, Sat 10:14; §8, partial); no comparison or diagnostic result
+yet.** Updated 2026-11-21 10:16 EST.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -138,7 +139,7 @@ Sat 04:00–12:00 (M4); diagnostic Sun 24:00 (M6); finals Mon 06:00 (M7); report
 
 **Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 18 / 18 complete + edge
 runs 1 / 1 (c51 lr 1e-3, done Sat 05:56); selected 6 / 6 (c51: lr 3e-4; pdc-hl-c51, pdc-mse-qr, hl, qr, c51-precond:
-lr 1e-4); final 0 / 18 (18 released, 8 running, 06:01); diagnostic 0 / 6 networks × 26 games (6 released).
+lr 1e-4); final 1 / 18 (hl s1 done Sat 10:14; 8 running, 9 waiting; 10:16); diagnostic 0 / 6 networks × 26 games (6 released).
 
 **Forecast (measured, 2026-11-20 23:25).** A 100k-step run trains at 2.6–2.75 joint steps/s on L40S/6000Ada and
 3.7–3.8 on A100 for anchors 1–4, and 2.0–2.09 for the PDC anchors; an evaluation takes 10–33 min (§6), 4 per run,
@@ -232,7 +233,22 @@ What this shows, and what it does not:
 
 ## 8. Results — final comparison (H1: 100k steps, 3 seeds; more under the upside rule)
 
-No results yet.
+**Partial: 1 of 18 runs done (2026-11-21 10:16). No comparison yet.** An anchor enters the comparison only when its
+seeds 1–3 are done (project.md §6.6).
+
+Run status, from the harvested files (`slurm-agentic-engineering/results/pmt-final-<anchor>-s<seed>/`):
+
+| run | job | ended | steps | evaluation HNS IQM at 100k | training return HNS IQM (last 10 %) |
+|---|---|---|---|---|---|
+| hl seed 1 | 11229008 | Sat 10:14, COMPLETED | 100,000 | 0.2625 | 0.2603 |
+
+For reference only, the selection run of the same setting (hl, lr 1e-4, seed 0; §7) has 0.3819 and 0.3337. Seed 0 is
+selection data and is not part of the comparison. The two configurations differ only in the seed and the commit; the
+code changes between the two commits do not touch hl training (`git diff 36ba683 ad4d17f -- src/pdc_mta/train.py
+src/pdc_mta/config.py`: restart log truncation and the PDC all-heads gate). Seed 1 is lower in 16 of 26 games (median
+per-game difference −0.023 HNS); the largest drops are in 4 games (DemonAttack 0.77 → 0.13, Kangaroo 1.51 → 0.90,
+Breakout 0.87 → 0.38, CrazyClimber 0.48 → 0.01). We read this as seed spread at 100k steps. Seeds 2–3 will show its
+size.
 
 ### 8.1 Scores (IQM with intervals; per-game wins; 100k readout)
 No results yet.
