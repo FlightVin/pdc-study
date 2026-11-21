@@ -482,6 +482,9 @@ def report_learner(args, spec: LearnerSpec, sup: Support, gtc: GTContext, stream
     if args.lr is not None:
         ch["lr"] = float(args.lr)
     T = ch["updates"]
+    report_updates = getattr(args, "report_updates", None)
+    if report_updates is not None:                   # H3 item N: override the report phase's update count
+        T = int(report_updates)
     ck = checkpoints(T)
     seeds = list(args.rep_seeds)
     t0 = time.perf_counter()
@@ -516,6 +519,8 @@ def report_learner(args, spec: LearnerSpec, sup: Support, gtc: GTContext, stream
         clipped_target_mass=dict(zip([n for n, _ in spec.heads], np.mean(out["clipped"], axis=0).tolist())),
         devices=out.get("devices", 1), seconds=dict(train=t1 - t0, measure=t2 - t1),
     )
+    if report_updates is not None:                   # recorded only when the option is given (default output unchanged)
+        meta["report_updates_override"] = dict(updates=int(report_updates), sweep_updates=int(ch["updates"]))
     with open(os.path.join(args.out, f"report_{stage}_{gtc.variant}_{spec.name}.json"), "w") as fh:
         json.dump(meta, fh, indent=1)
     return meta
@@ -556,6 +561,8 @@ def parse_args(argv=None):
     ap.add_argument("--n-lrs", type=int, default=N_LRS)
     ap.add_argument("--lr-range", type=float, nargs=2, default=None, help="override the step-size range (all learners)")
     ap.add_argument("--lr", type=float, default=None, help="report phase: override the chosen step size")
+    ap.add_argument("--report-updates", type=int, default=None,
+                    help="report phase: override the update count (default: the sweep's report_updates)")
     ap.add_argument("--sel-seeds", default=",".join(map(str, SEL_SEEDS)))
     ap.add_argument("--rep-seeds", default=",".join(map(str, REP_SEEDS)))
     ap.add_argument("--init", default="zero", choices=["zero", "random"], help="tabular initialisation")
@@ -571,6 +578,8 @@ def parse_args(argv=None):
             ap.error(f"unknown learner {x!r}")
     if not a.kappa > 0:
         ap.error("--kappa must be > 0")
+    if a.report_updates is not None and (a.report_updates <= 0 or a.report_updates % 10):
+        ap.error("--report-updates must be a positive multiple of 10 (checkpoint rule)")
     a.sel_seeds = [int(x) for x in a.sel_seeds.split(",") if x]
     a.rep_seeds = [int(x) for x in a.rep_seeds.split(",") if x]
     if a.stage == "mlp" and a.variant != "C":
