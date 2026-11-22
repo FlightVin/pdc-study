@@ -2,9 +2,9 @@
 
 **Status: open — build, canaries and audits 1–3 done; the learning-rate grid is complete (18 runs plus the c51 edge
 run at lr 1e-3, all 100k steps; §7) and all six anchors are selected (c51 at lr 3e-4, the other five at 1e-4); all 18
-final runs and 6 diagnostics are released (finals move to `general` as slots free: 4 running, none waiting; seed 4 (upside) moves in as slots free; diagnostic c51 (since Sun 03:12) running);
-14 of 18 final runs are done (pdc-hl-c51 and pdc-mse-qr complete, hl seeds 1–2, qr seeds 1–2, c51-precond seeds 1–2, c51 seeds 1–2;
-§8, partial); 5 of 6 diagnostics are done (pdc-mse-qr Sat 13:29, pdc-hl-c51 Sun 03:03, hl 03:11, qr 04:36, c51-precond 05:11; §9, not analysed); no comparison yet.** Updated 2026-11-22 05:12 EST.
+final runs and 6 diagnostics are released (finals move to `general` as slots free: 3 running, none waiting; seed 4 (upside) moves in as slots free; diagnostic c51 (since Sun 03:12) running);
+14 of 18 final runs are done (pdc-hl-c51, pdc-mse-qr and qr complete, hl seeds 1–2, c51-precond seeds 1–2, c51 seeds 1–2;
+§8, partial); 5 of 6 diagnostics are done (pdc-mse-qr Sat 13:29, pdc-hl-c51 Sun 03:03, hl 03:11, qr 04:36, c51-precond 05:11; §9, not analysed); no comparison yet.** Updated 2026-11-22 05:14 EST.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -139,7 +139,7 @@ Sat 04:00–12:00 (M4); diagnostic Sun 24:00 (M6); finals Mon 06:00 (M7); report
 
 **Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 18 / 18 complete + edge
 runs 1 / 1 (c51 lr 1e-3, done Sat 05:56); selected 6 / 6 (c51: lr 3e-4; pdc-hl-c51, pdc-mse-qr, hl, qr, c51-precond:
-lr 1e-4); final 14 / 18 (pdc-hl-c51 s1–s3, pdc-mse-qr s1–s3, hl s1–s2, qr s1–s2, c51-precond s1–s2, c51 s1–s2 done; 4 running; Sun 03:42); diagnostic 5 / 6 networks × 26 games (pdc-mse-qr done Sat 13:29, pdc-hl-c51 Sun 03:03, hl 03:11, qr 04:36, c51-precond 05:11; c51 since 03:12; 6 released).
+lr 1e-4); final 15 / 18 (pdc-hl-c51 s1–s3, pdc-mse-qr s1–s3, qr s1–s3, hl s1–s2, c51-precond s1–s2, c51 s1–s2 done; 3 running; Sun 05:14); diagnostic 5 / 6 networks × 26 games (pdc-mse-qr done Sat 13:29, pdc-hl-c51 Sun 03:03, hl 03:11, qr 04:36, c51-precond 05:11; c51 since 03:12; 6 released).
 
 **Forecast (measured, 2026-11-20 23:25).** A 100k-step run trains at 2.6–2.75 joint steps/s on L40S/6000Ada and
 3.7–3.8 on A100 for anchors 1–4, and 2.0–2.09 for the PDC anchors; an evaluation takes 10–33 min (§6), 4 per run,
@@ -233,7 +233,7 @@ What this shows, and what it does not:
 
 ## 8. Results — final comparison (H1: 100k steps, 3 seeds; more under the upside rule)
 
-**Partial: 14 of 18 runs done (2026-11-22 03:42). No comparison yet.** An anchor enters the comparison only when its
+**Partial: 15 of 18 runs done (2026-11-22 05:14). No comparison yet.** An anchor enters the comparison only when its
 seeds 1–3 are done (project.md §6.6).
 
 Run status, from the harvested files (`slurm-agentic-engineering/results/pmt-final-<anchor>-s<seed>/`):
@@ -244,6 +244,7 @@ Run status, from the harvested files (`slurm-agentic-engineering/results/pmt-fin
 | hl seed 2 | 11229010 | Sat 17:26, COMPLETED | 100,000 | 0.3020 | 0.2935 |
 | qr seed 1 | 11229539 | Sat 21:54, COMPLETED | 100,000 | 0.2740 | 0.2661 |
 | qr seed 2 | 11229540 | Sun 00:44, COMPLETED | 100,000 | 0.2794 | 0.3760 |
+| qr seed 3 | 11229541 | Sun 05:13, COMPLETED | 100,000 | 0.2849 | 0.3573 |
 | c51-precond seed 1 | 11230716 | Sun 00:59, COMPLETED | 100,000 | 0.3222 | 0.3544 |
 | c51-precond seed 2 | 11230717 | Sun 01:05, COMPLETED | 100,000 | 0.3741 | 0.3512 |
 | c51 seed 1 (lr 3e-4) | 11234009 | Sun 02:27, COMPLETED | 100,000 | 0.4520 | 0.4981 |
