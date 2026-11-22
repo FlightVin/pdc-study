@@ -206,3 +206,6 @@
 - 2026-11-22  **pmt-diag-qr**  COMPLETED  sha=6c11bc614517bf135bc4169890a4a3496a1eb419  job=11229542  results=slurm-agentic-engineering/results/pmt-diag-qr/
 - 2026-11-22 04:37 **Diagnostic qr done** (job 11229542, general, 02:29–04:36, COMPLETED; harvest 45 KB). table.csv: 26 rows (one
   quantile head "main", reference full), 100 states per row, same columns, 0 non-finite, 0 negative W1. Not analysed (report 01 §9).
+- 2026-11-22  **pmt-diag-c51-precond**  COMPLETED  sha=bc6b485410c6bc5a43195ad64f0dbd2119a3ed43  job=11230722  results=slurm-agentic-engineering/results/pmt-diag-c51-precond/
+- 2026-11-22 05:12 **Diagnostic c51-precond done** (job 11230722, general, 03:04–05:11, COMPLETED; harvest 45 KB). table.csv: 26
+  rows (one categorical head, reference full), 100 states, same columns, 0 non-finite, 0 negative W1. Not analysed (report 01 §9).
