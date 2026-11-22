@@ -158,7 +158,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [ ] Upside: 10 other grid settings on preempt if running at release. O.
 - [x] Selection per anchor with tie rule (+ edge lr if best at edge) → release that anchor's finals at once (C8). 6 of 6 done 05:59 Sat; report 01 §7 written. O. (M4)
 - [~] Finals: 6 × seeds 1–3 at 100k (18 runs); upside seeds 4–5, 200k target; per-head PDC eval. O. (M7 Mon 06:00)
-      18 released; 8 done (pdc-hl-c51 s1–s3, pdc-mse-qr s1–s3: both PDC anchors complete; hl s1–s2; FINDINGS 10:16–18:23); 6 run on general (qr s1–s2, c51-precond s1–s2, c51 s1–s2), hl s3 and qr s3 moved 18:21, running 18:24 and 18:26 (idle gap 55–70 min, log review 42); last final Sun ≈ 10:55–13:05 (review 45). Next slots: c51-precond s3, c51 s3, then 5 diagnostics.
+      18 released; 8 done (pdc-hl-c51 s1–s3, pdc-mse-qr s1–s3: both PDC anchors complete; hl s1–s2; FINDINGS 10:16–18:23); 6 run on general (qr s1–s2, c51-precond s1–s2, c51 s1–s2), hl s3 and qr s3 moved 18:21, running 18:24 and 18:26 (idle gap 55–70 min, log review 42); last final Sun ≈ 10:55–13:05 (review 46). Next slots: c51-precond s3, c51 s3, then 5 diagnostics.
       then hl s3, qr s3, c51-precond s3, c51 s3, then the 6 diagnostics.
       Generator: copy make_grid.sh → make_finals.sh (seeds 1–3, selected lr, group pmt-final, --eval-all-heads for PDC,
       constraint L40S|6000Ada|A100_80GB; DECISIONS 03:01). P1.6b MLP κ 0.01 control p1d-a-mlp-C-k001 (11222002, CPU) queued.
