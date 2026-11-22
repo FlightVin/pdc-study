@@ -178,7 +178,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] report01 on the 18 finished finals (seeds 1–3) + 19 grid runs (11:32, Babel, dulog allocation; 0 PARTIAL; 6 IQMs recomputed
       independently on the laptop, all agree to 3 decimals). Outputs: RA/results/report01-final/. O.
 - [~] Report 01: [x] every anchor and every pairwise comparison (IQM + CI, per-game wins, lr-1e-4 view; §8.1, 11:32);
-      [ ] §8.2 PDC per-head interval view; [ ] §8.3 value bias (Q-E3), mechanism logs; [ ] §8.4 horizon check (Q-E2);
+      [x] §8.2 PDC per-head interval view; [x] §8.3 value bias (Q-E3), mechanism logs; [x] §8.4 horizon check (Q-E2) (11:35);
       [x] diagnostic (§9); [ ] §10 interpretation, limitations, decisions. O.
 - [ ] Final audit (sub-agent recomputation) + certification; manifests p1d/pmt; mirror; push. O/SA-audit.
 - [ ] Deliver both reports Mon 11:00 with a short message (coverage, results, open items). O.

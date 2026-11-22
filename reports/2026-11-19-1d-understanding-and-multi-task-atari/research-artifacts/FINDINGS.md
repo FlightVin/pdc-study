@@ -249,3 +249,13 @@
   pdc-mse-qr below c51, pdc-hl-c51, c51-precond; vs hl and qr CIs include 0. hl = qr.
 - Caveat: c51 alone at lr 3e-4; at lr 1e-4 (grid, seed 0) c51 0.458 vs c51-precond 0.408, pdc-hl-c51 0.393, hl 0.382.
 - Seed 0 (selection) is above the 3-seed IQM for all 6 anchors: selection effect; seed 0 stays out.
+
+### 2026-11-22 11:35 — report 01 §8.2–8.4 (seeds 1–3, 100k; generated tables §4–§8)
+- §8.2: pdc-hl-c51 base 0.377 [0.337, 0.420] above every C51 level (best L7 0.272 [0.220, 0.324]); pdc-mse-qr levels overlap
+  the base (0.217 [0.175, 0.265]) but all 8 are lower.
+- §8.3 (Q-E3): median bias at 100k 0.53 (pdc-hl-c51) to 1.86 (c51-precond); positive in 24.7–26 of 26 games; falls or stays flat;
+  sd over games 50–73 % of the median (31 % c51-precond); Spearman bias vs score −0.07 to +0.31 (p ≥ 0.13).
+  pdc-mse-qr: each QR level's shared-parameter gradient 33–40× the MSE base's (pdc-hl-c51: 0.3–1.6×). Per-task loss
+  max/min 5,837 (pdc-mse-qr), 191 (qr), 1.6–2.5 (others). Training return still rising at 100k for all anchors.
+- §8.4 (Q-E2): KS of PIT at 100k, pdc-hl-c51 0.035 (L1) → 0.251 (L8), 1.3–1.9× the sampling-noise value; pdc-mse-qr
+  0.108 → 0.726, 3.2–5.8×, level mean above y_k by up to +0.18. Kept share 1.0 (L1) → 0.01 (L8).

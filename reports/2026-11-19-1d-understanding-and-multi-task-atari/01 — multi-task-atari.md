@@ -4,7 +4,7 @@
 run at lr 1e-3, all 100k steps; §7) and all six anchors are selected (c51 at lr 3e-4, the other five at 1e-4); all 18
 final runs and 6 diagnostics are released (finals move to `general` as slots free: all done; all six seed-4 runs (upside) on `general`; all 6 diagnostics done);
 18 of 18 final runs are done (all six anchors, seeds 1–3;
-§8.1 analysed; §8.2–8.4 next); 6 of 6 diagnostics are done (last: c51, Sun 05:20; §9 analysed: every network overestimates); final scores: c51 (lr 3e-4) highest, pdc-mse-qr lowest.** Updated 2026-11-22 11:32 EST.
+§8.1–8.4 analysed; §10 next); 6 of 6 diagnostics are done (last: c51, Sun 05:20; §9 analysed: every network overestimates); final scores: c51 (lr 3e-4) highest, pdc-mse-qr lowest.** Updated 2026-11-22 11:35 EST.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -99,9 +99,9 @@ The analysis answers each one.
 
 | id | question or rule (sketch wording) | source | status |
 |---|---|---|---|
-| Q-E1 | How distributional is each PDC level? Its W1 to the full-return GT is "expected to fall as k grows". | sketch §7 item 6 | open |
-| Q-E2 | Does level k learn the k-step target law although it is trained only on 1-step backups? Reading rules: PIT values near uniform (horizon check); "Read level 3 well if its W1 to its own GT is close to level 1's W1 to its own GT". | sketch §3 item 6, §7 item 6 | open |
-| Q-E3 | Value bias: does any anchor's bias grow, does it differ between games, and do the games with upward bias match the games with low scores? Rule: uneven or growing bias is the condition for adding pessimism later, not before. | sketch §3 item 4 | open |
+| Q-E1 | How distributional is each PDC level? Its W1 to the full-return GT is "expected to fall as k grows". | sketch §7 item 6 | answered (§9): not supported; W1 to the full GT changes little with k (pdc-hl-c51 0.84 → 0.81, −3 %; pdc-mse-qr 1.27 → 1.32, +4 %) |
+| Q-E2 | Does level k learn the k-step target law although it is trained only on 1-step backups? Reading rules: PIT values near uniform (horizon check); "Read level 3 well if its W1 to its own GT is close to level 1's W1 to its own GT". | sketch §3 item 6, §7 item 6 | answered (§8.4, §9): partly; C51 levels near calibrated to their k-step target, QR levels not; for both the error grows with k |
+| Q-E3 | Value bias: does any anchor's bias grow, does it differ between games, and do the games with upward bias match the games with low scores? Rule: uneven or growing bias is the condition for adding pessimism later, not before. | sketch §3 item 4 | answered (§8.3): bias positive in 25–26 of 26 games, not growing, uneven between games, not linked to score (Spearman ρ −0.07 to +0.31) |
 
 An identity used as a check, not a hypothesis: for a point prediction (anchor 6's base), W1 to the GT equals the mean
 absolute deviation of the returns around the predicted value.
@@ -312,7 +312,7 @@ a multiplicity correction, so read an interval that only just excludes 0 (hl vs 
 all six anchors (running, upside) adds a fourth seed this evening; seed 5 of four anchors ends by Monday morning.
 
 ### 8.2 PDC per-head evaluation
-**Partial: 3 of 6 PDC runs (pdc-hl-c51 seeds 1–3, complete for this anchor; pdc-mse-qr not done; 2026-11-21 13:26).**
+**Complete: 6 of 6 PDC runs (seeds 1–3 of both PDC anchors; interval view at the end of this section).**
 At step 100,000 each run acted once with the base head and once with each of the 8 C51 level heads (10 games per task,
 ε = 0.001; `eval.jsonl` row 4, `heads`). In all three runs each level head scores below the base head:
 
@@ -324,7 +324,7 @@ At step 100,000 each run acted once with the base head and once with each of the
 
 The level heads lie in 0.170–0.224 (seed 1), 0.197–0.331 (seed 2) and 0.208–0.321 (seed 3); L1 is the lowest level head
 in each seed; the order of the other levels differs between seeds. 24 of 24 level-head scores are below
-the base head of the same run. This is a plain count, not yet the interval analysis of §8.1; pdc-mse-qr is not done.
+the base head of the same run. The interval view is below.
 The final evaluation took 12,870 s (seed 1; base head 699 s), 10,380 s (seed 2; 489 s) and 13,510 s (seed 3; 411 s),
 so ≈ 20–27 min per level head.
 
@@ -339,14 +339,97 @@ so ≈ 20–27 min per level head.
 In seed 1 the level heads lie close to the base head (0.227–0.269): 7 are below it and L8 is above it by 0.0001
 (stored values 0.26896 and 0.26882). In seeds 2 and 3 all 8 are below it (seed 2: 0.115–0.182; seed 3: 0.124–0.178). So 23
 of 24 pdc-mse-qr level-head scores are below the base head of the same run; the one exception (seed 1, L8) is 0.0001
-above it. With pdc-hl-c51 (24 of 24), 47 of 48 level-head scores of the PDC finals are below their base head. This is
-a count, not yet the interval analysis of §8.1. The final evaluation took 16,270 s, 17,690 s and 16,260 s (seeds 1–3).
+above it. With pdc-hl-c51 (24 of 24), 47 of 48 level-head scores of the PDC finals are below their base head. The final evaluation took 16,270 s, 17,690 s and 16,260 s (seeds 1–3).
+
+**Interval view (2026-11-22, seeds 1–3; generated tables §4).** Pooled IQM over 26 games × 3 seeds, stratified bootstrap:
+
+| acting head | pdc-hl-c51 (C51 levels) | pdc-mse-qr (QR levels) |
+|---|---|---|
+| base | **0.377** [0.337, 0.420] | **0.217** [0.175, 0.265] |
+| best level | L7 0.272 [0.220, 0.324] | L7 0.193 [0.155, 0.242] |
+| worst level | L1 0.185 [0.165, 0.207] | L3 0.162 [0.127, 0.209] |
+
+For pdc-hl-c51 the base interval lies above every level's interval: acting with any C51 level head is worse than acting
+with the HL-Gauss base. For pdc-mse-qr every level interval overlaps the base interval, but all 8 point values are lower.
+The recomputed head IQMs match the stored ones (largest difference 4.9e-6).
 
 ### 8.3 Mechanism logs (value bias, gradient norms, task embeddings)
-No results yet.
+**Result (2026-11-22, seeds 1–3; generated tables §5, §7, §8).** Main point: every anchor over-estimates its value in
+almost every game; the bias does not grow, it is uneven between games, and it is not linked to the game's score. In
+pdc-mse-qr the QR levels supply almost all of the gradient that reaches the shared network.
+
+**Value bias** (Q-E3). Bias = predicted Q − realised discounted return of the same policy in the evaluation games, in
+normalised units (Ḡ differs per game, so compare games with care). Median over games, mean over seeds:
+
+| anchor | 25k | 50k | 75k | 100k | games > 0 at 100k (mean over seeds) | sd over games at 100k | games where the bias rises over training |
+|---|---|---|---|---|---|---|---|
+| hl | 0.96 | 0.90 | 0.83 | 0.88 | 26.0 | 0.52 | 9 of 26 |
+| c51 | 0.94 | 0.93 | 0.77 | 0.80 | 24.7 | 0.47 | 9 |
+| qr | 2.18 | 1.81 | 1.54 | 1.32 | 26.0 | 0.66 | 4 |
+| c51-precond | 3.38 | 2.61 | 2.13 | 1.86 | 25.7 | 0.57 | 0 |
+| pdc-hl-c51 | 0.55 | 0.55 | 0.53 | 0.53 | 25.0 | 0.39 | 13 |
+| pdc-mse-qr | 1.13 | 1.21 | 1.18 | 1.13 | 26.0 | 0.73 | 10 |
+
+1. **Does any anchor's bias grow?** No. The median falls for the four single-head anchors (fastest for c51-precond and
+   qr, whose bias starts highest) and stays flat for the two PDC anchors. In no anchor does the bias rise in more than
+   half the games (least-squares slope per run and game, mean over seeds).
+2. **Does it differ between games?** Yes. The sd over games (0.39–0.73) is 50–73 % of the median for five anchors and
+   31 % for c51-precond.
+3. **Do the over-estimated games match the low-scoring games?** No evidence. The Spearman correlation over games between
+   final bias and final score (seed means) is −0.07 to +0.31, with p ≥ 0.13 for all six anchors.
+4. **Reading rule.** The sketch makes "uneven or growing bias" the condition for adding pessimism later. The bias is
+   uneven, not growing. Adding pessimism needs the owner's go-ahead (project.md §6.8); it is not proposed here.
+5. **Same sign as the diagnostic.** §9 found over-estimation by a separate code path (rollouts from fixed states).
+
+**Gradient norms** (per head, on the shared parameters; mean over the last 10 % of steps, mean over seeds, at 100k):
+
+| anchor | base / main head | each level head | levels / base |
+|---|---|---|---|
+| pdc-hl-c51 | 1.13 | 1.83 (L1) falling to 0.34 (L8) | 1.6 (L1) to 0.3 (L8) |
+| pdc-mse-qr | 0.38 | 12.8–15.2 (L1–L8) | 33–40 |
+
+6. **In pdc-mse-qr the levels dominate the shared network.** Each QR level's gradient on the shared parameters is 33–40
+   times the MSE base's. In pdc-hl-c51 the levels are of the same order as the base and shrink with k. This fits the
+   low score of pdc-mse-qr (§8.1), but the study has no MSE-only anchor and no ablation, so it is an observation, not
+   a tested cause. Gradient scale also depends on the loss (QR alone: 18.8 against hl 1.46 and c51 0.20).
+7. **Per-task spread.** The acting-head loss differs between games by a factor of 1.6–2.5 (max/min) for hl, c51,
+   c51-precond and pdc-hl-c51, by 191 for qr and by 5,837 for pdc-mse-qr. So the QR-based anchors weight the 26 games
+   very unevenly in the shared update.
+8. **Learning curves:** the training-return IQM still rises from 75 % to 100 % of the run in every anchor
+   (`fig_train_return_iqm.png`), so 100k steps is not a plateau for any of them.
+
+Not analysed: task-embedding clusters (logged; no analysis in the time box).
 
 ### 8.4 Horizon check
-No results yet.
+**Result (2026-11-22, seeds 1–3 at 100k; generated tables §6).** Main point (Q-E2): the C51 levels of pdc-hl-c51 are
+close to calibrated against their k-step targets; the QR levels of pdc-mse-qr are not, and they over-estimate the
+k-step target more as k grows.
+
+Method (project.md §6.8): about 2,000 stored probe windows per game (the noise column assumes 2,000); a window is kept for level k when its stored actions
+match the current greedy actions. For each kept window the level-k CDF is evaluated at the k-step target y_k (PIT
+value). KS = distance of the PIT values from uniform (0 = calibrated). A (game, level) needs ≥ 20 kept windows. Median
+over game × seed pairs at step 100,000:
+
+| level | kept share | pdc-hl-c51: KS | mean(level − y_k) | pdc-mse-qr: KS | mean(level − y_k) | KS expected if calibrated (≈ 0.83 / √n) |
+|---|---|---|---|---|---|---|
+| L1 | 1.00 | 0.035 | +0.001 | 0.108 | −0.001 | 0.019 |
+| L2 | 0.07–0.08 | 0.087 | +0.004 | 0.226 | +0.026 | 0.07 |
+| L4 | 0.02–0.03 | 0.162 | +0.030 | 0.438 | +0.081 | 0.12 |
+| L8 | 0.01 | 0.251 | +0.097 | 0.726 | +0.183 | 0.19 |
+
+1. **The kept share falls fast with k** (1.0 at L1 to 0.01 at L8; median ≈ 20 windows at L8). At L5–L8, 12–37 of 78
+   game × seed pairs have too few windows and are left out, so the high levels are read on fewer, likely easier games.
+2. **pdc-hl-c51:** KS is 1.3–1.9 times the value expected from sampling noise alone at the same n (last column; median
+   of the KS statistic under uniform PIT values, approximate). Its levels are therefore near calibrated; the mean
+   error grows from 0.00 (L1) to +0.10 (L8).
+3. **pdc-mse-qr:** KS is 3.2–5.8 times the noise value at every level, and the level mean is above the target by up to
+   +0.18 at L8. Its QR levels are miscalibrated and biased upward, more so as k grows.
+4. **Agreement with §9.** The diagnostic also found the levels' error growing with k (W1 ratio to L1 up to 2.4–2.6), with
+   seed-0 networks and a different method. The horizon check adds that the QR levels are the worse calibrated ones.
+
+Limits: the targets y_k use the target network's base value, which is itself biased (§8.3), so "calibrated" means
+calibrated against that target, not against the true k-step law. The noise column is an approximation for a
+continuous PIT; categorical levels use a randomised PIT.
 
 ## 9. Results — diagnostic on trained networks (W1/W2 per state)
 
