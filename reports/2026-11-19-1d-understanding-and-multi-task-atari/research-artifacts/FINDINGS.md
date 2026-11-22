@@ -213,3 +213,7 @@
 - 2026-11-22 05:14 **qr seed 3 done; qr anchor complete** (job 11229541, COMPLETED 05:13:04; harvest 276 KB; wall 38,772 s).
   Evaluation HNS IQM at 100k 0.2849 (25k–75k: 0.1235, 0.1689, 0.3113); training return 0.3573. qr seeds 1–3 evaluation
   0.2740, 0.2794, 0.2849. Partial (report 01 §8; comparison after all anchors).
+- 2026-11-22  **pmt-diag-c51**  COMPLETED  sha=ae47eb503b2831d562d566328dd1ec7241ec91ee  job=11234015  results=slurm-agentic-engineering/results/pmt-diag-c51/
+- 2026-11-22 05:22 **Diagnostic c51 done; all 6 diagnostics done (M6 met 05:20).** pmt-diag-c51 (job 11234015, general, 03:12–05:20,
+  COMPLETED; 45 KB): 26 rows (one categorical head), 100 states, same columns, 0 non-finite, 0 negative W1. Tables: two PDC
+  networks 442 rows each, four single-head networks 26 rows each. Not analysed yet (report 01 §9).
