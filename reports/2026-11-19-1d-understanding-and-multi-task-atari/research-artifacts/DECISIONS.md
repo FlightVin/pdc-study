@@ -663,3 +663,10 @@
   end (forecast ≈ 15:45–16:45), qr first.
 - Reason: non-PDC wall 11.0–12.0 h measured; from 16:45 they end Mon ≈ 03:45–04:45, before 06:00. Project order after hl
   (DECISIONS 07:26). c51 s5 is decided at the c51-precond s4 slot, by its upper forecast. Recipes = s4 except the seed.
+
+## 2026-11-22 12:26 — seed 5 for the c51-precond s4 slot: c51 (upside item 3)
+- Decision: submit pmt-final-c51-s5 now on preempt; move it to general when c51-precond s4 ends (≈ 17:00–17:30).
+- Reason: c51 wall 10.7–11.9 h measured; from 17:30 it ends Mon ≈ 04:10–05:25, before 06:00. Last non-PDC anchor in
+  project order. With it, every non-PDC anchor and pdc-mse-qr have seed 5; pdc-hl-c51 s5 cannot end before 06:00.
+- Later slots (c51 s4 ≈ 17:30–17:50, then the PDC s4 and seed-5 slots): upside item 4, diagnostic on the final
+  networks (≈ 2 h per network), prepared separately.
