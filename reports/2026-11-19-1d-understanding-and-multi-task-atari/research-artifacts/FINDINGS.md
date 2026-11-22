@@ -236,3 +236,8 @@
 ### 2026-11-22 09:16 — final c51-precond seed 3 (job 11230719); c51-precond anchor complete
 - COMPLETED 09:15 (wall 11.27 h). Evaluation HNS IQM at 100k 0.3474; training return HNS IQM (last 10 %) 0.3366.
 - c51-precond seeds 1–3: 0.3222 / 0.3741 / 0.3474 (evaluation). 5 of 6 anchors now have seeds 1–3; c51 s3 remains.
+- 2026-11-22  **pmt-final-c51-s3**  COMPLETED  sha=ae47eb503b2831d562d566328dd1ec7241ec91ee  job=11234014  results=slurm-agentic-engineering/results/pmt-final-c51-s3/
+
+### 2026-11-22 11:30 — final c51 seed 3 (job 11234014); c51 complete; all 18 finals done (M7 met 11:28)
+- COMPLETED 11:28 (wall 10.67 h). Evaluation HNS IQM at 100k 0.5242; training return HNS IQM (last 10 %) 0.4774.
+- c51 (lr 3e-4) seeds 1–3: 0.4520 / 0.5223 / 0.5242 (evaluation). All six anchors have seeds 1–3; §8.1 analysis next.
