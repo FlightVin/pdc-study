@@ -1,10 +1,11 @@
 # 01 — Multi-task Atari: classification, distributional and pseudo-distributional critics in one 26-game agent
 
-**Status: open — build, canaries and audits 1–3 done; the learning-rate grid is complete (18 runs plus the c51 edge
-run at lr 1e-3, all 100k steps; §7) and all six anchors are selected (c51 at lr 3e-4, the other five at 1e-4); all 18
-final runs and 6 diagnostics are released (finals move to `general` as slots free: all done; seed 4 (upside): 4 of 6 done (hl, c51-precond, qr, c51), the two PDC runs running; all 6 diagnostics done);
-18 of 18 final runs are done (all six anchors, seeds 1–3;
-§8.1–8.4 and §10 written; audit 4 next); 6 of 6 diagnostics are done (last: c51, Sun 05:20; §9 analysed: every network overestimates); final scores: c51 (lr 3e-4) highest, pdc-mse-qr lowest.** Updated 2026-11-22 17:35 EST.
+**Status: open — the H1 work is complete and audited; extension runs still run.** Done: build, canaries, audits 1–3,
+the learning-rate grid and selection (§7), 18 of 18 final runs (seeds 1–3; §8), the per-head evaluation, horizon check
+and mechanism logs (§8.2–8.4), the diagnostic on 6 networks (§9), the interpretation (§10) and audit 4 (§11; fixes
+applied). Running (upside, an extension): seed 4 of the two PDC anchors (the other four done), seed 5 of five anchors,
+and the diagnostic on the 18 final networks (1 running, 17 queued). Final scores: c51 (lr 3e-4) highest, pdc-mse-qr
+lowest. Updated 2026-11-22 17:50 EST.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -99,9 +100,9 @@ The analysis answers each one.
 
 | id | question or rule (sketch wording) | source | status |
 |---|---|---|---|
-| Q-E1 | How distributional is each PDC level? Its W1 to the full-return GT is "expected to fall as k grows". | sketch §7 item 6 | answered (§9): not supported; W1 to the full GT changes little with k (pdc-hl-c51 0.84 → 0.81, −3 %; pdc-mse-qr 1.27 → 1.32, +4 %) |
-| Q-E2 | Does level k learn the k-step target law although it is trained only on 1-step backups? Reading rules: PIT values near uniform (horizon check); "Read level 3 well if its W1 to its own GT is close to level 1's W1 to its own GT". | sketch §3 item 6, §7 item 6 | answered (§8.4, §9): partly; C51 levels near calibrated to their k-step target, QR levels not; for both the error grows with k |
-| Q-E3 | Value bias: does any anchor's bias grow, does it differ between games, and do the games with upward bias match the games with low scores? Rule: uneven or growing bias is the condition for adding pessimism later, not before. | sketch §3 item 4 | answered (§8.3): bias positive in 25–26 of 26 games, not growing, uneven between games, not linked to score (Spearman ρ −0.07 to +0.31) |
+| Q-E1 | How distributional is each PDC level? Its W1 to the full-return GT is "expected to fall as k grows". | sketch §7 item 6 | answered (§9): not supported; W1 to the full GT changes little with k (pdc-hl-c51 0.84 → 0.81, −3 %; pdc-mse-qr 1.27 → 1.32, +4 %); caveat: the base head's mean shift (≥ 91 % of W1) dominates this W1 and could hide a fall with k |
+| Q-E2 | Does level k learn the k-step target law although it is trained only on 1-step backups? Reading rules: PIT values near uniform (horizon check); "Read level 3 well if its W1 to its own GT is close to level 1's W1 to its own GT". | sketch §3 item 6, §7 item 6 | answered (§8.4, §9): partly; C51 levels closer to calibrated (KS 1.2–1.9× noise) than QR levels (3.2–5.8×), neither within noise; for both the error grows with k |
+| Q-E3 | Value bias: does any anchor's bias grow, does it differ between games, and do the games with upward bias match the games with low scores? Rule: uneven or growing bias is the condition for adding pessimism later, not before. | sketch §3 item 4 | answered (§8.3): bias positive in 24–26 of 26 games per run (24.7–26 as seed means), not growing, uneven between games (no threshold fixed in advance), no evidence of a link to score (Spearman ρ −0.07 to +0.31) |
 
 An identity used as a check, not a hypothesis: for a point prediction (anchor 6's base), W1 to the GT equals the mean
 absolute deviation of the returns around the predicted value.
@@ -127,12 +128,12 @@ of the 103 commits the file tree is byte-identical; the other 4 differ only in t
 | G2.0 | storage step 0 done; `venv2` verified on a GPU job | passed 2026-11-19 23:40 |
 | G2.1 | `mta-spec.md`; code and tests pass | passed by 2026-11-20 02:59 (audit 2 fixes; M1, due Fri 14:00) |
 | G2.2 | six canaries read; throughput, memory, packing, checkpoint size recorded | passed 2026-11-20 02:25 |
-| G2.3 | audits 1–3 written; findings fixed (audit 4 compares the C51 anchor's 100k score with BRC Table 5, so it runs after the grid) | audits 1–3 passed 02:59; audit 4 pending |
+| G2.3 | audits 1–3 written; findings fixed (the BRC check compares the C51 anchor's 100k score with BRC Table 5, so it runs after the grid) | audits 1–3 passed 02:59; BRC check done 2026-11-22 (§6) |
 | G2.4 | tie-rule margin, storage threshold, W&B naming, selection script fixed; grid released | passed 2026-11-20 02:59 (M2, due Fri 20:00) |
-| G2.5 | grid complete; selection recorded | running |
-| G2.6 | final runs complete (18 under H1); per-head PDC evaluation | not started |
-| G2.7 | diagnostic complete or recorded as partial | canary passed 08:37 (§6); runs start at each selection |
-| G2.8 | report complete, audited, certified | not started |
+| G2.5 | grid complete; selection recorded | passed 2026-11-21 05:59 (c51, the last anchor, selected after its edge run; §7) |
+| G2.6 | final runs complete (18 under H1); per-head PDC evaluation | passed 2026-11-22 11:28 (18 of 18; per-head evaluation in all 6 PDC runs, §8.2); seeds 4–5 run as an extension |
+| G2.7 | diagnostic complete or recorded as partial | passed 2026-11-22 05:20 (6 of 6 networks, §9); the diagnostic on the 18 final networks runs as an extension |
+| G2.8 | report complete, audited, certified | in progress: audit 4 written 2026-11-22 (74 rows; §11); fixes applied; certification after the extension runs end |
 
 **H1 due times:** G2.1 Fri 14:00 (M1); G2.2–G2.4 and grid release Fri 20:00 (M2); grid ends and selection
 Sat 04:00–12:00 (M4); diagnostic Sun 24:00 (M6); finals Mon 06:00 (M7); report Mon 10:30 (M8); delivery Mon 11:00.
@@ -176,15 +177,21 @@ Dense-512 block after the embedding (audit 1). The analysis code for this report
 
 **Audits 1–3** (`research-artifacts/audits/`): code against spec (80 rows), tests (66 rows), protocol against BRC
 and Atari-100k (82 rows). No high-severity findings; every medium finding was fixed before the grid (91967f9,
-36ba683). Audit 4 is the C51 anchor's 100k score against BRC Table 5 (approximate: sticky actions on); it waits for
-the C51 runs.
+36ba683).
+
+**BRC check** (project.md R-P14; DECISIONS 2026-11-19 ≈23:33; called "audit 4" in earlier text, now named the BRC check
+to keep it apart from audit 4 of this report). BRC publishes no C51 learning curve for Atari, so the comparison point
+is BRC Table 5 (Atari-100k, mean HNS): "Ours (MT)" 0.849, DrQ 0.465. Our c51 finals (lr 3e-4, 100k steps) reach a mean
+HNS of 0.749, 0.869 and 0.802 (seeds 1–3; mean 0.807; harvested `eval.jsonl`, recomputed by the audit and by us). This
+is in BRC's range and well above DrQ. The match is approximate: sticky actions are on, and our C51 is not BRC's agent.
 
 **Diagnostic canary** (pipeline check, not a result; `pmt-diag-canary`, job 11224087, commit 0a5d3cf). One game per
 network at the full H1 size (100 states, 100 rollouts, horizon 500) on live grid checkpoints, L40S, 16 emulator
 workers: PDC HL-Gauss + C51 (40k steps, Breakout) 9,074 agent steps/s; QR (30k steps, Seaquest) 9,385 agent
 steps/s; 2–2.5 min per game. Rollouts end at the first life loss or game over, as the training targets do, so they
 average 99 and 134 steps, not 500: about 1–4 h per network. Units check: the diagnostic's mean error for QR on
-Seaquest (+4.41) equals the run's own evaluation value bias at 25k (+4.39) from a separate code path.
+Seaquest (+4.41) matches the run's own evaluation value bias (+4.39) from a separate code path. The two use nearby but
+different networks (the 30k checkpoint and the 25k evaluation), so this is a units check, not an identity.
 
 **Analysis smoke** (`src/pdc_mta/report01.py` on the 18 live grid folders at 25k, read-only): it reads every run,
 labels all 18 PARTIAL, and its recomputed HNS match the stored values within 4.4e-5. Three runs that restarted from
@@ -274,7 +281,7 @@ selection data and is not part of the comparison. The two configurations differ 
 code changes between the two commits do not touch hl training (`git diff 36ba683 ad4d17f -- src/pdc_mta/train.py
 src/pdc_mta/config.py`: restart log truncation and the PDC all-heads gate). Seed 1 is lower in 16 of 26 games (median
 per-game difference −0.023 HNS); the largest drops are in 4 games (DemonAttack 0.77 → 0.13, Kangaroo 1.51 → 0.90,
-Breakout 0.87 → 0.38, CrazyClimber 0.48 → 0.01). We read this as seed spread at 100k steps. Seeds 2–3 will show its
+Breakout 0.87 → 0.38, CrazyClimber 0.47 → 0.01; Boxing drops by a similar amount, −0.43). We read this as seed spread at 100k steps. Seeds 2–3 show its
 size. For pdc-hl-c51 the selection run (seed 0) has 0.3930 and 0.4221; for pdc-mse-qr 0.3171 and 0.2623; for qr 0.2918 and 0.3807.
 
 ### 8.1 Scores (IQM with intervals; per-game wins; 100k readout)
@@ -319,7 +326,8 @@ for the evaluation metric:
 
 Limits: 3 seeds at 100k steps; the intervals reflect only seed and game resampling. 15 comparisons are reported without
 a multiplicity correction, so read an interval that only just excludes 0 (hl vs c51-precond) as weak evidence. Seed 4 of
-all six anchors (running, upside) adds a fourth seed this evening; seed 5 of four anchors ends by Monday morning.
+all six anchors (4 of 6 done, the two PDC runs end tonight) and seed 5 of five anchors (running, ends by Monday
+morning) extend this as a stated variant (§8, extension table).
 
 ### 8.2 PDC per-head evaluation
 **Complete: 6 of 6 PDC runs (seeds 1–3 of both PDC anchors; interval view at the end of this section).**
@@ -386,7 +394,7 @@ normalised units (Ḡ differs per game, so compare games with care). Median over
 2. **Does it differ between games?** Yes. The sd over games (0.39–0.73) is 50–73 % of the median for five anchors and
    31 % for c51-precond.
 3. **Do the over-estimated games match the low-scoring games?** No evidence. The Spearman correlation over games between
-   final bias and final score (seed means) is −0.07 to +0.31, with p ≥ 0.13 for all six anchors.
+   final bias and final score (seed means) is −0.07 to +0.31, with p ≥ 0.128 for all six anchors.
 4. **Reading rule.** The sketch makes "uneven or growing bias" the condition for adding pessimism later. The bias is
    uneven, not growing. Adding pessimism needs the owner's go-ahead (project.md §6.8); it is not proposed here.
 5. **Same sign as the diagnostic.** §9 found over-estimation by a separate code path (rollouts from fixed states).
@@ -412,7 +420,7 @@ Not analysed: task-embedding clusters (logged; no analysis in the time box).
 
 ### 8.4 Horizon check
 **Result (2026-11-22, seeds 1–3 at 100k; generated tables §6).** Main point (Q-E2): the C51 levels of pdc-hl-c51 are
-close to calibrated against their k-step targets; the QR levels of pdc-mse-qr are not, and they over-estimate the
+closer to calibrated against their k-step targets than the QR levels of pdc-mse-qr, but not within sampling noise; the QR levels are clearly miscalibrated, and they over-estimate the
 k-step target more as k grows.
 
 Method (project.md §6.8): about 2,000 stored probe windows per game (the noise column assumes 2,000); a window is kept for level k when its stored actions
@@ -429,8 +437,10 @@ over game × seed pairs at step 100,000:
 
 1. **The kept share falls fast with k** (1.0 at L1 to 0.01 at L8; median ≈ 20 windows at L8). At L5–L8, 12–37 of 78
    game × seed pairs have too few windows and are left out, so the high levels are read on fewer, likely easier games.
-2. **pdc-hl-c51:** KS is 1.3–1.9 times the value expected from sampling noise alone at the same n (last column; median
-   of the KS statistic under uniform PIT values, approximate). Its levels are therefore near calibrated; the mean
+2. **pdc-hl-c51:** KS is 1.3–1.9 times the value expected from sampling noise alone at the same n at the four levels
+   shown (1.2–1.9 over all 8 levels; last column; median of the KS statistic under uniform PIT values, approximate).
+   At L1 (about 2,000 windows) 1.9× is a systematic departure, not noise. Its levels are closer to calibrated than the
+   QR levels, with no threshold fixed in advance; the mean
    error grows from 0.00 (L1) to +0.10 (L8).
 3. **pdc-mse-qr:** KS is 3.2–5.8 times the noise value at every level, and the level mean is above the target by up to
    +0.18 at L8. Its QR levels are miscalibrated and biased upward, more so as k grows.
@@ -445,7 +455,8 @@ continuous PIT; categorical levels use a randomised PIT.
 
 **Result (2026-11-22, all 6 networks; descriptive, one network per anchor).** Every network overestimates its value,
 and for the acting heads the distance to the ground truth (GT) is almost all a mean shift. The PDC level heads track
-their own level-k GT far better than the full return, but their error grows with k; most of it is excess spread.
+their own level-k GT far better than the full return, but their error grows with k. For the C51 levels most of it is
+excess spread; for the QR levels it is mostly a mean shift.
 
 Setup: the selected grid network of seed 0 per anchor (100k steps), 100 states per game, K = 100 greedy rollouts per
 state, horizon 500 (`exp/make_diag.sh`, §6 canary). Rollouts stop at the first life loss or game over, as the training
@@ -470,9 +481,10 @@ pdc-hl-c51 and c51-precond, Hero for pdc-mse-qr); they are left out of the ratio
 1. **Overestimation everywhere.** The mean error is positive in 25–26 of 26 games for every network. |mean error| is
    91–99 % of W1 (median over games of the per-game ratio), so the law's shape matters little next to the shift.
    The evaluation value bias of the seed-1 finals at 100k, from a separate code path, is also positive in 25–26 of
-   26 games, with medians 0.56–1.99 (largest for c51-precond, 1.99); the canary matched the two paths on one game (§6).
-2. **The shift is large against the GT spread:** 2.5–4.1 GT standard deviations (medians). The K = 100 estimation
-   error of the GT (about GT sd / 10: 0.03–0.06) is far below these W1 values, so the GT resolves them.
+   26 games, with medians 0.55–1.99 (largest for c51-precond, 1.99); the canary matched the two paths on one game (§6).
+2. **The shift is large against the GT spread:** 2.5–4.1 GT standard deviations (medians). The standard error of
+   the GT mean at K = 100 (about GT sd / 10: 0.03–0.06) is far below these shifts, so the GT resolves the shift. It
+   does not bound the W1 estimation error of the law's shape (Phase 1 rollout check: 0.024–0.50 at K = 100).
 3. **Spread:** the two C51 networks predict too much spread (sd error +0.64, +0.74); HL-Gauss and QR slightly too little.
 4. **Ordering, not a test.** By W1 / GT sd, c51, hl, pdc-mse-qr and pdc-hl-c51 sit near 2.5–2.7 and qr and c51-precond
    near 3.8–4.1, but the IQRs overlap widely and each anchor has one network. No comparison is claimed from this table.
@@ -498,10 +510,18 @@ state reached):
    W1(L1, own). The ratio rises steadily from 1.3 at L2 to 2.4 (pdc-hl-c51) and 2.6 (pdc-mse-qr) at L8, and in every
    game it exceeds 1.2 from L4 on (except 1 game for pdc-mse-qr at L4–L6). "Close" has no threshold in the spec; 1.2 is
    our reading, stated here so the count can be checked.
-7. **Mostly excess spread.** For pdc-hl-c51 (C51 levels) the median sd error is +0.17 (L1) to +0.40 (L8) and the mean
+7. **C51 levels: mostly excess spread; QR levels: mostly shift.** For pdc-hl-c51 (C51 levels) the median sd error is +0.17 (L1) to +0.40 (L8) and the mean
    shift is 49–63 % of W1; for pdc-mse-qr (QR levels) L1's error is mostly spread (+0.11; shift 70 % of W1) and L8's
-   mostly shift (92 %). The own-GT sd is small (0.003–0.04), so a W1 of 0.13–0.37 is 8–31 own-GT sds. This matches
-   the Phase 1 finding that learned levels carry spread the exact law lacks (report 00, Part B).
+   mostly shift (92 %); its sd error stays at +0.11 to +0.14. The own-GT sd is small (0.003–0.04), so a W1 of 0.13–0.37
+   is 8–31 own-GT sds. The C51 pattern matches the Phase 1 finding that learned levels carry spread the exact law
+   lacks (report 00, Part B).
+
+**W2 and the spread over states** (project.md §6.7; same files; median [IQR] over 26 games; computed 2026-11-22 for
+audit 4, finding A58). For the acting heads, W2 to the full GT is 0.89–2.01 and W2 / W1 is 1.03–1.20 (c51 highest,
+1.20 [1.15, 1.27]): the error is close to a uniform shift, as W1 already showed. Over the 100 states of a game, W1 varies
+with a coefficient of variation of 0.42–0.68 (median over games), and the 90th percentile state is 3.1–6.1 times the
+10th: the per-game means hide a wide spread between states. For the levels, W2 / W1 to the own GT is 1.27–1.28 at L1
+and 1.11–1.32 at L8.
 
 Limits: one network per anchor (seed 0, the selection seed), 100k steps; the state sample is the greedy policy's,
 not the training distribution; the GT of a level depends on the biased base head. Upside item 4 (final networks,
@@ -526,7 +546,7 @@ COMPLETED): the same 26-row form (one categorical head), same columns, 0 non-fin
 and the diagnostic on the final networks (upside items 3–4) are still running; they can change the intervals and §9's
 one-network readings, not the evidence below. Each point names the section that holds its evidence.
 
-1. **Scores: C51 is the strongest critic in this agent; QR and HL-Gauss are equal and lower.** c51 is above every other
+1. **Scores: the tuned C51 critic scores highest; QR and HL-Gauss are equal and lower.** c51 is above every other
    anchor (§8.1 item 1), and c51-precond is above hl (item 5). Part of c51's lead may be its learning rate: it is the
    only anchor at 3e-4, and at the shared 1e-4 (one seed) three anchors lie within 0.08 of it (item 2). So the study
    shows that the tuned C51 critic scores highest. It does not show that the C51 loss alone causes the lead.
@@ -534,27 +554,32 @@ one-network readings, not the evidence below. Each point names the section that 
    They differ only in the 8 C51 level heads, which send gradients to the shared encoder. The base of pdc-hl-c51 scores
    +0.101 [0.055, 0.150] above hl (18 of 26 games; §8.1 item 3). This is the design's only like-for-like PDC pair. The
    mechanism is not tested: the levels could act as an auxiliary task, or their gradients could change the encoder's
-   effective step size (§8.3: the level gradients are 0.3–1.6× the base's).
+   effective step size (§8.3: the level gradients are 0.3–1.6× the base's). The evidence is 3 seeds; on the selection
+   seed (seed 0, same lr) the two score about the same (hl 0.382, pdc-hl-c51 0.393; §8.1 item 7).
 3. **pdc-mse-qr is the lowest anchor, and its QR levels dominate the shared gradient.** Its QR levels send 33–40× the
-   base's gradient to the encoder, and their per-task loss varies by a factor of 5,837 between games (§8.3). This is
+   base's gradient to the encoder. Its per-task loss is very uneven between games: max/min 5,837 for the MSE base head
+   (§8.3 item 7) and 296–1,740 for the QR levels (audit 4, finding A30). This is
    a plausible cause of the low score, not a tested one. Without an MSE-alone anchor (owner decision), the study cannot
    say whether QR levels help or hurt an MSE base. The first study found that they helped; this study neither confirms
    nor refutes that.
 4. **Level heads are worse policies than the base head.** 47 of 48 level-head scores are below their base head
    (§8.2); for pdc-hl-c51 the base interval lies above every level's interval. So PDC levels are useful, if at all,
    through training (point 2), not as alternative actors. Why the levels act worse is not tested.
-5. **PDC levels learn their k-step targets, less well as k grows, mostly by excess spread (Q-E1, Q-E2).** Each level
-   is 2.2–9.7× closer to its own k-step target than to the full return, so W1 to the full return does not fall with
-   k (§9 items 5–6). C51 levels are near calibrated in the horizon check; QR levels are not (KS 3.2–5.8× noise; §8.4).
-   For both, the error grows with k, mostly as too much spread (§9 item 7). Phase 1 found the same excess spread in
-   the 1-D setting (report 00, Part B), so this pattern holds in both settings.
+5. **PDC levels learn their k-step targets, less well as k grows (Q-E1, Q-E2).** Each level is 2.2–9.7× closer to
+   its own k-step target than to the full return (§9 items 5–6). W1 to the full return does not fall with k; but the
+   base head's mean shift (≥ 91 % of W1) dominates that W1 and could hide a fall caused by shape. C51 levels are
+   closer to calibrated in the horizon check (KS 1.2–1.9× noise) than QR levels (3.2–5.8×; §8.4). The error grows
+   with k for both; for the C51 levels it is mostly too much spread, for the QR levels mostly a mean shift (§9 item 7).
+   The C51 pattern matches Phase 1's excess spread in the 1-D setting (report 00, Part B).
 6. **Every critic overestimates, and the diagnostic mostly measures that shift (Q-E3).** The value bias is positive in
-   25–26 of 26 games for every anchor, does not grow, varies between games and does not follow the score (§8.3). In
+   24–26 of 26 games in every run, does not grow, varies between games and shows no link to the score (§8.3). In
    the diagnostic, the mean shift is 91–99 % of W1 and 2.5–4.1 GT standard deviations (§9 items 1–2). At 100k steps, a
    state-wise W1 therefore ranks critics by bias more than by the shape of the return law.
 7. **The sketch's condition for pessimism is met; the decision is the owner's.** The reading rule says that uneven or
    growing bias is the condition for adding pessimism later. The bias is uneven (sd 50–73 % of the median for five
-   anchors) but not growing. Adding pessimism is new work and needs the owner's go-ahead (project.md §0.1).
+   anchors) but not growing. "Uneven" has no threshold fixed in advance, and the bias is in per-game normalised units
+   that compare between games only approximately (§8.3). Adding pessimism is new work and needs the owner's go-ahead
+   (project.md §6.8).
 
 Questions this study leaves open for the owner: whether c51's lead survives a learning-rate-matched comparison; an
 MSE-alone anchor to isolate the effect of QR levels; pessimism (point 7); training beyond 100k steps (the curves still
@@ -582,11 +607,11 @@ rise at 100k, §8.3).
 - Checkpoints are deleted during the study; the permanent record is W&B plus the harvested distillates.
 - Two grid runs on `preempt` were interrupted before their first checkpoint and restarted from step 0; the grid
   runs' log readers drop the rows of an aborted attempt (code before b362505 appended them).
-- Five grid runs were preempted after they wrote a checkpoint (replay included) in the grace window:
+- Six grid runs were preempted after they wrote a checkpoint (replay included) in the grace window:
   c51-precond-lr1e-4 at step 42,996 (2026-11-20 10:15), qr-lr3e-4 at step 83,227 (12:09), c51-precond-lr3e-5 at step
   74,786 (14:29), hl-lr3e-5 at step 91,037 (14:39), c51-lr3e-4 at step 95,444 (16:26) and qr-lr1e-4 at step 93,779
   (16:29). Each restarts from its checkpoint (c51-precond-lr1e-4 resumed on `general` at 15:24 at step 42,996 with its replay buffer). qr-lr3e-4 may finish on an L40 or A6000 GPU (DECISIONS 12:28); the
-  GPU type is in its log.
+  GPU type is in its log: it resumed on an L40S (`general`, 2026-11-20 18:08); its first attempt ran on an A100 80GB.
 
 Found during the runs:
 - c51 is the only anchor selected at lr 3e-4; the comparison of the tuned anchors mixes the loss with the learning
@@ -595,9 +620,10 @@ Found during the runs:
 - Seed 0 selected the settings and scores above the 3-seed IQM for all six anchors (§8.1 item 7); it is kept out of the
   comparison.
 - The learning curves still rise at 100k (§8.3); the ranking at 100k may not hold for longer training.
-- The horizon check's noise band assumes about 2,000 windows per level; at L5–L8 some games keep only 12–37 pairs
-  (§8.4).
+- The horizon check's noise band assumes about 2,000 windows per level; at L5–L8, 12–37 of 78 game × seed pairs have
+  fewer than 20 kept windows and are left out (§8.4).
 - The level heads' GT contains the base head's value, which is biased high (§9 item 5).
+- Task-embedding clusters were logged but not analysed (§8.3).
 
 ### 10.3 Decisions and changes
 
@@ -621,6 +647,31 @@ Found during the runs:
 
 ## 11. Audit and certification
 
-Not yet audited. At gate G2.8: write the audit (project.md §10), summarise it here, and end with the certification
-statement: what the audit checked, what it did not, and the open items. The audit does not guarantee the absence of
-all errors.
+**Audit 4 (2026-11-22; `research-artifacts/audits/2026-11-22-audit-4-report01.md`; brief `research-artifacts/briefs/pmt-audit-4.md`).**
+An independent sub-agent that did not write the analysis audited this report at commit 3df8381. It recomputed more
+than 300 numbers with its own code (no project analysis code): every IQM point estimate matches, and every bootstrap
+bound agrees within 0.003; every job ID, end time and state matches the ledger and Slurm. 74 rows: 67 verified,
+2 claimed, 3 claimed (cluster-only), 2 unknown; 3 high, 9 medium, 19 low, 43 without a finding.
+
+| finding | severity | fix |
+|---|---|---|
+| A30: §10.1 gave the base head's loss spread (5,837) to the QR levels | high | point 3 now gives both (base 5,837; levels 296–1,740) |
+| A44: "mostly excess spread" stated for both PDC anchors; true for C51 levels only | high | §9 lead, item 7 and §10.1 point 5 corrected (QR levels: mostly shift) |
+| A50: gate statuses G2.5–G2.8 stale | high | §5 gate table updated |
+| A27: "25–26 of 26 games" holds for seed means only | medium | 24–26 per run (24.7–26 as seed means) in §4 and §10.1 |
+| A34: "near calibrated" had no threshold | medium | "closer to calibrated than the QR levels, not within noise" (§4, §8.4, §10.1) |
+| A45: competing explanation for Q-E1 not stated | medium | the base's mean shift could hide a fall with k (§4, §10.1) |
+| A63: "uneven" has no threshold; wrong section cited | medium | stated in §10.1 point 7; cites project.md §6.8 |
+| A57: BRC check (R-P14) absent | medium | done in §6: c51 mean HNS 0.807 against BRC 0.849 (MT), DrQ 0.465 |
+| A58: W2 and the spread over states not reported | medium | §9 paragraph added |
+| A19, A35, A53 | medium | §8.1 limits, §10.2 horizon item, "six" grid runs corrected |
+
+Low findings fixed: A09, A26, A33, A39, A40, A49, A56, A59, A60, A61, A65. Low findings left as they are (wording or
+history, no number affected): A29, A41, A48, A51, A54, A64 (applied in §4 only), A66, A71.
+
+**Certification (partial, 2026-11-22).** Audit 4 checked the report's numbers, statuses, IDs and interpretation
+against the harvested files, Slurm and git, as listed above. It did not check cluster-only files (checkpoints, raw
+diagnostic arrays, full logs), the canary throughput, the tie margin, or the Phase 1 context in §2. The orchestrator
+fixed every high and medium finding and re-checked each fix against the source. Open items: the extension (seeds 4–5,
+the diagnostic on the final networks) is still running and is not covered by this audit; it will be checked before
+the report is called complete. The audit does not guarantee the absence of all errors.

@@ -182,5 +182,5 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [~] Report 01: [x] every anchor and every pairwise comparison (IQM + CI, per-game wins, lr-1e-4 view; §8.1, 11:32);
       [x] §8.2 PDC per-head interval view; [x] §8.3 value bias (Q-E3), mechanism logs; [x] §8.4 horizon check (Q-E2) (11:35);
       [x] diagnostic (§9); [x] §10 interpretation, limitations, decisions (13:27; 10.1 partial until seeds 4–5 and item 4 end). O.
-- [~] Final audit (sub-agent recomputation) + certification: audit 4 started 17:37 (brief pmt-audit-4, report at 3df8381); [ ] fixes; [ ] certification; manifests p1d/pmt; mirror; push. O/SA-audit.
+- [~] Final audit (sub-agent recomputation) + certification: audit 4 started 17:37 (brief pmt-audit-4, report at 3df8381); [x] fixes (17:50: 3 high, 9 medium and 11 low fixed, 8 low left as wording; §11); [~] certification: partial (H1 work), final after the extension runs; manifests p1d/pmt; mirror; push. O/SA-audit.
 - [ ] Deliver both reports Mon 11:00 with a short message (coverage, results, open items). O.
