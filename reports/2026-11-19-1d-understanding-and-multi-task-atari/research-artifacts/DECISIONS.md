@@ -651,3 +651,9 @@
 - Reason: PDC wall 18.0–20.0 h measured; from 09:30 it ends Mon ≈ 03:30–05:30, before the 06:00 limit. Submitting early
   lets it start on preempt if a GPU frees there. Recipe = s4 except the seed (diff checked).
 - pdc-hl-c51 s5 does not fit the c51 s3 slot (≈ 11:30–12:40 → Mon ≈ 05:30–07:05); that slot gets a non-PDC s5.
+
+## 2026-11-22 07:26 — seed 5 for the c51 s3 slot: hl (upside item 3)
+- Decision: submit pmt-final-hl-s5 now on preempt; move it to general when c51 s3 ends (≈ 11:10–11:45).
+- Reason: non-PDC wall 11.0–12.0 h measured, so it ends Sun ≈ 22:10–23:45, well before Mon 06:00. pdc-hl-c51 s5
+  would not fit (DECISIONS 06:23). Among non-PDC anchors, take the project order (hl, qr, c51-precond, c51);
+  later seed-4 slots get the next anchor only if the upper forecast ends before Mon 06:00. Recipe = s4 except the seed.
