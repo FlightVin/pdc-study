@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-22 05:22 EST, M6 met)
+# STATE — pdc-study, study 2 (updated 2026-11-22 05:26 EST, §9 analysed)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -55,5 +55,5 @@ None.
    (review 53). A moved job may be
    recorded PREEMPTED at completion (IMPLEMENTATION-LOG 19:21): verify DONE, cancel, harvest. New watcher label at each re-arm.
 2. Part A deep check (H3): done; audited, fixes re-checked; report 00 complete (23:53). M5 met.
-3. Diagnostic: 6 of 6 done (last c51 05:20; M6 met); tables checked (0 non-finite, 0 negative W1). Next: report 01 §9 analysis
-   on the harvested tables (laptop, numpy/json only).
+3. Diagnostic: 6 of 6 done (M6 met 05:20); analysed in report 01 §9 (05:26): every network overestimates (W1 ≈ mean shift);
+   PDC levels learn k-step targets, less well as k grows, mostly by excess spread. Audit with report 01 (audit 4).

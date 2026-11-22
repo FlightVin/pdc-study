@@ -217,3 +217,11 @@
 - 2026-11-22 05:22 **Diagnostic c51 done; all 6 diagnostics done (M6 met 05:20).** pmt-diag-c51 (job 11234015, general, 03:12–05:20,
   COMPLETED; 45 KB): 26 rows (one categorical head), 100 states, same columns, 0 non-finite, 0 negative W1. Tables: two PDC
   networks 442 rows each, four single-head networks 26 rows each. Not analysed yet (report 01 §9).
+- 2026-11-22 05:26 **Diagnostic analysed (report 01 §9; descriptive, one seed-0 grid network per anchor, 100k).** (1) Every
+  network overestimates: acting-head mean error > 0 in 25–26 of 26 games; |mean error| is 91–99 % of W1 (median of
+  per-game ratios); W1 = 2.5–4.1 GT sds (medians), far above the K = 100 GT noise (GT sd/10 = 0.03–0.06). The seed-1
+  finals' evaluation value bias agrees (positive in 25–26/26; medians 0.56–1.99, largest c51-precond). (2) C51 networks
+  predict too much spread (sd error +0.64, +0.74); HL-Gauss, QR slightly too little. (3) PDC levels: 2.2–9.7× closer to
+  their own k-step GT than to the full return; W1(Lk, own)/W1(L1, own) rises 1.3 (L2) → 2.4 / 2.6 (L8); > 1.2 in every
+  game from L4 (but 1 game for pdc-mse-qr at L4–L6); mostly excess spread (C51 levels sd error +0.17 → +0.40), as in Phase 1.
+  Script: research-artifacts/scripts/diag_summary.py (harvested CSVs only).

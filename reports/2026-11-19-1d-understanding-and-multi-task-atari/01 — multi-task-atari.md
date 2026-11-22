@@ -4,7 +4,7 @@
 run at lr 1e-3, all 100k steps; §7) and all six anchors are selected (c51 at lr 3e-4, the other five at 1e-4); all 18
 final runs and 6 diagnostics are released (finals move to `general` as slots free: 3 running, none waiting; seed 4 (upside) moves in as slots free; all 6 diagnostics done);
 15 of 18 final runs are done (pdc-hl-c51, pdc-mse-qr and qr complete, hl seeds 1–2, c51-precond seeds 1–2, c51 seeds 1–2;
-§8, partial); 6 of 6 diagnostics are done (last: c51, Sun 05:20; §9, not analysed); no comparison yet.** Updated 2026-11-22 05:22 EST.
+§8, partial); 6 of 6 diagnostics are done (last: c51, Sun 05:20; §9 analysed: every network overestimates); no comparison yet.** Updated 2026-11-22 05:26 EST.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -306,13 +306,74 @@ No results yet.
 
 ## 9. Results — diagnostic on trained networks (W1/W2 per state)
 
-No results yet. Plan: one `preempt` job per anchor (`exp/make_diag.sh`), submitted at that anchor's selection, on
-the selected grid network's final 100k checkpoint (§6, canary).
+**Result (2026-11-22, all 6 networks; descriptive, one network per anchor).** Every network overestimates its value,
+and for the acting heads the distance to the ground truth (GT) is almost all a mean shift. The PDC level heads track
+their own level-k GT far better than the full return, but their error grows with k; most of it is excess spread.
 
-**Coverage (2026-11-22 05:22): 6 of 6 networks done; not yet analysed.** pmt-diag-pdc-mse-qr (job 11228945, `preempt`,
+Setup: the selected grid network of seed 0 per anchor (100k steps), 100 states per game, K = 100 greedy rollouts per
+state, horizon 500 (`exp/make_diag.sh`, §6 canary). Rollouts stop at the first life loss or game over, as the training
+targets do (d = 1 at a life loss: `src/pdc_mta/envs.py`). Returns are in units of each run's per-game Ḡ, so raw values
+compare only within one network; across networks the table uses ratios to the GT standard deviation (sd). Per game:
+the mean over the 100 states; then the median and interquartile range (IQR) over the 26 games. Script:
+`research-artifacts/scripts/diag_summary.py` (reads only the harvested `diag/table.csv`).
+
+**Acting head against the full-return GT** (median [IQR] over 26 games):
+
+| network | head (judged on) | W1 | mean error | GT sd | W1 / GT sd | games with mean error > 0 | sd error |
+|---|---|---|---|---|---|---|---|
+| pdc-hl-c51 | base, HL-Gauss (mean) | 0.823 [0.688, 1.146] | 0.550 [0.375, 0.792] | 0.295 | 2.65 [1.78, 7.15] | 25 / 26 | — |
+| pdc-mse-qr | base, MSE (W1 = mean abs. deviation) | 1.282 [1.001, 1.610] | 1.182 [0.815, 1.361] | 0.552 | 2.64 [2.22, 11.71] | 26 / 26 | — |
+| hl | HL-Gauss (mean) | 1.046 [0.831, 1.265] | 0.825 [0.670, 1.125] | 0.417 | 2.59 [1.69, 6.34] | 26 / 26 | −0.138 |
+| qr | QR (law) | 1.692 [1.110, 2.193] | 1.540 [1.093, 2.099] | 0.403 | 4.08 [2.88, 13.32] | 26 / 26 | −0.062 |
+| c51 | C51 (law) | 1.003 [0.830, 1.274] | 0.754 [0.546, 0.968] | 0.383 | 2.53 [1.91, 6.31] | 26 / 26 | +0.639 |
+| c51-precond | C51 (law) | 1.884 [1.567, 2.125] | 1.846 [1.484, 2.078] | 0.535 | 3.78 [2.43, 11.23] | 26 / 26 | +0.736 |
+
+Three network–game pairs have GT sd 0 (all 100 rollouts give the same return at every state: PrivateEye for
+pdc-hl-c51 and c51-precond, Hero for pdc-mse-qr); they are left out of the ratio column only. What the table shows:
+1. **Overestimation everywhere.** The mean error is positive in 25–26 of 26 games for every network. |mean error| is
+   91–99 % of W1 (median over games of the per-game ratio), so the law's shape matters little next to the shift.
+   The evaluation value bias of the seed-1 finals at 100k, from a separate code path, is also positive in 25–26 of
+   26 games, with medians 0.56–1.99 (largest for c51-precond, 1.99); the canary matched the two paths on one game (§6).
+2. **The shift is large against the GT spread:** 2.5–4.1 GT standard deviations (medians). The K = 100 estimation
+   error of the GT (about GT sd / 10: 0.03–0.06) is far below these W1 values, so the GT resolves them.
+3. **Spread:** the two C51 networks predict too much spread (sd error +0.64, +0.74); HL-Gauss and QR slightly too little.
+4. **Ordering, not a test.** By W1 / GT sd, c51, hl, pdc-mse-qr and pdc-hl-c51 sit near 2.5–2.7 and qr and c51-precond
+   near 3.8–4.1, but the IQRs overlap widely and each anchor has one network. No comparison is claimed from this table.
+
+**PDC level heads** (median [IQR] over 26 games; "own GT" = the k-step return plus γᵏ × the base head's value at the
+state reached):
+
+| level | pdc-hl-c51: W1 to own GT | W1 to full GT | W1(own) / W1(L1, own) | pdc-mse-qr: W1 to own GT | W1 to full GT | W1(own) / W1(L1, own) |
+|---|---|---|---|---|---|---|
+| L1 | 0.160 [0.123, 0.185] | 0.838 | 1.00 | 0.131 [0.078, 0.161] | 1.271 | 1.00 |
+| L2 | 0.204 [0.164, 0.266] | 0.835 | 1.30 [1.23, 1.41] | 0.171 [0.100, 0.224] | 1.267 | 1.31 [1.23, 1.42] |
+| L3 | 0.244 [0.191, 0.325] | 0.820 | 1.49 [1.45, 1.65] | 0.207 [0.122, 0.273] | 1.265 | 1.57 [1.47, 1.72] |
+| L4 | 0.282 [0.211, 0.374] | 0.815 | 1.70 [1.65, 1.82] | 0.243 [0.144, 0.311] | 1.273 | 1.88 [1.63, 1.96] |
+| L5 | 0.303 [0.242, 0.416] | 0.813 | 1.88 [1.81, 2.09] | 0.288 [0.170, 0.335] | 1.282 | 2.09 [1.85, 2.19] |
+| L6 | 0.338 [0.264, 0.464] | 0.811 | 2.10 [1.97, 2.33] | 0.293 [0.186, 0.377] | 1.294 | 2.28 [1.93, 2.37] |
+| L7 | 0.362 [0.285, 0.494] | 0.811 | 2.24 [2.08, 2.54] | 0.312 [0.207, 0.421] | 1.305 | 2.40 [2.12, 2.63] |
+| L8 | 0.370 [0.295, 0.505] | 0.813 | 2.40 [2.20, 2.70] | 0.336 [0.215, 0.452] | 1.317 | 2.62 [2.28, 2.85] |
+
+5. **Each level is 2.2–9.7 times closer to its own target than to the full return** (ratio of the medians), so the levels
+   learn k-step targets, not the full return. Note that the own GT contains the base head's value, which is itself
+   biased high (item 1); "close to its own GT" therefore does not mean "close to the true k-step law".
+6. **The level-k target is learned less well as k grows.** The §6.7 criterion asks whether W1(Lk, own) is close to
+   W1(L1, own). The ratio rises steadily from 1.3 at L2 to 2.4 (pdc-hl-c51) and 2.6 (pdc-mse-qr) at L8, and in every
+   game it exceeds 1.2 from L4 on (except 1 game for pdc-mse-qr at L4–L6). "Close" has no threshold in the spec; 1.2 is
+   our reading, stated here so the count can be checked.
+7. **Mostly excess spread.** For pdc-hl-c51 (C51 levels) the median sd error is +0.17 (L1) to +0.40 (L8) and the mean
+   shift is 49–63 % of W1; for pdc-mse-qr (QR levels) L1's error is mostly spread (+0.11; shift 70 % of W1) and L8's
+   mostly shift (92 %). The own-GT sd is small (0.003–0.04), so a W1 of 0.13–0.37 is 8–31 own-GT sds. This matches
+   the Phase 1 finding that learned levels carry spread the exact law lacks (report 00, Part B).
+
+Limits: one network per anchor (seed 0, the selection seed), 100k steps; the state sample is the greedy policy's,
+not the training distribution; the GT of a level depends on the biased base head. Upside item 4 (final networks,
+seeds 1–3) would test whether these patterns hold across seeds.
+
+**Coverage (2026-11-22 05:22): 6 of 6 networks done; analysed above.** pmt-diag-pdc-mse-qr (job 11228945, `preempt`,
 11:34–13:29, COMPLETED) wrote `diag/table.csv`: 442 rows = 26 games × (base head + 8 QR level heads × 2 references),
 100 states per row, no NaN or infinite value, no negative W1 (checked with numpy on the harvested file). The
-analysis is next (all six tables are in). pmt-diag-pdc-hl-c51 (job 11228737, `general`, Sun 01:02–03:03, exit 0; Slurm recorded
+pmt-diag-pdc-hl-c51 (job 11228737, `general`, Sun 01:02–03:03, exit 0; Slurm recorded
 PREEMPTED at completion, the requeued copy was cancelled) wrote the same 442-row table with the same columns: 100
 states per row, no NaN or infinite value, no negative W1 (checked with Python csv on the harvested file). pmt-diag-hl (job 11229013, `general`, Sun
 01:10–03:11, COMPLETED) has one head, so its table has 26 rows (one per game, reference full, 100 states), same columns,
