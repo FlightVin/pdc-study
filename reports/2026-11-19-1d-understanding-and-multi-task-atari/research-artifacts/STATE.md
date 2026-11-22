@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-22 17:19 EST, review 65 + hl, c51-precond s4 done)
+# STATE — pdc-study, study 2 (updated 2026-11-22 17:26 EST, review 66)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -54,7 +54,7 @@ None.
    c51-precond 0.334, hl 0.276, qr 0.270, pdc-mse-qr 0.217. c51's lead may partly be its lr (only anchor at 3e-4). §8.2–8.4 (11:35): bias positive, not growing,
    uneven, unlinked to score; pdc-mse-qr QR levels give 33–40× the base's shared gradient and are miscalibrated (KS 3–6× noise);
    C51 levels near calibrated. §10 written (13:27: C51 strongest, lr caveat; C51 levels help an HL-Gauss base, +0.101 over hl; QR levels dominate pdc-mse-qr's gradient; pessimism condition met, owner's call). Next audit 4; seed 4: hl done 16:35 (0.3194/0.3236), c51-precond done 17:18 (0.3059/0.3349), pdc-mse-qr since 03:42, pdc-hl-c51 since 04:38, qr since 05:14, c51 since 06:23 (all six; ends ≈ 16:15–23:45); all 6 diagnostics done (M6 met 05:20). Next general slots (DECISIONS 2026-11-21 06:02):
-   seed 4 of all six anchors (upside item 3, DECISIONS 03:27), then seed 5 where it ends before Mon 06:00 (diagnostics: 6 of 6 done 05:20). Last final (c51 s3) Sun ≈ 11:30–12:00; seed 5: pdc-mse-qr (11245243) running on general since 09:17 (ends Mon ≈ 03:15–05:20); hl (11245553) running on general since 11:33 (ends ≈ 22:30–23:30); qr (11246542) running on general since 16:40 (hl s4 slot); c51-precond (11246543) running on general since 17:18 (c51-precond s4 slot); c51 (11247282) for the next slot, then the canary; c51 (11247282) for the c51-precond s4 slot;
+   seed 4 of all six anchors (upside item 3, DECISIONS 03:27), then seed 5 where it ends before Mon 06:00 (diagnostics: 6 of 6 done 05:20). Last final (c51 s3) Sun ≈ 11:30–12:00; seed 5: pdc-mse-qr (11245243) running on general since 09:17 (ends Mon ≈ 03:15–05:20); hl (11245553) running on general since 11:33 on an A100 80GB (ends ≈ 19:30–20:15); qr (11246542) running on general since 16:40 (hl s4 slot); c51-precond (11246543) running on general since 17:18 (c51-precond s4 slot); c51 (11247282) for the next slot, then the canary; c51 (11247282) for the c51-precond s4 slot;
    (review 54). A moved job may be
    recorded PREEMPTED at completion (IMPLEMENTATION-LOG 19:21): verify DONE, cancel, harvest. New watcher label at each re-arm.
 2. Part A deep check (H3): done; audited, fixes re-checked; report 00 complete (23:53). M5 met.
