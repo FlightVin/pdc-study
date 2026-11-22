@@ -308,14 +308,15 @@ No results yet.
 No results yet. Plan: one `preempt` job per anchor (`exp/make_diag.sh`), submitted at that anchor's selection, on
 the selected grid network's final 100k checkpoint (§6, canary).
 
-**Coverage (2026-11-22 03:12): 3 of 6 networks done; not analysed.** pmt-diag-pdc-mse-qr (job 11228945, `preempt`,
+**Coverage (2026-11-22 04:37): 4 of 6 networks done; not analysed.** pmt-diag-pdc-mse-qr (job 11228945, `preempt`,
 11:34–13:29, COMPLETED) wrote `diag/table.csv`: 442 rows = 26 games × (base head + 8 QR level heads × 2 references),
 100 states per row, no NaN or infinite value, no negative W1 (checked with numpy on the harvested file). The
 analysis waits for the other networks. pmt-diag-pdc-hl-c51 (job 11228737, `general`, Sun 01:02–03:03, exit 0; Slurm recorded
 PREEMPTED at completion, the requeued copy was cancelled) wrote the same 442-row table with the same columns: 100
 states per row, no NaN or infinite value, no negative W1 (checked with Python csv on the harvested file). pmt-diag-hl (job 11229013, `general`, Sun
 01:10–03:11, COMPLETED) has one head, so its table has 26 rows (one per game, reference full, 100 states), same columns,
-0 non-finite, 0 negative W1.
+0 non-finite, 0 negative W1. pmt-diag-qr (job 11229542, `general`, Sun 02:29–04:36, COMPLETED): the same 26-row form (one
+quantile head), same columns, 0 non-finite, 0 negative W1.
 
 ## 10. Interpretation, limitations and decisions
 
