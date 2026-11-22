@@ -4,7 +4,7 @@
 run at lr 1e-3, all 100k steps; §7) and all six anchors are selected (c51 at lr 3e-4, the other five at 1e-4); all 18
 final runs and 6 diagnostics are released (finals move to `general` as slots free: all done; all six seed-4 runs (upside) on `general`; all 6 diagnostics done);
 18 of 18 final runs are done (all six anchors, seeds 1–3;
-§8.1–8.4 analysed; §10 next); 6 of 6 diagnostics are done (last: c51, Sun 05:20; §9 analysed: every network overestimates); final scores: c51 (lr 3e-4) highest, pdc-mse-qr lowest.** Updated 2026-11-22 11:35 EST.
+§8.1–8.4 and §10 written; audit 4 next); 6 of 6 diagnostics are done (last: c51, Sun 05:20; §9 analysed: every network overestimates); final scores: c51 (lr 3e-4) highest, pdc-mse-qr lowest.** Updated 2026-11-22 13:27 EST.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -512,9 +512,45 @@ COMPLETED): the same 26-row form (one categorical head), same columns, 0 non-fin
 ## 10. Interpretation, limitations and decisions
 
 ### 10.1 Interpretation
-None yet.
+**Partial (2026-11-22): based on the 18 final runs (seeds 1–3, 100k steps) and the 6 diagnostics of seed 0.** Seeds 4–5
+and the diagnostic on the final networks (upside items 3–4) are still running; they can change the intervals and §9's
+one-network readings, not the evidence below. Each point names the section that holds its evidence.
 
-### 10.2 Limitations (known before any run)
+1. **Scores: C51 is the strongest critic in this agent; QR and HL-Gauss are equal and lower.** c51 is above every other
+   anchor (§8.1 item 1), and c51-precond is above hl (item 5). Part of c51's lead may be its learning rate: it is the
+   only anchor at 3e-4, and at the shared 1e-4 (one seed) three anchors lie within 0.08 of it (item 2). So the study
+   shows that the tuned C51 critic scores highest. It does not show that the C51 loss alone causes the lead.
+2. **C51 level heads help an HL-Gauss base.** hl and pdc-hl-c51 share the setting, the base loss and the learning rate.
+   They differ only in the 8 C51 level heads, which send gradients to the shared encoder. The base of pdc-hl-c51 scores
+   +0.101 [0.055, 0.150] above hl (18 of 26 games; §8.1 item 3). This is the design's only like-for-like PDC pair. The
+   mechanism is not tested: the levels could act as an auxiliary task, or their gradients could change the encoder's
+   effective step size (§8.3: the level gradients are 0.3–1.6× the base's).
+3. **pdc-mse-qr is the lowest anchor, and its QR levels dominate the shared gradient.** Its QR levels send 33–40× the
+   base's gradient to the encoder, and their per-task loss varies by a factor of 5,837 between games (§8.3). This is
+   a plausible cause of the low score, not a tested one. Without an MSE-alone anchor (owner decision), the study cannot
+   say whether QR levels help or hurt an MSE base. The first study found that they helped; this study neither confirms
+   nor refutes that.
+4. **Level heads are worse policies than the base head.** 47 of 48 level-head scores are below their base head
+   (§8.2); for pdc-hl-c51 the base interval lies above every level's interval. So PDC levels are useful, if at all,
+   through training (point 2), not as alternative actors. Why the levels act worse is not tested.
+5. **PDC levels learn their k-step targets, less well as k grows, mostly by excess spread (Q-E1, Q-E2).** Each level
+   is 2.2–9.7× closer to its own k-step target than to the full return, so W1 to the full return does not fall with
+   k (§9 items 5–6). C51 levels are near calibrated in the horizon check; QR levels are not (KS 3.2–5.8× noise; §8.4).
+   For both, the error grows with k, mostly as too much spread (§9 item 7). Phase 1 found the same excess spread in
+   the 1-D setting (report 00, Part B), so this pattern holds in both settings.
+6. **Every critic overestimates, and the diagnostic mostly measures that shift (Q-E3).** The value bias is positive in
+   25–26 of 26 games for every anchor, does not grow, varies between games and does not follow the score (§8.3). In
+   the diagnostic, the mean shift is 91–99 % of W1 and 2.5–4.1 GT standard deviations (§9 items 1–2). At 100k steps, a
+   state-wise W1 therefore ranks critics by bias more than by the shape of the return law.
+7. **The sketch's condition for pessimism is met; the decision is the owner's.** The reading rule says that uneven or
+   growing bias is the condition for adding pessimism later. The bias is uneven (sd 50–73 % of the median for five
+   anchors) but not growing. Adding pessimism is new work and needs the owner's go-ahead (project.md §0.1).
+
+Questions this study leaves open for the owner: whether c51's lead survives a learning-rate-matched comparison; an
+MSE-alone anchor to isolate the effect of QR levels; pessimism (point 7); training beyond 100k steps (the curves still
+rise at 100k, §8.3).
+
+### 10.2 Limitations (known before any run; items found during the runs follow the list)
 
 - Under H1 the final comparison is at 100k steps with 3 seeds (the sketch: 500k, 5 seeds), unless the upside rule
   restores seeds or steps. Intervals are wider, and nothing is learned about longer training.
@@ -542,6 +578,17 @@ None yet.
   (16:29). Each restarts from its checkpoint (c51-precond-lr1e-4 resumed on `general` at 15:24 at step 42,996 with its replay buffer). qr-lr3e-4 may finish on an L40 or A6000 GPU (DECISIONS 12:28); the
   GPU type is in its log.
 
+Found during the runs:
+- c51 is the only anchor selected at lr 3e-4; the comparison of the tuned anchors mixes the loss with the learning
+  rate (§8.1 item 2).
+- 15 pairwise comparisons are reported without a multiplicity correction (§8.1, limits).
+- Seed 0 selected the settings and scores above the 3-seed IQM for all six anchors (§8.1 item 7); it is kept out of the
+  comparison.
+- The learning curves still rise at 100k (§8.3); the ranking at 100k may not hold for longer training.
+- The horizon check's noise band assumes about 2,000 windows per level; at L5–L8 some games keep only 12–37 pairs
+  (§8.4).
+- The level heads' GT contains the base head's value, which is biased high (§9 item 5).
+
 ### 10.3 Decisions and changes
 
 | date (EST) | decision or change | reason |
@@ -555,6 +602,12 @@ None yet.
 | 2026-11-20 03:10 | PDC finals evaluate every level head at the final evaluation point only (project.md §6.6: "the final networks") | an evaluation at every point would add hours per run |
 | 2026-11-20 05:14 | A fresh restart truncates the run's log files (b362505); the finals use it, the grid runs keep their commits; training is unchanged | DECISIONS 05:14 |
 | 2026-11-20 06:11 | PDC finals' wall time 22 h → 30 h | 12 evaluations × ≈ 30 min plus 13.5–15 h of training left too little margin |
+| 2026-11-20 08:38 | Diagnostic plan: one `preempt` job per anchor on the selected seed-0 grid network, released when that anchor is selected (`exp/make_diag.sh`) | H1 scope; the canary (08:28) checked the code on live checkpoints |
+| 2026-11-20 18:10 | c51's best grid lr (3e-4) lay at the grid's edge, so one edge run at lr 1e-3 was added before selecting c51 | a best value at the edge does not show a peak |
+| 2026-11-20 18:28 – 2026-11-21 05:59 | Selected: pdc-hl-c51, pdc-mse-qr, hl (tie rule), qr, c51-precond at lr 1e-4; c51 at 3e-4 (after the edge run). Each anchor's finals and diagnostic were released at its selection | select_lr.py, §7; DECISIONS 18:28, 18:57, 19:08, 20:26, 22:35, 05:59 |
+| 2026-11-21 06:01 | Finals slot order: seeds 1–2 of every anchor first, then seed 3 | the §0.1 fallback reports only completed seeds, so a slip should cost only third seeds (DECISIONS 06:01) |
+| 2026-11-22 03:27 | Upside item 3: seed 4 for all six anchors; seed 5 slot by slot, only where it ends before Mon 06:00 (pdc-mse-qr, hl, qr, c51-precond, c51; not pdc-hl-c51) | spare `general` GPUs; the 3-seed comparison stays the main readout, seeds 4–5 an extension (DECISIONS 03:27–12:26) |
+| 2026-11-22 12:27 | Upside item 4: the diagnostic on the 18 final networks (seeds 1–3), one canary first | tests whether §9's one-network readings hold across seeds (DECISIONS 12:27) |
 
 ## 11. Audit and certification
 
