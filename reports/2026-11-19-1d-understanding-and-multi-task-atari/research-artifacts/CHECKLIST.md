@@ -159,7 +159,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] Selection per anchor with tie rule (+ edge lr if best at edge) → release that anchor's finals at once (C8). 6 of 6 done 05:59 Sat; report 01 §7 written. O. (M4)
 - [~] Finals: 6 × seeds 1–3 at 100k (18 runs); upside seeds 4–5, 200k target; per-head PDC eval. O. (M7 Mon 06:00)
       18 released; 14 done (pdc-hl-c51 s1–s3, pdc-mse-qr s1–s3: both PDC anchors complete; hl s1–s2; qr s1–s2; c51-precond s1–s2; c51 s1–s2, s2 03:41; FINDINGS 10:16–03:42); 4 on general (qr s3, c51-precond s3, c51 s3, hl s3); last (c51 s3) Sun ≈ 11:30–12:40.
-      Upside item 3 (DECISIONS 03:27): [~] seed 4 × 6 anchors, submitted 03:28 (11244341, -343, -344, -345, -349, -351; preempt), move to general in order (pdc-mse-qr running since 03:42; pdc-hl-c51 since 04:38; hl moved 05:11), pdc-hl-c51, hl, qr, c51-precond, c51; [ ] seed 5 per later slot only if its upper forecast ends before Mon 06:00 (PDC first).
+      Upside item 3 (DECISIONS 03:27): [~] seed 4 × 6 anchors, submitted 03:28 (11244341, -343, -344, -345, -349, -351; preempt), move to general in order (pdc-mse-qr running since 03:42; pdc-hl-c51 since 04:38; hl since 05:11), pdc-hl-c51, hl, qr, c51-precond, c51; [ ] seed 5 per later slot only if its upper forecast ends before Mon 06:00 (PDC first).
       Generator: copy make_grid.sh → make_finals.sh (seeds 1–3, selected lr, group pmt-final, --eval-all-heads for PDC,
       constraint L40S|6000Ada|A100_80GB; DECISIONS 03:01). P1.6b MLP κ 0.01 control p1d-a-mlp-C-k001 (11222002, CPU) queued.
 - [ ] Diagnostic on 6 grid networks (seed 0, selected lr), 100 states/game, K = 100. O. (M6 Sun 24:00)
