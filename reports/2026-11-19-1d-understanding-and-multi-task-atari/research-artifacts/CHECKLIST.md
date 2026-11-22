@@ -159,7 +159,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] Selection per anchor with tie rule (+ edge lr if best at edge) → release that anchor's finals at once (C8). 6 of 6 done 05:59 Sat; report 01 §7 written. O. (M4)
 - [~] Finals: 6 × seeds 1–3 at 100k (18 runs); upside seeds 4–5, 200k target; per-head PDC eval. O. (M7 Mon 06:00)
       18 released; 13 done (pdc-hl-c51 s1–s3, pdc-mse-qr s1–s3: both PDC anchors complete; hl s1–s2; qr s1–s2; c51-precond s1–s2; c51 s1 02:27; FINDINGS 10:16–02:29); 5 on general (qr s3, c51-precond s3, c51 s2–s3, hl s3); last final (c51 s3) Sun ≈ 12:00–13:20. Freed slots go to the diagnostics.
-      then hl s3, qr s3, c51-precond s3, c51 s3, then the 6 diagnostics.
+      Upside item 3 (DECISIONS 03:27): [~] seed 4 × 6 anchors, recipes generated (= s3 except seed), submit to preempt, move to general in order pdc-mse-qr, pdc-hl-c51, hl, qr, c51-precond, c51; [ ] seed 5 per later slot only if its upper forecast ends before Mon 06:00 (PDC first).
       Generator: copy make_grid.sh → make_finals.sh (seeds 1–3, selected lr, group pmt-final, --eval-all-heads for PDC,
       constraint L40S|6000Ada|A100_80GB; DECISIONS 03:01). P1.6b MLP κ 0.01 control p1d-a-mlp-C-k001 (11222002, CPU) queued.
 - [ ] Diagnostic on 6 grid networks (seed 0, selected lr), 100 states/game, K = 100. O. (M6 Sun 24:00)
@@ -167,7 +167,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
       - [x] Canary pmt-diag-canary (11224087): passed; 9.1–9.4k agent steps/s; ≈ 1–4 h per network (FINDINGS). O.
       - [x] Generator exp/make_diag.sh <anchor> <lr> (final 100k checkpoint only). O.
       - [x] At each selection: make_diag.sh + ae submit pmt-diag-<anchor> (preempt): 6 released. O.
-      - [~] Runs: 3 of 6 done (pdc-mse-qr, preempt, 13:29; pdc-hl-c51, general, Sun 03:03; hl, general, 03:11; tables checked; FINDINGS 13:30, 03:04, 03:12); qr running on general since 02:29; c51-precond since 03:04; c51 running on general since 03:12. M6 Sun ≈ 04:15–05:10 (review 51). O.
+      - [~] Runs: 3 of 6 done (pdc-mse-qr, preempt, 13:29; pdc-hl-c51, general, Sun 03:03; hl, general, 03:11; tables checked; FINDINGS 13:30, 03:04, 03:12); qr running on general since 02:29; c51-precond since 03:04; c51 running on general since 03:12. M6 Sun ≈ 05:10–05:20 (review 52). O.
 - [ ] Storage rules: replay ckpts only for stoppable runs; latest only; delete grid ckpts after evaluation; keep 6 grid weights. O.
 
 ## 8. Phase 2 close — G2.8 (due M8 Mon 10:30)

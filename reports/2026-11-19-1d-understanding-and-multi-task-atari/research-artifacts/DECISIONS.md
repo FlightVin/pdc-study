@@ -634,3 +634,14 @@
   qr s1, qr s2, c51-precond s1, c51-precond s2, c51 s1, c51 s2, then hl s3, qr s3, c51-precond s3, c51 s3, then the
   6 diagnostics. Same jobs on the same slots, so the forecast end does not change; a slip now costs only third seeds.
   Same principle as project.md §6.7 item 8 ("so that a complete smaller result exists early").
+- 2026-11-22 03:27 **Upside item 3: final seed 4 for all six anchors; seed 5 decided slot by slot.** (project.md §0.1 upside
+  rule.) Item 1 is exhausted: every final and diagnostic is running (last diagnostic started 03:12); from about 03:35 freed
+  general GPUs have no study job. Item 2 lapsed (selection done). Item 3 is the highest item whose forecast ends before
+  Mon 06:00. Measured walls: PDC 18.0–20.0 h, others 11.0–11.9 h (summary.json, seeds 1–3). Slots free about 03:35–06:45
+  (six), 08:15–09:55, 12:00–13:20. Seed 4 ×6 on the first six slots ends Sun about 15:00–19:00 (others) and 22:00–Mon 02:45
+  (PDC). Seed 5 does not fit for every anchor; each later slot gets the seed-5 run whose upper forecast ends before
+  Mon 06:00, PDC first, else stays idle. Code: src/pdc_mta, src/pdc_wdist and scripts/env_study2.sh are identical between
+  every final SHA (16c5763 … ae47eb5) and HEAD, and each s4 recipe equals s3 except the seed (diff). Placement: submitted
+  to preempt (6 of 24), moved to general as slots free, order pdc-mse-qr, pdc-hl-c51, hl, qr, c51-precond, c51 (longest
+  first). The 3-seed comparison stays the main readout; seeds 4–5 are reported as an extension and, if done by the
+  audit, enter the comparison as a stated variant.
