@@ -196,3 +196,7 @@
 - 2026-11-22 03:04 **Diagnostic pdc-hl-c51 done** (job 11228737, general, 01:02–03:03, exit 0 and DONE marker; Slurm recorded
   PREEMPTED at completion and requeued it; the requeued copy was cancelled). table.csv: 442 rows (26 games × 17), 100
   states per row, same columns as pdc-mse-qr, 0 non-finite, 0 negative W1. Not analysed (report 01 §9).
+- 2026-11-22  **pmt-diag-hl**  COMPLETED  sha=ad4d17f15b3dd7daa3eba08c246f0fb9fa271f7a  job=11229013  results=slurm-agentic-engineering/results/pmt-diag-hl/
+- 2026-11-22 03:12 **Diagnostic hl done** (job 11229013, general, 01:10–03:11, COMPLETED; harvest 45 KB). table.csv: 26 rows
+  (one head "main", reference full, 26 games), 100 states per row, same columns as the PDC tables, 0 non-finite, 0 negative
+  W1. Not analysed (report 01 §9).
