@@ -2,9 +2,9 @@
 
 **Status: open — build, canaries and audits 1–3 done; the learning-rate grid is complete (18 runs plus the c51 edge
 run at lr 1e-3, all 100k steps; §7) and all six anchors are selected (c51 at lr 3e-4, the other five at 1e-4); all 18
-final runs and 6 diagnostics are released (finals move to `general` as slots free: 4 running, none waiting; seed 4 (upside) moves in as slots free; diagnostics take the freed slots: qr since Sun 02:29, c51-precond since 03:04, c51 moved 03:11);
+final runs and 6 diagnostics are released (finals move to `general` as slots free: 4 running, none waiting; seed 4 (upside) moves in as slots free; diagnostics c51-precond (since Sun 03:04) and c51 (since 03:12) running);
 14 of 18 final runs are done (pdc-hl-c51 and pdc-mse-qr complete, hl seeds 1–2, qr seeds 1–2, c51-precond seeds 1–2, c51 seeds 1–2;
-§8, partial); 3 of 6 diagnostics are done (pdc-mse-qr Sat 13:29, pdc-hl-c51 Sun 03:03, hl 03:11; §9, not analysed); no comparison yet.** Updated 2026-11-22 03:42 EST.
+§8, partial); 4 of 6 diagnostics are done (pdc-mse-qr Sat 13:29, pdc-hl-c51 Sun 03:03, hl 03:11, qr 04:36; §9, not analysed); no comparison yet.** Updated 2026-11-22 04:37 EST.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -139,7 +139,7 @@ Sat 04:00–12:00 (M4); diagnostic Sun 24:00 (M6); finals Mon 06:00 (M7); report
 
 **Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 18 / 18 complete + edge
 runs 1 / 1 (c51 lr 1e-3, done Sat 05:56); selected 6 / 6 (c51: lr 3e-4; pdc-hl-c51, pdc-mse-qr, hl, qr, c51-precond:
-lr 1e-4); final 14 / 18 (pdc-hl-c51 s1–s3, pdc-mse-qr s1–s3, hl s1–s2, qr s1–s2, c51-precond s1–s2, c51 s1–s2 done; 4 running; Sun 03:42); diagnostic 3 / 6 networks × 26 games (pdc-mse-qr done Sat 13:29, pdc-hl-c51 Sun 03:03, hl 03:11; qr since 02:29, c51-precond since 03:04, c51 moved 03:11; 6 released).
+lr 1e-4); final 14 / 18 (pdc-hl-c51 s1–s3, pdc-mse-qr s1–s3, hl s1–s2, qr s1–s2, c51-precond s1–s2, c51 s1–s2 done; 4 running; Sun 03:42); diagnostic 4 / 6 networks × 26 games (pdc-mse-qr done Sat 13:29, pdc-hl-c51 Sun 03:03, hl 03:11, qr 04:36; c51-precond since 03:04, c51 since 03:12; 6 released).
 
 **Forecast (measured, 2026-11-20 23:25).** A 100k-step run trains at 2.6–2.75 joint steps/s on L40S/6000Ada and
 3.7–3.8 on A100 for anchors 1–4, and 2.0–2.09 for the PDC anchors; an evaluation takes 10–33 min (§6), 4 per run,

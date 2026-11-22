@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-22 04:26 EST, review 53)
+# STATE — pdc-study, study 2 (updated 2026-11-22 04:37 EST, diag qr done)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -50,10 +50,10 @@ None.
 1. Grid done (18 + c51 edge run at 1e-3). Selected: c51 lr 3e-4; pdc-hl-c51, pdc-mse-qr, hl, qr, c51-precond lr 1e-4
    (report 01 §7). Finals: 18 released, 14 done: both PDC anchors complete (pdc-hl-c51 base 0.3746/0.3439/0.4458,
    pdc-mse-qr 0.2688/0.2012/0.2187; 47 of 48 level-head scores below base), hl s1–s2 0.2625/0.3020, qr s1–s2 0.2740/0.2794, c51-precond s1–s2 0.3222/0.3741, c51 s1–s2 0.4520/0.5223; FINDINGS 10:16–03:42.
-   4 finals on general (c51 s3 since 00:49); seed 4: pdc-mse-qr since 03:42; diagnostics on general: qr since 02:29, c51-precond since 03:04, c51 since 03:12. Next general slots (DECISIONS 2026-11-21 06:02):
-   seed 4 of all six anchors (upside item 3, DECISIONS 03:27), then seed 5 where it ends before Mon 06:00 (diagnostics done: pdc-mse-qr 13:29, pdc-hl-c51 03:03, hl 03:11). Last final (c51 s3) Sun ≈ 11:30–12:40; diagnostics
+   4 finals on general (c51 s3 since 00:49); seed 4: pdc-mse-qr since 03:42, pdc-hl-c51 moved 04:37; diagnostics on general: c51-precond since 03:04, c51 since 03:12. Next general slots (DECISIONS 2026-11-21 06:02):
+   seed 4 of all six anchors (upside item 3, DECISIONS 03:27), then seed 5 where it ends before Mon 06:00 (diagnostics done: pdc-mse-qr 13:29, pdc-hl-c51 03:03, hl 03:11, qr 04:36). Last final (c51 s3) Sun ≈ 11:30–12:40; diagnostics
    done Sun ≈ 05:20–05:30 (review 53). A moved job may be
    recorded PREEMPTED at completion (IMPLEMENTATION-LOG 19:21): verify DONE, cancel, harvest. New watcher label at each re-arm.
 2. Part A deep check (H3): done; audited, fixes re-checked; report 00 complete (23:53). M5 met.
-3. Diagnostic: 6 submitted (preempt); 3 done (pdc-mse-qr 13:29, pdc-hl-c51 Sun 03:03, hl 03:11; tables checked); qr, c51-precond, c51 on general.
+3. Diagnostic: 6 submitted (preempt); 4 done (pdc-mse-qr 13:29, pdc-hl-c51 Sun 03:03, hl 03:11, qr 04:36; tables checked); c51-precond, c51 on general.
    Analysis (report 01 §9) once all 6 are done.
