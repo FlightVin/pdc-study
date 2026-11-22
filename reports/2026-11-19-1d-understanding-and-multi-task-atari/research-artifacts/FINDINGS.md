@@ -261,3 +261,5 @@
   0.108 → 0.726, 3.2–5.8×, level mean above y_k by up to +0.18. Kept share 1.0 (L1) → 0.01 (L8).
 - 2026-11-22  **pmt-final-hl-s4**  COMPLETED  sha=81c42fcd8178b976d3d521f89e2a74677c430e6c  job=11244344  results=slurm-agentic-engineering/results/pmt-final-hl-s4/
 - 2026-11-22 16:36 **pmt-final-hl-s4 (11244344, upside item 3) COMPLETED 16:35** on general: 100,000 steps, evaluation HNS IQM 0.3194, training 0.3236, wall 11.39 h (summary.json). Above hl s1–s3 (0.2625–0.3020); seed spread, not in the 3-seed comparison (report 01 §8 extension).
+- 2026-11-22  **pmt-final-c51-precond-s4**  COMPLETED  sha=81c42fcd8178b976d3d521f89e2a74677c430e6c  job=11244349  results=slurm-agentic-engineering/results/pmt-final-c51-precond-s4/
+- 2026-11-22 17:19 **pmt-final-c51-precond-s4 (11244349, upside item 3) COMPLETED 17:18** on general: 100,000 steps, evaluation HNS IQM 0.3059, training 0.3349, wall 11.87 h (summary.json). Below c51-precond s1–s3 (0.3222–0.3741); seed spread; report 01 §8 extension.
