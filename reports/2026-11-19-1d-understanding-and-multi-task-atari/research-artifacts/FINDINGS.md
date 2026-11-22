@@ -189,3 +189,6 @@
 - 2026-11-22  **pmt-final-c51-precond-s2**  COMPLETED  sha=bc6b485410c6bc5a43195ad64f0dbd2119a3ed43  job=11230717  results=slurm-agentic-engineering/results/pmt-final-c51-precond-s2/
 - 2026-11-22 01:08 **c51-precond seed 2 done** (job 11230717, COMPLETED 01:05:34; harvest 285 KB; wall 41,947 s). Evaluation
   HNS IQM at 100k 0.3741 (25k–75k: 0.0934, 0.2565, 0.3428); training return 0.3512 (seed 1: 0.3222, 0.3544). Partial (report 01 §8).
+- 2026-11-22  **pmt-final-c51-s1**  COMPLETED  sha=ae47eb503b2831d562d566328dd1ec7241ec91ee  job=11234009  results=slurm-agentic-engineering/results/pmt-final-c51-s1/
+- 2026-11-22 02:29 **c51 seed 1 done** (job 11234009, lr 3e-4, COMPLETED 02:27:11; harvest 275 KB; wall 41,442 s). Evaluation
+  HNS IQM at 100k 0.4520 (25k–75k: 0.1632, 0.3170, 0.3933); training return 0.4981. Highest final score so far. Partial (report 01 §8).
