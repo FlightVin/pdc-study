@@ -670,3 +670,12 @@
   project order. With it, every non-PDC anchor and pdc-mse-qr have seed 5; pdc-hl-c51 s5 cannot end before 06:00.
 - Later slots (c51 s4 ≈ 17:30–17:50, then the PDC s4 and seed-5 slots): upside item 4, diagnostic on the final
   networks (≈ 2 h per network), prepared separately.
+
+## 2026-11-22 12:27 — upside item 4: diagnostic on the 18 final networks (seeds 1–3)
+- Decision: recipes from exp/make_diag_final.sh (= make_diag.sh except the network: pmt-final-<anchor>-s<seed>, 100k
+  checkpoint; all 18 LATEST = ckpt-000100000, checked 12:47 on a compute node). Release one canary,
+  pmt-diag-pdc-hl-c51-s1, now on preempt; it moves to general at the c51 s4 slot (≈ 17:30–17:50) if preempt has not
+  started it. Release the other 17 after its first game finishes, PDC first (they use the levels), then hl, qr, c51-precond, c51.
+- Reason: upside rule item 4 comes after seeds 4–5, which have all their slots. ≈ 2 h per network, so each slot from
+  17:30 to Mon 04:00 holds several; all end before Mon 06:00. Raw output is small (6 grid diagnostics: 81 MB).
+  Purpose: test whether §9 (one seed-0 network per anchor) holds across seeds 1–3.
