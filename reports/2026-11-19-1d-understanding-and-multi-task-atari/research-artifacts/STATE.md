@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-22 05:26 EST, §9 analysed)
+# STATE — pdc-study, study 2 (updated 2026-11-22 05:26 EST, review 54)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -52,7 +52,7 @@ None.
    pdc-mse-qr 0.2688/0.2012/0.2187; 47 of 48 level-head scores below base), hl s1–s2 0.2625/0.3020, qr s1–s3 0.2740/0.2794/0.2849, c51-precond s1–s2 0.3222/0.3741, c51 s1–s2 0.4520/0.5223; FINDINGS 10:16–05:14.
    3 finals on general (c51 s3 since 00:49); seed 4: pdc-mse-qr since 03:42, pdc-hl-c51 since 04:38, hl since 05:11, qr since 05:14, c51-precond moved 05:22; all 6 diagnostics done (M6 met 05:20). Next general slots (DECISIONS 2026-11-21 06:02):
    seed 4 of all six anchors (upside item 3, DECISIONS 03:27), then seed 5 where it ends before Mon 06:00 (diagnostics: 6 of 6 done 05:20). Last final (c51 s3) Sun ≈ 11:30–12:40;
-   (review 53). A moved job may be
+   (review 54). A moved job may be
    recorded PREEMPTED at completion (IMPLEMENTATION-LOG 19:21): verify DONE, cancel, harvest. New watcher label at each re-arm.
 2. Part A deep check (H3): done; audited, fixes re-checked; report 00 complete (23:53). M5 met.
 3. Diagnostic: 6 of 6 done (M6 met 05:20); analysed in report 01 §9 (05:26): every network overestimates (W1 ≈ mean shift);
