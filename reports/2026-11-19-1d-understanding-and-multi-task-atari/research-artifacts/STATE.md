@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-21 22:26 EST, review 47)
+# STATE — pdc-study, study 2 (updated 2026-11-21 23:26 EST, review 48)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -52,7 +52,7 @@ None.
    pdc-mse-qr 0.2688/0.2012/0.2187; 47 of 48 level-head scores below base), hl s1–s2 0.2625/0.3020, qr s1 0.2740; FINDINGS 10:16–21:57.
    8 on general (c51-precond s3 running since 21:59). Next general slots (DECISIONS 2026-11-21 06:02): c51 s3,
    then the 5 diagnostics not done (pdc-mse-qr diagnostic done 13:29). Last final Sun ≈ 11:20–13:00; diagnostics
-   done Sun ≈ 03:00–05:20 (review 47). A moved job may be
+   done Sun ≈ 03:00–05:20 (review 48). A moved job may be
    recorded PREEMPTED at completion (IMPLEMENTATION-LOG 19:21): verify DONE, cancel, harvest. New watcher label at each re-arm.
 2. Part A deep check (H3): done; audited, fixes re-checked; report 00 complete (23:53). M5 met.
 3. Diagnostic: 6 submitted (preempt); 1 done (pdc-mse-qr, 13:29, table checked); 5 wait for preempt or the general
