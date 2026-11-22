@@ -2,9 +2,9 @@
 
 **Status: open — build, canaries and audits 1–3 done; the learning-rate grid is complete (18 runs plus the c51 edge
 run at lr 1e-3, all 100k steps; §7) and all six anchors are selected (c51 at lr 3e-4, the other five at 1e-4); all 18
-final runs and 6 diagnostics are released (finals move to `general` as slots free: 5 running, none waiting; diagnostics take the freed slots: pdc-hl-c51 since Sun 01:02, hl since 01:10, qr moved 02:28);
+final runs and 6 diagnostics are released (finals move to `general` as slots free: 5 running, none waiting; diagnostics take the freed slots: hl since Sun 01:10, qr since 02:29, c51-precond moved 03:04);
 13 of 18 final runs are done (pdc-hl-c51 and pdc-mse-qr complete, hl seeds 1–2, qr seeds 1–2, c51-precond seeds 1–2, c51 seed 1;
-§8, partial); 1 of 6 diagnostics is done (pdc-mse-qr, Sat 13:29; §9, not analysed); no comparison yet.** Updated 2026-11-22 02:29 EST.
+§8, partial); 2 of 6 diagnostics are done (pdc-mse-qr Sat 13:29, pdc-hl-c51 Sun 03:03; §9, not analysed); no comparison yet.** Updated 2026-11-22 03:04 EST.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -139,7 +139,7 @@ Sat 04:00–12:00 (M4); diagnostic Sun 24:00 (M6); finals Mon 06:00 (M7); report
 
 **Coverage (runs done / planned, H1 minimum):** canary 6 / 6; grid 18 / 18 complete + edge
 runs 1 / 1 (c51 lr 1e-3, done Sat 05:56); selected 6 / 6 (c51: lr 3e-4; pdc-hl-c51, pdc-mse-qr, hl, qr, c51-precond:
-lr 1e-4); final 13 / 18 (pdc-hl-c51 s1–s3, pdc-mse-qr s1–s3, hl s1–s2, qr s1–s2, c51-precond s1–s2, c51 s1 done; 5 running; Sun 02:29); diagnostic 1 / 6 networks × 26 games (pdc-mse-qr done Sat 13:29; pdc-hl-c51 running since Sun 01:02, hl since 01:10, qr moved 02:28; 6 released).
+lr 1e-4); final 13 / 18 (pdc-hl-c51 s1–s3, pdc-mse-qr s1–s3, hl s1–s2, qr s1–s2, c51-precond s1–s2, c51 s1 done; 5 running; Sun 02:29); diagnostic 2 / 6 networks × 26 games (pdc-mse-qr done Sat 13:29, pdc-hl-c51 Sun 03:03; hl since 01:10, qr since 02:29, c51-precond moved 03:04; 6 released).
 
 **Forecast (measured, 2026-11-20 23:25).** A 100k-step run trains at 2.6–2.75 joint steps/s on L40S/6000Ada and
 3.7–3.8 on A100 for anchors 1–4, and 2.0–2.09 for the PDC anchors; an evaluation takes 10–33 min (§6), 4 per run,
@@ -307,10 +307,12 @@ No results yet.
 No results yet. Plan: one `preempt` job per anchor (`exp/make_diag.sh`), submitted at that anchor's selection, on
 the selected grid network's final 100k checkpoint (§6, canary).
 
-**Coverage (2026-11-21 13:30): 1 of 6 networks done; not analysed.** pmt-diag-pdc-mse-qr (job 11228945, `preempt`,
+**Coverage (2026-11-22 03:04): 2 of 6 networks done; not analysed.** pmt-diag-pdc-mse-qr (job 11228945, `preempt`,
 11:34–13:29, COMPLETED) wrote `diag/table.csv`: 442 rows = 26 games × (base head + 8 QR level heads × 2 references),
 100 states per row, no NaN or infinite value, no negative W1 (checked with numpy on the harvested file). The
-analysis waits for the other networks.
+analysis waits for the other networks. pmt-diag-pdc-hl-c51 (job 11228737, `general`, Sun 01:02–03:03, exit 0; Slurm recorded
+PREEMPTED at completion, the requeued copy was cancelled) wrote the same 442-row table with the same columns: 100
+states per row, no NaN or infinite value, no negative W1 (checked with Python csv on the harvested file).
 
 ## 10. Interpretation, limitations and decisions
 

@@ -192,3 +192,7 @@
 - 2026-11-22  **pmt-final-c51-s1**  COMPLETED  sha=ae47eb503b2831d562d566328dd1ec7241ec91ee  job=11234009  results=slurm-agentic-engineering/results/pmt-final-c51-s1/
 - 2026-11-22 02:29 **c51 seed 1 done** (job 11234009, lr 3e-4, COMPLETED 02:27:11; harvest 275 KB; wall 41,442 s). Evaluation
   HNS IQM at 100k 0.4520 (25k–75k: 0.1632, 0.3170, 0.3933); training return 0.4981. Highest final score so far. Partial (report 01 §8).
+- 2026-11-22  **pmt-diag-pdc-hl-c51**  CANCELLED by 6010497  sha=16c5763b9083c34c9912789e1d31fa830b94a80d  job=11228737  results=slurm-agentic-engineering/results/pmt-diag-pdc-hl-c51/
+- 2026-11-22 03:04 **Diagnostic pdc-hl-c51 done** (job 11228737, general, 01:02–03:03, exit 0 and DONE marker; Slurm recorded
+  PREEMPTED at completion and requeued it; the requeued copy was cancelled). table.csv: 442 rows (26 games × 17), 100
+  states per row, same columns as pdc-mse-qr, 0 non-finite, 0 negative W1. Not analysed (report 01 §9).
