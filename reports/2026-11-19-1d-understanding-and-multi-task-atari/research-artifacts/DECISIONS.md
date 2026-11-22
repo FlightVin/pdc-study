@@ -645,3 +645,9 @@
   to preempt (6 of 24), moved to general as slots free, order pdc-mse-qr, pdc-hl-c51, hl, qr, c51-precond, c51 (longest
   first). The 3-seed comparison stays the main readout; seeds 4–5 are reported as an extension and, if done by the
   audit, enter the comparison as a stated variant.
+
+## 2026-11-22 06:23 — seed 5: pdc-mse-qr first (upside item 3, DECISIONS 03:27)
+- Decision: submit pmt-final-pdc-mse-qr-s5 now on preempt; move it to general when c51-precond s3 ends (≈ 08:45–09:30).
+- Reason: PDC wall 18.0–20.0 h measured; from 09:30 it ends Mon ≈ 03:30–05:30, before the 06:00 limit. Submitting early
+  lets it start on preempt if a GPU frees there. Recipe = s4 except the seed (diff checked).
+- pdc-hl-c51 s5 does not fit the c51 s3 slot (≈ 11:30–12:40 → Mon ≈ 05:30–07:05); that slot gets a non-PDC s5.
