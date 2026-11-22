@@ -3,7 +3,7 @@
 **Status: open — build, canaries and audits 1–3 done; the learning-rate grid is complete (18 runs plus the c51 edge
 run at lr 1e-3, all 100k steps; §7) and all six anchors are selected (c51 at lr 3e-4, the other five at 1e-4); all 18
 final runs and 6 diagnostics are released (finals move to `general` as slots free: 3 running, none waiting; seed 4 (upside) moves in as slots free; diagnostic c51 (since Sun 03:12) running);
-14 of 18 final runs are done (pdc-hl-c51, pdc-mse-qr and qr complete, hl seeds 1–2, c51-precond seeds 1–2, c51 seeds 1–2;
+15 of 18 final runs are done (pdc-hl-c51, pdc-mse-qr and qr complete, hl seeds 1–2, c51-precond seeds 1–2, c51 seeds 1–2;
 §8, partial); 5 of 6 diagnostics are done (pdc-mse-qr Sat 13:29, pdc-hl-c51 Sun 03:03, hl 03:11, qr 04:36, c51-precond 05:11; §9, not analysed); no comparison yet.** Updated 2026-11-22 05:14 EST.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
