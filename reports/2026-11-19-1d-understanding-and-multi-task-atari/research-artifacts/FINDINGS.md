@@ -200,3 +200,6 @@
 - 2026-11-22 03:12 **Diagnostic hl done** (job 11229013, general, 01:10–03:11, COMPLETED; harvest 45 KB). table.csv: 26 rows
   (one head "main", reference full, 26 games), 100 states per row, same columns as the PDC tables, 0 non-finite, 0 negative
   W1. Not analysed (report 01 §9).
+- 2026-11-22  **pmt-final-c51-s2**  COMPLETED  sha=ae47eb503b2831d562d566328dd1ec7241ec91ee  job=11234010  results=slurm-agentic-engineering/results/pmt-final-c51-s2/
+- 2026-11-22 03:42 **c51 seed 2 done** (job 11234010, lr 3e-4, COMPLETED 03:41:08; harvest 278 KB; wall 40,132 s). Evaluation
+  HNS IQM at 100k 0.5223 (25k–75k: 0.1572, 0.2268, 0.4227); training return 0.4928 (seed 1: 0.4520, 0.4981). Partial (report 01 §8).
