@@ -2,9 +2,9 @@
 
 **Status: open — build, canaries and audits 1–3 done; the learning-rate grid is complete (18 runs plus the c51 edge
 run at lr 1e-3, all 100k steps; §7) and all six anchors are selected (c51 at lr 3e-4, the other five at 1e-4); all 18
-final runs and 6 diagnostics are released (finals move to `general` as slots free: all done; all six seed-4 runs (upside) on `general`; all 6 diagnostics done);
+final runs and 6 diagnostics are released (finals move to `general` as slots free: all done; seed 4 (upside): hl done, five running; all 6 diagnostics done);
 18 of 18 final runs are done (all six anchors, seeds 1–3;
-§8.1–8.4 and §10 written; audit 4 next); 6 of 6 diagnostics are done (last: c51, Sun 05:20; §9 analysed: every network overestimates); final scores: c51 (lr 3e-4) highest, pdc-mse-qr lowest.** Updated 2026-11-22 13:27 EST.
+§8.1–8.4 and §10 written; audit 4 next); 6 of 6 diagnostics are done (last: c51, Sun 05:20; §9 analysed: every network overestimates); final scores: c51 (lr 3e-4) highest, pdc-mse-qr lowest.** Updated 2026-11-22 16:36 EST.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -258,6 +258,13 @@ Run status, from the harvested files (`slurm-agentic-engineering/results/pmt-fin
 | pdc-mse-qr seed 1 | 11228941 | Sat 14:54, COMPLETED | 100,000 | 0.2688 (base head) | 0.2534 |
 | pdc-mse-qr seed 2 | 11228943 | Sat 16:27, COMPLETED | 100,000 | 0.2012 (base head) | 0.2469 |
 | pdc-mse-qr seed 3 | 11228944 | Sat 17:11, COMPLETED | 100,000 | 0.2187 (base head) | 0.2756 |
+
+**Extension: seeds 4–5 (upside item 3, DECISIONS 2026-11-22 03:27; partial, not in the 3-seed comparison of §8.1).**
+Same recipes as seeds 1–3 except the seed. They enter the comparison only as a stated variant once all are done.
+
+| run | job | ended | steps | evaluation HNS IQM at 100k | training return HNS IQM (last 10 %) |
+|---|---|---|---|---|---|
+| hl seed 4 | 11244344 | Sun 16:35, COMPLETED | 100,000 | 0.3194 | 0.3236 |
 
 For reference only, the selection run of the same setting (hl, lr 1e-4, seed 0; §7) has 0.3819 and 0.3337. Seed 0 is
 selection data and is not part of the comparison. The two configurations differ only in the seed and the commit; the

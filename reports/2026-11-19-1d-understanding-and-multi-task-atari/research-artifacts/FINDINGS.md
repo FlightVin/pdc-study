@@ -259,3 +259,5 @@
   max/min 5,837 (pdc-mse-qr), 191 (qr), 1.6–2.5 (others). Training return still rising at 100k for all anchors.
 - §8.4 (Q-E2): KS of PIT at 100k, pdc-hl-c51 0.035 (L1) → 0.251 (L8), 1.3–1.9× the sampling-noise value; pdc-mse-qr
   0.108 → 0.726, 3.2–5.8×, level mean above y_k by up to +0.18. Kept share 1.0 (L1) → 0.01 (L8).
+- 2026-11-22  **pmt-final-hl-s4**  COMPLETED  sha=81c42fcd8178b976d3d521f89e2a74677c430e6c  job=11244344  results=slurm-agentic-engineering/results/pmt-final-hl-s4/
+- 2026-11-22 16:36 **pmt-final-hl-s4 (11244344, upside item 3) COMPLETED 16:35** on general: 100,000 steps, evaluation HNS IQM 0.3194, training 0.3236, wall 11.39 h (summary.json). Above hl s1–s3 (0.2625–0.3020); seed spread, not in the 3-seed comparison (report 01 §8 extension).
