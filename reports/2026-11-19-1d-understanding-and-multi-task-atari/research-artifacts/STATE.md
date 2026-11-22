@@ -55,5 +55,5 @@ None.
    done Sun ≈ 04:15–05:10 (review 51). A moved job may be
    recorded PREEMPTED at completion (IMPLEMENTATION-LOG 19:21): verify DONE, cancel, harvest. New watcher label at each re-arm.
 2. Part A deep check (H3): done; audited, fixes re-checked; report 00 complete (23:53). M5 met.
-3. Diagnostic: 6 submitted (preempt); 2 done (pdc-mse-qr 13:29, pdc-hl-c51 Sun 03:03; tables checked); 5 wait for preempt or the general
-   slots after the finals. Analysis (report 01 §9) once all 6 are done.
+3. Diagnostic: 6 submitted (preempt); 2 done (pdc-mse-qr 13:29, pdc-hl-c51 Sun 03:03; tables checked); hl, qr, c51-precond on general,
+   c51 takes the next freed slot. Analysis (report 01 §9) once all 6 are done.
