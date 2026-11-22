@@ -4,7 +4,7 @@
 run at lr 1e-3, all 100k steps; §7) and all six anchors are selected (c51 at lr 3e-4, the other five at 1e-4); all 18
 final runs and 6 diagnostics are released (finals move to `general` as slots free: all done; all six seed-4 runs (upside) on `general`; all 6 diagnostics done);
 18 of 18 final runs are done (all six anchors, seeds 1–3;
-§8, analysis in progress); 6 of 6 diagnostics are done (last: c51, Sun 05:20; §9 analysed: every network overestimates); comparison (§8.1) in progress.** Updated 2026-11-22 11:30 EST.
+§8.1 analysed; §8.2–8.4 next); 6 of 6 diagnostics are done (last: c51, Sun 05:20; §9 analysed: every network overestimates); final scores: c51 (lr 3e-4) highest, pdc-mse-qr lowest.** Updated 2026-11-22 11:32 EST.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -268,7 +268,48 @@ Breakout 0.87 → 0.38, CrazyClimber 0.48 → 0.01). We read this as seed spread
 size. For pdc-hl-c51 the selection run (seed 0) has 0.3930 and 0.4221; for pdc-mse-qr 0.3171 and 0.2623; for qr 0.2918 and 0.3807.
 
 ### 8.1 Scores (IQM with intervals; per-game wins; 100k readout)
-No results yet.
+**Result (2026-11-22, all 18 final runs: 6 anchors × seeds 1–3, 100k steps; none partial).** Main point: c51 at lr 3e-4
+scores highest, with an interval clear of every other anchor; pdc-hl-c51 is second; pdc-mse-qr is lowest. c51 is the
+only anchor selected at lr 3e-4, so part of its lead may come from the learning rate (item 2).
+
+Source: `pdc_mta.report01` run on Babel over `results/pmt-final-*-s[123]` (analysis code unchanged since its acceptance,
+c82e87a; bootstrap 5,000, seed 0). Tables and figures: `research-artifacts/results/report01-final/`. Check: the six
+evaluation IQMs were recomputed on the laptop from the harvested `eval.jsonl` files (Python only, 25 % trimmed mean of the
+78 game × seed scores); all six agree to 3 decimals.
+
+| anchor | lr | IQM evaluation HNS [95 % CI] | IQM training-return HNS [95 % CI] | per-seed evaluation IQM (s1, s2, s3) |
+|---|---|---|---|---|
+| c51 | 3e-4 | **0.493** [0.439, 0.554] | 0.483 [0.448, 0.523] | 0.452, 0.522, 0.524 |
+| pdc-hl-c51 (base head) | 1e-4 | 0.377 [0.337, 0.420] | 0.365 [0.326, 0.408] | 0.375, 0.344, 0.446 |
+| c51-precond | 1e-4 | 0.334 [0.303, 0.370] | 0.336 [0.305, 0.366] | 0.322, 0.374, 0.347 |
+| hl | 1e-4 | 0.276 [0.244, 0.306] | 0.259 [0.240, 0.283] | 0.263, 0.302, 0.290 |
+| qr | 1e-4 | 0.270 [0.226, 0.323] | 0.326 [0.289, 0.366] | 0.274, 0.279, 0.285 |
+| pdc-mse-qr (base head) | 1e-4 | 0.217 [0.174, 0.264] | 0.247 [0.210, 0.283] | 0.269, 0.201, 0.219 |
+
+IQM over 26 games × 3 seeds; interval: stratified bootstrap, seeds resampled within each game. All 15 pairwise comparisons
+(Δ IQM paired by game and seed, probability of improvement, per-game wins) are in the generated tables, §2. What they show
+for the evaluation metric:
+1. **c51 is above all five others.** Δ IQM +0.116 to +0.276, every interval above 0; it wins 17–21 of 26 games;
+   P(c51 > other) 0.59–0.76.
+2. **Learning-rate caveat.** At the shared lr 1e-4 (grid, seed 0, one run, no interval) c51 scores 0.458, still the
+   highest, but c51-precond (0.408), pdc-hl-c51 (0.393) and hl (0.382) are close. The fixed-lr view has one seed, so it
+   cannot say how much of c51's lead in the table is its learning rate.
+3. **pdc-hl-c51 is above hl and qr:** Δ +0.101 [0.055, 0.150] (18 of 26 games) and +0.107 [0.049, 0.160] (16 of 26).
+   Against c51-precond the interval includes 0 (+0.043 [−0.017, 0.100]).
+4. **pdc-mse-qr is lowest.** It is below c51, pdc-hl-c51 and c51-precond (intervals exclude 0); against hl (−0.059
+   [−0.119, 0.011]) and qr (−0.053 [−0.118, 0.005]) the intervals include 0. The study has no MSE-only anchor, so this
+   table cannot say whether the QR levels help or hurt an MSE base.
+5. **hl and qr are equal** (Δ +0.006 [−0.063, 0.063]; 13 / 13 games). c51-precond is above hl (+0.059 [0.008, 0.113]);
+   against qr its interval includes 0.
+6. **Training-return metric:** the same top (c51) and bottom (pdc-mse-qr, with hl); qr ranks higher on training return
+   (0.326) than on evaluation (0.270).
+7. **Selection effect, as expected.** The seed-0 grid run at each selected setting scores above the 3-seed IQM for all six
+   anchors (evaluation: c51 0.595 vs 0.493; c51-precond 0.408 vs 0.334; hl 0.382 vs 0.276; pdc-mse-qr 0.317 vs 0.217;
+   pdc-hl-c51 0.393 vs 0.377; qr 0.292 vs 0.270). Seed 0 chose the settings, so it is kept out of the comparison.
+
+Limits: 3 seeds at 100k steps; the intervals reflect only seed and game resampling. 15 comparisons are reported without
+a multiplicity correction, so read an interval that only just excludes 0 (hl vs c51-precond) as weak evidence. Seed 4 of
+all six anchors (running, upside) adds a fourth seed this evening; seed 5 of four anchors ends by Monday morning.
 
 ### 8.2 PDC per-head evaluation
 **Partial: 3 of 6 PDC runs (pdc-hl-c51 seeds 1–3, complete for this anchor; pdc-mse-qr not done; 2026-11-21 13:26).**

@@ -241,3 +241,11 @@
 ### 2026-11-22 11:30 — final c51 seed 3 (job 11234014); c51 complete; all 18 finals done (M7 met 11:28)
 - COMPLETED 11:28 (wall 10.67 h). Evaluation HNS IQM at 100k 0.5242; training return HNS IQM (last 10 %) 0.4774.
 - c51 (lr 3e-4) seeds 1–3: 0.4520 / 0.5223 / 0.5242 (evaluation). All six anchors have seeds 1–3; §8.1 analysis next.
+
+### 2026-11-22 11:32 — report 01 §8.1: final comparison, seeds 1–3, 100k (pdc_mta.report01; RA/results/report01-final/)
+- IQM evaluation HNS [95 % CI]: c51 (lr 3e-4) 0.493 [0.439, 0.554]; pdc-hl-c51 0.377 [0.337, 0.420]; c51-precond 0.334
+  [0.303, 0.370]; hl 0.276 [0.244, 0.306]; qr 0.270 [0.226, 0.323]; pdc-mse-qr 0.217 [0.174, 0.264]. Recomputed independently: agree.
+- c51 above all 5 others (Δ +0.116 to +0.276, all CIs > 0; 17–21/26 wins). pdc-hl-c51 above hl (+0.101 [0.055, 0.150]) and qr.
+  pdc-mse-qr below c51, pdc-hl-c51, c51-precond; vs hl and qr CIs include 0. hl = qr.
+- Caveat: c51 alone at lr 3e-4; at lr 1e-4 (grid, seed 0) c51 0.458 vs c51-precond 0.408, pdc-hl-c51 0.393, hl 0.382.
+- Seed 0 (selection) is above the 3-seed IQM for all 6 anchors: selection effect; seed 0 stays out.
