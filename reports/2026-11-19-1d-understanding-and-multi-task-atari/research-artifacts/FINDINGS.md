@@ -180,3 +180,6 @@
 - 2026-11-22  **pmt-final-qr-s1**  COMPLETED  sha=6c11bc614517bf135bc4169890a4a3496a1eb419  job=11229539  results=slurm-agentic-engineering/results/pmt-final-qr-s1/
 - 2026-11-21 21:57 **qr seed 1 done** (job 11229539, COMPLETED 21:54:53; harvest 281 KB; wall 41,965 s). Evaluation HNS IQM
   at 100k 0.2740; training return 0.2661 (selection seed 0: 0.2918, 0.3807). Partial (report 01 §8).
+- 2026-11-22  **pmt-final-qr-s2**  COMPLETED  sha=6c11bc614517bf135bc4169890a4a3496a1eb419  job=11229540  results=slurm-agentic-engineering/results/pmt-final-qr-s2/
+- 2026-11-22 00:45 **qr seed 2 done** (job 11229540, COMPLETED 00:44:00; harvest 278 KB; wall 42,739 s). Evaluation HNS IQM
+  at 100k 0.2794 (75k: 0.3258); training return 0.3760 (seed 1: 0.2740, 0.2661; selection seed 0: 0.2918, 0.3807). Partial (report 01 §8).
