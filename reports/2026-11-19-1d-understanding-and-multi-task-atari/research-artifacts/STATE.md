@@ -51,7 +51,7 @@ None.
    (report 01 §7). Finals: 18 released, 17 done: both PDC anchors, qr, hl and c51-precond complete (pdc-hl-c51 base 0.3746/0.3439/0.4458,
    pdc-mse-qr 0.2688/0.2012/0.2187; 47 of 48 level-head scores below base), hl s1–s3 0.2625/0.3020/0.2903, qr s1–s3 0.2740/0.2794/0.2849, c51-precond s1–s3 0.3222/0.3741/0.3474, c51 s1–s2 0.4520/0.5223; FINDINGS 10:16–06:23.
    1 final on general (c51 s3); seed 4: pdc-mse-qr since 03:42, pdc-hl-c51 since 04:38, hl since 05:11, qr since 05:14, c51-precond since 05:25, c51 since 06:23 (all six; ends ≈ 16:15–23:45); all 6 diagnostics done (M6 met 05:20). Next general slots (DECISIONS 2026-11-21 06:02):
-   seed 4 of all six anchors (upside item 3, DECISIONS 03:27), then seed 5 where it ends before Mon 06:00 (diagnostics: 6 of 6 done 05:20). Last final (c51 s3) Sun ≈ 11:10–11:45; seed 5: pdc-mse-qr (11245243) moved to general 09:16; hl (11245553) waits on preempt for the c51 s3 slot;
+   seed 4 of all six anchors (upside item 3, DECISIONS 03:27), then seed 5 where it ends before Mon 06:00 (diagnostics: 6 of 6 done 05:20). Last final (c51 s3) Sun ≈ 11:10–11:45; seed 5: pdc-mse-qr (11245243) running on general since 09:17 (ends Mon ≈ 03:15–05:20); hl (11245553) waits on preempt for the c51 s3 slot;
    (review 54). A moved job may be
    recorded PREEMPTED at completion (IMPLEMENTATION-LOG 19:21): verify DONE, cancel, harvest. New watcher label at each re-arm.
 2. Part A deep check (H3): done; audited, fixes re-checked; report 00 complete (23:53). M5 met.
