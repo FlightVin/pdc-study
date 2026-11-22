@@ -225,3 +225,9 @@
   their own k-step GT than to the full return; W1(Lk, own)/W1(L1, own) rises 1.3 (L2) → 2.4 / 2.6 (L8); > 1.2 in every
   game from L4 (but 1 game for pdc-mse-qr at L4–L6); mostly excess spread (C51 levels sd error +0.17 → +0.40), as in Phase 1.
   Script: research-artifacts/scripts/diag_summary.py (harvested CSVs only).
+- 2026-11-22  **pmt-final-hl-s3**  COMPLETED  sha=ad4d17f15b3dd7daa3eba08c246f0fb9fa271f7a  job=11229012  results=slurm-agentic-engineering/results/pmt-final-hl-s3/
+
+### 2026-11-22 06:23 — final hl seed 3 (job 11229012); hl anchor complete
+- COMPLETED 06:22 (wall 11.96 h). Evaluation HNS IQM at 100k 0.2903; training return HNS IQM (last 10 %) 0.2542.
+- hl seeds 1–3: 0.2625 / 0.3020 / 0.2903 (evaluation). Selection run (seed 0) 0.3819 is selection data only.
+- 4 of 6 anchors now have seeds 1–3; comparison waits for c51-precond s3 and c51 s3 (project.md §6.6).

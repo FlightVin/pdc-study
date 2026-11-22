@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-22 05:26 EST, review 54)
+# STATE — pdc-study, study 2 (updated 2026-11-22 06:23 EST, review 54 + hl s3)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -48,9 +48,9 @@ None.
 
 ## Next actions
 1. Grid done (18 + c51 edge run at 1e-3). Selected: c51 lr 3e-4; pdc-hl-c51, pdc-mse-qr, hl, qr, c51-precond lr 1e-4
-   (report 01 §7). Finals: 18 released, 15 done: both PDC anchors and qr complete (pdc-hl-c51 base 0.3746/0.3439/0.4458,
-   pdc-mse-qr 0.2688/0.2012/0.2187; 47 of 48 level-head scores below base), hl s1–s2 0.2625/0.3020, qr s1–s3 0.2740/0.2794/0.2849, c51-precond s1–s2 0.3222/0.3741, c51 s1–s2 0.4520/0.5223; FINDINGS 10:16–05:14.
-   3 finals on general (c51 s3 since 00:49); seed 4: pdc-mse-qr since 03:42, pdc-hl-c51 since 04:38, hl since 05:11, qr since 05:14, c51-precond since 05:25; all 6 diagnostics done (M6 met 05:20). Next general slots (DECISIONS 2026-11-21 06:02):
+   (report 01 §7). Finals: 18 released, 16 done: both PDC anchors, qr and hl complete (pdc-hl-c51 base 0.3746/0.3439/0.4458,
+   pdc-mse-qr 0.2688/0.2012/0.2187; 47 of 48 level-head scores below base), hl s1–s3 0.2625/0.3020/0.2903, qr s1–s3 0.2740/0.2794/0.2849, c51-precond s1–s2 0.3222/0.3741, c51 s1–s2 0.4520/0.5223; FINDINGS 10:16–06:23.
+   2 finals on general (c51-precond s3, c51 s3); seed 4: pdc-mse-qr since 03:42, pdc-hl-c51 since 04:38, hl since 05:11, qr since 05:14, c51-precond since 05:25, c51 since 06:23 (all six; ends ≈ 16:15–23:45); all 6 diagnostics done (M6 met 05:20). Next general slots (DECISIONS 2026-11-21 06:02):
    seed 4 of all six anchors (upside item 3, DECISIONS 03:27), then seed 5 where it ends before Mon 06:00 (diagnostics: 6 of 6 done 05:20). Last final (c51 s3) Sun ≈ 11:30–12:40;
    (review 54). A moved job may be
    recorded PREEMPTED at completion (IMPLEMENTATION-LOG 19:21): verify DONE, cancel, harvest. New watcher label at each re-arm.
