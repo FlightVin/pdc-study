@@ -580,8 +580,19 @@ one-network readings, not the evidence below. Each point names the section that 
    anchors) but not growing. "Uneven" has no threshold fixed in advance, and the bias is in per-game normalised units
    that compare between games only approximately (§8.3). Adding pessimism is new work and needs the owner's go-ahead
    (project.md §6.8).
+8. **Against Stop Regressing (Farebrother et al. 2024): opposite direction, settings too different to call it a
+   contradiction.** That paper ranks HL-Gauss above C51: online DQN, 60 games, 200M frames, sticky actions, 5 seeds
+   (IQM 1.55 [1.50, 1.60] against 1.39 [1.37, 1.42]); and offline multi-game Atari, 40 games, 1 seed, at 79M parameters
+   (≈ 1.35 against ≈ 1.14; at 31M HL-Gauss is the lowest of four arms). Here C51 is above HL-Gauss: 0.493 against 0.276
+   on seeds 1–3 (lr not matched, point 1), and 0.458 against 0.382 at the shared lr 1e-4 (seed 0 only). The settings
+   differ in training length (100k agent steps ≈ 400k frames, 500× fewer), agent (DrQ-ε + BRC, one network for 26
+   games, trained online), and lr tuning (per anchor here). The paper has no online multi-task comparison with C51,
+   the setting closest to this one. Shared: sticky actions 0.25 and σ/bin 0.75. Consistent with the paper: HL-Gauss is
+   insensitive to the lr (hl spans 0.334–0.337 over the grid, §7; c51 spans 0.318–0.540). Figures from the paper are
+   read from its plots (±0.01).
 
-Questions this study leaves open for the owner: whether c51's lead survives a learning-rate-matched comparison; an
+Questions this study leaves open for the owner: whether c51's lead survives a learning-rate-matched comparison (running
+under owner amendment H5: c51 at lr 1e-4, seeds 1–3, ends after the deadline; reported as an addendum); an
 MSE-alone anchor to isolate the effect of QR levels; pessimism (point 7); training beyond 100k steps (the curves still
 rise at 100k, §8.3).
 
