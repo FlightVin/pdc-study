@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-22 23:28 EST, review 72)
+# STATE — pdc-study, study 2 (updated 2026-11-23 00:29 EST, review 73)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -50,7 +50,8 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
   estimate Q of the base's greedy policy). Extra seeds cancelled 20:03 (owner); 15 final-network diagnostics held.
 - Q2 so far (2 seeds, FINDINGS 22:46, 23:19): at base states, level heads' one-step choices are as good as the base's;
   no head beats a random action clearly (heads do not rank actions; noise check rules out a measurement artefact).
-  Open: does the gap build up over several steps? run_follow (each head acts for the whole rollout) running.
+  Head-follow s1 (FINDINGS 00:09): yes, the gap builds up over several steps (L1 −0.23, 22/26 games; lives lost sooner).
+  Open: mechanism (switch rate, DECISIONS 00:09); head-follow s2/s3 running.
 - Existing finals: pdc-hl-c51 − hl is +0.019 [−0.006, +0.048] at 50k and +0.101 at 100k: the PDC gain comes late.
 
 ## Blockers
