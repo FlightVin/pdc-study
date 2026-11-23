@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#EXP gpus=1 cpus=16 time=03:00:00 part=general constraint=L40S|6000Ada|A100_80GB mem=64G
+#EXP gpus=1 cpus=16 time=03:00:00 part=preempt constraint=L40S|6000Ada|A100_80GB mem=64G
 # HYPOTHESIS: owner H6 Q2. In pmt-qa-pdc-hl-c51-s1 a level head's one-step choice at base states is as good as the
 # base's. If a level head acting for the whole rollout (30 states, K = 8, horizon 500 or first life loss) returns less
 # than the base from the same states, its weakness builds up over several steps; if equal, the evaluation gap needs

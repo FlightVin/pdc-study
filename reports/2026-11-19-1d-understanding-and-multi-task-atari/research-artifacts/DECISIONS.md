@@ -717,3 +717,12 @@
   write the per-game states that the c51/hl checks reuse; running both at once could let a check read a state file
   while it is being written, so they wait until the checks finish. Preempt in use if all start: 15 of 24.
 - If a check has not started on preempt when a general slot frees, move it back to general.
+
+## 2026-11-22 22:46 — H6 Q2: head-follow rollouts (run_follow, 1194057)
+- Decision: new check pmt-follow-pdc-hl-c51-s1..s3: from the same 30 states per game, each of the 9 heads acts for the
+  whole rollout (K 8, horizon 500 or first life loss); compare the return with the base's (paired by state). s1 is
+  the canary (submitted on preempt; it moves to general at the next free slot, before QA pdc-hl-c51 s3); s2/s3 held.
+- Reason: the one-step check (FINDINGS 22:46) shows the levels' single choices at base states are as good as the base's,
+  so the evaluation gap must build up over several steps or arise in states the base does not visit. Reading fixed now:
+  level return < base return (beyond 2 s.e., most games) → the weakness builds up within 500 steps from base states;
+  level ≈ base → the evaluation gap needs longer horizons or other states (state-distribution shift).
