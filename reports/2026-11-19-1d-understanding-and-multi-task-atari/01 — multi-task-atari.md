@@ -1,6 +1,6 @@
 # 01 — Multi-task Atari: classification, distributional and pseudo-distributional critics in one 26-game agent
 
-**Status (2026-11-23 09:50 EST): the H1 work and the owner's H6 diagnostics are complete and audited (audits 4 and 5).**
+**Status (2026-11-23 09:43 EST): the H1 work and the owner's H6 diagnostics are complete and audited (audits 4 and 5).**
 Done: build, canaries, audits 1–3, the learning-rate grid and selection (§7), 18 of 18 final runs (seeds 1–3; §8), the
 per-head evaluation, horizon check and mechanism logs (§8.2–8.4), the diagnostic on 6 networks (§9), the
 interpretation (§10), audit 4 (§11) and the H6 diagnostics (§12; audit 5). Extension: 6 extra-seed runs complete, 5
