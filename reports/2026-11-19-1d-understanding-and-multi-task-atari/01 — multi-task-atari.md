@@ -920,8 +920,7 @@ Evidence (§8.3): each QR level's gradient on the shared parameters is 33–40 t
 also weights the 26 games very unevenly (acting-head loss differs between games by a factor of 5,837, against 1.6–2.5
 for hl, c51 and pdc-hl-c51). The base head, the one that acts, therefore receives a shared torso shaped almost only by
 eight quantile losses. pdc-mse-qr scores lowest of all anchors (0.217, §8.1). The value diagnostic on the seed 1
-final network fits this (FINDINGS 2026-11-23 09:16): the MSE base has the largest error of every network measured
-(median W1 1.41, 4.2 × the spread of the true return; pdc-hl-c51 base 0.82–0.93 and 2.2–2.5 ×; hl and c51 1.05–1.10
-and 2.8–3.0 ×), while its QR levels fit their own targets better than pdc-hl-c51's C51 levels (L1 W1 0.12 vs 0.17).
-The shared network serves the levels well and the acting base poorly. Limit: the study has no MSE-only anchor
+final network fits this (FINDINGS 2026-11-23 09:16): relative to the spread of the true return (the scale-free
+measure; raw W1 depends on each run's return scale), the MSE base has the largest error of every network measured:
+median W1 / GT sd 4.15, against 2.2–2.5 for the pdc-hl-c51 base and 2.8–3.0 for hl and c51. One seed; descriptive. Limit: the study has no MSE-only anchor
 and no run with reweighted levels, so this is an observation consistent with the low score, not a tested cause.
