@@ -1252,3 +1252,32 @@ Verbatim (in reply to the option table "A. two seeds tonight / B. all three afte
 the final networks have slots; no running or queued work is displaced. They end after the Mon 11:00 deadline
 (forecast Mon ≈ 18:00–21:00) and are reported as an addendum to report 01. Report 01 at 11:00 states that this control
 is running. Purpose: resolve the learning-rate caveat of §8.1 item 2 (c51 is the only anchor at 3e-4).
+
+### Amendment H6 (owner, 2026-11-22, received by 20:00 EST) — diagnose why recipes win or lose, before the deadline
+
+Verbatim:
+
+> Please prioritize runnnig diagnostics that clearly explain and test
+> 1. "│ C51's distributional target gives a richer training signal."
+> 2. "Level heads make poor actors (47 of 48 level-head scores are below the base). This has three likely reasons; none is tested." Focus on PDC HL C51 and not the MSE QR.
+>
+> Over running extra seed evaluations such that we have answers in the report due tomorrow morning. Additionally please also begin the report with a clear eludciation of how training works and what the architecture we use for each training recipe (C51, HLG, PDC, etc.) we have compared.
+>
+> Let's also make the following observations in the final report:
+> 1. "b) pdc-mse-qr is weak because its QR levels take over the shared network:"
+>
+> Proceed with sound judgement to decide high yield and important experiments. You may spend some time ruminating and thinking deeply to diagnose these issues clearly, and may also start the experiments that you've suggested as the table in your previous response.
+>
+> The deliverable in the report must be clear diagnostics around what is occuring between different training recipes and why they are either doing well or doing poorly.
+
+Follow-up (20:03, answer to "Cancel the 5 running extra-seed jobs?"): "Cancel all 5 (Recommended)".
+
+**Reading applied.** (1) Extra seeds yield: seed-5 runs qr, c51-precond, c51, pdc-mse-qr and pdc-mse-qr seed 4 (in its final
+evaluation) cancelled 20:03; the 15 queued final-network diagnostics held. (2) Question 1: c51 at lr 1e-4 (H5 runs,
+brought forward) and a two-hot ablation (anchor 7: C51 head and CE, scalar target two-hot encoded), 3 seeds each, at the
+shared lr 1e-4; plus representation measures on the final networks. (3) Question 2: an action-value diagnostic on the
+pdc-hl-c51 networks (and hl, c51 for comparison): true Q(s, a) for all 18 actions by rollouts, against every head.
+(4) Report 01 opens with a section on training and architecture per recipe, and states observation (b).
+(5) Of the earlier table, the MSE-only anchor and the pdc-mse-qr gradient-scaling run are not started (owner: focus
+on pdc-hl-c51, not MSE-QR); an HL-Gauss σ sweep is not started (no GPU left before the deadline; the two-hot ablation
+is the σ → 0 limit on C51's support).

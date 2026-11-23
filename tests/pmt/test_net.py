@@ -19,6 +19,7 @@ EXPECTED = {
     4: [("main", "categorical", 101, "atoms")],
     5: [("base", "categorical", 101, "bins")] + [(f"L{k}", "categorical", 101, "atoms") for k in range(1, 9)],
     6: [("base", "scalar", 1, None)] + [(f"L{k}", "quantile", 200, None) for k in range(1, 9)],
+    7: [("main", "categorical", 101, "atoms")],
 }
 
 
@@ -121,10 +122,10 @@ def test_make_accepts_dict_and_attribute_configs():
 # field against the spec, and against anchors.AnchorConfig defaults so the two default sets cannot drift apart.
 SPEC_FIELDS = dict(m=101, M=200, L=8, sigma_per_bin=0.75, gamma=0.99, kappa=1.0, channels=(128, 256, 256), n_tasks=26,
                    embed_dim=32, width=512, depth=1, n_actions=18, augment=True, pad=4, dtype="float32")
-NAME_TO_NUMBER = {"hl": 1, "c51": 2, "qr": 3, "c51_precond": 4, "pdc_hl_c51": 5, "pdc_mse_qr": 6}
+NAME_TO_NUMBER = {"hl": 1, "c51": 2, "qr": 3, "c51_precond": 4, "pdc_hl_c51": 5, "pdc_mse_qr": 6, "twohot": 7}
 
 
-@pytest.mark.parametrize("name", ["hl", "c51", "qr", "c51_precond", "pdc_hl_c51", "pdc_mse_qr"])
+@pytest.mark.parametrize("name", ["hl", "c51", "qr", "c51_precond", "pdc_hl_c51", "pdc_mse_qr", "twohot"])
 def test_trainer_generated_configuration(name):
     import dataclasses
 

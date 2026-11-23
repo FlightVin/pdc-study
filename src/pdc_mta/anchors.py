@@ -36,7 +36,8 @@ from . import losses as LS
 from .net import HeadSpec, Network
 
 _NAMES = {"hl": 1, "hlgauss": 1, "hl_gauss": 1, "c51": 2, "qr": 3, "c51_precond": 4, "c51p": 4,
-          "pdc_hl_c51": 5, "pdc_c51": 5, "pdc_mse_qr": 6, "pdc_qr": 6}
+          "pdc_hl_c51": 5, "pdc_c51": 5, "pdc_mse_qr": 6, "pdc_qr": 6,
+          "twohot": 7, "two_hot": 7}
 
 
 @dataclasses.dataclass(frozen=True)
@@ -67,7 +68,7 @@ class AnchorConfig:
             a = int(a) if a.isdigit() else _NAMES[a.lower()]
         object.__setattr__(self, "anchor", int(a))
         object.__setattr__(self, "channels", tuple(int(c) for c in self.channels))
-        assert 1 <= self.anchor <= 6, self.anchor
+        assert 1 <= self.anchor <= 7, self.anchor
 
 
 def coerce_config(cfg) -> AnchorConfig:
@@ -87,7 +88,7 @@ def head_specs(cfg: AnchorConfig) -> tuple:
     fam = LS.FAMILIES[cfg.anchor]
     if fam == "hl":
         return (HeadSpec("main", "categorical", cfg.m, "bins"),)
-    if fam in ("c51", "c51_precond"):
+    if fam in ("c51", "c51_precond", "twohot"):
         return (HeadSpec("main", "categorical", cfg.m, "atoms"),)
     if fam == "qr":
         return (HeadSpec("main", "quantile", cfg.M),)

@@ -688,3 +688,22 @@
   10 of the 17 diagnostics past the Mon 08:00 cut. Forecast: the last seed-5 slot frees Mon ≈ 06:00; with the
   diagnostics first, the three runs start Mon ≈ 06:00–09:00 and end ≈ 18:00–21:00 (10.7–12.2 h each; ≈ 8 h on an A100).
 - Same code path and recipe as the c51 finals except --lr and the expid, so no canary.
+
+## 2026-11-22 20:07 — owner H6: diagnostics of why recipes win or lose (plan)
+- Q1 (does C51's distributional target give a richer training signal?): the discriminating test is a ladder at the
+  shared lr 1e-4, seeds 1–3: hl (finals, have) | twohot (new anchor 7: C51 atoms + CE, target = two-hot of the scalar
+  3-step target) | c51 (H5 runs, brought forward). twohot differs from c51 only in the backup (scalar vs full
+  distribution) and from hl only in the encoding (sharp two-hot on atoms vs Gaussian-smoothed on bins). Readings fixed
+  now: twohot ≈ c51 > hl → the gain is not the distribution (encoding/sharpness); twohot ≈ hl < c51 → the distributional
+  backup is what helps; c51(1e-4) ≈ hl → the lead was the learning rate. Plus pdc-hl-c51 (have): hl + C51
+  distributional levels as auxiliary heads. Representation measures (srank, dormant units) on the same networks.
+- Runs at 100k with evaluations every 25k; if they do not end by Mon ≈ 09:30, the report compares all anchors at the
+  last common evaluation point (75k or 50k) using the finals' own evaluations at that step.
+- Q2 (why are pdc-hl-c51 level heads poor actors?): every level target is built from the base head's greedy actions,
+  so base and levels estimate the same Q^pi(s, a) (pi = base greedy). A head acts well when its action-dependent error
+  is small next to the true spread over actions. run_qa measures, per head, Q^pi(s, a) for all 18 actions (K = 8
+  rollouts per action, 40 states per game), argmax agreement, regret vs the base choice, action-dependent error,
+  Spearman rank correlation. Readings fixed now: if levels have larger action-dependent error and regret that
+  tracks their act scores (L1 worst), "noisy copy of the base" holds; if error does not grow with k while L1 is worst,
+  "errors grow with k" is rejected as the acting cause. Same diagnostic on hl and c51 (does c51 rank actions better?).
+- Order of general slots: c51 lr 1e-4 ×3 (20:03); tests job; twohot ×3; run_qa (pdc-hl-c51 s1–s3, then c51, hl).

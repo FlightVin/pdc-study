@@ -8,7 +8,8 @@ means the segment ended after reward i. An n-step sum stops at the first d = 1 i
     y_n = G_n + boot_n * mbar(s_n, a'_n).
 Main heads (and the PDC base) use n = 3 at s_3 = obs3; PDC levels use n = 1 at s_1 = obs1.
 
-Families (anchor number -> family): 1 "hl", 2 "c51", 3 "qr", 4 "c51_precond", 5 "pdc_hl_c51", 6 "pdc_mse_qr".
+Families (anchor number -> family): 1 "hl", 2 "c51", 3 "qr", 4 "c51_precond", 5 "pdc_hl_c51", 6 "pdc_mse_qr",
+7 "twohot" (ablation, owner H6 2026-11-22: the C51 head and loss with a scalar target, Pi_C[delta_{clip(y_3)}]).
 """
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ import jax.numpy as jnp
 
 from . import heads as H
 
-FAMILIES = {1: "hl", 2: "c51", 3: "qr", 4: "c51_precond", 5: "pdc_hl_c51", 6: "pdc_mse_qr"}
+FAMILIES = {1: "hl", 2: "c51", 3: "qr", 4: "c51_precond", 5: "pdc_hl_c51", 6: "pdc_mse_qr", 7: "twohot"}
 
 
 def nstep(rew: jnp.ndarray, done: jnp.ndarray, gamma: float, n: int):
@@ -77,6 +78,10 @@ def compute_targets(family: str, specs, on1, on3, tg1, tg3, rew, done, gamma: fl
     elif family in ("c51", "c51_precond"):  # anchors 2, 4: Pi_C[sum_j pbar_j delta_{G3 + boot3 z_j}]
         z = H.atoms(acting.size, dtype)
         out[acting.name] = H.project_c51(G3[:, None] + b3[:, None] * z, jax.nn.softmax(x3, axis=-1), z)
+    elif family == "twohot":  # anchor 7 (ablation): C51 atoms and CE, target = two-hot of the scalar y_3
+        z = H.atoms(acting.size, dtype)
+        y3 = G3 + b3 * head_mean(acting, x3)
+        out[acting.name] = H.two_hot(jnp.clip(y3, H.VMIN, H.VMAX), z)
     elif family == "qr":  # anchor 3: samples T_j = G3 + boot3 thetabar_j
         out[acting.name] = G3[:, None] + b3[:, None] * x3
     elif family == "pdc_mse_qr":  # anchor-6 base: y_3 with mbar = qbar^0

@@ -153,7 +153,7 @@ def ref_head_set(anchor, m, M, L):
     """[(name, kind, support)] with kind in {cat, quant, scalar} and support in {atoms, bins, None}."""
     if anchor == 1:
         return [("main", "cat", "bins")]
-    if anchor in (2, 4):
+    if anchor in (2, 4, 7):
         return [("main", "cat", "atoms")]
     if anchor == 3:
         return [("main", "quant", None)]
@@ -215,6 +215,9 @@ def ref_anchor(anchor, outs, act0, rew, done, m=101, M=200, L=8, gamma=0.99, sig
             z = ref_atoms(m)
             pbar = ref_softmax([float(v) for v in x3])
             tg[acting[0]] = ref_project([G3 + boot3 * zj for zj in z], pbar, m)
+        elif anchor == 7:  # two-hot ablation: Pi_C[delta_{clip(y_3)}], y_3 from the target head mean
+            y3 = G3 + boot3 * ref_mean("cat", "atoms", x3)
+            tg[acting[0]] = ref_two_hot(min(max(y3, VMIN), VMAX), m)
         elif anchor == 3:
             tg[acting[0]] = [G3 + boot3 * float(v) for v in x3]
         else:  # anchor 6 base

@@ -85,7 +85,7 @@ def run_reference(a, params, tparams, batch, key):
                         m=c.m, M=c.M, L=c.L, gamma=c.gamma, sigma_per_bin=c.sigma_per_bin, kappa=c.kappa, c_m=a.c_m)
 
 
-@pytest.mark.parametrize("anchor", [1, 2, 3, 4, 5, 6])
+@pytest.mark.parametrize("anchor", [1, 2, 3, 4, 5, 6, 7])
 def test_anchor_targets_and_losses_match_reference(anchor):
     with f64_cpu():
         a, params, tparams = build(anchor)
@@ -114,7 +114,7 @@ def test_anchor_targets_and_losses_match_reference(anchor):
         np.testing.assert_allclose(float(met["loss/total"]), ref["total"], atol=TOL, rtol=0)
 
         # the batch reaches both support edges (C51-type main heads: rows 0 and 1 are point masses at +10)
-        if anchor in (2, 4):
+        if anchor in (2, 4, 7):
             t = np.asarray(tg["main"])
             np.testing.assert_allclose(t[0, -1], 1.0, atol=1e-9)
             np.testing.assert_allclose(t[1, -1], 1.0, atol=1e-9)

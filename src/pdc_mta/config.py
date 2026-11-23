@@ -20,7 +20,7 @@ GAMES = (
 )
 
 # Anchor names accepted on the command line (mta-spec §4 table; the names of losses.FAMILIES).
-ANCHORS = ("hl", "c51", "qr", "c51_precond", "pdc_hl_c51", "pdc_mse_qr")
+ANCHORS = ("hl", "c51", "qr", "c51_precond", "pdc_hl_c51", "pdc_mse_qr", "twohot")
 PDC_ANCHORS = ("pdc_hl_c51", "pdc_mse_qr")
 
 

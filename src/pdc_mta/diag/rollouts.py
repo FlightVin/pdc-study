@@ -87,14 +87,16 @@ def _worker_main(conn, w: int, S: int, N: int, names) -> None:
         bufs.append(d)
     arr = _arrays(bufs, N)
     lo = w * S
-    envs = accs = slot_job = queue = results = states = None
+    envs = accs = slot_job = slot_forced = queue = results = states = None
     cfg = gbar = None
     rngs = None
 
     def start(g, s):
         i = lo + s
         if queue:
-            job, si = queue.popleft()
+            item = queue.popleft()  # (job, state index) or (job, state index, forced first action)
+            job, si = item[0], item[1]
+            slot_forced[g][s] = item[2] if len(item) > 2 else None
             st = states[si]
             envs[g][s].restore(st[0], st[1], st[2], st[3], st[4])
             accs[g][s] = Accumulator(gbar, cfg.horizon, cfg.n_levels, cfg.gamma)
@@ -122,6 +124,8 @@ def _worker_main(conn, w: int, S: int, N: int, names) -> None:
                     acc.value(v_arr[i])
                     a = int(a_arr[i])
                     if acc.t == 0:
+                        if slot_forced[g][s] is not None:   # action-value rollouts: the first action is given
+                            a = int(slot_forced[g][s])
                         a0 = a
                         results.setdefault(job, [None])[0] = a0
                     elif cfg.eps > 0 and rngs[g][s].random() < cfg.eps:
@@ -138,6 +142,7 @@ def _worker_main(conn, w: int, S: int, N: int, names) -> None:
                          for s in range(S)] for g in range(2)]
                 accs = [[None] * S for _ in range(2)]
                 slot_job = [[None] * S for _ in range(2)]
+                slot_forced = [[None] * S for _ in range(2)]
                 rngs = [[None] * S for _ in range(2)]
                 queue = deque(jobs)
                 results = {}
@@ -260,8 +265,13 @@ def _bucket(n: int, N: int) -> int:
     return b
 
 
-def run_rollouts(pool: EmulatorPool, game: str, states: dict, policy, gbar: float, cfg: RolloutConfig) -> dict:
+def run_rollouts(pool: EmulatorPool, game: str, states: dict, policy, gbar: float, cfg: RolloutConfig,
+                 first_actions=None) -> dict:
     """K rollouts from each saved state of one game. Returns arrays over (state, rollout):
+
+    With `first_actions` (a sequence of A actions; action-value mode, owner H6 2026-11-22) each state gets K
+    rollouts per listed action: the first action is that action (sticky actions still apply), then the greedy
+    policy. The rollout axis is then (A * K), ordered action-major: column a * K + k is rollout k of action a.
 
     returns (n, K) full-return GT samples (normalised units); levels (n, K, L) level-k GT samples; length (n, K) agent
     steps taken; end (n, K) 0 horizon / 1 life loss / 2 game over; a0 (n, K) first action; plus timing:
@@ -271,9 +281,15 @@ def run_rollouts(pool: EmulatorPool, game: str, states: dict, policy, gbar: floa
     policy.set_task(t_id)
     n = len(states["state"])
     K, L = cfg.K, cfg.n_levels
+    if first_actions is not None:
+        first_actions = [int(x) for x in first_actions]
+        K = len(first_actions) * cfg.K
     payload = [(states["state"][i], states["obs"][i], int(states["lives"][i]), int(states["prev_action"][i]),
                 int(states["step"][i])) for i in range(n)]
-    jobs = [(j, j // K) for j in range(n * K)]
+    if first_actions is None:
+        jobs = [(j, j // K) for j in range(n * K)]
+    else:  # j = i * K + a_idx * cfg.K + k
+        jobs = [(j, j // K, first_actions[(j % K) // cfg.K]) for j in range(n * K)]
     t0 = time.perf_counter()
     pool.load_game(game, payload, [jobs[w::pool.P] for w in range(pool.P)], cfg, float(gbar), t_id)
     t_load = time.perf_counter() - t0

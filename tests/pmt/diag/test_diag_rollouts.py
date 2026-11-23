@@ -114,3 +114,67 @@ def test_single_head_anchor_has_no_level_targets(states):
         out = run_rollouts(pool, GAME, states, POLICY, 4.0, cfg)
     assert out["levels"].shape == (3, 3, 0)
     assert out["returns"].shape == (3, 3) and np.all(out["length"] >= 1) and np.all(out["length"] <= 20)
+
+
+# ---- action-value mode (owner H6, 2026-11-22): forced first action, then the greedy policy ----
+def _sequential_forced(state_i, st, cfg, gbar, first):
+    env = AtariEnv(GAME, seed=5, sticky=0.0, max_episode_steps=None)
+    env.restore(st["state"][state_i], st["obs"][state_i], st["lives"][state_i], st["prev_action"][state_i])
+    rewards, dones, values = [], [], []
+    for t in range(cfg.horizon + 1):
+        a, v = POLICY.dispatch(env.stack[None].copy())
+        values.append(float(v[0]))
+        if t == cfg.horizon:
+            break
+        act = first if t == 0 else int(a[0])
+        res = env.step(act)
+        rewards.append(res.reward)
+        dones.append(res.life_loss or res.game_over)
+        if dones[-1]:
+            break
+    rewards += [0.0] * (cfg.horizon + 1)
+    dones += [False] * (cfg.horizon + 1)
+    G, lv, T = reference_targets(rewards, dones, values + [0.0] * cfg.horizon, gbar, cfg.horizon, cfg.n_levels)
+    return G, T
+
+
+def test_forced_first_action_matches_sequential_reference(states):
+    cfg = RolloutConfig(K=2, horizon=40, n_levels=0, sticky=0.0, seed=0)
+    acts = [0, 1, 3, 17]
+    with EmulatorPool(2, 2) as pool:
+        out = run_rollouts(pool, GAME, states, POLICY, 4.0, cfg, first_actions=acts)
+    assert out["returns"].shape == (3, len(acts) * cfg.K)
+    for i in range(3):
+        for ai, a in enumerate(acts):
+            cols = slice(ai * cfg.K, (ai + 1) * cfg.K)
+            np.testing.assert_array_equal(out["a0"][i, cols], a)
+            G, T = _sequential_forced(i, states, cfg, 4.0, a)
+            np.testing.assert_allclose(out["returns"][i, cols], G, rtol=0, atol=1e-12)
+            np.testing.assert_array_equal(out["length"][i, cols], T)
+    # the default path is unchanged by the new argument
+    with EmulatorPool(2, 2) as pool:
+        plain = run_rollouts(pool, GAME, states, POLICY, 4.0, RolloutConfig(K=2, horizon=40, n_levels=0, sticky=0.0))
+    for i in range(3):
+        a0, G, _, T = _sequential(i, states, RolloutConfig(K=2, horizon=40, n_levels=0, sticky=0.0), 4.0)
+        np.testing.assert_array_equal(plain["a0"][i], a0)
+        np.testing.assert_allclose(plain["returns"][i], G, atol=1e-12)
+
+
+def test_qa_summary_on_a_constructed_case():
+    from pdc_mta.diag.run_qa import rep_stats, summarise
+
+    rng = np.random.default_rng(0)
+    n, K = 50, 4
+    q = rng.normal(size=(n, 18))
+    gt = q[:, :, None] + 0.0 * rng.normal(size=(n, 18, K))      # noiseless GT
+    means = {"base": q + 3.0,                                   # pure offset: same ranking as the GT
+             "bad": q + 3.0 + rng.normal(scale=5.0, size=(n, 18))}
+    s = summarise(gt, means, "base")
+    assert s["base"]["agree"] == 1.0 and abs(s["base"]["regret_vs_acting"]) < 1e-12
+    assert abs(s["base"]["regret_vs_best"]) < 1e-12 and abs(s["base"]["spearman"] - 1.0) < 1e-12
+    assert abs(s["base"]["err_offset"] - 3.0) < 1e-12 and s["base"]["err_action_sd"] < 1e-12
+    assert s["bad"]["regret_vs_acting"] > 0.5 and s["bad"]["agree"] < 0.5 and s["bad"]["err_action_sd"] > 3.0
+    F = np.zeros((40, 16))
+    F[:, :4] = rng.normal(size=(40, 4))
+    r = rep_stats(F)
+    assert r["srank"] <= 4 and abs(r["dormant"] - 12 / 16) < 1e-12
