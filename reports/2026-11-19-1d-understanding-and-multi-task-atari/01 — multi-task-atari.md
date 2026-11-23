@@ -1,6 +1,6 @@
 # 01 — Multi-task Atari: classification, distributional and pseudo-distributional critics in one 26-game agent
 
-**Status (2026-11-23 10:53 EST): complete. the H1 work and the owner's H6 diagnostics are complete and audited (audits 4 and 5).**
+**Status (2026-11-23 10:51 EST): complete. the H1 work and the owner's H6 diagnostics are complete and audited (audits 4 and 5).**
 Done: build, canaries, audits 1–3, the learning-rate grid and selection (§7), 18 of 18 final runs (seeds 1–3; §8), the
 per-head evaluation, horizon check and mechanism logs (§8.2–8.4), the diagnostic on 6 networks (§9), the
 interpretation (§10), audit 4 (§11) and the H6 diagnostics (§12; audit 5). Extension: 6 extra-seed runs complete, 5
@@ -192,7 +192,7 @@ of the 103 commits the file tree is byte-identical; the other 4 differ only in t
 | G2.5 | grid complete; selection recorded | passed 2026-11-21 05:59 (c51, the last anchor, selected after its edge run; §7) |
 | G2.6 | final runs complete (18 under H1); per-head PDC evaluation | passed 2026-11-22 11:28 (18 of 18; per-head evaluation in all 6 PDC runs, §8.2); seeds 4–5 run as an extension |
 | G2.7 | diagnostic complete or recorded as partial | passed 2026-11-22 05:20 (6 of 6 networks, §9); the diagnostic on the 18 final networks runs as an extension |
-| G2.8 | report complete, audited, certified | passed 2026-11-23 10:53: audit 4 (74 rows) and audit 5 (§12, 37 rows) applied; certified (§11) |
+| G2.8 | report complete, audited, certified | passed 2026-11-23 10:51: audit 4 (74 rows) and audit 5 (§12, 37 rows) applied; certified (§11) |
 
 **H1 due times:** G2.1 Fri 14:00 (M1); G2.2–G2.4 and grid release Fri 20:00 (M2); grid ends and selection
 Sat 04:00–12:00 (M4); diagnostic Sun 24:00 (M6); finals Mon 06:00 (M7); report Mon 10:30 (M8); delivery Mon 11:00.
@@ -754,7 +754,7 @@ fixed every high and medium finding and re-checked each fix against the source. 
 the diagnostic on the final networks) is still running and is not covered by this audit; it will be checked before
 the report is called complete. The audit does not guarantee the absence of all errors.
 
-**Certification (final, 2026-11-23 10:53 EST).** Audit 5 (`research-artifacts/audits/2026-11-23-audit-5-report01-s12.md`)
+**Certification (final, 2026-11-23 10:51 EST).** Audit 5 (`research-artifacts/audits/2026-11-23-audit-5-report01-s12.md`)
 recomputed every number in §12 from the harvested files with independent code; its one method defect (bootstrap
 independence in `h6_scores.py`) and its text findings were fixed, and the numbers added after it (two-hot seed 3, the
 two-hot and c51 lr 1e-4 torso checks, the pdc-mse-qr diagnostics) were re-checked against their files. The extension is
