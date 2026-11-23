@@ -769,7 +769,10 @@ each result). Code: `pdc_mta.diag.run_qa`, `qa_noise`, `run_follow` (commits 996
    [−0.030, +0.049]) and well below c51 (−0.124 at 75k). So the gain comes from backing up the full next-state
    distribution, not from the learning rate and not from the sharper C51 encoding (readings fixed before the runs).
    At 100k two-hot (2 of 3 seeds) again equals hl (−0.018 [−0.061, +0.026]).
-5. **pdc-mse-qr: the QR levels take over the shared network** (observation (b), §12.5).
+5. **The distributional backup also changes the shared features.** c51's torso uses fewer effective dimensions and
+   has 6–16 % dormant units at both learning rates; hl and two-hot (same atoms and loss as c51, scalar target) have
+   neither (§12.4). The feature change goes with the score gain; whether it causes it is not tested.
+6. **pdc-mse-qr: the QR levels take over the shared network** (observation (b), §12.5).
 
 ### 12.2 Q2 — why pdc-hl-c51 level heads act poorly
 **What is tested.** All heads of a PDC network estimate the same action values, Q of the base's greedy policy (§0.2,
@@ -902,7 +905,11 @@ is more compressed (lower rank, more dormant units, half the feature norm), whil
 HL-Gauss acting head) are alike. The best-scoring network has the lowest rank, so "a richer representation" in the
 sense of more active dimensions does not explain c51's lead. c51 at lr 1e-4 (s1–s3): srank 432–438, dormant
 14.8–15.8 %, norm 12.7–12.9. So the lower rank and the dormant units come with the C51 recipe at both learning rates
-(stronger at 1e-4), while the halved feature norm comes with the higher learning rate. The same check on two-hot and on c51
+(stronger at 1e-4), while the halved feature norm comes with the higher learning rate. **Two-hot (seed 1; s2–s3
+pending): srank 496, dormant 0.0 %, norm 14.5 — the same as hl.** Two-hot has C51's atoms and loss but not the
+distributional backup. So the compression comes with the distributional backup, as the score gain does (reading fixed
+in DECISIONS 03:13). This links the two: recipes that back up the full distribution score higher and use fewer, more
+selective feature dimensions. Whether the compression causes the gain is not tested. The same check on two-hot and on c51
 at lr 1e-4 (after 100k, ≈ 07:30–08:15) tells whether the compression comes with the C51 head and loss or with the
 distributional backup, and whether it depends on the learning rate (readings fixed in DECISIONS 03:13).
 Single-action ranking is equally poor (seeds 1–3): advantage over a random action +0.005 to +0.018 (c51) and −0.000 to
