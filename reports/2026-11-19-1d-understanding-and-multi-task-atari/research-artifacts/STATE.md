@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-22 22:31 EST, review 71)
+# STATE — pdc-study, study 2 (updated 2026-11-22 23:28 EST, review 72)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -48,6 +48,9 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
   scalar target) | c51, seeds 1–3, 100k (75k fallback); readings fixed in DECISIONS 20:05. Plus torso srank/dormant.
 - Q2 (why do pdc-hl-c51 level heads act poorly?): run_qa, true Q(s, a) for 18 actions vs every head (all heads
   estimate Q of the base's greedy policy). Extra seeds cancelled 20:03 (owner); 15 final-network diagnostics held.
+- Q2 so far (2 seeds, FINDINGS 22:46, 23:19): at base states, level heads' one-step choices are as good as the base's;
+  no head beats a random action clearly (heads do not rank actions; noise check rules out a measurement artefact).
+  Open: does the gap build up over several steps? run_follow (each head acts for the whole rollout) running.
 - Existing finals: pdc-hl-c51 − hl is +0.019 [−0.006, +0.048] at 50k and +0.101 at 100k: the PDC gain comes late.
 
 ## Blockers
