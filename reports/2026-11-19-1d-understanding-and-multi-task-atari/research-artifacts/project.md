@@ -1305,3 +1305,6 @@ start only the best performing PDC HLG C51 seed in this manner and for the other
 instead uses gamma^3? Also train all to full 48 hours and don't have caps of 34 hours - let's train how much ever we can."
 Reading: resume pdc-hl-c51 seed 3 (best at 100k) with 1-step levels; start a fresh pdc-hl-c51 (seed 3) whose levels use
 the 3-step window (gamma^3); all eight runs train for the full 48 h without step caps (DECISIONS 2026-11-23 13:35).
+
+### Owner amendment — 2026-11-23 18:08 (H7, 400k cap)
+"Let's do one thing - train everything until 400K final steps since the minimum within 48 hours seems to be 440K. Schedule final evals after it." Supersedes the 13:45 "no step cap" form of H7. Also: "You are explicitly authorized to delete jobs that you submit yourself."

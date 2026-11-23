@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# Owner H7 recipes (2026-11-23, revised 13:50: no step cap; each run trains until a deadline 47 h after its first start,
-# then checkpoints and stops cleanly; Slurm wall 48 h as a backstop).
+# Owner H7 recipes (2026-11-23; revised 18:10: every run trains to 400,000 steps and runs its final evaluation there
+# (PDC: every level head too). Safety: a deadline 47 h after first start checkpoints and stops; Slurm wall 48 h).
+# A resubmission resumes from the run's checkpoint; the train phase first carries curve/episodes/eval logs over from
+# the previous results directory of the same expid, so the curves stay continuous.
 # Usage: exp/make_h7.sh resume   <anchor: c51|hl|pdc_hl_c51> <seed>   (continue from a copy of the 100k final checkpoint)
 #        exp/make_h7.sh nosticky <anchor: c51|hl> <seed>              (fresh, sticky 0, up to 30 no-ops)
 #        exp/make_h7.sh pdc3     <seed>                               (fresh pdc_hl_c51 with 3-step levels, level_n 3)
 set -euo pipefail
 MODE=$1; A=${2:-}; S=${3:-}
 EXCL="babel-p9-28,babel-u9-20,babel-v9-28,babel-s5-32,babel-x5-24,babel-x5-28,babel-n9-28,babel-x5-32,babel-m5-32"
-STEPS=10000000
+STEPS=400000
 case $MODE in
   resume) D=${A//_/-}; if [ "$A" = c51 ]; then SRCN=pmt-final-c51-lr1e-4-s$S; else SRCN=pmt-final-$D-s$S; fi
           E=pmt-h7-ext-$D-s$S; EXTRA=""; CK="\\\$S2/pmt/ckpt/$E"
@@ -18,12 +20,13 @@ case $MODE in
           HYP="anchor pdc_hl_c51, lr 1e-4, seed $S, from scratch with 3-step PDC levels (level k = 3 rewards + gamma^3 x level k-1 at s_3), sticky 0.25";;
   *) echo "unknown mode $MODE" >&2; exit 2;;
 esac
+[ "$A" = pdc_hl_c51 ] && EXTRA="$EXTRA --eval-all-heads"
 {
 cat <<EOT
 #!/usr/bin/env bash
 #EXP gpus=1 cpus=16 time=48:00:00 part=general constraint=L40S|6000Ada|A100_80GB mem=96G exclude=$EXCL
-# HYPOTHESIS: owner H7: $HYP. Trains until 47 h after its first start (no step cap), evaluation every 50,000 steps;
-# readings fixed in DECISIONS 2026-11-23 13:00 and 13:50.
+# HYPOTHESIS: owner H7: $HYP. Trains to 400,000 steps (owner 18:10), evaluation every 50,000 steps and a final
+# evaluation at 400k; readings fixed in DECISIONS 2026-11-23 13:00, 13:45 and 18:10.
 export PROJ_DATA="/data/user_data/\$USER/pdc-study"
 export S2="\$PROJ_DATA/study2"
 EOT
@@ -43,6 +46,10 @@ phase train "test -f \\\$AE_RESULTS/DONE" "
     source scripts/env_study2.sh
     mkdir -p $CK
     nvidia-smi --query-gpu=name,memory.total,memory.used --format=csv,noheader
+    if [ ! -f \\\$AE_RESULTS/curve.jsonl ]; then
+        prev=\\\$(ls -td \\\$(dirname \\\$AE_RESULTS)/*/ | grep -v \\\$(basename \\\$AE_RESULTS) | while read d; do [ -f \\\$d/curve.jsonl ] && echo \\\$d && break; done)
+        if [ \\\${#prev} -gt 0 ]; then for f in curve.jsonl episodes.jsonl eval.jsonl; do [ -f \\\$prev/\\\$f ] && cp \\\$prev/\\\$f \\\$AE_RESULTS/; done; echo carried logs from \\\$prev; fi
+    fi
     DL=\\\$AE_RESULTS/deadline_epoch
     [ -f \\\$DL ] || echo \\\$(( \\\$(date +%s) + 169200 )) > \\\$DL
     left=\\\$(( \\\$(cat \\\$DL) - \\\$(date +%s) ))

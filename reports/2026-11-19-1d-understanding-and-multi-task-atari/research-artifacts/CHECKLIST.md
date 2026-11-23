@@ -17,10 +17,11 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] H3 (owner ≈ 19:10): Part B stopped; its report 00 sections marked "Superseded for now" (text kept, 19:14). O.
 - [x] H4 (owner, received by 22:45): harvest cap may be raised to 10 MB → `AE_HARVEST_MAX_KB=10240` in config.sh (22:45). O.
 - [~] H5 (owner, Sun 19:42): c51 at lr 1e-4, seeds 1–3 (pmt-final-c51-lr1e-4-s1..s3) submitted 19:44 on preempt (11250627–29, d8112c5), after the diagnostics take their general slots; addendum to report 01 after the deadline. O.
-- [~] H7 (owner, revised Mon 13:45): 8 deadline-limited runs (47 h each, Wed ≈ 12:40–12:52): c51 lr1e-4 s1/s2, hl s1/s2, pdc-hl-c51 s3/s1 (resumed from 100k) + sticky-off c51, hl s1 (scratch, noop 30); then a report 01 addendum (DECISIONS 13:00, 13:45).
-  - [x] all 8 started; resumes restored replay (count 100,000). c51-s1 node failure 17:21 → requeued 17:29 from ckpt 130k.
-  - [!] pmt-h7-nosticky-c51-s1 (11258672) hung on babel-m5-32 since 13:58 (no checkpoint, 2 s CPU / 45 s, GPU 100%). Owner approved 18:0x: cancelled, node excluded, resubmitted with a fresh deadline (Wed ≈ 18:10).
-  - [ ] Wed: harvest, curves at every 50k, compare at common steps, addendum, audit.
+- [~] H7 (owner; revised Mon 13:45, then 18:10: every run to 400,000 steps with a final evaluation there, PDC per-head too): c51 lr1e-4 s1/s2, hl s1/s2, pdc-hl-c51 s3/s1 (resumed from 100k) + sticky-off c51, hl s1 (scratch, noop 30); then a report 01 addendum (DECISIONS 13:00, 13:45, 18:10).
+  - [x] 18:05–18:08: all 7 live runs checkpointed by SIGUSR1 and cancelled; recipes regenerated (400k, --eval-all-heads for PDC, log carry-over); babel-m5-32 excluded (hung 11258672).
+  - [~] 8 runs resubmitted; canary check: each resumes from its checkpoint and prints "carried logs".
+  - [ ] finish (forecast, L40S): c51/hl Tue ≈ 21:00–23:00; sticky-off hl Wed ≈ 08:00; PDC Wed ≈ 08:00–10:00; sticky-off c51 Wed ≈ 11:00–12:00.
+  - [ ] then: harvest, curves at every 50k, PDC per-head eval at 400k, compare at 400k, addendum, audit.
   - [x] checkpoint/replay check · [x] --sticky/--noop-max + test · [x] recipes · [x] canaries (13:25) · [~] runs (8 released 13:07–13:27) · [ ] analysis · [ ] addendum
 - [x] H6 (owner, Sun 20:00; done Mon 10:51): diagnose why recipes win or lose before the deadline (PROJECT.md H6): extra seeds cancelled 20:03, 15 final-network diagnostics held; H5 c51 lr 1e-4 moved to general 20:03; twohot ablation (anchor 7) ×3; action-value diagnostic (run_qa) on pdc-hl-c51, hl, c51 final networks; report 01 opening section on training and architecture; observation (b). O.
   - [x] §0 training/architecture section written (829ad03). [x] tests job passed (45 passed). [x] diagnostics pdc-hl-c51 s2/s3 done (FINDINGS 21:42, 21:56).
