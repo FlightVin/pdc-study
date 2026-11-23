@@ -607,6 +607,9 @@ one-network readings, not the evidence below. Each point names the section that 
    anchor (§8.1 item 1), and c51-precond is above hl (item 5). Part of c51's lead may be its learning rate: it is the
    only anchor at 3e-4, and at the shared 1e-4 (one seed) three anchors lie within 0.08 of it (item 2). So the study
    shows that the tuned C51 critic scores highest. It does not show that the C51 loss alone causes the lead.
+   **Resolved by H6 (§12.3, 2026-11-23):** c51 rerun at the shared lr 1e-4 (3 seeds, 100k) still leads hl by 0.166
+   [+0.125, +0.206]; the higher lr adds 0.052 [−0.005, +0.115]. A two-hot control (C51 atoms and loss, scalar target)
+   equals hl, so the lead comes from the distributional backup.
 2. **C51 level heads help an HL-Gauss base.** hl and pdc-hl-c51 share the setting, the base loss and the learning rate.
    They differ only in the 8 C51 level heads, which send gradients to the shared encoder. The base of pdc-hl-c51 scores
    +0.101 [0.055, 0.150] above hl (18 of 26 games; §8.1 item 3). This is the design's only like-for-like PDC pair. The
@@ -683,7 +686,7 @@ rise at 100k, §8.3).
 
 Found during the runs:
 - c51 is the only anchor selected at lr 3e-4; the comparison of the tuned anchors mixes the loss with the learning
-  rate (§8.1 item 2).
+  rate (§8.1 item 2). Addressed by the H6 control at lr 1e-4 (§12.3).
 - 15 pairwise comparisons are reported without a multiplicity correction (§8.1, limits).
 - Seed 0 selected the settings and scores above the 3-seed IQM for all six anchors (§8.1 item 7); it is kept out of the
   comparison.
