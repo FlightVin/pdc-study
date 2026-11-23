@@ -748,7 +748,8 @@ the diagnostic on the final networks) is still running and is not covered by thi
 the report is called complete. The audit does not guarantee the absence of all errors.
 
 ## 12. Why each recipe wins or loses (owner amendment H6, 2026-11-22 20:00)
-**Status: partial (Q2 final for pdc-hl-c51; Q1 final at 100k, 3 seeds each; torso check on two-hot seed 3 running).**
+**Status: final for its scope (Q1 and Q2 answered with 3 seeds each; audit 5 applied).** Two pdc-mse-qr value
+diagnostics (descriptive, §12.5) end ≈ 09:45–10:15.
 Sources: FINDINGS 2026-11-22 21:42 to 2026-11-23 09:16; DECISIONS 2026-11-22 20:07, 22:30, 22:46 and 2026-11-23 00:09,
 03:13 (readings fixed before each result). Code: `pdc_mta.diag.run_qa`, `qa_noise`, `run_follow` (commits 9967524,
 d91798e, 1194057, 2e0c869); analysis `scripts/h6_scores.py`, `scripts/h6_qa.py`. Audit: `research-artifacts/audits/
@@ -906,7 +907,7 @@ units (mean |activation| ≤ 2.5 % of the layer mean); mean feature norm. Source
 | c51, lr 3e-4 (s1–s3) | 0.493 | 451–456 | 6.1–7.0 % | 7.0–7.1 |
 | c51, lr 1e-4 (s1–s3) | 0.441 | 432–438 | 14.8–15.8 % | 12.7–12.9 |
 | pdc-hl-c51 (s1–s3) | 0.377 | 489–490 | 0.2–0.4 % | 12.9–13.0 |
-| two-hot (s1–s2; s3 pending) | 0.291 | 496 | 0.0 % | 14.4–14.5 |
+| two-hot (s1–s3) | 0.291 | 496 | 0.0 % | 14.4–14.6 |
 | hl (s1–s3) | 0.276 | 496–497 | 0.0 % | 14.2–14.6 |
 
 1. **The distributional backup compresses the torso.** Both c51 networks use fewer effective dimensions and have 6–16 %
@@ -918,7 +919,7 @@ units (mean |activation| ≤ 2.5 % of the layer mean); mean feature norm. Source
 3. **"A richer representation" in the sense of more active dimensions does not explain c51's lead:** the best networks
    have the lowest rank.
 4. **Single-action ranking is equally poor in every network** (seeds 1–3): advantage over a random action +0.005 to
-   +0.018 (c51), −0.000 to +0.014 (hl), −0.018 to −0.001 (two-hot, s1–s2); rank correlation with the true Q ≤ 0.05.
+   +0.018 (c51), −0.000 to +0.014 (hl), −0.018 to +0.031 (two-hot); rank correlation with the true Q ≤ 0.05.
 
 ### 12.5 Observation (b): pdc-mse-qr is weak because its QR levels take over the shared network
 Evidence (§8.3): each QR level's gradient on the shared parameters is 33–40 times the MSE base's (12.8–15.2 against
