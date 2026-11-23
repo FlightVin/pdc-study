@@ -1,514 +1,424 @@
-# Do Critic Heads Learn the Return Distributions They Are Meant to Learn? An Exact Study on a One-Dimensional Chain
+# What Do C51 and Pseudo-Distributional Critics Actually Learn? An Exact Study on a One-Dimensional Chain
 
-*Study 2, Phase 1. Seven critic designs, five reward regimes, exact ground truth; a tabular and a small neural stage;
-and a preliminary study of distribution-driven exploration.*
+*Study 2, Phase 1. A task with exact ground truth, used to understand how C51 and pseudo-distributional critics
+learn return distributions, where their errors come from, and what their learned spread can and cannot be used for.*
 
 ## Abstract
 
-Distributional critics are judged in large benchmarks almost only by the score of the agent that uses them, because
-the true distribution of returns is unknown there. We instead study the critics on a small chain task whose return
-distribution can be computed exactly, state by state, and measure how far each learned head lies from it in
-Wasserstein distance. We compare squared-error regression, HL-Gauss classification, C51, preconditioned C51, quantile
-regression (QR) and two pseudo-distributional critics (PDC), whose level heads are defined to learn "k random
-rewards followed by the mean value".
+C51 and pseudo-distributional critics (PDCs) both learn probability distributions over returns, but in large
+benchmarks such as Atari one can only observe how well the resulting agent plays, never whether the critic learned
+the right distribution. We study both designs on a small chain task in which the true return distribution of every
+state can be computed exactly. This allows every learned prediction to be compared with the truth and every error to
+be traced to its source.
 
-Categorical heads (C51 and its preconditioned variant) and QR heads with a nearly pure quantile loss learn the
-return distribution closely. Mean-type heads cannot: squared error collapses the distribution to a point, and
-HL-Gauss, trained on one-step targets, retains only the randomness of the next reward. QR with the Huber threshold
-κ = 1, the setting used in the companion Atari study, has a large and exactly measurable bias: its fixed point lies
-0.23 to 0.80 from the truth, and κ, not the number of quantiles, controls it. PDC levels learn precisely what they
-are defined to learn. Their distance to the full return follows the predicted ladder, and their remaining error is
-optimisation noise, not a defect of the target. Exact fixed-point analysis attributes every head's error to its
-representation, its fixed point or its optimisation noise. We also show that a 100-rollout estimate of the return
-distribution is as noisy as the better learned heads, which limits what rollout diagnostics in Atari can resolve.
+C51 learns the full return distribution, including randomness that lies many steps ahead. Its remaining error comes
+almost entirely from the noise of stochastic learning, not from its target or its representation. Critics that train
+on a single scalar target cannot do this, even when they output a distribution: an HL-Gauss critic captures only the
+randomness of the next reward, however its smoothing is set. This is the property that distinguished C51 in the
+companion Atari study.
 
-A preliminary study of an "explorer" that ranks actions by the upper half of a PDC level found that learned levels
-carry spread the exact distribution lacks, and that this spurious spread, not the true spread, explains most of the
-explorer's few successes. That study was paused before its mechanisms were tested.
+PDC level heads learn exactly what they are defined to learn. Level k captures the randomness within k steps and
+nothing beyond, so the levels form a ladder from the mean towards the full distribution. With categorical (C51-type)
+levels the ladder is exact in expectation, and its errors do not accumulate from level to level. With quantile levels
+under the standard Huber setting, a bias accumulates up the ladder. When base and levels share a neural network, C51
+levels bring an HL-Gauss base to the best distribution its target allows, although this comparison is not fully
+controlled. Finally, learned levels show spread where the true distribution has none. A preliminary test of
+exploration guided by that spread found that its few successes came mostly from this spurious spread rather than from
+genuine information about returns.
 
 ## 1. Introduction
 
-A distributional critic predicts the whole distribution of the return, not only its mean. Several designs exist, and
-they differ in what they can represent and in what their targets ask them to learn. In Atari, which motivates this
-work, one cannot check whether a critic learned the right distribution: the true return distribution of a state is
-unknown and can only be estimated by expensive, noisy rollouts. Differences in score then stand in for differences in
-what was learned.
+Most value-based agents predict a single number for each action: the expected return. Distributional critics instead
+predict the whole distribution of possible returns. C51 (Bellemare et al. 2017) is the best-known example. It
+represents the distribution as probabilities on a fixed grid of return values ("atoms") and learns it by a
+distributional version of the Bellman update. In the companion multi-task Atari study, C51 was the strongest critic
+tested, and a control experiment showed that its advantage came from this distributional update rather than from its
+loss function or its learning rate.
 
-This report takes the opposite approach. It uses a task so small that the return distribution of every state can be
-computed exactly, so every learned head can be compared with the truth itself. The task is built so that the
-location of randomness is known: a single coin flip at a fixed point of a chain, optionally with random transitions or
-reward noise added. This makes it possible to ask precise questions: does a head capture randomness that lies several
-steps ahead? Does a pseudo-distributional level capture exactly the randomness within its horizon and nothing beyond?
+A pseudo-distributional critic (PDC) uses distributional heads in a different way. It keeps an ordinary *base* head
+that estimates the mean value and acts for the agent. It then adds a ladder of *level* heads. Level 1 predicts the
+distribution of one random reward followed by the base head's value; level k predicts one random reward followed by
+level k−1 at the next state. If this works as intended, level k describes "k random rewards, then the mean", so
+the levels move step by step from the mean towards the full return distribution. The levels never act. They can
+influence the agent only through training, and in Atari, C51 levels attached to an HL-Gauss base improved its score
+substantially.
 
-The pseudo-distributional critic is the design of most interest. A PDC keeps an ordinary base head that estimates the
-mean value and adds level heads. Level k is defined by a recursion: level 1 is the distribution of one reward
-followed by the base value, and level k is one reward followed by level k−1 at the next state. If this works as
-intended, level k describes "k random rewards, then the mean", so the levels move from the mean towards the full
-return distribution as k grows. Whether learned levels actually behave this way, and with what error, had not been
-measured.
+Neither claim about what these heads learn can be checked in Atari, because the true return distribution of an Atari
+state is unknown. This report therefore studies C51 and PDC on a task built so that the truth is known exactly, and
+asks four questions:
 
-The report addresses two questions.
+1. Does C51 learn the full return distribution, and where does its remaining error come from?
+2. Do PDC levels learn the k-step distributions they are defined to learn, and do their errors accumulate up the
+   ladder?
+3. Do the levels improve the base head they are attached to?
+4. Does the spread that learned levels show reflect real randomness, and can it guide exploration?
 
-- **A. Accuracy.** State by state, does each critic head learn the return distribution it is meant to learn, and if
-  not, why not?
-- **B. Exploration (preliminary; paused).** Can PDC levels guide exploration? A proposed "explorer" scores candidate
-  actions by the upper half of a level's distribution instead of its mean.
+Other critics appear only as reference points: a squared-error critic, which can represent only the mean; HL-Gauss,
+which outputs a distribution but trains on a scalar target; and quantile regression, a different distributional
+critic whose behaviour illuminates what makes C51's update work.
 
 ## 2. Background
 
-### 2.1 Measuring distance between distributions
+### 2.1 How the critics learn
 
-We compare a learned distribution with the true one by the Wasserstein distances W1 and W2. W1 is the area between
-the two cumulative distribution functions; equivalently, the average distance mass must move to turn one distribution
-into the other. W2 is the root-mean-square difference between the two quantile functions. Both are in the units of
-the return, and both are at least the difference of the means, |Δmean| ≤ W1 ≤ W2. When a head predicts a single number
-v, its W1 to the true distribution is the mean absolute deviation of the return around v. W2 is infinite for
-heavy-tailed rewards with infinite variance, so for those we report W1 only.
+All critics in this study learn by temporal-difference updates from one-step targets: an observed reward plus the
+discounted prediction at the next state. What differs is what the prediction at the next state contributes.
 
-### 2.2 The critic heads
+- **C51** takes the next state's entire predicted histogram, shifts every atom by the observed reward, shrinks it by the
+  discount, and redistributes the shifted mass onto the fixed atoms. The target is therefore a full distribution, and
+  any randomness the next state's prediction already contains is passed back to the current state.
+- **HL-Gauss** (Farebrother et al. 2024) first reduces the next state's prediction to its mean, forms the scalar target
+  "reward plus discounted mean", and spreads that single number into a narrow Gaussian over its bins. Its output is a
+  distribution, but the only randomness its target carries is that of the immediate reward.
+- **Squared error (MSE)** learns the mean directly. Its prediction is a single point.
+- **Quantile regression (QR)** (Dabney et al. 2018) represents the distribution by 200 quantile values and learns them
+  with the quantile Huber loss. Below a threshold κ this loss is quadratic, and a quadratic loss pulls each value
+  towards an average rather than a percentile. The standard setting, κ = 1, is therefore expected to blur the
+  distribution when errors are smaller than 1; we also test κ = 0.01, which is close to a pure quantile loss.
+- **Preconditioned C51** (Kastner et al. 2025) uses C51's target but reshapes its gradient. It has the same exact
+  solution as C51 and serves to show how the learning dynamics, as distinct from the target, affect the error.
 
-All heads here learn by temporal-difference updates from **one-step targets**: a reward plus the discounted
-prediction at the next state. This matters, because a head can only reproduce randomness that its target carries.
+A **PDC** combines a base head with four or eight levels. We test two combinations: an HL-Gauss base with C51 levels,
+which is the design that performed well in Atari, and an MSE base with QR levels. Every level's target uses the base
+head's value at its end, so all levels describe the returns of the same policy.
 
-- **Squared error (MSE)** learns a single number, the mean. Its distribution is a point mass.
-- **HL-Gauss** (Farebrother et al. 2024) learns probabilities on fixed bins. Its target is the scalar one-step target, smoothed into a Gaussian
-  of 0.75 bin width. Because that target already averages the next state's value, HL-Gauss can capture the spread of
-  the next reward but not randomness further ahead.
-- **C51** (Bellemare et al. 2017) learns probabilities on fixed atoms. Its target is the next state's whole predicted distribution, shifted by
-  the reward, scaled by the discount and projected back onto the atoms. It can, in principle, represent the full
-  return distribution up to the atom spacing.
-- **Preconditioned C51** has the same target and the same fixed point as C51, but reshapes its gradient so that it
-  acts on cumulative rather than individual probabilities (Kastner et al. 2025).
-- **Quantile regression (QR)** (Dabney et al. 2018) learns 200 quantile values with the quantile Huber loss. Below a threshold κ the loss
-  is quadratic; above it, linear. A pure quantile loss is the limit κ → 0. With κ = 1 and errors smaller than 1, the
-  loss is mostly quadratic, and its minimiser moves from the quantile towards the expectile.
-- **PDC** combines a base head with eight or four levels. We test two combinations: an HL-Gauss base with C51 levels,
-  and an MSE base with QR levels.
+### 2.2 Measuring error
 
-All categorical heads use 101 atoms or bins; QR uses 200 quantiles.
+We compare a predicted distribution with the true one by the Wasserstein-1 distance (W1): the average distance that
+probability mass must move to turn one distribution into the other. It is measured in units of return. For a
+prediction that is a single number, W1 equals the average absolute deviation of the true return around that number,
+so a mean-only critic has an unavoidable W1 even when its mean is perfect.
 
-## 3. The chain task
+## 3. A test bed with exact answers
 
-The task is a line of 20 states with one action, "move right". Leaving the last state ends the episode, and the
-discount is 0.9. All rewards are zero except on the move from state 10 to state 11, where a fair coin pays +1 or −1.
-From a state s ≤ 10 the coin is therefore the (11 − s)-th reward, and the return is ±0.9^(10 − s). The true value is
-zero everywhere; the true distribution has two points, and its spread shrinks geometrically with distance from the
-coin (Figure 1). Five variants change where randomness enters:
+The task is a line of 20 states with a single action, "move right"; leaving the last state ends the episode, and
+returns are discounted by 0.9 per step. Every reward is zero except on the move from state 10 to state 11, where a fair
+coin pays +1 or −1. From a state before the coin, the return is therefore +0.9^(10 − s) or −0.9^(10 − s) with equal
+probability. The mean is zero everywhere, and the spread shrinks geometrically with distance from the coin (Figure 1).
+This puts the randomness at a known distance from every state, which is what makes the task informative: a critic that
+cannot carry randomness back over several steps will be visibly wrong at the states far from the coin.
 
-| variant | randomness | regime |
-|---|---|---|
-| D | none (no coin) | deterministic |
-| C | the coin | randomness at a known distance |
-| S | the coin, and each move fails with probability 0.25 | random transitions |
-| G | the coin, and Gaussian noise (sd 0.5) on every reward | reward noise |
-| T | the coin, and heavy-tailed t₂ noise (scale 0.5) on every reward | heavy-tailed noise |
+![Figure 1. The chain task. Top: the twenty states; the coin is paid on the move from state 10 to 11. Bottom: at each state, the W1 distance between the true return and a single point at its mean. This is the smallest error any mean-only prediction can reach, and the reference against which the ladders of §6 are read.](figures-00/fig00_chain.svg)
 
-![Figure 1. The chain task. Top: the twenty states; the coin is paid on the move from state 10 to 11. Bottom: at each state, the W1 distance between the true return and a point mass at its mean. This is the smallest error any head that predicts only the mean can reach, and the reference for the ladders of §5.3.](figures-00/fig00_chain.svg)
+Four further variants change where randomness enters. In the *deterministic* variant there is no coin. In the *slip*
+variant each move fails with probability 0.25, which makes the timing of the coin random. The *Gaussian-noise* and
+*heavy-tailed* variants add noise to every reward, Gaussian or with infinite variance respectively. We refer to the
+plain coin task as the *coin* variant. (The figures label these variants D, C, S, G and T.)
 
-The ground truth is computed from the distributional Bellman equation on a grid of spacing 0.001, which adds at most
-0.005 to any W1. It was checked against one million Monte Carlo episodes per state: every state passed in every
-variant, with a largest discrepancy of 0.003 (0.007 in T, where both distributions were clipped to [−10, 10] because
-t₂ returns have infinite variance).
+The exact return distribution of every state was computed from the distributional Bellman equation on a fine grid and
+checked against one million simulated episodes per state; the two agree to within 0.003 in W1, and to within 0.007
+under heavy-tailed noise.
 
-This construction makes clear predictions. A PDC level k should be exact at states within k steps of the coin and a
-point mass at the mean farther away, where its W1 to the full return is 0.9^(10 − s). In a heat map of W1 over states
-and levels, this produces a diagonal edge, and the distance should fall as k grows. Mean-type heads should be right
-about the mean but wrong about the shape, MSE by exactly the mean absolute deviation. Appendix A lists the predictions
-registered before the runs and their outcomes.
+The structure of the task makes sharp predictions. C51 should match the truth at every state. HL-Gauss and MSE should
+have the right mean but miss the coin's randomness at every state from which it lies more than one step ahead. A PDC
+level k should be exact within k steps of the coin and a point at the mean farther away, so the levels' errors should
+form a diagonal ladder that recedes as k grows. These predictions were registered before the runs; Appendix A lists
+them with their outcomes.
 
 ## 4. Methods
 
-Each of nine learners was trained on every variant: MSE, HL-Gauss, C51, preconditioned C51, QR, and the two PDC
-designs with four and with eight levels. A further control trained QR and the MSE + QR PDC with κ = 0.01 alongside the
-standard κ = 1.
+Each critic was trained on every variant in two settings. In the **tabular** setting each state has its own table of
+parameters, updated by stochastic gradient descent; this isolates what a target and a loss do, without any
+generalisation between states. In the **neural** setting a small network (two hidden layers of 64 units) represents
+all states of the coin variant, so that heads sharing the network can influence each other.
 
-**Two stages.** In the tabular stage, each state's prediction is a separate table entry updated by plain stochastic
-gradient descent; this isolates what the targets and losses do, without any generalisation between states. In the
-neural stage, a small network (two hidden layers of 64 units with LayerNorm, trained with Adam) represents all states,
-on variant C.
+Each critic's step size was chosen from eight values on three selection seeds, by the lowest W1, and results are
+reported on ten different seeds; tabular runs lasted 200,000 updates, or 400,000 when still improving. Because the
+step size determines how much learning noise remains at the end, its selection matters for several conclusions below.
 
-**Training and selection.** Tabular learners ran for 200,000 updates, extended once to 400,000 when their error was
-still falling by more than 5 % at the end; a pilot at 20,000–40,000 updates had shown that learners were far from
-converged. For each learner, eight log-spaced step sizes were tried on three selection seeds, and the step size with
-the lowest W1 was chosen. Results are reported on ten different seeds. This separation keeps the reported numbers free
-of selection optimism.
+To explain errors rather than only measure them, we computed for every tabular critic the exact *fixed point* of its
+update: the prediction at which the update, averaged over all randomness, no longer changes anything. This splits
+every error into three parts, each with a clear meaning:
 
-**Measurements.** For every state and head we computed W1 and W2 to the true return distribution and, for PDC levels,
-also to their own level-k target. We report state means over the 20 states, averaged over ten seeds, unless a
-per-state reading is needed.
+- the **representation error**: how far the truth is from the closest distribution the critic can express at all;
+- the **fixed-point error**: how far the critic would remain from the truth even with perfectly averaged updates;
+  this measures what its *target* asks it to learn;
+- the **optimisation error**: how far the learned prediction is from its fixed point; this is the noise of learning
+  from individual samples at a finite step size.
 
-**Fixed-point decomposition.** To explain errors rather than only measure them, we computed for each tabular learner
-the exact fixed point of its expected update: the table at which the update, averaged over transitions and reward
-noise, is zero at every state. Every learner's error then splits into three parts. The *representation error* is the
-distance from the truth to the best distribution the head can express. The *fixed-point error* is the distance from
-the truth to the fixed point: the error that remains even with an exact expected update. The *optimisation error* is
-the distance from the learned table to its fixed point: the noise of stochastic updates at a finite step size, plus
-any drift of a run that has not converged. Because W1 is a metric, the total error lies between the difference and the
-sum of the last two.
+## 5. What C51 learns, and why
 
-**Rollout check.** Finally, we measured how accurately an empirical distribution of K Monte Carlo rollouts estimates
-the true distribution, for K = 25, 100 and 400. This is the estimation error that a rollout-based diagnostic in Atari
-carries.
+### 5.1 C51 learns the full distribution; scalar targets cannot
 
-## 5. Results
+C51 learns the return distribution closely in every variant. Its W1 to the truth is 0.039 on the coin variant, 0.025
+with slips and 0.062 with Gaussian reward noise. Only under heavy-tailed noise is it larger (0.26), because a fixed
+grid on [−10, 10] cannot represent infinite-variance tails.
 
-### 5.1 Which heads learn the return distribution
+The scalar-target critics fail in the way the task predicts. Both MSE and HL-Gauss estimate the mean accurately, with
+errors below 0.05 in every variant, but their distributions are far from the truth: W1 of 0.34 (MSE) and 0.30
+(HL-Gauss) on the coin variant, about eight times C51's. MSE's error equals the mean absolute deviation of the return,
+the cost of predicting a single point. HL-Gauss does barely better, although it outputs a full distribution. Table 1
+summarises the comparison.
 
-Table 1 gives each base head's error at the end of training. Three patterns stand out.
+**Table 1.** Distance from the true return distribution (W1, mean over the 20 states and ten seeds), tabular setting.
 
-**Table 1.** Base heads: mean error | W1 to the true distribution (state means, ten seeds).
-
-| variant | MSE | HL-Gauss | C51 | preconditioned C51 | QR, κ = 1 | QR, κ = 0.01 |
-|---|---|---|---|---|---|---|
-| D | 0.000 \| 0.000 | 0.000 \| 0.016 | 0.000 \| 0.000 | 0.000 \| 0.000 | 0.000 \| 0.000 | 0.000 \| 0.000 |
-| C | 0.006 \| 0.343 | 0.006 \| 0.297 | 0.024 \| 0.039 | 0.057 \| 0.070 | 0.144 \| 0.247 | 0.004 \| 0.019 |
-| S | 0.005 \| 0.293 | 0.005 \| 0.254 | 0.016 \| 0.025 | 0.039 \| 0.045 | 0.051 \| 0.223 | 0.003 \| 0.018 |
-| G | 0.015 \| 0.884 | 0.024 \| 0.451 | 0.036 \| 0.062 | 0.044 \| 0.065 | 0.158 \| 0.461 | 0.029 \| 0.038 |
-| T | 0.041 \| 1.897 | 0.044 \| 1.058 | 0.078 \| 0.259 | 0.075 \| 0.223 | 0.359 \| 0.753 | 0.088 \| 0.302 |
-
-First, **the categorical heads and QR at κ = 0.01 learn the distribution closely**, with W1 of 0.02 to 0.07 in the
-variants without heavy tails. Second, **mean-type heads are right about the mean but cannot represent the
-distribution.** MSE's W1 equals the mean absolute deviation of the return at every state, to within 0.0015. This
-follows almost by definition once the mean is right, so it confirms the mean rather than adding a separate result.
-HL-Gauss is also accurate in the mean (errors 0.005 to 0.044), but its W1 is large: 0.25 to 1.06 outside the
-deterministic variant. With one-step targets it learns only the spread of the next reward, so it misses randomness
-that lies several steps ahead. Its W1 is therefore close to MSE's (0.86–0.87 times) where only the coin is random, and
-about half of MSE's (0.51–0.56 times) where every reward carries noise that it can partly represent. Third, **QR at
-κ = 1 is far from the truth** in every random variant (W1 0.22 to 0.75), and lowering κ to 0.01 removes most of that
-error.
-
-The deterministic variant is a weak test. Every return in it is zero, which is itself an atom of every categorical
-support, so the categorical heads are exactly right; only HL-Gauss keeps a small error (0.016), because its Gaussian
-smoothing cannot form a point mass.
-
-### 5.2 Why each head errs
-
-The fixed-point decomposition explains the patterns of Table 1. Table 2 shows it for the base heads.
-
-**Table 2.** Fixed-point error / optimisation error / total error (W1, state means). The last row gives the
-representation floor of C51's atoms, HL-Gauss's bins and 200 quantiles.
-
-| learner | C | S | G | T |
+| critic | coin | slip | Gaussian noise | heavy-tailed |
 |---|---|---|---|---|
-| MSE | 0.343 / 0.006 / 0.343 | 0.293 / 0.005 / 0.293 | 0.884 / 0.015 / 0.884 | 1.897 / 0.041 / 1.897 |
-| HL-Gauss | 0.293 / 0.014 / 0.297 | 0.255 / 0.009 / 0.254 | 0.456 / 0.050 / 0.451 | 1.139 / 0.169 / 1.058 |
-| C51 | 0.010 / 0.030 / 0.039 | 0.008 / 0.020 / 0.025 | 0.030 / 0.053 / 0.062 | 0.165 / 0.182 / 0.259 |
-| preconditioned C51 | 0.010 / 0.062 / 0.070 | 0.008 / 0.041 / 0.045 | 0.030 / 0.057 / 0.065 | 0.165 / 0.120 / 0.223 |
-| QR, κ = 1 | 0.271 / 0.182 / 0.247 | 0.234 / 0.055 / 0.223 | 0.459 / 0.177 / 0.461 | 0.798 / 0.521 / 0.753 |
-| QR, κ = 0.01 | 0.008 / 0.011 / 0.019 | 0.008 / 0.011 / 0.018 | 0.015 / 0.032 / 0.038 | 0.179 / 0.142 / 0.302 |
-| representation floor (atoms / bins / quantiles) | 0.003 / 0.004 / 0.000 | 0.004 / 0.004 / 0.001 | 0.030 / 0.030 / 0.009 | 0.145 / 0.145 / 0.101 |
+| C51 | 0.039 | 0.025 | 0.062 | 0.26 |
+| HL-Gauss | 0.30 | 0.25 | 0.45 | 1.06 |
+| MSE (mean only) | 0.34 | 0.29 | 0.88 | 1.90 |
+| QR, κ = 1 | 0.25 | 0.22 | 0.46 | 0.75 |
+| QR, κ = 0.01 | 0.019 | 0.018 | 0.038 | 0.30 |
 
-Each head errs for a different reason.
+The fixed-point decomposition shows why HL-Gauss fails. Its error is almost entirely fixed-point error, so it is what
+its target asks for, not a failure of learning. Neither its bins nor its smoothing are responsible: on the coin
+variant its fixed-point error is 0.293 whether the Gaussian is half a bin, three quarters of a bin or a full bin wide.
+Because its target first collapses the next state's prediction to a mean, the coin's randomness is lost after a single
+step backwards, and no choice of encoding can restore it. Where every reward carries noise, HL-Gauss does recover part of
+the spread (its error is about half of MSE's in the two reward-noise variants), because that noise enters through the
+immediate reward that its target does carry.
 
-- **MSE** errs only through its representation: a point mass at the mean is the best a single number can do, and its
-  optimisation noise barely matters.
-- **HL-Gauss** errs at its fixed point. Neither its bins nor its smoothing width is responsible: in variant C its
-  fixed-point error is 0.2934, 0.2933 and 0.2932 at smoothing widths of 0.5, 0.75 and 1.0 bins. Its target uses the
-  next state's mean value, so its fixed point holds one step of randomness and no more.
-- **C51** has a fixed point close to the truth (0.010 in C, which halves each time the number of atoms doubles), and
-  most of its remaining error is optimisation noise at the chosen step size. With a step size four times smaller and
-  four times as many updates, its error in C falls from 0.039 to 0.026. In the noisy variants its fixed-point error
-  reaches the representation floor.
-- **Preconditioned C51** has exactly C51's fixed point. Its extra error in C and S is optimisation noise, about twice
-  C51's; in T it is less noisy than C51. Whether preconditioning generally adds noise therefore remains undecided.
-- **QR at κ = 1** errs at its fixed point, which lies 0.23 (S) to 0.80 (T) from the truth. κ controls this bias: in
-  variant C the fixed-point error is 0.271, 0.084 and 0.0084 at κ = 1, 0.1 and 0.01, while changing the number of
-  quantiles from 32 to 200 changes it by only 0.001. The mechanism is the one anticipated from the loss: with errors of
-  about ±1, the κ = 1 loss is mostly quadratic, so its minimiser lies between quantile and expectile, and the heads
-  place their values between the possible returns rather than at them. One further effect is visible: the selection
-  rule picks very large step sizes for this head, at which the learned error can fall slightly below the fixed point's.
-  The reported κ = 1 errors therefore differ from the fixed-point error by −0.045 to +0.002.
-- **QR at κ = 0.01** has a small fixed-point error (0.008 to 0.015) except under heavy-tailed noise, where 200
-  quantiles alone leave a representation error of 0.10.
+This is the central contrast of the study. **What matters is whether the target carries the next state's distribution
+or only its mean, not whether the output is a distribution.** C51 and HL-Gauss share the same kind of output and the
+same loss; they differ in whether the Bellman update passes the distribution backwards. The Atari control experiment
+isolated exactly this difference: a C51 critic given a scalar target ("two-hot") performed no better than HL-Gauss. The
+chain task shows the mechanism directly. A scalar target cannot represent randomness more than one step away, however
+it is encoded.
 
-Figure 2 shows the same decomposition state by state in variant C. For MSE the learned error, the fixed point and the
-representation floor coincide with the curve of Figure 1. HL-Gauss follows that curve up to the coin and keeps a small
-error after it, the floor of its Gaussian smoothing. C51's fixed point stays within 0.023 of the truth at every
-state. Its learned error is about 2.5 times its fixed point's far from the coin (about 0.05) and grows near the coin,
-to 0.165 at the coin state itself (12 times its fixed point's), where the ±1 target makes the stochastic updates
-noisiest. QR at κ = 1 tracks its biased fixed point, with the learned error slightly
-below it at most states because of the very large step size. At κ = 0.01 the fixed point falls towards zero near the
-coin, and the remaining error is optimisation noise of nearly constant size across states.
+### 5.2 Where C51's remaining error comes from
 
-![Figure 2. Per-state W1 of each base head in variant C. Blue: the learned head (mean of ten seeds, with a 95 % band). Dashed: the exact fixed point of its expected update. Dotted: the best distribution the head can represent (for MSE it coincides with the other two lines). Logarithmic vertical axis; values below 0.001 are drawn at 0.001.](figures-00/fig00_perstate_C.svg)
+C51's small remaining error is not a defect of its target. Its fixed point lies only 0.010 from the truth on the coin
+variant, and that gap halves each time the number of atoms doubles; it is the cost of projecting onto a finite grid.
+Most of the remaining error is optimisation noise: learning from individual coin flips at a constant step size keeps the
+predicted probabilities fluctuating around their fixed point. Reducing the step size fourfold, with four times as many
+updates, lowered C51's error on the coin variant from 0.039 to 0.026, as expected for noise.
 
-The decomposition also corrects a natural but wrong reading. Several runs were still slowly improving at the end of
-training, and it is tempting to read their errors as upper bounds on the fixed point's. They are not: in five of the
-fourteen runs still drifting, the learned error lies wholly below the fixed point's, because a constant step size
-spreads the table around its fixed point or because the run has not converged.
+Figure 2 shows where this noise sits. Away from the coin, C51's learned error is about two and a half times its
+fixed-point error. It rises sharply towards the coin and is largest at the coin state itself, where every update
+sees an outcome of +1 or −1 and the predicted probabilities are pushed back and forth hardest. The other panels show
+the contrasting cases: MSE and HL-Gauss lie on the mean-only curve of Figure 1, and QR with κ = 1 follows a fixed
+point that is itself biased.
 
-### 5.3 PDC levels learn exactly what they are defined to learn
+![Figure 2. Error at each state on the coin variant, for six critics. Blue: the learned prediction (mean of ten seeds, with a 95 % band). Dashed: the exact fixed point of the critic's update. Dotted: the best distribution the critic can represent. The vertical axis is logarithmic.](figures-00/fig00_perstate_C.svg)
 
-Figure 3 shows the ladder of the HL-Gauss + C51 PDC with eight levels on variant C. The left panel gives each level's
-W1 to the full return at every state; the middle and right panels give its W1 to its own level-k target.
+Two further observations sharpen this picture. Preconditioned C51 has exactly C51's fixed point but, at its selected
+step size, roughly twice its optimisation noise on the coin and slip variants. Changing the learning dynamics alone
+therefore changes the error, even with an identical target. And because so much of C51's error is noise, its accuracy
+depends strongly on the step size. In the neural setting, moving to a neighbouring step size changed a critic's error by a quarter to a
+half, enough to reverse the order of several pairs of critics. Rankings at a single step size should therefore be read
+with caution.
 
-![Figure 3. PDC HL-Gauss base with eight C51 levels, variant C, tabular stage.](figures-00/partA_tab_k1_ladder_tabular_C_pdc_hlc51_L8.png)
+### 5.3 A distributional update is necessary but not sufficient
 
-The predicted diagonal edge is clearly visible. Each C51 level is exact at states within k steps of the coin and a
-point mass at the mean farther away. At state 0, where the prediction is 0.9¹⁰ = 0.3487, the learned levels give
-0.345 to 0.346. The full-return distance falls with k, from 0.293 at level 1 to 0.180 at level 4 and 0.078 at level 8
-(state means). Against their own targets, the C51 levels are accurate: state-mean W1 of 0.011 to 0.03 in C and S,
-0.02 to 0.09 in G and 0.19 to 0.29 in T, which is 0.2 to 1.0 atom spacings in every variant, since the atom spacing
-widens with the noise. QR levels at κ = 0.01 behave the same way.
+Quantile regression also passes the next state's distribution backwards, yet with the standard κ = 1 it is nearly as
+far from the truth as HL-Gauss (Table 1). Its error is fixed-point error: even with perfectly averaged updates it would
+remain 0.23 to 0.80 from the truth, depending on the variant. The threshold κ, not the number of quantiles, causes
+this. On the coin variant the fixed-point error falls from 0.27 at κ = 1 to 0.08 at κ = 0.1 and 0.008 at κ = 0.01, while
+using 32 instead of 200 quantiles changes it by only 0.001. With κ = 1, the loss treats the task's errors, which are
+smaller than 1, quadratically, and so places the quantile values between the two possible returns instead of at them.
+With κ = 0.01, QR learns the distribution as well as C51 does: better on the coin, slip and Gaussian-noise
+variants, and slightly worse under heavy-tailed noise.
 
-The one place where the levels deviate is the coin state itself, where the target is ±1 with equal probability. There
-the learned levels are about 0.1 from their target, about three atom spacings. The fixed-point analysis shows this is
-optimisation noise: at the coin state the fixed point is only 0.013 from the target, and a four-times smaller step size
-with four times the updates lowers the learned error by a factor of 1.7, close to the factor of 2 expected for pure
-noise. An independent simulation of the learning dynamics gave the same noise level (0.108).
+A distributional backup is therefore necessary to capture multi-step randomness, but the loss must also let the
+distribution be expressed. C51's cross-entropy loss on a fixed grid does this without any setting to tune. This bears on
+the Atari study, where QR, run with κ = 1, performed no better than HL-Gauss.
 
-QR levels at κ = 1 are the exception (Figures 4 and 5). Their error against their own targets grows with k: in C from
-0.037 at level 1 to 0.126 at level 4, and the fixed points show the same order in every variant (C: 0.019, 0.109,
-0.214 at levels 1, 4, 8). Each level inherits and adds to the κ = 1 bias of the level below, so the bias compounds up
-the ladder. Their full-return distance falls only slightly with k in C and S, though by 21–33 % in G and T.
+### 5.4 Does learning the distribution improve the mean?
 
-![Figure 4. PDC MSE base with eight QR levels, κ = 1, variant C.](figures-00/partA_tab_k1_ladder_tabular_C_pdc_mseqr_L8.png)
+One argument for distributional critics is that they may estimate the *mean* more accurately than regression, because
+the distribution provides a richer learning signal. Earlier tabular studies found this for QR whenever targets are
+noisy, and for C51 under reward noise. To test it fairly, each critic's step size was re-selected for the accuracy of its
+mean rather than its distribution.
 
-![Figure 5. The same with κ = 0.01.](figures-00/partA_tab_k001_ladder_tabular_C_pdc_mseqr_L8.png)
+The answer for C51 is mostly no. C51 estimated the mean better than MSE only under heavy-tailed noise, where its error
+was about two thirds of MSE's. It was within noise of MSE under Gaussian noise, and almost twice as inaccurate under
+random slips, where earlier work had found the two about equal. QR, at either κ, was clearly more accurate than MSE in all
+three noisy variants. So C51's value in this task lies in representing the distribution, not in estimating the mean more
+precisely. The best step size for the mean was also much smaller than the best for the distribution, about four times
+smaller for C51, so a single setting cannot optimise both.
 
-### 5.4 Inside the PDC critics: base heads, level-by-level errors and the number of levels
+## 6. What PDC levels learn
 
-**Do the levels change the base head?** In the tabular stage they cannot. Every head is its own table, so the base
-head of a PDC has exactly the fixed point of the corresponding stand-alone head: 0.293 for an HL-Gauss base and 0.343
-for an MSE base in variant C. Its learned error differs from the stand-alone head's only because the step size was
-selected for the PDC as a whole (variant C: 0.295 against 0.297 for HL-Gauss; 0.343 for MSE in both cases).
+### 6.1 The levels form the predicted ladder
 
-The neural stage is the only place in this study where levels can shape the base, because there all heads share one
-network. There the HL-Gauss base inside a PDC reaches a W1 of 0.293 to 0.294, which is the fixed point its one-step
-target allows, while a stand-alone HL-Gauss network stays at 0.358. Both are equally accurate in the mean (errors of
-0.006). Sharing the network with C51 levels therefore brought the HL-Gauss base to the best distribution its target
-permits, which the stand-alone network did not reach. This is the one-dimensional counterpart of the Atari finding
-that C51 levels improve an HL-Gauss base. It is not a controlled comparison: the selected step sizes differ (0.03 for
-the stand-alone network, trained for 400,000 updates; 0.004 and 0.00003 for the two PDC networks, trained for
-200,000). The MSE base is unchanged by its QR levels (0.345 in both), as expected, because a point mass at the mean is
-already the best it can represent.
+Figure 3 shows the eight C51 levels of an HL-Gauss + C51 PDC on the coin variant. The left panel gives each level's
+distance from the full return distribution at each state; the other panels give its distance from its own k-step
+target.
 
-**Where each level's error comes from.** The fixed-point decomposition of §5.2 applies level by level, with each level
-compared with its own k-step target. Table 3 shows it for the three kinds of level.
+![Figure 3. PDC with an HL-Gauss base and eight C51 levels, coin variant, tabular setting. Left: distance of each level (vertical) from the full return at each state (horizontal). Middle and right: distance of each level from its own k-step target.](figures-00/partA_tab_k1_ladder_tabular_C_pdc_hlc51_L8.png)
 
-**Table 3.** Level heads against their own k-step targets: fixed-point error / learned error (W1, state means, eight-level
-learners). The representation floor is below 0.003 in variant C; in variant G it is 0.030 for C51 levels and 0.004 to
-0.009 for QR levels.
+The predicted diagonal edge appears exactly. Each level matches the full distribution at states within k steps of
+the coin and is a point at the mean farther away, with the distance that Figure 1 predicts for a mean-only prediction:
+0.349 at state 0, against a learned 0.345 to 0.346. As k grows, the edge recedes and the average distance to the full
+return falls, from 0.29 at level 1 to 0.18 at level 4 and 0.08 at level 8. Against their own targets, the C51 levels are
+accurate to within about one atom spacing in every variant. A level's spread therefore tells exactly how much
+randomness lies within its horizon, and nothing about what lies beyond.
 
-| level type | variant | level 1 | level 2 | level 4 | level 8 |
-|---|---|---|---|---|---|
-| C51 levels (HL-Gauss base) | C | 0.001 / 0.013 | 0.001 / 0.016 | 0.003 / 0.021 | 0.006 / 0.028 |
-| | G | 0.030 / 0.094 | 0.030 / 0.070 | 0.030 / 0.064 | 0.030 / 0.063 |
-| QR levels, κ = 1 (MSE base) | C | 0.019 / 0.043 | 0.048 / 0.066 | 0.110 / 0.122 | 0.214 / 0.220 |
-| | G | 0.129 / 0.134 | 0.209 / 0.210 | 0.318 / 0.319 | 0.420 / 0.422 |
-| QR levels, κ = 0.01 (MSE base) | C | 0.000 / 0.017 | 0.001 / 0.017 | 0.002 / 0.016 | 0.005 / 0.017 |
-| | G | 0.005 / 0.040 | 0.007 / 0.032 | 0.010 / 0.028 | 0.013 / 0.030 |
+The levels fall short in one place: the coin state, where they are about 0.1 from their targets, roughly three atom
+spacings. This is the same optimisation noise that affects C51 itself. There the fixed point is only 0.013 from the
+target, and a step size four times smaller reduced the error by a factor of 1.7, close to the factor of two expected
+for pure noise.
 
-The table separates two kinds of level. For **C51 levels and κ = 0.01 QR levels**, the fixed point is almost exactly
-the intended target at every level (within 0.006 in variant C; at or close to the representation floor in G). Their remaining
-error, 0.013 to 0.094, is optimisation noise. It does not compound: it grows only slowly with k for C51 levels in C and
-is flat for κ = 0.01 QR levels. For **κ = 1 QR levels**, the fixed point itself drifts from the target, by about 0.028 per
-level in variant C (0.019 at level 1 to 0.214 at level 8) and from 0.13 to 0.42 in G. Their learned error is mostly
-this bias: in C the fixed point accounts for 73 % of it at level 2, 90 % at level 4 and 97 % at level 8; in G, 96 % or
-more at every level. Each level bootstraps from the biased level below and adds its own
-bias, which is why the error accumulates up the ladder. The same pattern holds in variants S and T.
+### 6.2 Errors do not accumulate up a C51 ladder, but do up a κ = 1 quantile ladder
 
-The full-return view confirms this. C51 levels and κ = 0.01 QR levels follow the predicted ladder down towards the full
-return (variant C: 0.293, 0.180 and 0.078 at levels 1, 4 and 8, against fixed points of 0.294, 0.174 and 0.065). κ = 1
-QR levels barely move (0.302, 0.279, 0.274), because the accumulating bias cancels most of what the extra horizon adds.
+Each level is trained towards a target built from the level below, so one might expect errors to compound as k
+grows. The fixed-point decomposition, applied level by level, shows that this depends on the kind of level.
 
-**Four or eight levels?** Levels 1 to 4 of a four-level and an eight-level PDC are the same heads with the same targets.
-The extra levels 5 to 8 add heads that reach farther towards the full return, but they do not feed back into the lower
-levels. Differences between the two learners in levels 1 to 4 therefore come only from the step sizes selected for
-each. Where those step sizes coincide (the HL-Gauss + C51 PDC in variants C and T), the two learners produce identical
-numbers and are not independent replications. Elsewhere their level 1 to 4 errors differ by up to 0.025 in C, S and G,
-with no consistent direction. Under heavy-tailed noise, the eight-level MSE + QR learner's step size is five times
-larger, and its level 1 error rises from 0.23 to 0.32. The number of levels thus changes how far the ladder reaches, not
-what the lower levels learn.
+For C51 levels, the fixed point of every level lies almost exactly on its intended target: within 0.006 on the coin
+variant even at level 8. The learned error grows only slowly with k (from about 0.013 at level 1 to 0.028 at level 8),
+and almost all of it is optimisation noise. QR levels with κ = 0.01 behave the same way, with an error that stays
+flat across levels. Neither kind of ladder accumulates bias.
 
-### 5.5 Accuracy of the mean, and the distributional literature
+QR levels with κ = 1 are different (Figures 4 and 5). Each level inherits the κ = 1 bias of the level below and adds
+its own, so the fixed-point error grows steadily, by about 0.03 per level on the coin variant, reaching 0.21 at level 8.
+At the deeper levels this bias is nearly the whole of the learned error. As a consequence, these levels hardly
+approach the full return as k grows, because the accumulating bias cancels most of what the longer horizon adds.
 
-A distributional head may also estimate the mean better than plain regression, which is one argument for using it. The
-tabular literature reports that QR beats temporal-difference regression whenever targets are noisy, that C51 helps
-under reward noise, and that all methods lose to regression when nothing is random. To compare like with like, we
-re-selected each base head's step size for the accuracy of its mean rather than its distribution and compared it with
-MSE.
+![Figure 4. PDC with an MSE base and eight QR levels at κ = 1, coin variant. Panels as in Figure 3.](figures-00/partA_tab_k1_ladder_tabular_C_pdc_mseqr_L8.png)
 
-The results agree with the literature for QR and only partly for C51. QR, at either κ, has a clearly lower mean error
-than MSE under random transitions (0.54 to 0.60 times MSE's), Gaussian reward noise (0.42 to 0.47 times) and
-heavy-tailed noise (0.18 to 0.19 times). C51 beats MSE under heavy-tailed noise (0.64 times), is lower but within noise
-under Gaussian noise, and is worse under random transitions (1.81 times), where the literature reports rough equality.
-Preconditioned C51 is worse than MSE under random transitions and within noise elsewhere. Three differences from the
-original studies could explain the mismatches: different discounts and chains, a much wider atom range in the
-preconditioning study, and a cell read from a small plot. These comparisons hold at a fixed budget of 200,000 updates,
-at which MSE and C51 were still improving slightly, so the cells marked "within noise" could move with longer
-training.
+![Figure 5. The same PDC with κ = 0.01.](figures-00/partA_tab_k001_ladder_tabular_C_pdc_mseqr_L8.png)
 
-A notable side result is that **the best step size for the mean is not the best step size for the distribution.** For
-C51 the mean-optimal step size is about four times smaller; for preconditioned C51, 13 to 70 times; for QR at κ = 1,
-370 to 1,900 times. At its mean-optimal step size, preconditioned C51 even has a larger W1 than a point mass at the
-mean in two variants.
+The number of levels does not change what the lower levels learn. Levels 1 to 4 of a four-level and an eight-level
+PDC are the same heads with the same targets, and the extra levels do not feed back into them. The two versions differ
+only where different step sizes were selected for them, and then by small amounts in no consistent direction. More
+levels simply extend the ladder towards the full return.
 
-### 5.6 The neural stage
+### 6.3 Do the levels improve the base head?
 
-The small neural network reproduces the tabular findings on variant C. MSE's W1 again equals the mean absolute
-deviation; HL-Gauss is right in the mean but has a W1 of 0.358; C51 reaches 0.015, better than in the tabular stage,
-preconditioned C51 0.104 and QR at κ = 1 0.289. The C51 levels of the PDC are close to their own targets (0.007 to 0.018
-from level 1 to level 8), and their full-return distance falls with k (0.293, 0.178, 0.073 at levels 1, 4, 8). The QR
-levels at κ = 1 again move further from their own targets as k grows (0.026 to 0.217).
+In Atari, C51 levels raised the score of the HL-Gauss base they were attached to. Whether levels can affect the base at
+all depends on whether the heads share parameters.
 
-![Figure 6. PDC HL-Gauss base with eight C51 levels, variant C, neural stage.](figures-00/partA_mlpC200k_ladder_mlp_C_pdc_hlc51_L8.png)
+In the tabular setting they cannot. Each head has its own table, so the base head of a PDC has exactly the same fixed
+point as a stand-alone head of its kind, and any difference in its learned error reflects only the step size.
 
-Two cautions arise from this stage. First, rankings between learners are fragile with respect to the step size: moving
-to a neighbouring step size changes a learner's error by −26 % to +53 %, which reverses the order of several pairs of
-learners (for example MSE and HL-Gauss). Second, one configuration is bimodal. The MSE + QR PDC with four levels at κ =
-0.01 succeeds on some seeds and fails on others at its selected step size, which lies next to an unstable one. A
-dedicated check confirmed that this is a step-size effect: 15 of 40 seeds fail at the selected step size and none of 40
-at the next smaller one. In the failing seeds, level 4 ends far from its target.
+In the neural setting all heads share one network, so the levels' gradients shape the features the base uses. There the
+HL-Gauss base inside a PDC reached a W1 of 0.29, which is the best its scalar target allows (its tabular fixed point),
+while a stand-alone HL-Gauss network remained at 0.36, with the same accuracy in the mean. Sharing a network with C51
+levels thus brought the HL-Gauss base to the limit of what its own target permits, a one-dimensional counterpart of the
+Atari result. The comparison is not fully controlled, however: the step-size selection chose a much larger step size
+for the stand-alone network than for the PDC networks, and that difference alone could explain part of the gap. The
+MSE base of the other PDC was unaffected by its QR levels, as expected, since a point at the mean was already the best
+it could represent.
 
-### 5.7 How much a rollout estimate can resolve
+### 6.4 The neural setting confirms the tabular picture
 
-A diagnostic that compares a learned head with an empirical distribution of rollouts inherits the rollouts' own
-estimation error. With 100 rollouts per state, that error is 0.027 in variant C, 0.024 in S, 0.14 in G and 0.50 in T
-(W1, state means). It falls as 1/√K, as expected, except under heavy tails, where it falls more slowly. These errors
-are about the size of the better learned heads' errors in C and S (C51: 0.039 and 0.025) and larger than C51's error
-in G and T. A 100-rollout diagnostic can therefore distinguish a collapsed head (MSE, HL-Gauss, QR at κ = 1, with W1
-of 0.22 to 1.9) from a distributional one, but it cannot rank good distributional heads against each other. This bounds
-what the Atari diagnostic, which uses the same number of rollouts, can show. Figure 7 makes the comparison direct: in
-variants C and S the learned C51 error is as large as or larger than the error of 100 rollouts, while in G and T it is
-smaller, so there the rollouts are the noisier measurement.
+The neural network reproduces the tabular findings on the coin variant (Figure 6). C51 learns the distribution even more
+closely than in the tabular setting (W1 0.015). The C51 levels of the PDC stay close to their own targets at every
+level, and their distance to the full return recedes with k as in Figure 3. QR levels at κ = 1 again drift further from
+their targets as k grows.
 
-![Figure 7. Error of a K-rollout estimate of the return distribution (W1 to the exact law, state mean, ten seeds) for K = 25, 100 and 400, by variant. Diamonds beside K = 100: the error of the learned C51 head in the same variant.](figures-00/fig00_rollout.svg)
+![Figure 6. PDC with an HL-Gauss base and eight C51 levels, coin variant, neural setting.](figures-00/partA_mlpC200k_ladder_mlp_C_pdc_hlc51_L8.png)
 
-## 6. Distribution-guided exploration (preliminary; paused)
+One configuration was unstable. The four-level MSE + QR PDC at κ = 0.01 succeeded on some seeds and failed on others at
+its selected step size, which lay next to an unstable one. A dedicated check confirmed that this is a step-size effect:
+15 of 40 seeds failed at the selected step size and none at the next smaller one.
 
-*This part of the study was paused before its mechanisms could be tested. Its measurements were completed as
-planned; the explanations offered below are supported by the data but not confirmed by targeted experiments.*
+## 7. Does the learned spread mean anything?
 
-### 6.1 Idea and design
+*This part of the study was paused before its explanations could be tested directly. The measurements were completed;
+the interpretation is supported by them but not confirmed by targeted experiments.*
 
-A distributional critic could guide exploration as well as evaluation: an action whose return distribution has an
-attractive upper tail may be worth trying even if its mean is lower. We tested one reading of this idea. The critic is
-unchanged: a mean critic Q⁰ that drives a softmax policy, plus categorical PDC levels. The "explorer" draws four
-candidate actions from the policy and picks the one whose level-k distribution has the highest upper-half mean. It was
-compared with an "exploiter" that picks the candidate with the highest Q⁰, with ε-greedy exploration and with a count
-bonus. We also ran an oracle explorer that uses exact, data-consistent level distributions instead of learned ones.
+If a level's spread reflects real randomness, it could guide exploration: an action whose returns have an attractive
+upper tail may be worth trying even if its mean is lower. We tested this with an "explorer" that draws four candidate
+actions from the agent's policy and picks the one whose level distribution has the highest upper-half mean. It was
+compared with an "exploiter" that picks the candidate with the highest mean, with ε-greedy exploration, with a count
+bonus, and with an *oracle* explorer that uses exact rather than learned level distributions. Two small tasks were used:
+a line on which the nearby end pays 0.1 and the far end pays 1, so that a random walk usually finds the poorer reward
+first; and a fork between a safe reward and a coin of equal or lower mean, which asks whether the explorer is drawn to
+risk for its own sake.
 
-Two tasks were used. In the **deceptive line**, the agent starts near one end of a line of N = 10, 20 or 40 states.
-The near end pays 0.1 and the far end 1, so a random walk usually finds the poorer reward first. In the **fork**, two
-forced three-step paths lead to a safe reward of 1 or to a coin that pays either 2 or 0 (equal mean) or 1.8 or 0 (lower
-mean). The fork asks whether the explorer is drawn to risk for its own sake.
+**The true spread is small once the policy has decided.** An exact calculation before the runs showed that the gap
+between a level's upper half and its mean is substantial only while the policy is still undecided between actions; for
+a policy that moves right 90 % of the time it falls below one atom spacing. An explorer based on true spread can
+therefore differ from an exploiter only early in learning.
 
-A calculation before the runs showed an inherent limit. In the exact distributions, the gap between a level's
-upper-half mean and its mean is large only while the policy is still undecided. For example, on a line of 10 states the
-gap at level 1 is 0.089 when the policy moves right with probability 0.5, but only 0.018 at 0.7 and 0.002 at 0.9,
-below one atom spacing (0.01). The explorer can therefore differ from the exploiter only early in learning or at high
-softmax temperature.
+**Learned levels carry spread that the truth lacks.** Where the true gap is large, the learned gap follows it. Where it
+is moderate, the learned levels overshoot it, more at deeper levels. And where the true gap is essentially zero, the
+learned gap does not vanish but stays at up to several atom spacings and grows with k (Figure 7). The learned levels'
+error is many times what the atom grid alone would cause. Learning noise, for example from the moving mean critic that
+the levels bootstrap from, is a plausible source; this was not tested.
 
-### 6.2 Findings
+![Figure 7. Learned against exact gap between a level's upper-half mean and its mean, on a line of 10 states, by policy decisiveness and level.](figures-00/partB_m1_gap_N10.png)
 
-**Learned levels carry spurious spread.** Where the exact gap is large (a policy undecided at 0.5), the learned gap
-follows it closely. Where the exact gap is moderate (0.7), the learned levels overshoot it by 18 % to 86 %, more at
-deeper levels. And where the exact gap falls below one atom spacing (0.99), the learned gap does not collapse: it stays
-at 0.6 to 4.6 atom spacings and grows with k. The learned levels' error is 2.4 to 30 times the error that the atom
-projection alone would cause. A plausible source is learning noise, for example from the moving mean critic that the
-levels bootstrap from; this was not tested.
+**What the explorer achieved.** Finding the far reward became much harder as the line grew, for every method. The
+learned explorer did better than expected in one setting, finding the far reward on a line of 20 states in all 30 seeds
+against 13 of 30 for the exploiter. But committing to the far reward was rare for every method, and occurred only on the
+shortest line. In the fork, nearly every rule settled on the safe path within several hundred episodes, even when the coin
+had the same mean. The learned explorer at level 1 kept choosing the coin far more often than the oracle with exact
+levels did, and its preference for risk fell with k, while the oracle's rose.
 
-![Figure 8. Learned against exact upper-half gap on a line of 10 states, by policy decisiveness p and level k.](figures-00/partB_m1_gap_N10.png)
+**Interpretation.** Three effects explain most of these results. The mean critic locks in to the first good option it
+finds, which leaves little room for any exploration rule. The explorer can only re-rank actions the policy proposes,
+so once the policy has decided it cannot change the outcome. And the learned explorer's few successes occurred where
+the exact levels show no spread, so its spurious spread acted as an accidental exploration bonus. The oracle's genuine
+advantage was narrow. As tested, distribution-guided exploration is not a reliable method, and the spread of learned
+levels should not be read as evidence of real randomness.
 
-**Discovery and commitment.** Finding the far reward becomes sharply harder as the line grows, for every method:
-nearly every exploiter seed finds it on a line of 10 states, about a third on 20, and almost none on 40. Contrary to
-the prediction that no explorer would beat the exploiter, the learned explorer at level 2 and high temperature found
-the far end in 30 of 30 seeds on a line of 20 states, against 13 of 30 for the exploiter (Fisher p = 6 × 10⁻⁷). The
-count bonus, expected to be best, was fastest on the short line but also failed on the longest. Commitment to the far
-reward was rare: it occurred only on the shortest line, for the oracle explorer at level 8 (final success 0.20 to 0.40)
-and for the learned explorer at level 2 and high temperature (0.23), where the oracle at the same level never
-committed. The likely reason for the rarity is that the mean critic locks in to the first reward it finds. The
-exploiter's episodes average only about two steps, so after an early, lucky discovery the far end is never revisited.
+## 8. Implications for the Atari study
 
-**Choice or luck.** In the fork, every rule except some explorers quickly settled on the safe path, even when the coin
-path had the same mean: after a warm-up phase with random choices, the exploiter's share of coin-path episodes fell from
-0.5 to almost zero within about 800 episodes. The learned explorer at level 1 kept choosing the coin path in 39 % of
-episodes with equal means, while the oracle at level 1 almost never did (3 %). The oracle at level 4 chose the coin path
-in 37 % of episodes, but never in the majority, and paid a small cost in return when the coin path was worse. The
-learned explorer's preference for the coin path fell with k, while the oracle's rose.
+Four results carry over to the companion Atari study.
 
-### 6.3 Interpretation
+1. **The mechanism of C51's advantage.** On the chain, only critics whose update passes the next state's distribution
+   backwards capture randomness that lies more than one step ahead. This is a concrete mechanism for the Atari finding
+   that C51's advantage disappears when its target is replaced by a scalar.
+2. **The quantile Huber setting.** κ = 1 biases quantile critics strongly whenever their errors are of order κ, and the
+   bias accumulates up a ladder of quantile levels. Whether the Atari QR critics are affected depends on the size of their
+   errors, which this study does not measure.
+3. **Spurious spread.** Learned C51 levels can show spread where the true distribution has none. The Atari diagnostic
+   likewise found C51 levels erring mainly by too much spread.
+4. **The resolution of rollout diagnostics.** In Atari the true distribution can only be estimated from a finite
+   number of rollouts. On the chain, the error of a 100-rollout estimate is about as large as C51's own error on the
+   coin and slip variants and larger with reward noise (Figure 8). Such a diagnostic can tell a collapsed, mean-only
+   critic from a distributional one, but it cannot rank good distributional critics.
 
-Three mechanisms account for most of these outcomes. First, **the mean critic locks in**: under a near-greedy policy it
-settles on the first good option it finds, the near reward or the safe path, which prevents an even split in the fork
-and leaves most commitment times beyond the 2,000-episode budget. Second, **the explorer re-ranks but cannot add
-options**: it chooses among four candidates proposed by the policy, so once the policy rarely proposes the other
-action, no score can select it; this matches the exact spread calculation. Third, **spurious spread acts like an
-exploration bonus**: the learned explorer's few successes, in the fork at level 1 and on the line at level 2, occur
-where the exact levels show no such spread. The oracle's genuine advantage is narrow, appearing at one depth on one
-line length. The distribution-guided explorer as tested is therefore not a reliable exploration method; its successes
-come mostly from estimation error, not from the true return distribution.
+![Figure 8. Error of an estimate of the return distribution from K rollouts (W1 to the exact distribution, mean over states, ten seeds), by variant. Diamonds beside K = 100: the error of the learned C51 critic in the same variant.](figures-00/fig00_rollout.svg)
 
-## 7. Implications for the Atari study
+## 9. Limitations
 
-Three results carry over to the companion multi-task Atari study as hypotheses and measurement constraints. First,
-quantile Huber κ = 1, the Atari setting, biases QR heads strongly whenever errors are of order κ. Whether the Atari QR
-heads carry the same bias depends on the size of their errors relative to κ, which this study does not measure.
-Second, learned PDC levels can show spread where the true distribution has none, so spread in a learned level is not
-by itself evidence of real randomness. Third, a 100-rollout estimate can only separate collapsed heads from
-distributional ones, not rank distributional heads. The Atari study's diagnostics were designed and read with these
-limits in mind, and it found C51 levels erring mainly by excess spread, as here.
+The chain is a single, hand-made task with one action, so the main study concerns learning to evaluate a fixed policy,
+not learning to act. Each variant uses one noise level and one slip probability. The neural setting covers only the coin
+variant, so interactions between heads through shared parameters were tested only there, and the comparison of base
+heads in that setting is confounded by different step sizes. The deterministic variant cannot reveal the categorical
+critics' representation limits, because its only return, zero, lies exactly on their grid. Step sizes were selected on
+three seeds by a single criterion, and conclusions that depend on optimisation noise are sensitive to that choice.
+Several runs were still improving slightly at the end of training. The exploration study used small tabular tasks,
+tested one reading of the idea, and ran for a fixed budget, so "no commitment" means none within that budget. The step
+from the chain to Atari is an argument, not a measurement.
 
-## 8. Limitations
+## 10. Conclusions
 
-The chain is a single, hand-made task with one action, so Part A tests policy evaluation, not control. Each variant
-uses a single noise size and slip probability; other values could change the results. The neural stage covers only
-variant C, so generalisation between states is tested only where randomness comes from the delayed coin. The
-deterministic variant has zero returns everywhere, which happen to be an atom of every support, so it cannot reveal the
-categorical heads' representation floor. Step sizes were selected on three seeds by a single criterion (W1), and
-rankings between learners depend noticeably on that choice. Several runs were still improving slightly at the end of
-their budget. The ground-truth grid adds at most 0.005 to W1, and for heavy-tailed noise the finite supports cut a
-small mass from the tails (at most 0.0034). The step from these results to Atari is an argument, not a measurement.
-The exploration study is tabular, with two actions and almost deterministic transitions; it tests only one reading of
-the explorer idea and used a fixed budget of 2,000 episodes, so "no commitment" means none within that budget.
+On a task with exact answers, C51 learns the full return distribution, and its remaining error is the noise of learning
+from samples rather than a limitation of its target. Critics trained on scalar targets cannot capture randomness more
+than one step away, however their output is shaped. The decisive property is that C51's update carries the next state's
+distribution backwards, which is the same property that the Atari study identified as the source of C51's advantage.
+A distributional update is not sufficient on its own: quantile regression with the standard Huber setting has it, yet
+learns a strongly biased distribution.
 
-## 9. Conclusions
+PDC levels do what they are defined to do. Each captures the randomness within its horizon and none beyond, and a
+ladder of C51 levels is exact in expectation, with errors that do not accumulate from level to level. Quantile levels
+under κ = 1 accumulate bias instead. In a shared network, C51 levels appear to help an HL-Gauss base reach the limit of
+its own target, consistent with the Atari result, although the evidence here is not fully controlled. The spread that
+learned levels display is partly spurious, which limits its use: an exploration rule built on it succeeded mainly by
+accident. Testing whether that spread can be cleaned of learning noise, and testing the base-head effect with matched
+step sizes, are the natural next steps.
 
-On a task with exact ground truth, distributional critics learn what their targets define, and the reasons they fall
-short can be measured exactly. Categorical heads and near-pure quantile heads learn the return distribution closely;
-their remaining error is mostly optimisation noise. Mean-type heads cannot represent the distribution, and HL-Gauss with
-one-step targets retains only the next reward's randomness, however accurate its mean. QR with κ = 1 has a substantial
-bias set by κ, not by the number of quantiles. Pseudo-distributional levels follow their intended ladder precisely:
-each captures the randomness within its horizon and nothing beyond, except that QR levels at κ = 1 compound their bias
-from level to level. In a shared neural network, C51 levels also brought the HL-Gauss base to the best
-distribution its target allows, which a stand-alone HL-Gauss network did not reach; different selected step sizes keep
-this from being a controlled result.
-
-The exploration study points in a cautionary direction. Learned levels carry spread that the true distribution lacks,
-and this spurious spread, rather than genuine distributional information, explains most of what a distribution-guided
-explorer achieved. Testing that explanation directly, for example by removing the learning noise in the levels, is the
-natural next step if the exploration question is resumed.
-
-## Appendix A. Registered predictions and outcomes
+## Appendix A. Predictions registered before the runs
 
 | prediction | outcome |
 |---|---|
-| A1. Each PDC level matches its own level-k target at every state. | Supported for C51 levels and κ = 0.01 QR levels, up to a noise floor of one to three atom spacings near the coin; not supported for κ = 1 QR levels, whose error grows with k. |
-| A2. Against the full return, level k is exact within k steps of the coin and a point mass beyond; the distance falls with k. | Supported for C51 levels and κ = 0.01 QR levels; not for κ = 1 QR levels. |
-| A3. HL-Gauss is right in the mean everywhere; its shape has a floor set by its smoothing. | Mean: supported. Shape: supported only in the deterministic variant; elsewhere its error comes from multi-step randomness it does not learn. |
-| A4. MSE is right in the mean, and its W1 equals the mean absolute deviation of the return. | Supported in all five variants. |
-| A5. In the deterministic variant, every head reaches its representation floor. | Supported, but in a weak test (all returns are an atom of the support). |
-| A6. Against MSE in mean error, QR, C51 and preconditioned C51 match the tabular literature in each noise regime. | Supported for QR; not supported for C51 and preconditioned C51 under random transitions; undecided for both under Gaussian noise and for preconditioned C51 under heavy-tailed noise. |
-| B1. The learned upper-half gap matches the exact gap above one atom spacing and collapses below it. | Not supported: it matches only for an undecided policy, overshoots at moderate decisiveness, and does not collapse. |
-| B2. Discovery slows sharply with line length for all methods; no explorer beats the exploiter; the count bonus is fastest. | First part supported; second and third not supported. |
-| B3. The oracle explorer commits faster than the exploiter at high temperature, increasingly with k; the learned explorer matches it only where the gap exceeds one atom spacing. | Not supported: commitment occurred only on the shortest line, for the oracle at level 8 and for the learned explorer at level 2. |
-| B4. In the fork, shallow levels split evenly between equal-mean paths; deep levels prefer the coin path. | Not supported: shallow levels locked in to the safe path, and deep oracle levels chose the coin path often but not in the majority. |
+| Each PDC level matches its own k-step target at every state. | Supported for C51 levels and κ = 0.01 quantile levels, up to learning noise of one to three atom spacings near the coin; not supported for κ = 1 quantile levels, whose error grows with k. |
+| Against the full return, level k is exact within k steps of the coin and a point at the mean beyond, so its distance falls as k grows. | Supported for C51 levels and κ = 0.01 quantile levels; not for κ = 1 quantile levels. |
+| HL-Gauss is right in the mean, and its distribution is limited only by its smoothing. | Right in the mean: supported. Limited only by smoothing: supported only in the deterministic variant; elsewhere it misses randomness more than one step ahead. |
+| MSE is right in the mean, and its distance equals the mean absolute deviation of the return. | Supported in every variant. |
+| In the deterministic variant, every critic reaches the limit of its representation. | Supported, but the test is weak, because the only return lies on every grid. |
+| Distributional critics estimate the mean better than MSE in the noise regimes where earlier tabular studies found this. | Supported for quantile regression; not for C51 or preconditioned C51 under random slips; undecided under Gaussian noise for both and under heavy-tailed noise for preconditioned C51. |
+| The learned upper-half gap of a level matches the true gap where that gap exceeds one atom spacing, and vanishes below it. | Not supported: it matches only for an undecided policy, overshoots for a moderately decided one, and does not vanish. |
+| Finding the far reward becomes much harder as the line grows; no explorer beats the exploiter; the count bonus is fastest. | First part supported; second and third not supported. |
+| An explorer with exact levels commits to the far reward faster than the exploiter, increasingly with k; the learned explorer matches it only where the true gap is large. | Not supported: commitment occurred only on the shortest line, for the exact explorer at level 8 and the learned explorer at level 2. |
+| In the fork, shallow levels split evenly between paths of equal mean, and deep levels prefer the risky path. | Not supported: shallow levels locked in to the safe path, and deep exact levels chose the risky path often but never in the majority. |
 
-A further set of predictions about the causes of each head's error, fixed before the fixed-point analysis, was
-supported in eight of nine cases; the remaining one, whether preconditioning adds optimisation noise, is undecided.
+A second set of predictions, about the causes of each critic's error and registered before the fixed-point analysis,
+was supported in eight of nine cases. The remaining one, whether preconditioning generally adds learning noise, is
+undecided: it did on the coin and slip variants but not under heavy-tailed noise.
 
 ## Appendix B. Verification
 
-The ground truth was checked against Monte Carlo episodes as described in §3. Every stored W1 value (48,000 in all) was
-recomputed by separate code with a largest difference of 3 × 10⁻⁷; the analysis was rerun from scratch with
-bit-identical results; and the test suites (127 tests) passed. A check of eighteen per-state statements against the
-exact tables found two that were off by more than their stated precision (a rounding slip and a value read from a
-colour scale); both were corrected, and neither changed an outcome. Every fixed point satisfies its defining equation to
-within 10⁻⁸ (10⁻⁶ where reward noise is integrated numerically). Two independent audits recomputed more than 300
-reported numbers with their own code and checked every interpretation against its evidence. Their findings, including
-five incorrect statements in an earlier version, were corrected and the corrections re-checked. Per-state arrays that
-remain on the compute cluster were read from figures and state means rather than re-audited.
+The exact return distributions were checked against simulation as described in §3. All 48,000 stored distance values
+were recomputed by independent code, with a largest difference of 3 × 10⁻⁷, and the analysis was rerun from scratch with
+bit-identical results. Every fixed point satisfies its defining equation to numerical precision. Two independent audits
+recomputed more than 300 reported numbers and checked each interpretation against its evidence; the incorrect
+statements they found in earlier versions were corrected, and the corrections re-checked. Per-state arrays that
+remain on the compute cluster were read from figures and averages rather than re-audited.
 
 ## References
 
@@ -517,5 +427,5 @@ Dabney et al. (2018). Distributional reinforcement learning with quantile regres
 Farebrother et al. (2024). Stop regressing: Training value functions via classification for scalable deep RL. ICML.
 Kastner et al. (2025). Categorical distributional reinforcement learning with Kullback-Leibler divergence. PMLR 267.
 
-*The full experiment record (run lists, intermediate analyses, audit trails and decision log) is kept separately in
+*The full experiment record, with run lists, intermediate analyses, audit trails and the decision log, is kept in
 `research-artifacts/00-experiment-record.md`.*
