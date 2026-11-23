@@ -275,6 +275,7 @@ Same recipes as seeds 1–3 except the seed. They enter the comparison only as a
 | c51-precond seed 4 | 11244349 | Sun 17:18, COMPLETED | 100,000 | 0.3059 | 0.3349 |
 | qr seed 4 | 11244345 | Sun 17:26, COMPLETED | 100,000 | 0.3079 | 0.3102 |
 | c51 seed 4 (lr 3e-4) | 11244351 | Sun 17:33, COMPLETED | 100,000 | 0.6172 | 0.5855 |
+| hl seed 5 | 11245553 | Sun 19:44, COMPLETED (A100 80GB, 8.2 h) | 100,000 | 0.2749 | 0.2343 |
 
 For reference only, the selection run of the same setting (hl, lr 1e-4, seed 0; §7) has 0.3819 and 0.3337. Seed 0 is
 selection data and is not part of the comparison. The two configurations differ only in the seed and the commit; the
