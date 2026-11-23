@@ -785,3 +785,13 @@
 - Reading added for the 3-step PDC (fixed now): compare with the 1-step seed-3 PDC and hl at equal steps; a 3-step
   PDC clearly above the 1-step one would mean the levels' horizon matters for the base; level-head analysis (if run
   later) must read level k as 3k steps.
+
+## 2026-11-23 13:45 — owner H7 correction: no 3-step PDC
+- Owner: "please stop the new gamma^3 PDC. I intended 'Our PDC's base already trains on 3-step targets (γ³), like C51
+  and HL-Gauss.' which already is the existing behavior. Cancel running tasks, and restart the corrected ones."
+- Done: the 3-step PDC run was never submitted (recipe removed). The 8 capped jobs started 13:07–13:27 were cancelled
+  13:38 (owner instruction) and replaced by deadline-limited runs (47 h from each start, no step cap): c51 lr 1e-4 s1–2,
+  hl s1–2, pdc-hl-c51 s3 and s1 (the freed slot: s1 is the second-best PDC seed at 100k, 0.375), sticky-off c51 and hl
+  s1. Canary pmt-h7-ext-c51-s1 (11258572): deadline Wed 2026-11-25 12:40:52 EST, resumed from ckpt-000100000 with
+  replay. The level_n option stays in the code at its default (1); tests 24 passed (pmt-h7-tests2), so defaults are
+  unchanged. The 3-step-PDC reading of DECISIONS 13:35 is withdrawn.
