@@ -854,14 +854,14 @@ gradient) is not tested directly; §12.4 rules out "more active feature dimensio
 ### 12.4 Representation of the shared torso
 Effective rank (srank, δ 0.01) of the 512 torso features over 100 states per game, pooled; dormant units (mean
 |activation| ≤ 2.5 % of the layer mean). pdc-hl-c51 s1–s3: srank 489–490, dormant 0.2–0.4 %, feature norm 13.0.
-c51 (lr 3e-4) s1–s3: srank 451–456, dormant 6.1–7.0 %, norm 7.0–7.1. hl s1–s2: srank 496–497, dormant 0.0 %, norm 14.2–14.3. So the C51 torso
+c51 (lr 3e-4) s1–s3: srank 451–456, dormant 6.1–7.0 %, norm 7.0–7.1. hl s1–s3: srank 496–497, dormant 0.0 %, norm 14.2–14.6. So the C51 torso
 is more compressed (lower rank, more dormant units, half the feature norm), while hl and pdc-hl-c51 (both with an
 HL-Gauss acting head) are alike. The best-scoring network has the lowest rank, so "a richer representation" in the
-sense of more active dimensions does not explain c51's lead. hl seed 3 running; the same check on two-hot and on c51
+sense of more active dimensions does not explain c51's lead. The same check on two-hot and on c51
 at lr 1e-4 (after 100k, ≈ 07:30–08:15) tells whether the compression comes with the C51 head and loss or with the
 distributional backup, and whether it depends on the learning rate (readings fixed in DECISIONS 03:13).
-Single-action ranking is equally poor: advantage over a random action +0.005 (c51) and +0.002 (hl); rank correlation
-0.012 and 0.013.
+Single-action ranking is equally poor (seeds 1–3): advantage over a random action +0.005 to +0.018 (c51) and −0.000 to
++0.014 (hl); rank correlation 0.012–0.048 and 0.009–0.037.
 
 ### 12.5 Observation (b): pdc-mse-qr is weak because its QR levels take over the shared network
 Evidence (§8.3): each QR level's gradient on the shared parameters is 33–40 times the MSE base's (12.8–15.2 against
