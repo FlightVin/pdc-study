@@ -762,7 +762,8 @@ each result). Code: `pdc_mta.diag.run_qa`, `qa_noise`, `run_follow` (commits 996
    c51 scores as high as c51 at its own lr 3e-4 (difference +0.013 [−0.028, +0.061]), so the learning rate is not the
    cause. Two-hot (C51's atoms and loss, but a scalar target) scores no better than hl (−0.013 [−0.033, +0.008]) and
    0.091 [+0.051, +0.128] below c51. So the gain comes from backing up the full next-state distribution, not from the
-   sharper C51 encoding (reading fixed before the runs).
+   sharper C51 encoding (reading fixed before the runs). At 75k (partial: 2 seeds) c51 at lr 1e-4 (0.323, 0.329) lies
+   between hl (0.204–0.238) and c51 at lr 3e-4 (0.393–0.462): the higher learning rate then adds to the lead.
 5. **pdc-mse-qr: the QR levels take over the shared network** (observation (b), §12.5).
 
 ### 12.2 Q2 — why pdc-hl-c51 level heads act poorly
