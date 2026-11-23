@@ -16,8 +16,8 @@ phase train "test -f \$AE_RESULTS/DONE" "
     mkdir -p \$S2/pmt/ckpt/pmt-h7-ext-pdc-hl-c51-s1
     nvidia-smi --query-gpu=name,memory.total,memory.used --format=csv,noheader
     if [ ! -f \$AE_RESULTS/curve.jsonl ]; then
-        prev=\$(ls -td \$(dirname \$AE_RESULTS)/*/ | grep -v \$(basename \$AE_RESULTS) | while read d; do [ -f \$d/curve.jsonl ] && echo \$d && break; done)
-        if [ \${#prev} -gt 0 ]; then for f in curve.jsonl episodes.jsonl eval.jsonl; do [ -f \$prev/\$f ] && cp \$prev/\$f \$AE_RESULTS/; done; echo carried logs from \$prev; fi
+        prev=\$(ls -td \$(dirname \$AE_RESULTS)/*/ | grep -v \$(basename \$AE_RESULTS) | while read d; do [ -f \$d/curve.jsonl ] && echo \$d && break; done) || true
+        if [ \${#prev} -gt 0 ]; then for f in curve.jsonl episodes.jsonl eval.jsonl; do if [ -f \$prev/\$f ]; then cp \$prev/\$f \$AE_RESULTS/; fi; done; echo carried logs from \$prev; fi
     fi
     DL=\$AE_RESULTS/deadline_epoch
     [ -f \$DL ] || echo \$(( \$(date +%s) + 169200 )) > \$DL
