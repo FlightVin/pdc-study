@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-23 05:29 EST, review 78)
+# STATE — pdc-study, study 2 (updated 2026-11-23 06:29 EST, review 79)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
