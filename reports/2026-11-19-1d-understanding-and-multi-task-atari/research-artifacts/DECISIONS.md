@@ -795,3 +795,6 @@
   s1. Canary pmt-h7-ext-c51-s1 (11258572): deadline Wed 2026-11-25 12:40:52 EST, resumed from ckpt-000100000 with
   replay. The level_n option stays in the code at its default (1); tests 24 passed (pmt-h7-tests2), so defaults are
   unchanged. The 3-step-PDC reading of DECISIONS 13:35 is withdrawn.
+
+## 2026-11-23 18:00 — restart the hung sticky-off C51 run
+Owner approved (and authorised cancelling jobs this orchestrator submitted). Cancelled 11258672 (hung on babel-m5-32 since 13:58, step 0). Resubmit pmt-h7-nosticky-c51-s1 from scratch with babel-m5-32 excluded; the recipe change gives a new results directory, so the run gets a fresh 47 h deadline (ends Wed ≈ 18:10). It trains ≈ 4 h longer in wall-clock than its HL-Gauss twin; comparisons use common steps, so this does not bias them.

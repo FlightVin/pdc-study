@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#EXP gpus=1 cpus=16 time=48:00:00 part=general constraint=L40S|6000Ada|A100_80GB mem=96G exclude=babel-p9-28,babel-u9-20,babel-v9-28,babel-s5-32,babel-x5-24,babel-x5-28,babel-n9-28,babel-x5-32
+#EXP gpus=1 cpus=16 time=48:00:00 part=general constraint=L40S|6000Ada|A100_80GB mem=96G exclude=babel-p9-28,babel-u9-20,babel-v9-28,babel-s5-32,babel-x5-24,babel-x5-28,babel-n9-28,babel-x5-32,babel-m5-32
 # HYPOTHESIS: owner H7: anchor c51, lr 1e-4, seed 1, from scratch with sticky actions OFF and up to 30 random no-ops (training and evaluation). Trains until 47 h after its first start (no step cap), evaluation every 50,000 steps;
 # readings fixed in DECISIONS 2026-11-23 13:00 and 13:50.
 export PROJ_DATA="/data/user_data/$USER/pdc-study"

@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-23 13:30 EST, review 86: H7 runs (8) started; reports complete)
+# STATE — pdc-study, study 2 (updated 2026-11-23 18:02 EST, review 87: H7 8 deadline runs; 7 training, sticky-off C51 hung, restart awaits owner)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):

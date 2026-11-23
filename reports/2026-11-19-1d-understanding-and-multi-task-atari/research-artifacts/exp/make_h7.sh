@@ -6,7 +6,7 @@
 #        exp/make_h7.sh pdc3     <seed>                               (fresh pdc_hl_c51 with 3-step levels, level_n 3)
 set -euo pipefail
 MODE=$1; A=${2:-}; S=${3:-}
-EXCL="babel-p9-28,babel-u9-20,babel-v9-28,babel-s5-32,babel-x5-24,babel-x5-28,babel-n9-28,babel-x5-32"
+EXCL="babel-p9-28,babel-u9-20,babel-v9-28,babel-s5-32,babel-x5-24,babel-x5-28,babel-n9-28,babel-x5-32,babel-m5-32"
 STEPS=10000000
 case $MODE in
   resume) D=${A//_/-}; if [ "$A" = c51 ]; then SRCN=pmt-final-c51-lr1e-4-s$S; else SRCN=pmt-final-$D-s$S; fi
