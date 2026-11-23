@@ -707,3 +707,13 @@
   tracks their act scores (L1 worst), "noisy copy of the base" holds; if error does not grow with k while L1 is worst,
   "errors grow with k" is rejected as the acting cause. Same diagnostic on hl and c51 (does c51 rank actions better?).
 - Order of general slots: c51 lr 1e-4 ×3 (20:03); tests job; twohot ×3; run_qa (pdc-hl-c51 s1–s3, then c51, hl).
+
+## 2026-11-22 22:30 — upside rule: preempt capacity for H6 checks and the final-network diagnostics
+- Decision: move the six c51/hl action-value checks (pmt-qa-c51-s1..s3, pmt-qa-hl-s1..s3) to preempt and release them.
+  Release nine held final-network diagnostics on preempt: pdc-mse-qr, qr, c51-precond, seeds 1–3. Keep the c51 and hl
+  diagnostics held, and keep pdc-hl-c51 checks s2/s3 held for general.
+- Reason: preempt had 0 of 24 GPUs in use, and general is full until training ends (Mon ≈ 06:45). The action-value
+  check is resumable per game (one npz per game), so a preemption costs at most one game. The c51/hl diagnostics
+  write the per-game states that the c51/hl checks reuse; running both at once could let a check read a state file
+  while it is being written, so they wait until the checks finish. Preempt in use if all start: 15 of 24.
+- If a check has not started on preempt when a general slot frees, move it back to general.
