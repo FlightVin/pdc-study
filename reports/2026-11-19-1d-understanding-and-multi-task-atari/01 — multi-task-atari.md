@@ -5,7 +5,7 @@ Done: build, canaries, audits 1–3, the learning-rate grid and selection (§7),
 per-head evaluation, horizon check and mechanism logs (§8.2–8.4), the diagnostic on 6 networks (§9), the
 interpretation (§10), audit 4 (§11) and the H6 diagnostics (§12; audit 5). Extension: 6 extra-seed runs complete, 5
 cancelled by the owner (§8); the value diagnostic on final networks done for 10 of 18 (pdc-hl-c51 s1–s3, c51 s1–s2,
-hl s1–s2, pdc-mse-qr s1–s3; FINDINGS); the other 6 not run (held for H6). No study job runs. Final
+hl s1–s2, pdc-mse-qr s1–s3; FINDINGS); the other 8 not run and cancelled with the owner's approval (2026-11-23 11:21). No study job runs. Final
 scores: c51 (lr 3e-4) highest, pdc-mse-qr lowest.
 **Owner amendment H6 (2026-11-22 20:00): §0 explains how training works and what each recipe trains; §12 diagnoses
 why each recipe wins or loses.** Main points: (1) C51's lead over HL-Gauss comes from backing up the full next-state

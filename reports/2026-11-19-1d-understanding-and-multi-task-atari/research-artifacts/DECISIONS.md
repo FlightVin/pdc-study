@@ -749,3 +749,8 @@
 - Decision: leave the general slot freed at 08:43 idle; keep the held diagnostics (c51 s3, hl s3) and the preempt queue as they are.
 - Reason: the report is due 11:00 and must not be called complete while its jobs run. A 2-hour diagnostic started now
   ends ≈ 10:45 and could not enter the report; the pdc-mse-qr s3 diagnostic already runs to ≈ 10:15.
+
+## 2026-11-23 11:21 — owner: cancel the unrun final-network diagnostics
+- Decision (owner approval, 2026-11-23): cancelled 11249758, 11249759, 11249760, 11249761, 11249762, 11249764, 11249765,
+  11249768 (diagnostics of qr s1–s3, c51-precond s1–s3, c51 s3, hl s3; none had started). The value diagnostic on final
+  networks ends at 10 of 18 networks, as report 01 states.
