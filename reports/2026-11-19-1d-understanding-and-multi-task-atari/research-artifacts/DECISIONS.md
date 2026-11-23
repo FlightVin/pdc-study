@@ -726,3 +726,11 @@
   so the evaluation gap must build up over several steps or arise in states the base does not visit. Reading fixed now:
   level return < base return (beyond 2 s.e., most games) → the weakness builds up within 500 steps from base states;
   level ≈ base → the evaluation gap needs longer horizons or other states (state-distribution shift).
+
+## 2026-11-23 00:20 — H6 Q2 mechanism: switch rate (pmt-followsw-pdc-hl-c51-s1, 2e0c869)
+- Decision: count action changes per rollout (rollouts.py, new test) and rerun the head-follow check on seed 1 with it.
+  It takes the next free general slot, before the c51/hl action-value checks (those stay on preempt until then).
+- Reason: head-follow s1 (FINDINGS 00:09) shows level heads lose return and lives over several steps although single
+  choices match the base. Their predicted action gaps are ~60 % of the base's, so a likely mechanism is dithering.
+  Reading fixed now: level switch rate > base (most games), highest for L1 → dithering is supported; equal → rejected,
+  and the cause stays open (for example reaching states where the levels' errors are larger).
