@@ -19,7 +19,7 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [~] H5 (owner, Sun 19:42): c51 at lr 1e-4, seeds 1–3 (pmt-final-c51-lr1e-4-s1..s3) submitted 19:44 on preempt (11250627–29, d8112c5), after the diagnostics take their general slots; addendum to report 01 after the deadline. O.
 - [~] H7 (owner; revised Mon 13:45, then 18:10: every run to 400,000 steps with a final evaluation there, PDC per-head too): c51 lr1e-4 s1/s2, hl s1/s2, pdc-hl-c51 s3/s1 (resumed from 100k) + sticky-off c51, hl s1 (scratch, noop 30); then a report 01 addendum (DECISIONS 13:00, 13:45, 18:10).
   - [x] 18:05–18:08: all 7 live runs checkpointed by SIGUSR1 and cancelled; recipes regenerated (400k, --eval-all-heads for PDC, log carry-over); babel-m5-32 excluded (hung 11258672).
-  - [~] 8 runs resubmitted; canary check: each resumes from its checkpoint and prints "carried logs".
+  - [x] 8 runs running (18:53): each resumed at its checkpoint step toward 400k; 7 carried logs (pdc s3 curve 100k–131k in its old results dir, merge at analysis).
   - [ ] finish (forecast, L40S): c51/hl Tue ≈ 21:00–23:00; sticky-off hl Wed ≈ 08:00; PDC Wed ≈ 08:00–10:00; sticky-off c51 Wed ≈ 11:00–12:00.
   - [ ] then: harvest, curves at every 50k, PDC per-head eval at 400k, compare at 400k, addendum, audit.
   - [x] checkpoint/replay check · [x] --sticky/--noop-max + test · [x] recipes · [x] canaries (13:25) · [~] runs (8 released 13:07–13:27) · [ ] analysis · [ ] addendum
