@@ -15,9 +15,9 @@ phase train "test -f \$AE_RESULTS/DONE" "
     source scripts/env_study2.sh
     mkdir -p \$S2/pmt/ckpt/pmt-h7-ext-pdc-hl-c51-s1
     nvidia-smi --query-gpu=name,memory.total,memory.used --format=csv,noheader
-    if [ ! -f \$AE_RESULTS/curve.jsonl ]; then
-        prev=\$(ls -td \$(dirname \$AE_RESULTS)/*/ | grep -v \$(basename \$AE_RESULTS) | while read d; do [ -f \$d/curve.jsonl ] && echo \$d && break; done) || true
-        if [ \${#prev} -gt 0 ]; then for f in curve.jsonl episodes.jsonl eval.jsonl; do if [ -f \$prev/\$f ]; then cp \$prev/\$f \$AE_RESULTS/; fi; done; echo carried logs from \$prev; fi
+    if ! ls \$AE_RESULTS/*/curve.jsonl >/dev/null 2>&1; then
+        prev=\$(for d in \$(ls -td \$(dirname \$AE_RESULTS)/*/); do [ \$d = \$AE_RESULTS/ ] && continue; if ls \$d*/curve.jsonl >/dev/null 2>&1; then echo \$d; break; fi; done) || true
+        if [ \${#prev} -gt 0 ]; then for f in \$prev*/curve.jsonl \$prev*/episodes.jsonl \$prev*/eval.jsonl; do if [ -f \$f ]; then s=\$(basename \$(dirname \$f)); mkdir -p \$AE_RESULTS/\$s; cp \$f \$AE_RESULTS/\$s/; fi; done; echo carried logs from \$prev; fi
     fi
     DL=\$AE_RESULTS/deadline_epoch
     [ -f \$DL ] || echo \$(( \$(date +%s) + 169200 )) > \$DL
