@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-22 19:26 EST, review 68)
+# STATE — pdc-study, study 2 (updated 2026-11-22 20:26 EST, review 69)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -42,6 +42,13 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
   total steps). PDC grid on general (critical path); anchors 1–4 on preempt, moved to general as slots free.
 - Phase 1 CPU work on general under E3 (CPU queue gave no start): Part A (done), Part B m2 running, m13 and the
   MLP κ 0.01 control held in the same slot; then the slot goes to the grid (DECISIONS 04:28).
+
+## Owner H6 (2026-11-22 20:00): explain why recipes win or lose, by Mon 11:00
+- Q1 (does C51's distributional target give a richer training signal?): lr-1e-4 ladder hl | twohot (anchor 7: C51 head,
+  scalar target) | c51, seeds 1–3, 100k (75k fallback); readings fixed in DECISIONS 20:05. Plus torso srank/dormant.
+- Q2 (why do pdc-hl-c51 level heads act poorly?): run_qa, true Q(s, a) for 18 actions vs every head (all heads
+  estimate Q of the base's greedy policy). Extra seeds cancelled 20:03 (owner); 15 final-network diagnostics held.
+- Existing finals: pdc-hl-c51 − hl is +0.019 [−0.006, +0.048] at 50k and +0.101 at 100k: the PDC gain comes late.
 
 ## Blockers
 None.
