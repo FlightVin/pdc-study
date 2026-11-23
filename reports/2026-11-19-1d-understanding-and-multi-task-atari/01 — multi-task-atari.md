@@ -6,6 +6,9 @@ and mechanism logs (§8.2–8.4), the diagnostic on 6 networks (§9), the interp
 applied). Running (upside, an extension): seed 4 of the two PDC anchors (the other four done), seed 5 of five anchors,
 and the diagnostic on the 18 final networks (1 running, 17 queued). Final scores: c51 (lr 3e-4) highest, pdc-mse-qr
 lowest. Updated 2026-11-22 17:50 EST.
+**Owner amendment H6 (2026-11-22 20:00): §12 diagnoses why each recipe wins or loses** (partial; updated 2026-11-23 01:58 EST).
+Main points so far: pdc-hl-c51 level heads choose single actions as well as the base but fail over sequences of steps;
+no network ranks single actions well; pdc-mse-qr's QR levels dominate the shared network; Q1 (C51's target) is decided at 100k.
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -740,3 +743,100 @@ diagnostic arrays, full logs), the canary throughput, the tie margin, or the Pha
 fixed every high and medium finding and re-checked each fix against the source. Open items: the extension (seeds 4–5,
 the diagnostic on the final networks) is still running and is not covered by this audit; it will be checked before
 the report is called complete. The audit does not guarantee the absence of all errors.
+
+## 12. Why each recipe wins or loses (owner amendment H6, 2026-11-22 20:00)
+**Status: partial (Q2 final for pdc-hl-c51; Q1 runs reach 100k Mon ≈ 06:30–07:15; c51/hl checks running).**
+Sources: FINDINGS 2026-11-22 21:42 to 2026-11-23 01:50; DECISIONS 20:07, 22:30, 22:46, 00:09 (readings fixed before
+each result). Code: `pdc_mta.diag.run_qa`, `qa_noise`, `run_follow` (commits 9967524, d91798e, 1194057, 2e0c869).
+
+### 12.1 Main points
+1. **Level heads of pdc-hl-c51 do not choose worse single actions than the base. They fail over sequences of steps.**
+   At states the base visits, a level's one-step choice is as good as the base's (3 seeds). When a level controls
+   the whole rollout from the same states, it loses return and loses lives sooner; L1 loses most (3 seeds). This
+   500-step check reproduces the order of the full evaluation (Spearman 0.76 over the 24 level heads).
+2. **No network ranks the 18 actions of a single state well**, the best one (c51) included. Single-step ranking
+   therefore does not separate strong from weak recipes in this setting.
+3. **Dithering explains part of L1's weakness only.** L1 changes action ~15 % more often than the base; L6–L8 lose
+   return without switching more.
+4. **Q1 (does C51's distributional target give a richer signal?): open.** First evidence at 50k (2 seeds): c51 at
+   the shared lr 1e-4 scores 0.247 and 0.289, above hl (0.164–0.192). If this holds at 100k, c51's lead is not its
+   learning rate. The two-hot run decides between "distributional backup" and "sharper target encoding".
+5. **pdc-mse-qr: the QR levels take over the shared network** (observation (b), §12.5).
+
+### 12.2 Q2 — why pdc-hl-c51 level heads act poorly
+**What is tested.** All heads of a PDC network estimate the same action values, Q of the base's greedy policy (§0.2,
+fact 2). So a level head can act worse for three reasons: (a) it ranks actions worse at a state; (b) its error grows
+with k; (c) its small errors add up over many steps (for example by reaching states where it chooses badly, or by
+changing its action more often). Three checks separate them.
+
+**Check 1: one-step choices (`run_qa`).** For 30 base-visited states per game, every one of the 18 actions is taken
+first, then the base policy continues (6 rollouts per action, horizon 500 or first life loss). This gives the true
+Q(s, a). Medians over 26 games; mean over seeds 1–3:
+
+| head | agrees with the base's action | regret vs the base's choice | advantage over a random action, per seed | rank correlation with true Q | predicted gap, best − 2nd action | value offset |
+|---|---|---|---|---|---|---|
+| base | 100 % | 0 | +0.006 / −0.001 / +0.032 | 0.037 | 0.016 | +0.44 |
+| L1 | 28 % | +0.001 | +0.048 / +0.000 / +0.047 | 0.023 | 0.010 | +0.49 |
+| L2–L8 | 32–39 % | −0.006 to −0.000 | −0.010 to +0.055 | 0.019–0.035 | 0.009–0.010 | +0.49 to +0.52 |
+
+Regret has a standard error of 0.04–0.06 per head and seed. A random action falls 0.47 below the best one (this gap
+includes rollout noise). Measurement check (`qa_noise`, seed 1): 69 % of the measured spread of Q over actions is real
+signal, and two independent halves of the rollouts agree on the ranking at 0.27. So the rollouts can rank actions;
+the heads cannot (0.02–0.04). **Reading: (a) is rejected.** Levels disagree with the base in about 2 of 3 states, but
+their choices are not worse.
+
+**(b) is rejected as the cause.** L1 has the smallest error against its own target (median W1 0.17, against 0.29–0.30
+for L4 and 0.40–0.43 for L8; §9 and the seed 1–3 diagnostics), yet L1 acts worst.
+
+**Check 2: each head acts for the whole rollout (`run_follow`).** Same states; 8 rollouts per head; horizon 500 or
+first life loss. Return difference to the base, paired by state (median over games; games below the base):
+
+| head | seed 1 | seed 2 | seed 3 |
+|---|---|---|---|
+| L1 | −0.23 (22 / 26) | −0.23 (21 / 26) | −0.25 (22 / 26) |
+| L2 | −0.19 (19) | −0.09 (18) | −0.07 (17) |
+| L3–L8 | −0.15 to −0.02 (14–18) | −0.05 to −0.01 (13–16) | −0.03 to +0.01 (13–15) |
+
+Base median return: 1.38, 1.03, 1.55. Under L1 rollouts are shortest (174–207 steps against 222–234): lives are lost
+sooner. Every level's mean difference is negative in every seed. Over the 24 level heads, the mean loss here tracks
+the head's evaluation gap (§8.2): Spearman 0.76, Pearson 0.78. **Reading: (c) is supported.** The weakness builds up
+over several steps, starting from the base's own states.
+
+**Check 3: does the head change action more often? (seed 1).** The base changes action in 31.7 % of steps. L1: +3.2
+points (higher in 21 / 26 games); L2: +1.5 (21 / 26); L3–L5: +0.7 to +1.4 (15–16 / 26); L6–L8: −0.4 to −0.2
+(11–12 / 26). **Reading:** dithering is part of L1's and L2's weakness. It does not explain L5–L8, which lose return
+without switching more.
+
+**Not explained.** Why small differences in action choice add up to lost lives for some heads. A likely route is
+that a level, acting on its own, reaches states the base rarely visits. All heads learn only from the base's data,
+so those states are poorly trained for every head. This is not tested. Why L1 is the worst is also open: its target
+is the shortest (one reward and the base's mean).
+
+### 12.3 Q1 — does C51's distributional target give a richer training signal?
+**Partial; final table after 100k (Mon ≈ 07:15).** Design (DECISIONS 20:07): at the shared lr 1e-4, seeds 1–3,
+compare hl (Gaussian-smoothed target on bins) | two-hot (C51 atoms and loss, target = the scalar 3-step return,
+two-hot encoded; new anchor 7) | c51 (the full projected next-state distribution). Readings fixed before the runs:
+two-hot ≈ c51 > hl → the gain is the sharper encoding, not the distribution; two-hot ≈ hl < c51 → the distributional
+backup helps; c51(1e-4) ≈ hl → the lead was the learning rate.
+
+| evaluation HNS IQM, per seed | 25k | 50k |
+|---|---|---|
+| c51, lr 1e-4 (new) | 0.102, 0.091, 0.115 | pending, 0.247, 0.289 |
+| two-hot, lr 1e-4 (new) | 0.082, 0.114, 0.113 | pending |
+| hl, lr 1e-4 (finals) | 0.103, 0.100, 0.114 | 0.192, 0.164, 0.181 |
+| c51, lr 3e-4 (finals) | 0.163, 0.157, 0.078 | 0.317, 0.227, 0.316 |
+| pdc-hl-c51, lr 1e-4 (finals) | 0.089, 0.084, 0.076 | 0.233, 0.167, 0.209 |
+
+### 12.4 Representation of the shared torso
+Effective rank (srank, δ 0.01) of the 512 torso features over 100 states per game, pooled; dormant units (mean
+|activation| ≤ 2.5 % of the layer mean). pdc-hl-c51 s1–s3: srank 489–490, dormant 0.2–0.4 %, feature norm 13.0.
+c51 (lr 3e-4) s1: srank 456, dormant 6.1 %, norm 7.0. hl: pending. The best-scoring network has the lower rank and
+more dormant units, so "a richer representation" in this sense does not explain c51's lead.
+
+### 12.5 Observation (b): pdc-mse-qr is weak because its QR levels take over the shared network
+Evidence (§8.3): each QR level's gradient on the shared parameters is 33–40 times the MSE base's (12.8–15.2 against
+0.38); in pdc-hl-c51 the levels are of the same order as the base (1.6× for L1, falling to 0.3× for L8). The QR loss
+also weights the 26 games very unevenly (acting-head loss differs between games by a factor of 5,837, against 1.6–2.5
+for hl, c51 and pdc-hl-c51). The base head, the one that acts, therefore receives a shared torso shaped almost only by
+eight quantile losses. pdc-mse-qr scores lowest of all anchors (0.217, §8.1). Limit: the study has no MSE-only anchor
+and no run with reweighted levels, so this is an observation consistent with the low score, not a tested cause.
