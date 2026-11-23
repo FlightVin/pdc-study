@@ -27,55 +27,414 @@ Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 o
 
 ## 0. How training works, and what each recipe trains (read first)
 
-This section explains the agent once, so that every later result can be read against it. Every recipe ("anchor")
-uses the same agent, the same data pipeline and the same network body. Only the critic's output head and its training
-target change. Full specification: `research-artifacts/mta-spec.md`.
+This section explains the whole agent once, from the game screen to the final score. Every later result can be read
+against it. It is written for a reader who knows machine learning but not Atari or deep reinforcement learning (RL).
+Every recipe ("anchor") in this report uses the same agent, the same data pipeline and the same network body. Only
+the critic's output head, its training target and its loss change.
 
-### 0.1 The agent: DrQ-ε + BRC, one network for 26 games
+Sources for every statement: the specification `research-artifacts/mta-spec.md`; the code (`src/pdc_mta/config.py`,
+`envs.py`, `net.py`, `losses.py`, `train.py`); audit 3 (`research-artifacts/audits/2026-11-20-audit-3-protocol.md`,
+which checked the agent against the BRC paper and the Dopamine DrQ(ε) configuration line by line); and the two papers
+read in full for this section: BRC (Nauman et al. 2025, arXiv 2505.23150) and Stop Regressing (Farebrother et al.
+2024, arXiv 2403.03950). Facts about the original DQN come from Mnih et al. (2015).
 
-The agent is value-based, like DQN: there is no separate actor. One network, the **critic**, outputs for each of the
-18 Atari actions a predicted return (a distribution or a number). The agent acts ε-greedily on the **mean** of that
-prediction: it takes the action with the highest mean, or a random action with probability ε.
+Contents: 0.1 Atari for the new reader · 0.2 DQN · 0.3 DrQ and DrQ(ε) · 0.4 BRC · 0.5 our agent, side by side with
+DQN, DrQ(ε) and BRC · 0.6 how one multi-task run works, step by step · 0.7 evaluation and scores · 0.8 the recipes
+compared · 0.9 comparing with BRC · 0.10 comparing with Stop Regressing.
 
-| part | what it does | from |
-|---|---|---|
-| Data | All 26 games run in lockstep. Each joint step, the agent acts once in every game; 100k joint steps = 100k agent steps per game (≈ 400k frames each). Sticky actions 0.25; an episode segment ends at a lost life. | Atari-100k protocol |
-| Exploration | ε = 1 for the first 1,600 steps, then falls linearly to 0.01 over 5,000 steps. Evaluation uses ε = 0.001. | DrQ-ε |
-| Replay | 100k transitions per game. Each batch of 256 is drawn across the games. | BRC |
-| Augmentation | Every image in a batch is shifted randomly by up to 4 pixels. | DrQ |
-| Updates | 2 gradient updates per joint step. AdamW (weight decay 1e-4); learning rate chosen per anchor from 3e-5 / 1e-4 / 3e-4 (§7). | BRC, DrQ |
-| Target | 3-step return plus the discounted value of the state 3 steps later, from a slowly updated copy of the network (Polyak τ = 0.005 after every update). The next action is chosen by the online network (double Q-learning). γ = 0.99. | DQN family |
-| Return scale | Rewards are not clipped. Each game's returns are divided by a running estimate of that game's largest return, so targets lie in about ±8 inside a support of ±10. | BRC |
+### 0.1 Atari for the new reader
 
-**Network (shared by every anchor).** Image (4 stacked 84×84 frames) → Impala ResNet encoder (128, 256, 256 channels)
-→ concatenated with a learned 32-d embedding of the game → LayerNorm → Dense 512 → LayerNorm → ReLU. This 512-d vector
-is the **torso output**. Each head is a linear layer on it, with a dueling form (value + advantage per action). All
-heads of a network share the encoder, embedding and torso, so every head's loss shapes the same features.
+**The game.** The Arcade Learning Environment (ALE) emulates the Atari 2600 console. The emulator produces a colour
+screen of 210 × 160 pixels 60 times per second. Each screen is a **frame**. The player presses one of 18 joystick
+inputs (up, down, left, right, the four diagonals, each with or without the fire button, plus "fire" alone and
+"no-op"). The game gives a **reward**: the change in the game's score since the last frame. A **game** (also called
+an episode) ends when the player has lost all lives ("game over").
 
-### 0.2 The recipes compared
+**What the agent sees: the observation.** The agent does not see every raw frame. The pipeline below turns frames
+into one **observation** per decision:
 
-All supports are 101 points on [−10, 10]. "Target" is what one transition asks the head to predict for the action
-taken. y₃ = 3-step reward sum + γ³ × the target network's **mean** at the next state; for C51 the whole **distribution**
-is carried instead.
+```
+emulator frames (210×160, colour, 60 per second)
+   │  the agent decides once, then the same action is applied for 4 frames ("frame skip 4")
+   │  max over the last 2 of those 4 frames, pixel by pixel (removes flicker: some games draw a sprite every 2nd frame)
+   │  convert to grayscale, resize to 84×84
+   ▼
+one processed frame, 84×84, uint8 (values 0–255)
+   │  keep the last 4 processed frames ("frame stack 4"); at the start of a game the missing ones are zeros
+   ▼
+observation = 84×84×4 uint8 array  ← the network's input; it spans 16 emulator frames ≈ 0.27 s of play
+```
 
-| anchor | head output per action | training target | loss | what is learned about the return |
+The stack of 4 lets the network see motion (for example, which way the ball moves). One **agent step** is one
+decision and covers 4 emulator frames, so 1 agent step = 1/15 s of game time.
+
+**Actions.** We use the **full action set** of 18 actions in every game, even where a game uses fewer (Pong needs
+only 6). Unused actions act like "no-op" or a used action. The full set gives all 26 games the same output layout,
+which a single multi-task network needs.
+
+**Sticky actions.** At every emulator frame, with probability 0.25, the console repeats the previous frame's action
+instead of the agent's new one (Machado et al. 2018). This makes the game random even when the agent is not. It
+prevents the agent from memorising a fixed sequence of inputs. Each reset also starts with one no-op step.
+
+**Rewards and lives.** Rewards are the raw score changes; they are **not clipped** (DQN clipped them to [−1, 1]). Game
+scores differ hugely between games (Pong: −21 to +21 per game; Kangaroo: thousands), so the agent rescales them per
+game (§0.4, §0.6). Many games give several lives. When a life is lost, we treat the transition as terminal for
+learning (no value is bootstrapped past it), but the game continues and the frame stack is not reset. A game is cut
+off ("truncated") after 27,000 agent steps (108,000 frames = 30 minutes of play).
+
+**The "Atari 100k" budget.** The agent may take 100,000 agent steps in each game: 400,000 frames, about 1.85 hours of
+play per game. Kaiser et al. (2020) introduced this small budget for 26 of the games; our 26 games are exactly that
+set (also BRC's set, BRC App. E.1). For scale, DQN trained on 50 million frames per game, and Stop Regressing on
+200 million: 125× and 500× more than ours.
+
+**Scores.** The score of a game is its raw game score. To average over games, each score becomes a
+**human-normalised score (HNS)**:
+
+  HNS = (agent score − random-play score) / (human score − random-play score).
+
+HNS 0 is random play; 1 is the reference human. We use the reference table of DQN Zoo (`atari_data.py`), the same
+values as BRC's Table 5 (audit 3). Over 26 games we report the **interquartile mean (IQM)**: sort the HNS values,
+drop the lowest 25 % and the highest 25 %, and average the rest (Agarwal et al. 2021). The IQM is less driven by a
+few games with huge HNS than the mean, and less noisy than the median. BRC reports the plain **mean** HNS instead, so
+§0.9 gives both.
+
+### 0.2 DQN: the base algorithm
+
+DQN (Mnih et al. 2015) is the first deep RL agent that learned to play many Atari games from pixels. Every agent in
+this report is a descendant of it.
+
+**What is learned.** The **action value** Q(s, a) is the expected sum of future rewards, discounted by γ per step, when
+the agent takes action a in state s and then follows its policy. If Q is known, the best action is the one with the
+largest Q. DQN trains a network Q_θ to predict Q(s, a) for all 18 actions at once and acts **greedily** on it: it
+picks argmax_a Q_θ(s, a). There is no separate policy network ("actor"); the policy is implied by the values.
+
+**How it learns: temporal-difference (TD) learning.** Q satisfies the Bellman equation Q(s, a) = E[r + γ max_a′ Q(s′, a′)].
+DQN turns this into a regression. For a stored transition (s, a, r, s′), the **target** is y = r + γ max_a′ Q_θ⁻(s′, a′),
+computed with a frozen copy θ⁻ of the network (the **target network**), and the loss is a Huber (clipped squared)
+error between Q_θ(s, a) and y. The target uses the network's own prediction; this is called **bootstrapping**.
+
+```mermaid
+flowchart LR
+  E[Atari game] -->|observation s| A["act: ε-greedy on Q_θ(s,·)"]
+  A -->|action a| E
+  E -->|"reward r, next obs s′"| R[("replay buffer<br/>(s, a, r, s′)")]
+  R -->|random minibatch| L["loss: Huber(Q_θ(s,a) − y)<br/>y = r + γ·max Q_θ⁻(s′,·)"]
+  L -->|gradient step| N[online network θ]
+  N -->|copy every 10,000 updates| T[target network θ⁻]
+  T --> L
+  N --> A
+```
+
+**The four ingredients of DQN** (all from Mnih et al. 2015):
+1. **Replay buffer**: the last 1 million transitions; each update samples a random minibatch of 32. Random sampling
+   breaks the correlation between consecutive frames.
+2. **Target network**: a copy of the weights, refreshed every 10,000 updates, so the target does not move with every
+   step.
+3. **ε-greedy exploration**: with probability ε take a random action. ε falls from 1.0 to 0.1 over the first 1 million
+   frames; evaluation uses ε = 0.05.
+4. **Preprocessing**: the frame pipeline of §0.1 (frame skip 4, max over 2 frames, grayscale 84×84, stack 4), rewards
+   clipped to [−1, 1], a 3-layer convolutional network (32, 64, 64 filters) and one hidden layer of 512 units;
+   optimiser RMSProp.
+
+**Later DQN-family additions that this report's agent uses:**
+- **Double Q-learning** (van Hasselt et al. 2016): the *online* network chooses the next action a′ = argmax Q_θ(s′, ·)
+  and the *target* network values it, Q_θ⁻(s′, a′). This reduces the upward bias of "max of noisy estimates".
+- **Dueling heads** (Wang et al. 2016): each head outputs a state value V(s) and an advantage A(s, a) per action and
+  combines them as Q(s, a) = V(s) + A(s, a) − mean_a A(s, a).
+- **n-step returns**: the target sums n real rewards before bootstrapping: y = r₀ + γ r₁ + … + γⁿ⁻¹ rₙ₋₁ + γⁿ Q(sₙ, a′).
+  We use n = 3.
+- **Distributional heads** (Bellemare et al. 2017, "C51"): predict the whole distribution of the return, not only its
+  mean (§0.8).
+
+### 0.3 DrQ and DrQ(ε): DQN for small data
+
+**DrQ** ("Data-regularized Q", Kostrikov et al. 2021) adapts DQN to the 100k budget. Its key change is **image
+augmentation**: every observation in a training batch is randomly shifted by a few pixels. The image is padded by 4
+pixels on each side (repeating the edge pixels), then a random 84×84 window is cropped from the 92×92 result. The
+game state has not changed, so the value should not change either; this teaches the network to ignore small
+translations and reduces overfitting to the few frames seen. The shift is applied independently to the current
+observation and to the bootstrap observation.
+
+```
+84×84 frame ──pad 4 (edge pixels)──▶ 92×92 ──random 84×84 crop──▶ shifted copy (−4…+4 px in x and in y)
+```
+
+**DrQ(ε)** is DrQ with the ε-greedy schedule that Agarwal et al. (2021) used when they re-ran the Atari-100k agents: ε
+falls from 1.0 to 0.01 over 5,000 steps after 1,600 warm-up steps, and evaluation uses ε = 0.001. The Dopamine
+configuration `DrQ_eps.gin` (checked line by line in audit 3) also sets: n-step 10, γ = 0.99, double Q-learning on,
+batch 32, learning rate 1e-4, Adam with ε = 1.5e-4, the minimal action set, sticky actions off, and a small random brightness change (intensity noise 1 + 0.05·clip(N(0,1), ±2)) in
+the augmentation. It uses the DQN network, one task per agent.
+
+### 0.4 BRC: Bigger, Regularized, Categorical (Nauman et al. 2025)
+
+BRC is a recipe for training **one value network on many tasks at once** (multi-task RL). The paper's own summary
+(§3): "(1) using a scaled and regularized residual network architecture to represent the Q-values, (2) using
+cross-entropy instead of MSE loss to train the critic, and (3) conditioning models on task embeddings which are
+learned by backpropagating the temporal difference loss." It applies the recipe to SAC for continuous control
+(robots: DeepMind Control, MetaWorld, HumanoidBench, ShadowHand) and to **DrQ-ε for Atari**.
+
+1. **Bigger**: a wide network. For Atari (BRC Table 4, Fig. 14): the Impala encoder with (128, 256, 256) channels
+   (much larger than DQN's), a LayerNorm after the encoder, one dense layer of width 512 with LayerNorm and ReLU, and
+   dueling value/advantage outputs.
+2. **Regularized**: AdamW with weight decay 1e-4 (weights shrink a little every step).
+3. **Categorical**: the critic outputs probabilities on 101 fixed return values ("atoms") from −10 to +10 and is
+   trained with cross-entropy, following Bellemare et al. 2017, i.e. C51 (BRC App. C.2: "We follow the categorical
+   RL formulation as described in Bellemare et al.").
+4. **Return normalisation** (BRC App. C.2, Eq. 2–4). A fixed range [−10, 10] cannot hold Pong's returns and
+   Kangaroo's at the same time. So each task i keeps a scale Ḡᵢ = the largest absolute Monte-Carlo return seen so far
+   in that task, and every sampled reward is rescaled: rᵢ ← rᵢ · V_max / (Ḡᵢ + λᵢ), with V_max = 10. The term λᵢ is an
+   entropy correction for SAC's entropy bonus; it is zero for an ε-greedy agent. After this, every task's returns lie
+   inside the atoms.
+5. **Task embedding**: each task has a learned 32-number vector, concatenated to the encoder output, so the shared
+   network knows which game it is looking at. BRC constrains its L1 norm to 1 (App. C.4).
+
+Other Atari settings (BRC Table 4): batch 256, replay 100,000 transitions per task, UTD (updates per data step) 2, n-step
+3, γ = 0.99, learning rate 1e-4, Polyak target update τ = 5e-3 after every update, ε from 1.0 to 0.01 over 5,000 steps,
+data augmentation on, embedding size 32. **Result (BRC Table 5):** one multi-task network on the 26 Atari-100k games
+reaches a **mean** HNS of 0.849, against 0.667 for single-task BRC networks and 0.465 for single-task DrQ.
+
+**How BRC counts steps in multi-task training.** All tasks run in parallel; UTD is fixed at 2. BRC §4: "with 20 tasks,
+the multi-task model performs 20 times fewer updates while performing the same number of environment steps." So
+"100k steps" means 100k agent steps **in each game**, and the single network gets 2 updates per round of steps across
+all games, not 2 per game.
+
+### 0.5 Our agent, side by side with DQN, DrQ(ε) and BRC
+
+Our agent is **DrQ(ε) + BRC for Atari**, the "DrQ+BRC" agent of BRC Table 4, with the differences marked ⚠.
+
+| setting | DQN (2015) | DrQ(ε) (Dopamine gin) | BRC Atari (Table 4) | **this report** |
 |---|---|---|---|---|
-| **hl** (HL-Gauss) | 101 probabilities on bins | the number y₃, spread into a Gaussian bump of fixed width (σ = 0.75 bin ≈ 0.15) | cross-entropy | the mean only; the spread is set by σ, not by data |
-| **c51** | 101 probabilities on atoms | the next state's whole predicted distribution, shifted by the rewards, scaled by γ³ and projected onto the atoms | cross-entropy | the full return distribution |
-| **twohot** (ablation, H6) | as c51 | the number y₃ placed on its two neighbouring atoms (no spread) | cross-entropy | the mean only; differs from c51 only in the target |
-| **qr** | 200 quantile values | the next state's 200 quantiles, shifted and scaled | quantile Huber (κ = 1) | the full return distribution |
-| **c51-precond** | as c51 | as c51 | cross-entropy with the gradient reshaped by a preconditioner (Kastner et al. 2025) | the full return distribution |
-| **pdc-hl-c51** | an HL-Gauss **base** head + 8 C51 **level** heads | base: as hl (3-step). Level 1: the number y₁ (1-step, using the base mean) on two atoms. Level k: one reward plus γ × level k−1's distribution at the next state (C51 projection) | sum of 9 cross-entropies, weight 1 each | base: the mean. Level k: the distribution of k rewards followed by the base's value |
-| **pdc-mse-qr** | a scalar MSE **base** + 8 QR **level** heads | base: y₃ (squared error). Levels: as above, with quantiles | squared error + 8 quantile Huber losses | as pdc-hl-c51, with quantiles |
+| tasks per network | 1 | 1 | 26 | **26** |
+| frames per game | 50M | 400k | 100k "steps" per task | **400k (100k agent steps)** |
+| observation | 84×84×4 gray | same | 84×84×4 | **same** (envpool: frame skip 4, max-pool last 2) |
+| frame skip / "action repeat" | 4 | 4 | "Action repeat 1" ⚠ | **4** (we read BRC's 1 as "no extra repeat beyond the ALE frame skip"; DECISIONS 2026-11-20) |
+| sticky actions | no | off (gin: "Atari 100K benchmark doesn't use sticky actions") | not stated | **0.25** ⚠ (owner choice) |
+| action set | minimal per game | minimal | full, 18 | **full, 18** |
+| reward clipping | [−1, 1] | yes (Dopamine default `clip_rewards=True`) | none stated; per-task rescale | **none; per-game rescale to ±8** ⚠ |
+| life loss | terminal | terminal | "default episode lengths" | **terminal for bootstrapping; game continues** |
+| encoder | 3 conv | DQN conv | Impala (128, 256, 256) | **Impala (128, 256, 256)** |
+| torso | FC 512 | FC 512 | LN → Dense 512 → LN → ReLU | **same** |
+| task conditioning | — | — | 32-d embedding, L1 norm 1 | **32-d embedding, L2 norm 1** ⚠ |
+| output head | Q per action | Q per action, dueling | C51, 101 atoms, dueling | **per anchor (§0.8), dueling** |
+| loss | Huber | Huber | cross-entropy (C51) | **per anchor (§0.8)** |
+| n-step | 1 | 10 | 3 | **3** (PDC levels: 1) |
+| double Q | no (2015) | yes | not stated | **yes** |
+| target network | copy every 10k updates | not checked here | Polyak τ 5e-3 every update | **Polyak τ 5e-3 every update** |
+| replay | 1M | 100k | 100k per task | **100k per game, uniform** |
+| batch | 32 | 32 | 256 | **256, stratified over games** ⚠ (BRC does not say how) |
+| updates per step | 1 per 4 steps | 1 | UTD 2 | **2 per joint step** |
+| optimiser | RMSProp | Adam, ε 1.5e-4 | AdamW, wd 1e-4 | **AdamW, wd 1e-4, Adam ε 1.5e-4** |
+| learning rate | 2.5e-4 | 1e-4 | 1e-4 | **tuned per anchor: 3e-5 / 1e-4 / 3e-4 (§7)** ⚠ |
+| augmentation | none | shift + intensity | "True" | **shift only** ⚠ (audit 3 row 32) |
+| ε (train) | 1 → 0.1 over 1M frames | 1 → 0.01 over 5k steps | same as DrQ(ε) | **same as DrQ(ε)** |
+| ε (evaluation) | 0.05 | 0.001 | not stated | **0.001** |
+| learning starts | 50k (random play first) | 1,600 steps | not stated | **1,600 joint steps** |
 
-Three facts follow from the table and matter for the results:
-1. **Every head acts on its mean.** The distribution changes the agent only through training: what the target asks,
-   and how the gradient shapes the shared torso.
+**The network, exactly** (`net.py`):
+
+```
+observation 84×84×4 uint8 ──÷255──▶ float
+  │  Impala encoder, 3 stacks; each stack: conv 3×3 → max-pool 3×3 stride 2 → 2 residual blocks
+  │      residual block: x + conv3×3(ReLU(conv3×3(ReLU(x))))
+  │      channels 128 → 256 → 256; spatial size 84 → 42 → 21 → 11
+  │  ReLU, flatten: 11 × 11 × 256 = 30,976 numbers
+  ▼
+concat( 30,976 image features , 32-d task embedding (unit L2 norm) )   = 31,008 numbers
+  │  LayerNorm → Dense 512 → LayerNorm → ReLU
+  ▼
+torso output h: 512 numbers   ◀── shared by every head of the network
+  │  one dueling head per output: V = Dense(m)(h); A = Dense(18·m)(h) reshaped 18 × m
+  ▼
+head output (18 actions × m numbers) = V + A − mean over actions of A, per atom / quantile
+```
+
+Parameter counts (from the layer sizes): encoder 6.2M; the Dense 512 layer 15.9M; one 101-atom dueling head 0.98M.
+Totals: hl, c51, twohot, c51-precond ≈ 23.1M; qr ≈ 24.1M; pdc-hl-c51 (9 heads) ≈ 31.0M; pdc-mse-qr ≈ 37.7M.
+
+### 0.6 How one multi-task run works, step by step
+
+One run trains **one network on all 26 games at once** for 100,000 **joint steps**. A joint step is one action in every
+game. The 26 games run as 26 separate emulators; they are stepped asynchronously but the agent acts in all of them
+each joint step, in one batched forward pass.
+
+```mermaid
+flowchart TB
+  subgraph envs["26 emulators (one per game)"]
+    G1[Alien] ; G2[Amidar] ; G3["… 24 more"]
+  end
+  envs -->|"26 observations + task ids"| ACT["online network, acting head<br/>ε-greedy on the head's mean"]
+  ACT -->|"26 actions"| envs
+  envs -->|"26 transitions"| RB["26 replay buffers<br/>100,000 transitions each"]
+  RB -->|"9 per game + 22 games ×1 = 256"| B[stratified batch]
+  B --> AUG["random shift, each observation"]
+  AUG --> UPD["2 updates per joint step:<br/>targets → loss → AdamW → Polyak"]
+  UPD --> ACT
+```
+
+**One joint step, in order** (`train.py`):
+1. For each game, build the observation (§0.1) and pass all 26 observations with their task ids through the online
+   network. Each game's action = argmax over the 18 actions of the **acting head's mean**, or a random action with
+   probability ε. ε is 1.0 for the first 1,600 joint steps, then falls linearly to 0.01 over 5,000 joint steps.
+2. Step all 26 emulators. Store each transition (observation frames, action, raw reward, life-loss flag, game-over
+   flag) in that game's replay buffer. Frames are stored once on the GPU; the 4-frame stack is rebuilt when sampled.
+3. When a game's **segment** ends (life loss, game over or truncation), compute the discounted return-to-go of every
+   step in the segment from the raw rewards and update that game's scale Ḡ = max(Ḡ, largest |return|).
+4. After the first 1,600 joint steps, do **2 gradient updates**:
+   a. **Sample a batch of 256**: 9 transitions from every game (234) plus 1 more from 22 games drawn without
+      replacement. Each sample is a window of n + 1 consecutive steps that does not cross a truncation or reset.
+   b. **Rescale rewards** of each sample with its game's current scale: r̃ = r · 8 / max(Ḡ, 1). Returns then lie in about
+      ±8, inside the ±10 support; the margin of 2 absorbs Ḡ growing later.
+   c. **Augment**: shift every observation in the batch independently (the current one and every bootstrap one).
+   d. **Targets** (no gradient): at the bootstrap state, the online network's acting head picks a′ (double Q); the
+      target network gives the value or distribution for a′; build each head's target (§0.8). An n-step sum stops at
+      the first terminal step and then has no bootstrap term.
+   e. **Loss**: the sum of every head's loss (weight 1 each), averaged over the batch. One backward pass through all
+      heads, the torso, the embedding and the encoder.
+   f. **AdamW** step (learning rate of the anchor, weight decay 1e-4, no gradient clipping), then **Polyak**: target ←
+      0.995 · target + 0.005 · online.
+
+**Bookkeeping for one run.** Updates: 2 × (100,000 − 1,600) = 196,800. Samples drawn: 196,800 × 256 ≈ 50.4M, about
+1.94M per game. Each game's buffer holds at most 100,000 transitions, so each stored transition is used about 19 times
+on average. All 26 games share every update. Hence the multi-task trade-off: a game's gradient signal competes
+with 25 others for the same weights (BRC calls this gradient conflict).
+
+### 0.7 Evaluation and scores
+
+**Evaluation** (`envs.py: run_eval`). Every 25,000 joint steps (25k, 50k, 75k, 100k) training pauses. For each game the
+agent plays **10 fresh games** in separate emulators with new seeds, with ε = 0.001 and sticky actions 0.25, acting
+on the acting head's mean. Each game runs to game over (life losses do not stop it) or to 27,000 agent steps. Nothing
+from evaluation enters the replay buffer. A game's score is the mean raw score of its 10 games; its HNS follows
+(§0.1). For PDC networks at 100k, the evaluation is repeated once per level head acting (§8.2).
+
+**Reported numbers.**
+- **Evaluation HNS IQM** (§8, §12): per game, the mean of the 10 evaluation games; pooled over 26 games × 3 seeds = 78
+  values; IQM drops 19 at each end. 95 % intervals: stratified bootstrap, resampling seeds within each game.
+- **Training return** (selection, §7): the mean raw score of the training games that ended in the last 10 % of
+  steps, as HNS, IQM over games.
+- **Mean HNS**: the plain mean over games, for comparison with BRC (§0.9, §6).
+- **Value bias** (§8.3): predicted Q of the action taken minus the discounted return that followed, in normalised
+  units, from the evaluation games.
+
+### 0.8 The recipes compared
+
+All categorical supports have 101 points on [−10, 10]. The notation for one sampled window:
+- r̃ᵢ are rescaled rewards, dᵢ = 1 after a terminal step;
+- yₙ = Σ_{i<n} γⁱ r̃ᵢ + γⁿ (1 − d) m̄(sₙ, a′ₙ) is the **scalar n-step target**, where m̄ is the target network's mean of
+  the bootstrapping head;
+- every head **acts on its mean**: Σ p·z for probabilities, the average quantile for QR, the number itself for MSE.
+
+| anchor | head output per action | target for the action taken | loss | what is learned about the return |
+|---|---|---|---|---|
+| **hl** (HL-Gauss) | 101 probabilities on bins (edges linspace(−10, 10, 102)) | the number y₃, smeared into a Gaussian of width σ = 0.75 bin = 0.149, integrated over each bin | cross-entropy | the mean only; the spread is fixed by σ |
+| **c51** | 101 probabilities on atoms z = linspace(−10, 10, 101) | the target network's whole distribution at (s₃, a′₃), each atom moved to Σγⁱr̃ᵢ + γ³ z_j, then projected back onto the atoms | cross-entropy | the full return distribution |
+| **twohot** (H6 control) | as c51 | the number y₃ placed on its two neighbouring atoms | cross-entropy | the mean only; same atoms and loss as c51, scalar target as hl |
+| **qr** | 200 quantile values θ₁…θ₂₀₀ at levels τᵢ = (2i − 1)/400 | 200 samples Σγⁱr̃ᵢ + γ³ θ̄_j(s₃, a′₃) | quantile Huber, κ = 1 | the full return distribution |
+| **c51-precond** | as c51 | as c51 | cross-entropy, with the gradient on the logits replaced by c_m·CᵀC(p − q) (C lower-triangular ones; Kastner et al. 2025) | the full return distribution |
+| **pdc-hl-c51** | an HL-Gauss **base** head + 8 C51 **level** heads L1…L8 | base: as hl (n = 3). L1: two-hot of y₁ (one reward + the base's value). Lk: Π_C[r̃₀ + γ(1 − d₀) z] under L(k−1)'s target distribution at (s₁, a′₁) | sum of 9 cross-entropies | base: the mean. Lk: the distribution of k rewards followed by the base's value |
+| **pdc-mse-qr** | a scalar **base** + 8 QR **level** heads | base: y₃. L1: the single sample y₁. Lk: samples r̃₀ + γ(1 − d₀) θ̄^{k−1}_j(s₁, a′₁) | ½ (q − y₃)² + 8 quantile Huber losses | as pdc-hl-c51, with quantiles |
+
+**One target, three encodings.** Take y₃ = 1.07 on the 101-point support (atom spacing 0.2):
+
+```
+two-hot (twohot, PDC L1):   atom 1.0 ← 0.65   atom 1.2 ← 0.35            (linear split; nothing else)
+HL-Gauss (hl, PDC base):    mass on ≈ 6 bins around 1.07, Gaussian σ = 0.149   ▁▃█▆▂▁
+C51 (c51):                  no single number: the next state's whole histogram, e.g. a two-peaked one
+                            ▁▁▃▇▃▁·····▁▂▅▂▁ , is shifted by the rewards, shrunk by γ³ = 0.970,
+                            and each moved atom's mass is split between its two nearest atoms
+```
+
+The three differ in what they ask the network to output. two-hot and HL-Gauss encode **one number** (the mean of the
+next state's prediction). C51 carries the **whole predicted distribution** forward. That is the only difference between
+c51 and twohot: same atoms, same loss, same network, same learning rate in §12.3.
+
+**The PDC level chain** (pdc-hl-c51): each level is one Bellman step further from the base.
+
+```
+L1(s,a)  ← two-hot of   r̃₀ + γ · mean_base(s₁, a′₁)            "1 reward, then the base's value"
+L2(s,a)  ← projection of r̃₀ + γ · L1(s₁, a′₁)                     "2 rewards, then the base's value"
+  ⋮
+L8(s,a)  ← projection of r̃₀ + γ · L7(s₁, a′₁)                     "8 rewards, then the base's value"
+a′₁ = argmax of the online base head's mean at s₁, for every level
+```
+
+Three facts follow and matter for the results:
+1. **Every head acts on its mean.** The distribution changes the agent only through training: what the target asks
+   for, and how the gradient shapes the shared torso.
 2. **In a PDC network all heads estimate the same action values.** The level targets use the base head's greedy action
    at the next state and end in the base head's value. So base and levels all predict, in expectation, the return of
-   the base head's greedy policy. Acting with a level head therefore tests how well that head **ranks actions**.
+   the base head's greedy policy. Acting with a level head therefore tests how well that head **ranks actions** (§12.2).
 3. **Levels are auxiliary training signals.** The agent acts with the base head. The level heads change the base only
    through their gradients on the shared torso; for pdc-mse-qr these gradients are 33–40× the base's (§8.3).
+
+### 0.9 Comparing with BRC: what matches and what does not
+
+Our c51 anchor at lr 1e-4 is the closest thing to BRC's own Atari agent: same games, encoder, torso, embedding size,
+atoms, support, batch, replay, UTD, n-step, γ, target update, ε schedule and learning rate.
+
+| | BRC "Ours (MT)" (Table 5) | our c51, lr 1e-4 (§12.3) | our c51, lr 3e-4 (§8) |
+|---|---|---|---|
+| mean HNS at 100k | 0.849 | 0.738 | 0.807 |
+| IQM HNS at 100k | 0.392 (from Table 5, audit 4) | 0.441 | 0.493 |
+
+Mean HNS here is the mean over games of the 3-seed mean; IQM pools games × seeds. The scores are close but not a
+like-for-like test, for these reasons:
+1. **Sticky actions.** We use 0.25; BRC does not state its setting (see item 8).
+2. **Evaluation.** BRC states neither the number of evaluation games nor ε; we use 10 games, ε = 0.001.
+3. **Embedding norm.** BRC: L1 norm 1. Ours: L2 norm 1 (owner decision).
+4. **Augmentation.** BRC says "Data augmentation True"; DrQ(ε) adds intensity noise; ours is shift only.
+5. **Batch.** BRC Table 4 says 256; its §4 says the batch is raised 4× for multi-task, which from DrQ(ε)'s 32 would be
+   128 (audit 3 row 20). We follow the table.
+6. **Normalisation details.** BRC bootstraps a truncated episode's tail with the critic; we do not. BRC rescales to
+   V_max = 10; we rescale to 8.
+7. **Seeds and aggregation.** BRC reports the sample mean over tasks with a bootstrap interval over seeds (BRC §4;
+   its appendix states a minimum of 5 seeds per method). We have 3 seeds.
+8. **Sticky actions vs DrQ(ε).** BRC builds on DrQ(ε), whose configuration turns sticky actions off; if BRC kept that,
+   its games were deterministic given the agent's actions and ours are not, which makes ours harder.
+
+### 0.10 Comparing with Stop Regressing: why the directions can differ
+
+Stop Regressing (Farebrother et al. 2024) argues that training value functions by **classification** (cross-entropy)
+scales better than regression, and finds HL-Gauss best. Our result (§12.3) ranks C51 above HL-Gauss. The papers'
+settings differ in ways that matter, item by item (sources: its §4, §5.2, App. B):
+
+| | Stop Regressing, online Atari | this report |
+|---|---|---|
+| agent | DQN + Adam (Dopamine), Nature DQN network (3 conv + 1 hidden) | DrQ(ε) + BRC, Impala (128, 256, 256), 23–38M parameters |
+| tasks per network | 1 (60 games, one network each) | 26 games, one network |
+| data | 200M frames per game | 400k frames per game (500× fewer) |
+| n-step, batch, replay | 1, 32, 1M | 3, 256, 100k per game |
+| target network | copy every 8,000 steps | Polyak every update |
+| support | 51 locations on [−10, 10] (Table B.2) | 101 on [−10, 10] |
+| rewards | Dopamine's Atari agents clip to [−1, 1] (not listed in the paper's tables) | not clipped; per-game rescale to ±8 |
+| HL-Gauss width | σ/bin 0.75 (Table B.3) | σ/bin 0.75 |
+| learning rate | DQN 6.25e-5; C51, Two-Hot (and HL-Gauss) 2.5e-4 (Tables B.1–B.3) | tuned per anchor; 1e-4 for hl, twohot and c51 in §12.3 |
+| sticky actions | 0.25 | 0.25 |
+| seeds | 5 per game | 3 |
+
+What it found, and how our results relate:
+1. **HL-Gauss > C51 > Two-Hot online** ("HL-Gauss substantially outperforms the Two-Hot and MSE losses";
+   "HL-Gauss also improves upon categorical distributional RL (C51)"; Two-Hot "underperforms MSE" online). Ours, at
+   100k: c51 > twohot ≈ hl. Our twohot and hl are equal, so we do not see its HL-Gauss advantage over Two-Hot either.
+2. **Its reading of C51's gain**: "the loss (categorical cross-entropy) is perhaps the more crucial factor for C51, as
+   compared to modelling the return distribution." Our two-hot control tests exactly this, at our budget: twohot has
+   C51's loss and atoms but a scalar target, and it loses 0.150 [+0.094, +0.202] to c51 at 100k. So in our setting
+   the distribution, not the loss alone, carries C51's gain.
+3. **Its multi-task experiments are different from ours.** "Multi-task online" uses variants of one game (63 variants
+   of Asteroids, 29 of Space Invaders) with an IMPALA actor-critic, compares HL-Gauss with MSE only, and trains for 15
+   billion frames. "Multi-game offline" trains one network on 40 games from fixed datasets (CQL-style, one seed per
+   configuration) and compares HL-Gauss with C51 and MSE at several network sizes. Neither is online multi-game
+   training from scratch at 400k frames per game, and only the offline one includes C51.
+4. **Its explanation of the HL-Gauss gain** points at noisy targets: with sticky actions off, HL-Gauss and MSE "perform
+   comparably under deterministic dynamics while outperforming distributional C51." The benefit is "partly attributed to
+   less overfitting to noisy targets". At 400k frames our agents are far from overfitting a stable target; their main
+   difficulty is learning fast from little data, where a richer target can help.
+5. **Representations.** It finds cross-entropy losses give better features under linear probing, best for HL-Gauss. We
+   measure a different property (effective rank and dormant units, §12.4) and find the C51 torso more compressed than
+   HL-Gauss's, with the better score. The two findings are not in conflict, because they measure different things.
+
+So the two results do not contradict each other: they come from regimes that differ in data (500×), task count (1 vs
+26), network, n-step, target update and reward handling. Our evidence holds for online multi-game training at the
+Atari-100k budget.
 
 ## 1. Question
 
@@ -789,7 +1148,7 @@ d91798e, 1194057, 2e0c869); analysis `scripts/h6_scores.py`, `scripts/h6_qa.py`.
 6. **pdc-mse-qr: the QR levels take over the shared network** (observation (b), §12.5).
 
 ### 12.2 Q2 — why pdc-hl-c51 level heads act poorly
-**What is tested.** All heads of a PDC network estimate the same action values, Q of the base's greedy policy (§0.2,
+**What is tested.** All heads of a PDC network estimate the same action values, Q of the base's greedy policy (§0.8,
 fact 2). So a level head can act worse for three reasons: (a) it ranks actions worse at a state; (b) its error grows
 with k; (c) its small errors add up over many steps (for example by reaching states where it chooses badly, or by
 changing its action more often). Three checks separate them.
