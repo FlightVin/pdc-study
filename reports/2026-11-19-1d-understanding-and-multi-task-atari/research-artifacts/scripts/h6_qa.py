@@ -22,7 +22,7 @@ KEYS = ("agree", "regret_vs_acting", "regret_vs_best", "dep_ratio", "spearman", 
 
 
 def load(root, name, seed):
-    fs = glob.glob(f"{root}/pmt-qa-{name}-s{seed}/*/qa/qa.json")
+    fs = glob.glob(f"{root}/pmt-qa-{name}-s{seed}/qa/qa.json") + glob.glob(f"{root}/pmt-qa-{name}-s{seed}/*/qa/qa.json")
     return json.load(open(fs[0])) if fs else None
 
 
