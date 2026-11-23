@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-23 01:29 EST, review 74)
+# STATE — pdc-study, study 2 (updated 2026-11-23 02:27 EST, review 75)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -52,7 +52,8 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
   no head beats a random action clearly (heads do not rank actions; noise check rules out a measurement artefact).
   Head-follow s1 (FINDINGS 00:09): yes, the gap builds up over several steps (L1 −0.23, 22/26 games; lives lost sooner).
   Three seeds: L1 worst in each; head-follow loss tracks the evaluation gap (Spearman 0.76, 24 heads; FINDINGS 01:03).
-  Open: mechanism (switch rate, DECISIONS 00:09) running. Q1 at 50k (2 seeds): c51 lr 1e-4 0.247/0.289 vs hl 0.16–0.19.
+  Switch rate: dithering explains part of L1/L2 only (FINDINGS 01:50). Report 01 §12 written.
+- Q1 at 50k (FINDINGS 02:26): twohot ≈ hl < c51(1e-4) ≈ c51(3e-4): the distributional backup gives c51's lead. 100k pending.
 - Existing finals: pdc-hl-c51 − hl is +0.019 [−0.006, +0.048] at 50k and +0.101 at 100k: the PDC gain comes late.
 
 ## Blockers
