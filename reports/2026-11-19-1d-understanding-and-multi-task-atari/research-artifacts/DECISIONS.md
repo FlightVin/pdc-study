@@ -754,3 +754,16 @@
 - Decision (owner approval, 2026-11-23): cancelled 11249758, 11249759, 11249760, 11249761, 11249762, 11249764, 11249765,
   11249768 (diagnostics of qr s1–s3, c51-precond s1–s3, c51 s3, hl s3; none had started). The value diagnostic on final
   networks ends at 10 of 18 networks, as report 01 states.
+
+## 2026-11-23 13:00 — owner H7: longer training (2 seeds) and a sticky-off control (plan and fixed readings)
+- Runs (8 general GPUs, ≤ 48 h): c51 lr 1e-4, hl, pdc-hl-c51, seeds 1–2, resumed from copies of their 100k checkpoints
+  (300k; c51 and hl to 400k if time allows; eval every 50k; PDC all heads at the end); c51 lr 1e-4 and hl, seed 1,
+  from scratch with sticky 0 and noop_max 30 (as far as 48 h allow; eval every 50k in the same setting).
+- Code: train CLI gains --sticky and --noop-max (config keys exist; both training and evaluation pools read them),
+  with a test on the real generated configuration; one canary per new run family (one resume, one sticky-off).
+- Readings fixed now (2 seeds or 1 seed: descriptive; only gaps of the size of today's 0.17 are interpretable):
+  (a) c51 − hl at 300k smaller than at 100k in both seeds → consistent with the data-scarcity explanation; similar or
+  larger → the advantage persists with 3× the data. (b) pdc-hl-c51 − hl at 300k vs 100k: grows / holds / shrinks.
+  (c) sticky off: c51 clearly above hl (gap of the order of 0.1 or more at the common step) → C51's advantage does not
+  depend on stochastic dynamics; level or hl ahead → it depends on stochasticity (partly reconciling with Stop
+  Regressing). Sticky-off scores are compared only within that condition.

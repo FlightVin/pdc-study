@@ -1281,3 +1281,19 @@ pdc-hl-c51 networks (and hl, c51 for comparison): true Q(s, a) for all 18 action
 (5) Of the earlier table, the MSE-only anchor and the pdc-mse-qr gradient-scaling run are not started (owner: focus
 on pdc-hl-c51, not MSE-QR); an HL-Gauss σ sweep is not started (no GPU left before the deadline; the two-hot ablation
 is the σ → 0 limit on C51's support).
+
+## Amendment H7 (owner, 2026-11-23 ≈ 12:45–13:00 EST): longer training and a sticky-actions-off control
+
+Owner's words (faithful, from the conversation): "Let's just do 2 seeds" (of C51, HLG and PDC, extended for a maximum
+of another 48 hours); "for the 2 free GPUs, let's do full 48 hour runs for C51 and HLG but with sticky actions off";
+and, approving the plan with 30 random no-ops for the sticky-off runs: "Yes, go ahead and add an addendum to the
+report once the runs complete."
+
+Reading:
+1. On the 8 general GPUs, at most 48 hours of wall time:
+   - C51 (lr 1e-4), HL-Gauss (lr 1e-4) and PDC HL-Gauss + C51 (lr 1e-4), seeds 1 and 2, resumed from their 100k
+     checkpoints (copied first, so the 100k checkpoints are kept), to 300k joint steps (C51 and HL-Gauss may continue
+     towards 400k); evaluation every 50k; PDC per-level evaluation at the final point.
+   - C51 (lr 1e-4) and HL-Gauss (lr 1e-4), seed 1, from scratch with sticky actions off and up to 30 random no-ops at
+     reset, trained and evaluated in that setting, as far as 48 hours allow.
+2. When the runs complete: an addendum to report 01 (readings fixed in DECISIONS before the runs).
