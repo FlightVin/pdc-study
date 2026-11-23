@@ -749,8 +749,10 @@ the report is called complete. The audit does not guarantee the absence of all e
 
 ## 12. Why each recipe wins or loses (owner amendment H6, 2026-11-22 20:00)
 **Status: partial (Q2 final for pdc-hl-c51; Q1 final at 100k, 3 seeds each; torso check on two-hot seed 3 running).**
-Sources: FINDINGS 2026-11-22 21:42 to 2026-11-23 01:50; DECISIONS 20:07, 22:30, 22:46, 00:09 (readings fixed before
-each result). Code: `pdc_mta.diag.run_qa`, `qa_noise`, `run_follow` (commits 9967524, d91798e, 1194057, 2e0c869).
+Sources: FINDINGS 2026-11-22 21:42 to 2026-11-23 09:16; DECISIONS 2026-11-22 20:07, 22:30, 22:46 and 2026-11-23 00:09,
+03:13 (readings fixed before each result). Code: `pdc_mta.diag.run_qa`, `qa_noise`, `run_follow` (commits 9967524,
+d91798e, 1194057, 2e0c869); analysis `scripts/h6_scores.py`, `scripts/h6_qa.py`. Audit: `research-artifacts/audits/
+2026-11-23-audit-5-report01-s12.md` (37 rows; fixes applied).
 
 ### 12.1 Main points
 1. **Level heads of pdc-hl-c51 do not choose worse single actions than the base. They fail over sequences of steps.**
@@ -761,13 +763,12 @@ each result). Code: `pdc_mta.diag.run_qa`, `qa_noise`, `run_follow` (commits 996
    therefore does not separate strong from weak recipes in this setting.
 3. **Dithering explains part of L1's weakness only.** L1 changes action ~10–15 % more often than the base; L6–L8 lose
    return without switching more.
-4. **Q1 (does C51's distributional target give a richer signal?): yes (final, 3 seeds).** At the shared lr 1e-4 and 100k steps, c51
-   leads hl by 0.166 [+0.113, +0.216] (20 / 26 games); its own higher lr (3e-4) adds 0.052 [−0.018, +0.125], not
-   significant. So about three quarters of c51's lead over hl (0.217) remains at the shared lr. Two-hot (C51's atoms
-   and loss, but the scalar target) scores the same as hl at 50k (−0.013 [−0.034, +0.010]) and 75k (+0.009
-   [−0.030, +0.049]) and well below c51 (−0.124 at 75k). So the gain comes from backing up the full next-state
-   distribution, not from the learning rate and not from the sharper C51 encoding (readings fixed before the runs).
-   At 100k two-hot again equals hl (+0.015 [−0.032, +0.065]) and lies 0.150 [+0.094, +0.202] below c51 at the same lr.
+4. **Q1: yes. C51's lead comes from backing up the full next-state distribution (final, 3 seeds).** At 100k and the
+   shared lr 1e-4, c51 leads hl by 0.166 [+0.113, +0.216] (20 / 26 games). Two-hot keeps C51's atoms and loss but
+   trains on the scalar target; it equals hl (+0.015 [−0.032, +0.065]) and lies 0.150 [+0.094, +0.202] below c51. The
+   same holds at 50k and 75k. c51's own higher lr (3e-4) adds only 0.052 [−0.018, +0.125]. So about three quarters of
+   c51's lead over hl (0.217) comes from the distributional backup; neither the learning rate nor the C51 encoding
+   explains it.
 5. **The distributional backup also changes the shared features.** c51's torso uses fewer effective dimensions and
    has 6–16 % dormant units at both learning rates; hl and two-hot (same atoms and loss as c51, scalar target) have
    neither (§12.4). The feature change goes with the score gain; whether it causes it is not tested.
@@ -789,9 +790,9 @@ Q(s, a). Medians over 26 games; mean over seeds 1–3:
 | L1 | 28 % | +0.001 | +0.048 / +0.000 / +0.047 | 0.023 | 0.010 | +0.49 |
 | L2–L8 | 32–39 % | −0.006 to −0.000 | −0.010 to +0.055 | 0.019–0.035 | 0.009–0.010 | +0.49 to +0.52 |
 
-Regret has a standard error of 0.04–0.06 per head (seed 1). A random action falls 0.45 below the best one (0.42–0.47 by
-seed; this gap includes rollout noise). Measurement check (`qa_noise`, seed 1): 69 % of the measured spread of Q over actions is real
-signal, and two independent halves of the rollouts agree on the ranking at 0.27. So the rollouts can rank actions;
+Regret has a standard error of 0.04–0.06 per head (seed 1). A random action falls 0.45 below the best one (0.42–0.47
+by seed; this gap includes rollout noise). Measurement check (`qa_noise`, seed 1): 69 % of the measured spread of Q
+over actions is real signal, and two independent halves of the rollouts agree on the ranking at 0.27. So the rollouts can rank actions;
 the heads cannot (0.02–0.04). **Reading: (a) is rejected.** Levels disagree with the base in about 2 of 3 states, but
 their choices are not worse.
 
@@ -808,8 +809,8 @@ first life loss. Return difference to the base, paired by state (median over gam
 | L3–L8 | −0.15 to −0.02 (14–18) | −0.05 to −0.01 (13–16) | −0.03 to +0.01 (13–15) |
 
 Base median return: 1.38, 1.03, 1.55. Under L1 rollouts are shortest in seeds 1–2 and tie with L2 in seed 3 (174–207
-steps against 222–234 for the base): lives are lost sooner. Every level's mean difference is negative in every seed. Over the 24 level heads, the mean loss here tracks
-the head's evaluation gap (§8.2): Spearman 0.76, Pearson 0.78. **Reading: (c) is supported.** The weakness builds up
+steps against 222–234 for the base): lives are lost sooner. Every level's mean difference is negative in every seed.
+Over the 24 level heads, the mean loss here tracks the head's evaluation gap (§8.2): Spearman 0.76, Pearson 0.78. **Reading: (c) is supported.** The weakness builds up
 over several steps, starting from the base's own states.
 
 **Check 3: does the head change action more often? (seed 1).** The base changes action in 31.7 % of steps. L1: +3.2
@@ -880,8 +881,8 @@ At 100k (all recipes final, 3 seeds each; same method):
 | c51, lr 3e-4 | 0.493 [0.436, 0.554] | 0.452, 0.522, 0.524 |
 | c51, lr 1e-4 | 0.441 [0.399, 0.480] | 0.475, 0.402, 0.461 |
 | pdc-hl-c51 | 0.377 [0.335, 0.421] | 0.375, 0.344, 0.446 |
-| hl | 0.276 [0.245, 0.306] | 0.263, 0.302, 0.290 |
 | two-hot | 0.291 [0.255, 0.331] | 0.260, 0.275, 0.359 |
+| hl | 0.276 [0.245, 0.306] | 0.263, 0.302, 0.290 |
 
 | difference | Δ IQM [95 % CI] | games A > B |
 |---|---|---|
@@ -897,22 +898,27 @@ explain c51's lead. How the distributional target helps (for example through the
 gradient) is not tested directly; §12.4 rules out "more active feature dimensions".
 
 ### 12.4 Representation of the shared torso
-Effective rank (srank, δ 0.01) of the 512 torso features over 100 states per game, pooled; dormant units (mean
-|activation| ≤ 2.5 % of the layer mean). pdc-hl-c51 s1–s3: srank 489–490, dormant 0.2–0.4 %, feature norm 13.0.
-c51 (lr 3e-4) s1–s3: srank 451–456, dormant 6.1–7.0 %, norm 7.0–7.1. hl s1–s3: srank 496–497, dormant 0.0 %, norm 14.2–14.6. So the C51 torso
-is more compressed (lower rank, more dormant units, half the feature norm), while hl and pdc-hl-c51 (both with an
-HL-Gauss acting head) are alike. The best-scoring network has the lowest rank, so "a richer representation" in the
-sense of more active dimensions does not explain c51's lead. c51 at lr 1e-4 (s1–s3): srank 432–438, dormant
-14.8–15.8 %, norm 12.7–12.9. So the lower rank and the dormant units come with the C51 recipe at both learning rates
-(stronger at 1e-4), while the halved feature norm comes with the higher learning rate. **Two-hot (seeds 1–2; s3
-pending): srank 496, dormant 0.0 %, norm 14.4–14.5 — the same as hl.** Two-hot has C51's atoms and loss but not the
-distributional backup. So the compression comes with the distributional backup, as the score gain does (reading fixed
-in DECISIONS 03:13). This links the two: recipes that back up the full distribution score higher and use fewer, more
-selective feature dimensions. Whether the compression causes the gain is not tested. The same check on two-hot and on c51
-at lr 1e-4 (after 100k, ≈ 07:30–08:15) tells whether the compression comes with the C51 head and loss or with the
-distributional backup, and whether it depends on the learning rate (readings fixed in DECISIONS 03:13).
-Single-action ranking is equally poor (seeds 1–3): advantage over a random action +0.005 to +0.018 (c51) and −0.000 to
-+0.014 (hl); rank correlation 0.012–0.048 and 0.009–0.037.
+Measures on the 512 torso features (100 states per game, pooled over 26 games): effective rank (srank, δ 0.01); dormant
+units (mean |activation| ≤ 2.5 % of the layer mean); mean feature norm. Source: the action-value checks (`run_qa`).
+
+| network (seeds) | score at 100k | srank | dormant units | feature norm |
+|---|---|---|---|---|
+| c51, lr 3e-4 (s1–s3) | 0.493 | 451–456 | 6.1–7.0 % | 7.0–7.1 |
+| c51, lr 1e-4 (s1–s3) | 0.441 | 432–438 | 14.8–15.8 % | 12.7–12.9 |
+| pdc-hl-c51 (s1–s3) | 0.377 | 489–490 | 0.2–0.4 % | 12.9–13.0 |
+| two-hot (s1–s2; s3 pending) | 0.291 | 496 | 0.0 % | 14.4–14.5 |
+| hl (s1–s3) | 0.276 | 496–497 | 0.0 % | 14.2–14.6 |
+
+1. **The distributional backup compresses the torso.** Both c51 networks use fewer effective dimensions and have 6–16 %
+   dormant units. Two-hot has C51's atoms and loss but not the distributional backup, and its torso is the same as
+   hl's. So the compression comes with the distributional backup, like the score gain (reading fixed in DECISIONS
+   03:13). Whether the compression causes the gain is not tested.
+2. **The halved feature norm of the c51 finals comes from their higher learning rate.** At lr 1e-4 c51's norm is
+   close to hl's.
+3. **"A richer representation" in the sense of more active dimensions does not explain c51's lead:** the best networks
+   have the lowest rank.
+4. **Single-action ranking is equally poor in every network** (seeds 1–3): advantage over a random action +0.005 to
+   +0.018 (c51), −0.000 to +0.014 (hl), −0.018 to −0.001 (two-hot, s1–s2); rank correlation with the true Q ≤ 0.05.
 
 ### 12.5 Observation (b): pdc-mse-qr is weak because its QR levels take over the shared network
 Evidence (§8.3): each QR level's gradient on the shared parameters is 33–40 times the MSE base's (12.8–15.2 against
@@ -922,5 +928,6 @@ for hl, c51 and pdc-hl-c51). The base head, the one that acts, therefore receive
 eight quantile losses. pdc-mse-qr scores lowest of all anchors (0.217, §8.1). The value diagnostic on the seed 1
 final network fits this (FINDINGS 2026-11-23 09:16): relative to the spread of the true return (the scale-free
 measure; raw W1 depends on each run's return scale), the MSE base has the largest error of every network measured:
-median W1 / GT sd 4.15, against 2.2–2.5 for the pdc-hl-c51 base and 2.8–3.0 for hl and c51. One seed; descriptive. Limit: the study has no MSE-only anchor
-and no run with reweighted levels, so this is an observation consistent with the low score, not a tested cause.
+median W1 / GT sd 4.15, against 2.2–2.5 for the pdc-hl-c51 base and 2.8–3.0 for hl and c51 (one seed; descriptive).
+Limit: the study has no MSE-only anchor and no run with reweighted levels, so this is an observation consistent with
+the low score, not a tested cause.
