@@ -6,7 +6,7 @@ and mechanism logs (§8.2–8.4), the diagnostic on 6 networks (§9), the interp
 applied). Running (upside, an extension): seed 4 of the two PDC anchors (the other four done), seed 5 of five anchors,
 and the diagnostic on the 18 final networks (1 running, 17 queued). Final scores: c51 (lr 3e-4) highest, pdc-mse-qr
 lowest. Updated 2026-11-22 17:50 EST.
-**Owner amendment H6 (2026-11-22 20:00): §12 diagnoses why each recipe wins or loses** (partial; updated 2026-11-23 02:26 EST).
+**Owner amendment H6 (2026-11-22 20:00): §12 diagnoses why each recipe wins or loses** (partial; updated 2026-11-23 03:28 EST).
 Main points so far: pdc-hl-c51 level heads choose single actions as well as the base but fail over sequences of steps;
 no network ranks single actions well; pdc-mse-qr's QR levels dominate the shared network; Q1: at 50k C51's lead comes from the distributional backup (100k pending).
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
@@ -760,8 +760,8 @@ each result). Code: `pdc_mta.diag.run_qa`, `qa_noise`, `run_follow` (commits 996
    return without switching more.
 4. **Q1 (does C51's distributional target give a richer signal?): yes at 50k; 100k pending.** At the shared lr 1e-4,
    c51 scores as high as c51 at its own lr 3e-4 (difference +0.013 [−0.028, +0.061]), so the learning rate is not the
-   cause. Two-hot (C51's atoms and loss, but a scalar target) scores no better than hl (−0.023 [−0.043, −0.001]) and
-   0.101 [+0.066, +0.135] below c51. So the gain comes from backing up the full next-state distribution, not from the
+   cause. Two-hot (C51's atoms and loss, but a scalar target) scores no better than hl (−0.013 [−0.033, +0.008]) and
+   0.091 [+0.051, +0.128] below c51. So the gain comes from backing up the full next-state distribution, not from the
    sharper C51 encoding (reading fixed before the runs).
 5. **pdc-mse-qr: the QR levels take over the shared network** (observation (b), §12.5).
 
@@ -815,7 +815,7 @@ so those states are poorly trained for every head. This is not tested. Why L1 is
 is the shortest (one reward and the base's mean).
 
 ### 12.3 Q1 — does C51's distributional target give a richer training signal?
-**Partial: result at 50k below (two-hot 2 of 3 seeds); 100k after Mon ≈ 07:15.** Design (DECISIONS 20:07): at the shared lr 1e-4, seeds 1–3,
+**Partial: result at 50k below (3 seeds each); 100k after Mon ≈ 07:30 (two-hot seed 3 ≈ 08:45).** Design (DECISIONS 20:07): at the shared lr 1e-4, seeds 1–3,
 compare hl (Gaussian-smoothed target on bins) | two-hot (C51 atoms and loss, target = the scalar 3-step return,
 two-hot encoded; new anchor 7) | c51 (the full projected next-state distribution). Readings fixed before the runs:
 two-hot ≈ c51 > hl → the gain is the sharper encoding, not the distribution; two-hot ≈ hl < c51 → the distributional
@@ -824,7 +824,7 @@ backup helps; c51(1e-4) ≈ hl → the lead was the learning rate.
 | evaluation HNS IQM, per seed | 25k | 50k |
 |---|---|---|
 | c51, lr 1e-4 (new) | 0.102, 0.091, 0.115 | 0.238, 0.247, 0.289 |
-| two-hot, lr 1e-4 (new) | 0.082, 0.114, 0.113 | 0.147, 0.161, pending |
+| two-hot, lr 1e-4 (new) | 0.082, 0.114, 0.113 | 0.147, 0.161, 0.186 |
 | hl, lr 1e-4 (finals) | 0.103, 0.100, 0.114 | 0.192, 0.164, 0.181 |
 | c51, lr 3e-4 (finals) | 0.163, 0.157, 0.078 | 0.317, 0.227, 0.316 |
 | pdc-hl-c51, lr 1e-4 (finals) | 0.089, 0.084, 0.076 | 0.233, 0.167, 0.209 |
@@ -838,14 +838,14 @@ runs' `eval.jsonl`, read while they run):
 | c51, lr 1e-4 | 0.251 [0.220, 0.285] |
 | pdc-hl-c51 | 0.193 [0.171, 0.222] |
 | hl | 0.174 [0.157, 0.191] |
-| two-hot (2 seeds) | 0.151 [0.140, 0.164] |
+| two-hot | 0.161 [0.148, 0.178] |
 
 | difference | Δ IQM [95 % CI] | games A > B |
 |---|---|---|
 | c51 (3e-4) − c51 (1e-4) | +0.013 [−0.028, +0.061] | 12 / 26 |
 | c51 (1e-4) − hl | +0.078 [+0.041, +0.116] | 19 / 26 |
-| c51 (1e-4) − two-hot | +0.101 [+0.066, +0.135] | 18 / 26 |
-| two-hot − hl | −0.023 [−0.043, −0.001] | 11 / 26 |
+| c51 (1e-4) − two-hot | +0.091 [+0.051, +0.128] | 19 / 26 |
+| two-hot − hl | −0.013 [−0.033, +0.008] | 13 / 26 |
 
 **Reading at 50k: two-hot ≈ hl < c51, so the distributional backup helps.** Learning rate and target encoding do not
 explain c51's lead. How the distributional target helps (for example through the torso features or the size of the
@@ -854,10 +854,12 @@ gradient) is not tested directly; §12.4 rules out "more active feature dimensio
 ### 12.4 Representation of the shared torso
 Effective rank (srank, δ 0.01) of the 512 torso features over 100 states per game, pooled; dormant units (mean
 |activation| ≤ 2.5 % of the layer mean). pdc-hl-c51 s1–s3: srank 489–490, dormant 0.2–0.4 %, feature norm 13.0.
-c51 (lr 3e-4) s1: srank 456, dormant 6.1 %, norm 7.0. hl s1: srank 497, dormant 0.0 %, norm 14.2. So the C51 torso
+c51 (lr 3e-4) s1–s3: srank 451–456, dormant 6.1–7.0 %, norm 7.0–7.1. hl s1–s2: srank 496–497, dormant 0.0 %, norm 14.2–14.3. So the C51 torso
 is more compressed (lower rank, more dormant units, half the feature norm), while hl and pdc-hl-c51 (both with an
 HL-Gauss acting head) are alike. The best-scoring network has the lowest rank, so "a richer representation" in the
-sense of more active dimensions does not explain c51's lead. One seed each for c51 and hl (seeds 2–3 running).
+sense of more active dimensions does not explain c51's lead. hl seed 3 running; the same check on two-hot and on c51
+at lr 1e-4 (after 100k, ≈ 07:30–08:15) tells whether the compression comes with the C51 head and loss or with the
+distributional backup, and whether it depends on the learning rate (readings fixed in DECISIONS 03:13).
 Single-action ranking is equally poor: advantage over a random action +0.005 (c51) and +0.002 (hl); rank correlation
 0.012 and 0.013.
 
