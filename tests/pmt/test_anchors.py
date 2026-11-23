@@ -82,7 +82,8 @@ def run_reference(a, params, tparams, batch, key):
     c = a.cfg
     return R.ref_anchor(c.anchor, network_outputs(a, params, tparams, batch, key), np.asarray(batch["act0"]),
                         np.asarray(batch["rew"], np.float64), np.asarray(batch["done"], np.float64),
-                        m=c.m, M=c.M, L=c.L, gamma=c.gamma, sigma_per_bin=c.sigma_per_bin, kappa=c.kappa, c_m=a.c_m)
+                        m=c.m, M=c.M, L=c.L, gamma=c.gamma, sigma_per_bin=c.sigma_per_bin, kappa=c.kappa, c_m=a.c_m,
+                        level_n=c.level_n)
 
 
 @pytest.mark.parametrize("anchor", [1, 2, 3, 4, 5, 6, 7])
@@ -319,3 +320,40 @@ def test_gpu_update_time_per_anchor(capsys):
         lines.append(f"[pmt] peak GPU memory of this test process: {stats['peak_bytes_in_use'] / 2**30:.2f} GiB")
     with capsys.disabled():
         print("\n".join(lines))
+
+
+
+@pytest.mark.parametrize("anchor", [5, 6])
+def test_three_step_levels_match_reference_and_differ_from_one_step(anchor):
+    """Owner H7: with level_n = 3 every PDC level target matches the loop reference built on the 3-step window
+    (G_3, gamma^3, s_3, a'_3); the base target is unchanged; the level targets differ from the 1-step ones."""
+    with f64_cpu():
+        a3_, params, tparams = build(anchor, level_n=3)
+        a1_, _, _ = build(anchor)
+        batch = make_batch(40 + anchor)
+        key = jax.random.PRNGKey(400 + anchor)
+        tg3 = jax.jit(a3_.targets)(params, tparams, batch, key)
+        tg1 = jax.jit(a1_.targets)(params, tparams, batch, key)
+        ref = run_reference(a3_, params, tparams, batch, key)
+        B = batch["act0"].shape[0]
+        np.testing.assert_array_equal(np.asarray(tg3["a1"]), ref["a1"])
+        np.testing.assert_array_equal(np.asarray(tg3["a1"]), np.asarray(tg3["a3"]))
+        for s in a3_.specs:
+            got = np.asarray(tg3[s.name]).reshape(B, -1)
+            want = np.array(ref["targets"][s.name], np.float64).reshape(B, -1)
+            np.testing.assert_allclose(got, want, atol=TOL, rtol=0, err_msg=f"target {s.name}")
+        np.testing.assert_allclose(np.asarray(tg3[a3_.specs[0].name]), np.asarray(tg1[a1_.specs[0].name]), atol=0)
+        assert any(not np.allclose(np.asarray(tg3[s.name]), np.asarray(tg1[s.name])) for s in a3_.specs[1:])
+        loss, _ = jax.jit(a3_.loss_fn)(params, tparams, batch, key)
+        assert np.isfinite(float(loss))
+
+
+def test_level_n_reaches_the_anchor_from_the_training_config():
+    """The training Config's level_n survives coerce_config (AnchorConfig keeps only its own fields) and is checked."""
+    from pdc_mta import train as TR
+    cfg, _, _ = TR.config_from_args(TR.parse_args(["--anchor", "pdc_hl_c51", "--seed", "1", "--level-n", "3"]))
+    assert cfg.level_n == 3 and anchors.coerce_config(cfg).level_n == 3
+    cfg1, _, _ = TR.config_from_args(TR.parse_args(["--anchor", "pdc_hl_c51", "--seed", "1"]))
+    assert cfg1.level_n == 1 and anchors.coerce_config(cfg1).level_n == 1
+    with pytest.raises(AssertionError):
+        anchors.AnchorConfig(anchor=5, level_n=2)

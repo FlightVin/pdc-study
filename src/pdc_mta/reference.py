@@ -183,7 +183,7 @@ def ref_argmax(values):
 
 
 def ref_anchor(anchor, outs, act0, rew, done, m=101, M=200, L=8, gamma=0.99, sigma_per_bin=0.75, kappa=1.0,
-               c_m=None):
+               c_m=None, level_n=1):
     """Every target and loss of one anchor, one sample and one head at a time (mta-spec §3–§4).
 
     outs: {"out0", "on1", "on3", "tg1", "tg3"} -> {head name: np.ndarray (B, A, K) or (B, A)}: online outputs at
@@ -224,24 +224,25 @@ def ref_anchor(anchor, outs, act0, rew, done, m=101, M=200, L=8, gamma=0.99, sig
             tg[acting[0]] = G3 + boot3 * float(x3)
 
         if anchor in (5, 6):
-            G1, boot1 = ref_nstep(r, d, gamma, 1)
-            on1 = outs["on1"][acting[0]][b]
+            sn = "1" if level_n == 1 else "3"   # owner H7: level_n = 3 puts the levels on the 3-step window
+            G1, boot1 = ref_nstep(r, d, gamma, level_n)
+            on1 = outs["on" + sn][acting[0]][b]
             a1 = ref_argmax([ref_mean(acting[1], acting[2], on1[a]) for a in range(A)])
             res["a1"].append(a1)
-            y1 = G1 + boot1 * ref_mean(acting[1], acting[2], outs["tg1"][acting[0]][b][a1])
+            y1 = G1 + boot1 * ref_mean(acting[1], acting[2], outs["tg" + sn][acting[0]][b][a1])
             for k in range(1, L + 1):
                 name = f"L{k}"
                 if anchor == 5:
                     if k == 1:
                         tg[name] = ref_two_hot(y1, m)
                     else:
-                        prev = ref_softmax([float(v) for v in outs["tg1"][f"L{k - 1}"][b][a1]])
+                        prev = ref_softmax([float(v) for v in outs["tg" + sn][f"L{k - 1}"][b][a1]])
                         tg[name] = ref_project([G1 + boot1 * zj for zj in ref_atoms(m)], prev, m)
                 else:
                     if k == 1:
                         tg[name] = [y1]
                     else:
-                        tg[name] = [G1 + boot1 * float(v) for v in outs["tg1"][f"L{k - 1}"][b][a1]]
+                        tg[name] = [G1 + boot1 * float(v) for v in outs["tg" + sn][f"L{k - 1}"][b][a1]]
 
         for name, kind, sup in hs:
             x = outs["out0"][name][b][int(act0[b])]

@@ -53,7 +53,8 @@ def head_mean(spec, x: jnp.ndarray) -> jnp.ndarray:
     return H.categorical_mean(x, support(spec, x.dtype))
 
 
-def compute_targets(family: str, specs, on1, on3, tg1, tg3, rew, done, gamma: float, sigma_per_bin: float) -> dict:
+def compute_targets(family: str, specs, on1, on3, tg1, tg3, rew, done, gamma: float, sigma_per_bin: float,
+                    level_n: int = 1) -> dict:
     """Targets of every head (no gradient), plus the bootstrap actions a3 (and a1 for PDC).
 
     on1/on3: online-network outputs at the augmented s_1/s_3 (dict head -> array); tg1/tg3: target-network outputs.
@@ -61,6 +62,9 @@ def compute_targets(family: str, specs, on1, on3, tg1, tg3, rew, done, gamma: fl
     Double Q (mta-spec §3, R-P1): a'_j = argmax_a mean_online(s_j, a) of the acting head; the target network evaluates.
     Returns {head name: target} with target = probabilities (B, m) for categorical heads, samples (B, N) for quantile
     heads, y (B,) for the scalar head; and "a3" (B,), "a1" (B,) (PDC only).
+    level_n (PDC only; owner H7): 1 = levels back up one step at s_1 (default, the design used throughout); 3 = levels
+    use the same 3-step window as the base: L1 = encode(y_3), Lk = Pi[G_3 + gamma^3 (1 - d) z under L(k-1)(s_3, a'_3)],
+    so level k spans 3k steps. "a1" is then a'_3.
     """
     dtype = rew.dtype
     acting = specs[0]
@@ -90,10 +94,15 @@ def compute_targets(family: str, specs, on1, on3, tg1, tg3, rew, done, gamma: fl
         raise ValueError(family)
 
     if family.startswith("pdc"):
-        G1, b1 = nstep(rew, done, gamma, 1)
-        a1 = jnp.argmax(head_mean(acting, on1[acting.name]), axis=-1)  # online base at s_1 (R-P1)
+        if level_n == 1:
+            G1, b1 = nstep(rew, done, gamma, 1)
+            a1 = jnp.argmax(head_mean(acting, on1[acting.name]), axis=-1)  # online base at s_1 (R-P1)
+        elif level_n == 3:  # owner H7: levels on the base's 3-step window (gamma^3 bootstrap at s_3)
+            G1, b1, a1, tg1 = G3, b3, a3, tg3
+        else:
+            raise ValueError(f"level_n must be 1 or 3, got {level_n}")
         out["a1"] = a1
-        y1 = G1 + b1 * head_mean(acting, select(tg1[acting.name], a1))  # target base mean at (s_1, a'_1)
+        y1 = G1 + b1 * head_mean(acting, select(tg1[acting.name], a1))  # target base mean at (s_n, a'_n)
         levels = specs[1:]
         for k, spec in enumerate(levels, start=1):
             if family == "pdc_hl_c51":

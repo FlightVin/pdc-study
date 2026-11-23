@@ -61,8 +61,10 @@ class AnchorConfig:
     pad: int = 4
     feat_grad_norms: bool = True    # cheap per-head gradient norms w.r.t. the torso output, every update
     dtype: str = "float32"          # "float64" only for CPU tests
+    level_n: int = 1                # PDC levels: 1-step backups (design default); 3 = the base's 3-step window (owner H7)
 
     def __post_init__(self):
+        assert int(self.level_n) in (1, 3), f"level_n must be 1 or 3, got {self.level_n}"
         a = self.anchor
         if isinstance(a, str):
             a = int(a) if a.isdigit() else _NAMES[a.lower()]
@@ -176,7 +178,7 @@ class Anchor:
             on3 = self.net.apply(p_sg, obs3, task)
             tg3 = self.net.apply(t_sg, obs3, task)
         return LS.compute_targets(self.family, self.specs, on1, on3, tg1, tg3, rew, done, self.cfg.gamma,
-                                  self.cfg.sigma_per_bin)
+                                  self.cfg.sigma_per_bin, level_n=self.cfg.level_n)
 
     def targets(self, params, target_params, batch, aug_key) -> dict:
         """The targets loss_fn uses for this batch and aug_key (for tests and diagnostics)."""

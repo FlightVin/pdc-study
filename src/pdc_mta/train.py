@@ -821,7 +821,8 @@ class Trainer:
         cfg = self.cfg
         t0 = time.time()
         ev = self.evaluate(eval_index) if do_eval else None
-        hz = self.horizon_check() if (cfg.pdc and self.specs is not None and self.count > cfg.L + 4) else None
+        hz = self.horizon_check() if (cfg.pdc and getattr(cfg, "level_n", 1) == 1 and self.specs is not None
+                                     and self.count > cfg.L + 4) else None  # 1-step levels only (owner H7)
         gb = self.gbar_eff()
         emb = None
         net = getattr(self.anchor, "net", None)
@@ -1088,6 +1089,7 @@ def parse_args(argv=None):
     # test flags
     p.add_argument("--sticky", type=float, default=None, help="sticky-action probability (default 0.25; owner H7 control: 0)")
     p.add_argument("--noop-max", type=int, default=None, help="max random no-ops at reset (default 1; owner H7 control: 30)")
+    p.add_argument("--level-n", type=int, default=None, help="PDC levels: 1-step (default) or 3-step backups (owner H7)")
     p.add_argument("--learning-starts", type=int, default=None, help="TEST ONLY")
     p.add_argument("--replay-capacity", type=int, default=None, help="TEST ONLY")
     p.add_argument("--max-episode-steps", type=int, default=None, help="TEST ONLY")
@@ -1109,7 +1111,7 @@ def config_from_args(a) -> tuple:
                        ("gradnorm_every", "gradnorm_every"),
                        ("horizon_every", "horizon_every"), ("probe_windows", "probe_windows"),
                        ("learning_starts", "learning_starts"), ("replay_capacity", "replay_capacity"),
-                       ("max_episode_steps", "max_episode_steps"), ("sticky", "sticky"), ("noop_max", "noop_max")):
+                       ("max_episode_steps", "max_episode_steps"), ("sticky", "sticky"), ("noop_max", "noop_max"), ("level_n", "level_n")):
         v = getattr(a, attr)
         if v is not None:
             kw[name] = v

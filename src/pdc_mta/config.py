@@ -54,6 +54,7 @@ class Config:
     # ---- data, targets, schedule (mta-spec §3) ----
     gamma: float = 0.99                # [BRC, R-P4]
     n_step: int = 3                    # main head / PDC base
+    level_n: int = 1                   # PDC levels: 1-step backups (design default); 3 = base's 3-step window (owner H7)
     batch_size: int = 256
     per_game: int = 9                  # stratified: 9 per game + (batch - 9*26) extra games without replacement [R-P9]
     utd: int = 2                       # updates per joint step [BRC]
