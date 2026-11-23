@@ -297,8 +297,21 @@ The remaining differences are smaller. HL-Gauss and QR are indistinguishable (di
 Preconditioned C51 is above HL-Gauss by 0.059 [0.008, 0.113], an interval that only just excludes zero and should be
 read as weak evidence given that fifteen pairwise comparisons were made without correction. Rankings by the training
 return are similar at the top and bottom, but QR ranks higher on training return (0.326) than in evaluation (0.270).
-Two cautions apply to all of these numbers. First, three seeds at 100,000 steps give wide intervals. Second, every
-design's learning curve was still rising at the end of training, so the ranking may not hold for longer training.
+Three seeds at 100,000 steps give wide intervals, so these smaller differences should be read with care.
+
+**Learning curves.** Figures 1 and 2 show how each design reached its final score, with every seed drawn separately.
+The ranking at 100,000 steps was not settled early. At 25,000 steps all designs except the squared-error PDC lie within
+0.08 to 0.12 of each other, and C51's lead opens between 25,000 and 75,000 steps. The seeds of a design agree closely
+for HL-Gauss, QR and preconditioned C51. They spread more for C51, whose seeds end at 0.45 to 0.52, and for the HL-Gauss
++ C51 PDC (0.34 to 0.45). Most designs were still improving at the end. Over the last 25,000 steps, training return
+rose for every design, by 0.03 (QR) to 0.12 (C51). But HL-Gauss and preconditioned C51 had flattened
+over the last 15,000 steps (training return about 0.26 and 0.33 from 85,000 steps on). QR's evaluation score fell
+slightly from 0.29 at 75,000 steps to 0.27 at 100,000, although its training return kept rising. The ranking may
+therefore change with longer training, and not necessarily in favour of the designs that lead now.
+
+![Figure 1. Evaluation score during training. Each panel is one design. Thin lines: the three seeds (IQM over 26 games); thick line: pooled IQM over 26 games and three seeds, labelled at 100,000 steps. Evaluations every 25,000 steps.](figures-01/fig_eval_curves.svg)
+
+![Figure 2. Training return during training, in windows of 5,000 steps (per game, the mean score of the training games that ended in the window; HNS; IQM over games). Thin lines: seeds; thick line: pooled IQM. The value at 100,000 steps covers only the last window, so it differs slightly from the last-10 % training score used for selection.](figures-01/fig_train_curves.svg)
 
 The selection seed scored above the three-seed IQM for every design, by 0.02 to 0.11 (for example, C51 0.595 against
 0.493). This is the expected optimism of selecting on a single run, and it is why the selection seed is excluded from
@@ -322,6 +335,13 @@ learning rate leads both from 50,000 steps onward. Under the reading fixed befor
 the advantage comes from the distributional backup, not from the cross-entropy loss or the atom encoding. At 75,000
 steps the higher learning rate added a measurable 0.072 [0.007, 0.143], which then shrank to the non-significant 0.052
 at 100,000 steps.
+
+Figure 3 shows the same comparison over time. From 50,000 steps on, both C51 configurations separate from the
+scalar-target designs, while two-hot and HL-Gauss stay together at every evaluation point. One two-hot seed ends
+higher than the others (0.36 against 0.26 and 0.28), which widens two-hot's interval at 100,000 steps but does not
+bring it near C51.
+
+![Figure 3. The control experiments over training. Thin lines: seeds; thick lines: pooled IQM. All designs at learning rate 10⁻⁴ except C51 at 3 × 10⁻⁴.](figures-01/fig_control_curves.svg)
 
 **Table 2.** The control experiments at 100,000 steps (all at learning rate 10⁻⁴ except the first row).
 
@@ -483,8 +503,9 @@ squared-error critic without levels.
 ## 7. Limitations
 
 The comparison rests on three seeds per design at 100,000 steps, so intervals are wide, and fifteen pairwise
-comparisons were made without correction for multiplicity. All learning curves were still rising at the end of
-training, so the ranking may change with longer training. Only the learning rate was tuned, each value from a single
+comparisons were made without correction for multiplicity. Most learning curves were still rising at the end of
+training, while HL-Gauss and preconditioned C51 had flattened and QR's evaluation score had dipped, so the ranking may
+change with longer training. Only the learning rate was tuned, each value from a single
 seed, under the assumption that it interacts weakly with the other settings; the tie margin came from a different,
 earlier setting.
 
@@ -520,7 +541,7 @@ separates the designs shows up only over sequences of decisions and in the score
 Several questions remain open. Does compression of the representation cause C51's gain, or merely accompany it? Do
 QR levels harm a squared-error base, as the gradient evidence suggests? Why do level heads drift into failure: by
 visiting unfamiliar states, or by some other mechanism? Would pessimistic value estimates help, given the uneven
-overestimation? And does the ranking hold beyond 100,000 steps, where every design is still improving?
+overestimation? And does the ranking hold beyond 100,000 steps, where most designs are still improving?
 
 ## Appendix A. Learning-rate grid (selection seed, training-return IQM)
 

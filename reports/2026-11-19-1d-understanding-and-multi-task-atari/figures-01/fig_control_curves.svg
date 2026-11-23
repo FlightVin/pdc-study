@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="394" viewBox="0 0 640 394" font-family="Helvetica, Arial, sans-serif">
+<rect width="640" height="394" fill="#fcfcfb"/>
+<text x="10" y="22" font-size="15" font-weight="600" fill="#1f1f1e">Control experiments: evaluation score (HNS IQM)</text>
+<text x="10" y="40" font-size="11.5" fill="#6b6b68">All at lr 1e-4 except C51 (lr 3e-4). Thin lines: individual seeds; thick: pooled IQM.</text>
+<line x1="56" y1="344.0" x2="616" y2="344.0" stroke="#e4e4e1" stroke-width="1"/>
+<text x="50" y="348.0" font-size="10.5" fill="#6b6b68" text-anchor="end">0.0</text>
+<line x1="56" y1="300.3" x2="616" y2="300.3" stroke="#e4e4e1" stroke-width="1"/>
+<text x="50" y="304.3" font-size="10.5" fill="#6b6b68" text-anchor="end">0.1</text>
+<line x1="56" y1="256.7" x2="616" y2="256.7" stroke="#e4e4e1" stroke-width="1"/>
+<text x="50" y="260.7" font-size="10.5" fill="#6b6b68" text-anchor="end">0.2</text>
+<line x1="56" y1="213.0" x2="616" y2="213.0" stroke="#e4e4e1" stroke-width="1"/>
+<text x="50" y="217.0" font-size="10.5" fill="#6b6b68" text-anchor="end">0.3</text>
+<line x1="56" y1="169.3" x2="616" y2="169.3" stroke="#e4e4e1" stroke-width="1"/>
+<text x="50" y="173.3" font-size="10.5" fill="#6b6b68" text-anchor="end">0.4</text>
+<line x1="56" y1="125.7" x2="616" y2="125.7" stroke="#e4e4e1" stroke-width="1"/>
+<text x="50" y="129.7" font-size="10.5" fill="#6b6b68" text-anchor="end">0.5</text>
+<line x1="56" y1="82.0" x2="616" y2="82.0" stroke="#e4e4e1" stroke-width="1"/>
+<text x="50" y="86.0" font-size="10.5" fill="#6b6b68" text-anchor="end">0.6</text>
+<text x="196.0" y="359" font-size="10.5" fill="#6b6b68" text-anchor="middle">25k</text>
+<text x="336.0" y="359" font-size="10.5" fill="#6b6b68" text-anchor="middle">50k</text>
+<text x="476.0" y="359" font-size="10.5" fill="#6b6b68" text-anchor="middle">75k</text>
+<text x="616.0" y="359" font-size="10.5" fill="#6b6b68" text-anchor="middle">100k</text>
+<line x1="56" y1="344" x2="616" y2="344" stroke="#b9b9b5" stroke-width="1"/>
+<polyline points="196.0,272.7 336.0,205.6 476.0,172.2 616.0,146.6" fill="none" stroke="#2a78d6" stroke-opacity="0.38" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="196.0,275.4 336.0,244.9 476.0,159.4 616.0,115.9" fill="none" stroke="#2a78d6" stroke-opacity="0.38" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="196.0,310.0 336.0,206.1 476.0,142.2 616.0,115.1" fill="none" stroke="#2a78d6" stroke-opacity="0.38" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="196.0,292.6 336.0,228.4 476.0,160.3 616.0,128.6" fill="none" stroke="#2a78d6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="616.0" cy="128.6" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<polyline points="196.0,299.5 336.0,240.0 476.0,159.6 616.0,136.5" fill="none" stroke="#6250d6" stroke-opacity="0.38" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="196.0,304.4 336.0,236.1 476.0,203.0 616.0,168.3" fill="none" stroke="#6250d6" stroke-opacity="0.38" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="196.0,294.0 336.0,217.6 476.0,200.4 616.0,142.8" fill="none" stroke="#6250d6" stroke-opacity="0.38" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="196.0,301.8 336.0,234.2 476.0,191.5 616.0,151.2" fill="none" stroke="#6250d6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="616.0" cy="151.2" r="4" fill="#6250d6" stroke="#fcfcfb" stroke-width="2"/>
+<polyline points="196.0,308.0 336.0,279.8 476.0,248.2 616.0,230.5" fill="none" stroke="#e34948" stroke-opacity="0.38" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="196.0,294.3 336.0,273.5 476.0,241.1 616.0,223.8" fill="none" stroke="#e34948" stroke-opacity="0.38" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="196.0,294.6 336.0,262.7 476.0,238.1 616.0,187.1" fill="none" stroke="#e34948" stroke-opacity="0.38" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="196.0,300.6 336.0,273.8 476.0,245.8 616.0,216.9" fill="none" stroke="#e34948" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="616.0" cy="216.9" r="4" fill="#e34948" stroke="#fcfcfb" stroke-width="2"/>
+<polyline points="196.0,298.9 336.0,260.3 476.0,243.1 616.0,229.4" fill="none" stroke="#eda100" stroke-opacity="0.38" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="196.0,300.3 336.0,272.4 476.0,240.0 616.0,212.1" fill="none" stroke="#eda100" stroke-opacity="0.38" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="196.0,294.2 336.0,265.1 476.0,255.1 616.0,217.2" fill="none" stroke="#eda100" stroke-opacity="0.38" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="196.0,299.8 336.0,268.0 476.0,249.7 616.0,223.6" fill="none" stroke="#eda100" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="616.0" cy="223.6" r="4" fill="#eda100" stroke="#fcfcfb" stroke-width="2"/>
+<line x1="68" y1="88" x2="90" y2="88" stroke="#2a78d6" stroke-width="2.4" stroke-linecap="round"/>
+<text x="96" y="92" font-size="11.5" fill="#1f1f1e">C51 (lr 3e-4): 0.49 at 100k</text>
+<line x1="68" y1="106" x2="90" y2="106" stroke="#6250d6" stroke-width="2.4" stroke-linecap="round"/>
+<text x="96" y="110" font-size="11.5" fill="#1f1f1e">C51 (lr 1e-4): 0.44 at 100k</text>
+<line x1="68" y1="124" x2="90" y2="124" stroke="#e34948" stroke-width="2.4" stroke-linecap="round"/>
+<text x="96" y="128" font-size="11.5" fill="#1f1f1e">Two-hot: 0.29 at 100k</text>
+<line x1="68" y1="142" x2="90" y2="142" stroke="#eda100" stroke-width="2.4" stroke-linecap="round"/>
+<text x="96" y="146" font-size="11.5" fill="#1f1f1e">HL-Gauss: 0.28 at 100k</text>
+</svg>
