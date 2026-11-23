@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-#EXP gpus=1 cpus=16 time=47:50:00 part=general constraint=L40S|6000Ada|A100_80GB mem=96G exclude=babel-p9-28,babel-u9-20,babel-v9-28,babel-s5-32,babel-x5-24,babel-x5-28,babel-n9-28,babel-x5-32
-# HYPOTHESIS: owner H7: continue pmt-final-hl-s2 (anchor hl, lr 1e-4, seed 2) from its 100k checkpoint to 400000 joint steps, sticky
-# actions 0.25 as before; evaluation every 50,000 steps. Tests whether the 100k ranking (c51 − hl +0.166; pdc-hl-c51 − hl
-# +0.101) narrows, holds or grows with more data (readings fixed in DECISIONS 2026-11-23 13:00).
+#EXP gpus=1 cpus=16 time=48:00:00 part=general constraint=L40S|6000Ada|A100_80GB mem=96G exclude=babel-p9-28,babel-u9-20,babel-v9-28,babel-s5-32,babel-x5-24,babel-x5-28,babel-n9-28,babel-x5-32
+# HYPOTHESIS: owner H7: continue pmt-final-hl-s2 (anchor hl, lr 1e-4, seed 2) from a copy of its 100k checkpoint, sticky actions 0.25 as before. Trains until 47 h after its first start (no step cap), evaluation every 50,000 steps;
+# readings fixed in DECISIONS 2026-11-23 13:00 and 13:50.
 export PROJ_DATA="/data/user_data/$USER/pdc-study"
 export S2="$PROJ_DATA/study2"
 phase copy "test -f \$S2/pmt/ckpt/pmt-h7-ext-hl-s2/LATEST" "
@@ -14,11 +13,20 @@ phase copy "test -f \$S2/pmt/ckpt/pmt-h7-ext-hl-s2/LATEST" "
 "
 phase train "test -f \$AE_RESULTS/DONE" "
     source scripts/env_study2.sh
+    mkdir -p \$S2/pmt/ckpt/pmt-h7-ext-hl-s2
     nvidia-smi --query-gpu=name,memory.total,memory.used --format=csv,noheader
+    DL=\$AE_RESULTS/deadline_epoch
+    [ -f \$DL ] || echo \$(( \$(date +%s) + 169200 )) > \$DL
+    left=\$(( \$(cat \$DL) - \$(date +%s) ))
+    echo \"deadline \$(date -d @\$(cat \$DL)); \$left s left\"
+    if [ \$left -le 600 ]; then touch \$AE_RESULTS/DONE; exit 0; fi
     rc=0
-    python -m pdc_mta.train --anchor hl --seed 2 --lr 1e-4 --steps 400000 --eval-every 50000  \\
-        --ckpt \$S2/pmt/ckpt/pmt-h7-ext-hl-s2 --ckpt-replay --ckpt-every 10000 --group pmt-h7 --expid \$AE_EXPID \\
-        --setting ext-lr1e-4 --out \$AE_RESULTS --wandb online || rc=\$?
+    timeout --preserve-status -s USR1 -k 1800 \$left python -m pdc_mta.train --anchor hl --seed 2 --lr 1e-4 --steps 10000000 \\
+        --eval-every 50000  --ckpt \$S2/pmt/ckpt/pmt-h7-ext-hl-s2 --ckpt-replay --ckpt-every 10000 --group pmt-h7 --expid \$AE_EXPID \\
+        --setting h7-lr1e-4 --out \$AE_RESULTS --wandb online || rc=\$?
+    if [ \$rc -eq 143 ] && [ \$(date +%s) -ge \$(( \$(cat \$DL) - 600 )) ]; then
+        echo 'deadline reached: checkpoint written, run complete'; touch \$AE_RESULTS/DONE; exit 0
+    fi
     if [ \$rc -eq 143 ]; then scontrol requeue \$SLURM_JOB_ID; sleep 900; fi
     [ \$rc -eq 0 ] && touch \$AE_RESULTS/DONE
     exit \$rc

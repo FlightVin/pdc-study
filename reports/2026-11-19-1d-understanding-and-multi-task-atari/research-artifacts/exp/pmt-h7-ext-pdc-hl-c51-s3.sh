@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+#EXP gpus=1 cpus=16 time=48:00:00 part=general constraint=L40S|6000Ada|A100_80GB mem=96G exclude=babel-p9-28,babel-u9-20,babel-v9-28,babel-s5-32,babel-x5-24,babel-x5-28,babel-n9-28,babel-x5-32
+# HYPOTHESIS: owner H7: continue pmt-final-pdc-hl-c51-s3 (anchor pdc_hl_c51, lr 1e-4, seed 3) from a copy of its 100k checkpoint, sticky actions 0.25 as before. Trains until 47 h after its first start (no step cap), evaluation every 50,000 steps;
+# readings fixed in DECISIONS 2026-11-23 13:00 and 13:50.
+export PROJ_DATA="/data/user_data/$USER/pdc-study"
+export S2="$PROJ_DATA/study2"
+phase copy "test -f \$S2/pmt/ckpt/pmt-h7-ext-pdc-hl-c51-s3/LATEST" "
+    grep -q '^ckpt-000100000$' \$S2/pmt/ckpt/pmt-final-pdc-hl-c51-s3/LATEST
+    rm -rf \$S2/pmt/ckpt/pmt-h7-ext-pdc-hl-c51-s3.tmp
+    cp -a \$S2/pmt/ckpt/pmt-final-pdc-hl-c51-s3 \$S2/pmt/ckpt/pmt-h7-ext-pdc-hl-c51-s3.tmp
+    mv \$S2/pmt/ckpt/pmt-h7-ext-pdc-hl-c51-s3.tmp \$S2/pmt/ckpt/pmt-h7-ext-pdc-hl-c51-s3
+    du -sh \$S2/pmt/ckpt/pmt-h7-ext-pdc-hl-c51-s3
+"
+phase train "test -f \$AE_RESULTS/DONE" "
+    source scripts/env_study2.sh
+    mkdir -p \$S2/pmt/ckpt/pmt-h7-ext-pdc-hl-c51-s3
+    nvidia-smi --query-gpu=name,memory.total,memory.used --format=csv,noheader
+    DL=\$AE_RESULTS/deadline_epoch
+    [ -f \$DL ] || echo \$(( \$(date +%s) + 169200 )) > \$DL
+    left=\$(( \$(cat \$DL) - \$(date +%s) ))
+    echo \"deadline \$(date -d @\$(cat \$DL)); \$left s left\"
+    if [ \$left -le 600 ]; then touch \$AE_RESULTS/DONE; exit 0; fi
+    rc=0
+    timeout --preserve-status -s USR1 -k 1800 \$left python -m pdc_mta.train --anchor pdc_hl_c51 --seed 3 --lr 1e-4 --steps 10000000 \\
+        --eval-every 50000  --ckpt \$S2/pmt/ckpt/pmt-h7-ext-pdc-hl-c51-s3 --ckpt-replay --ckpt-every 10000 --group pmt-h7 --expid \$AE_EXPID \\
+        --setting h7-lr1e-4 --out \$AE_RESULTS --wandb online || rc=\$?
+    if [ \$rc -eq 143 ] && [ \$(date +%s) -ge \$(( \$(cat \$DL) - 600 )) ]; then
+        echo 'deadline reached: checkpoint written, run complete'; touch \$AE_RESULTS/DONE; exit 0
+    fi
+    if [ \$rc -eq 143 ]; then scontrol requeue \$SLURM_JOB_ID; sleep 900; fi
+    [ \$rc -eq 0 ] && touch \$AE_RESULTS/DONE
+    exit \$rc
+"

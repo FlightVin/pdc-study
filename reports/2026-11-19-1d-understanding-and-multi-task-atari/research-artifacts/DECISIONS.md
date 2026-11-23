@@ -767,3 +767,21 @@
   (c) sticky off: c51 clearly above hl (gap of the order of 0.1 or more at the common step) → C51's advantage does not
   depend on stochastic dynamics; level or hl ahead → it depends on stochasticity (partly reconciling with Stop
   Regressing). Sticky-off scores are compared only within that condition.
+
+## 2026-11-23 13:35 — owner H7 revised: PDC slots and run length
+- Owner: instead of resuming pdc-hl-c51 seeds 1–2, resume only the best pdc-hl-c51 seed (seed 3: 0.446 at 100k,
+  against 0.375 and 0.344), and start a fresh pdc-hl-c51 with 3-step levels (gamma^3) in the other slot; train every run
+  for the full 48 h, without step caps.
+- Code (3-step levels): config/AnchorConfig level_n (1 default, 3 new); with 3, level targets use the base's 3-step
+  window (L1 = two-hot of y_3; Lk = Pi[G_3 + gamma^3 (1 - d) z under L(k-1)(s_3, a'_3)]), so level k spans 3k steps;
+  the horizon check (1-step levels only) is skipped. Reference and tests extended (pmt-h7-tests2). Found while coding:
+  coerce_config keeps only AnchorConfig fields, so level_n had to be added there (a test checks it survives).
+- Seed: the 3-step PDC uses seed 3, so it can be compared with the resumed 1-step seed-3 run over the same steps.
+- Run length: no step cap; each run trains until 47 h after its first start, then checkpoints and stops (deadline in the
+  recipe; USR1 = the preemption path); Slurm wall 48 h as a backstop. The PDC per-level evaluation (only at the final
+  step) is therefore not run.
+- Replacing the 8 jobs started at 13:07–13:27 (owner-requested change): the resumed runs restart from their latest
+  checkpoint in their own folders; the sticky-off runs from their own latest checkpoint (≤ 10k steps lost).
+- Reading added for the 3-step PDC (fixed now): compare with the 1-step seed-3 PDC and hl at equal steps; a 3-step
+  PDC clearly above the 1-step one would mean the levels' horizon matters for the base; level-head analysis (if run
+  later) must read level k as 3k steps.

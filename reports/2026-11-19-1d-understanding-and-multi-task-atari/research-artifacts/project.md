@@ -1297,3 +1297,11 @@ Reading:
    - C51 (lr 1e-4) and HL-Gauss (lr 1e-4), seed 1, from scratch with sticky actions off and up to 30 random no-ops at
      reset, trained and evaluated in that setting, as far as 48 hours allow.
 2. When the runs complete: an addendum to report 01 (readings fixed in DECISIONS before the runs).
+
+### Amendment H7, revision (owner, 2026-11-23 ≈ 13:30 EST)
+Owner's words: "Do you recall how we stated that PDC should model using gamma and not gamma^3 (which is what C51 and HLG
+do)? Now instead of training the existing 100K PDC for more steps using 2 seeds over 2 general GPUs, can we instead
+start only the best performing PDC HLG C51 seed in this manner and for the other general GPU start a fresh PDC run that
+instead uses gamma^3? Also train all to full 48 hours and don't have caps of 34 hours - let's train how much ever we can."
+Reading: resume pdc-hl-c51 seed 3 (best at 100k) with 1-step levels; start a fresh pdc-hl-c51 (seed 3) whose levels use
+the 3-step window (gamma^3); all eight runs train for the full 48 h without step caps (DECISIONS 2026-11-23 13:35).

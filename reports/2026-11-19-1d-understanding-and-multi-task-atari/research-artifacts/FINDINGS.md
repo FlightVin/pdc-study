@@ -356,3 +356,4 @@
 - 2026-11-23  **pmt-h7-check**  COMPLETED  sha=cdf399c4aad78e870787ef7a2472a7102ae853ae  job=11258187  results=slurm-agentic-engineering/results/pmt-h7-check/
 - 2026-11-23 13:02 — pmt-h7-check (11258187, COMPLETED): the six 100k checkpoints to resume (c51 lr 1e-4, hl, pdc-hl-c51; seeds 1–2) exist with LATEST = ckpt-000100000, has_replay True, replay count 100,000, 2.5–2.6 GB each (10 frame chunks). /data/user_data 275 G used, 226 G free.
 - 2026-11-23  **pmt-h7-tests-gpu**  COMPLETED  sha=f489dcd597ac0e39a6614f18296a2df1cec26e8e  job=11258211  results=slurm-agentic-engineering/results/pmt-h7-tests-gpu/
+- 2026-11-23  **pmt-h7-check2**  COMPLETED  sha=db4a9b938c6494cf30b6933de9cdbabcc38b4aea  job=11258493  results=slurm-agentic-engineering/results/pmt-h7-check2/
