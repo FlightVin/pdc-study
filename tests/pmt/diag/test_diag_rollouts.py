@@ -178,3 +178,17 @@ def test_qa_summary_on_a_constructed_case():
     F[:, :4] = rng.normal(size=(40, 4))
     r = rep_stats(F)
     assert r["srank"] <= 4 and abs(r["dormant"] - 12 / 16) < 1e-12
+
+
+def test_action_switches_are_counted(states):
+    """A policy that always picks action 2 never switches; a forced different first action gives one switch."""
+    const = FnPolicy(lambda obs, task: {"q": np.tile(np.eye(18)[2], (obs.shape[0], 1))}, READER)
+    cfg = RolloutConfig(K=2, horizon=30, n_levels=0, sticky=0.0, seed=0)
+    with EmulatorPool(2, 2) as pool:
+        plain = run_rollouts(pool, GAME, states, const, 4.0, cfg)
+        forced = run_rollouts(pool, GAME, states, const, 4.0, cfg, first_actions=[2, 5])
+    assert (plain["switches"] == 0).all()
+    long_ = forced["length"] > 1
+    sw = forced["switches"]
+    assert (sw[:, : cfg.K][long_[:, : cfg.K]] == 0).all()      # forced action 2 = the policy's action
+    assert (sw[:, cfg.K:][long_[:, cfg.K:]] == 1).all()        # forced action 5, then 2 for the rest

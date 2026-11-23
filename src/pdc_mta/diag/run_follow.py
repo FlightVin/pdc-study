@@ -8,8 +8,8 @@ from the same states, K rollouts that follow the head's greedy policy until the 
 arises only on longer horizons than `--horizon`.
 
 Writes per game `<raw>/<game>.npz` (resumable; returns and lengths per head) and `<out>/follow.json`: per game and head,
-the mean discounted normalised return, its standard error, the mean length, and the share of rollouts that end by a
-life loss / game over before the horizon.
+the mean discounted normalised return, its standard error, the mean length, the share of rollouts that end by a
+life loss / game over before the horizon, and the switch rate (action changes per step).
 """
 from __future__ import annotations
 
@@ -101,6 +101,7 @@ def main(argv=None) -> int:
                 r = run_rollouts(pool, game, sub, p, gbar[game], cfg)
                 raw[f"ret__{h}"] = r["returns"].astype(np.float32)
                 raw[f"len__{h}"] = r["length"].astype(np.int32)
+                raw[f"sw__{h}"] = r["switches"].astype(np.int32)
             tmp = path + ".tmp.npz"
             np.savez_compressed(tmp, **raw)
             os.replace(tmp, path)
@@ -121,6 +122,8 @@ def main(argv=None) -> int:
             g[h] = dict(ret=float(ret.mean()), se=float(per_state.std(ddof=1) / np.sqrt(len(per_state))),
                         diff_vs_acting=float(d.mean()), diff_se=float(d.std(ddof=1) / np.sqrt(len(d))),
                         length=float(ln.mean()), ended_early=float(np.mean(ln < a.horizon)))
+            if f"sw__{h}" in r.files:   # action changes per decision step (H6: does the head dither?)
+                g[h]["switch_rate"] = float((r[f"sw__{h}"] / np.maximum(ln - 1, 1)).mean())
         res["games"][game] = g
     with open(os.path.join(a.out, "follow.json"), "w") as f:
         json.dump(res, f, indent=1)

@@ -88,6 +88,7 @@ def _worker_main(conn, w: int, S: int, N: int, names) -> None:
     arr = _arrays(bufs, N)
     lo = w * S
     envs = accs = slot_job = slot_forced = queue = results = states = None
+    prev_a = switches = None  # per job: last action taken and the number of action changes (H6 follow check)
     cfg = gbar = None
     rngs = None
 
@@ -128,11 +129,15 @@ def _worker_main(conn, w: int, S: int, N: int, names) -> None:
                             a = int(slot_forced[g][s])
                         a0 = a
                         results.setdefault(job, [None])[0] = a0
+                        switches[job] = 0
                     elif cfg.eps > 0 and rngs[g][s].random() < cfg.eps:
                         a = int(rngs[g][s].integers(N_ACTIONS))
+                    if acc.t > 0 and a != prev_a[job]:
+                        switches[job] += 1
+                    prev_a[job] = a
                     res = envs[g][s].step(a)
                     if acc.step(res.reward, res.life_loss, res.game_over):
-                        results[job] = (results[job][0], acc.ret, acc.levels.copy(), acc.t, acc.end_code)
+                        results[job] = (results[job][0], acc.ret, acc.levels.copy(), acc.t, acc.end_code, switches[job])
                         start(g, s)
                 conn.send(("ok",))
             elif kind == "game":
@@ -146,6 +151,7 @@ def _worker_main(conn, w: int, S: int, N: int, names) -> None:
                 rngs = [[None] * S for _ in range(2)]
                 queue = deque(jobs)
                 results = {}
+                prev_a, switches = {}, {}
                 for s in range(S):          # interleave the groups so both stay equally full (overlap)
                     for g in range(2):
                         start(g, s)
@@ -330,14 +336,15 @@ def run_rollouts(pool: EmulatorPool, game: str, states: dict, policy, gbar: floa
     res = pool.collect()
     assert len(res) == n * K, (len(res), n * K)
     out = dict(returns=np.zeros((n, K)), levels=np.zeros((n, K, L)), length=np.zeros((n, K), np.int32),
-               end=np.zeros((n, K), np.int8), a0=np.zeros((n, K), np.int32))
-    for j, (a0, G, lv, T, code) in res.items():
+               end=np.zeros((n, K), np.int8), a0=np.zeros((n, K), np.int32), switches=np.zeros((n, K), np.int32))
+    for j, (a0, G, lv, T, code, sw) in res.items():
         i, k = divmod(j, K)
         out["a0"][i, k] = a0
         out["returns"][i, k] = G
         out["levels"][i, k] = lv
         out["length"][i, k] = T
         out["end"][i, k] = code
+        out["switches"][i, k] = sw
     out.update(agent_steps=int(steps), seconds=float(seconds), fetch_seconds=float(t_fetch),
                step_seconds=float(t_step), load_seconds=float(t_load))
     return out
