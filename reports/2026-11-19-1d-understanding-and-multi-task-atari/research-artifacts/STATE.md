@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-23 18:02 EST, review 87: H7 8 deadline runs; 7 training, sticky-off C51 hung, restart awaits owner)
+# STATE — pdc-study, study 2 (updated 2026-11-23 18:32 EST, review 88: H7 revised to 400k + final eval; canary resubmitted after a recipe fix)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
