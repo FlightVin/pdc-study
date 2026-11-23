@@ -905,8 +905,8 @@ is more compressed (lower rank, more dormant units, half the feature norm), whil
 HL-Gauss acting head) are alike. The best-scoring network has the lowest rank, so "a richer representation" in the
 sense of more active dimensions does not explain c51's lead. c51 at lr 1e-4 (s1–s3): srank 432–438, dormant
 14.8–15.8 %, norm 12.7–12.9. So the lower rank and the dormant units come with the C51 recipe at both learning rates
-(stronger at 1e-4), while the halved feature norm comes with the higher learning rate. **Two-hot (seed 1; s2–s3
-pending): srank 496, dormant 0.0 %, norm 14.5 — the same as hl.** Two-hot has C51's atoms and loss but not the
+(stronger at 1e-4), while the halved feature norm comes with the higher learning rate. **Two-hot (seeds 1–2; s3
+pending): srank 496, dormant 0.0 %, norm 14.4–14.5 — the same as hl.** Two-hot has C51's atoms and loss but not the
 distributional backup. So the compression comes with the distributional backup, as the score gain does (reading fixed
 in DECISIONS 03:13). This links the two: recipes that back up the full distribution score higher and use fewer, more
 selective feature dimensions. Whether the compression causes the gain is not tested. The same check on two-hot and on c51
