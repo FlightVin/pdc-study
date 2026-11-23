@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="924" height="552" viewBox="0 0 924 552" font-family="Helvetica, Arial, sans-serif">
+<rect width="924" height="552" fill="#fcfcfb"/>
+<text x="12" y="24" font-size="15" font-weight="600" fill="#1f1f1e">Per-state error of each base head, variant C (W1 to the true return)</text>
+<line x1="14" y1="44" x2="36" y2="44" stroke="#2a78d6" stroke-width="2.4" stroke-linecap="round"/><text x="42" y="48" font-size="11.5" fill="#1f1f1e">learned head (mean of 10 seeds, 95 % band)</text>
+<line x1="300" y1="44" x2="322" y2="44" stroke="#1f1f1e" stroke-width="1.6" stroke-dasharray="5 3"/><text x="328" y="48" font-size="11.5" fill="#1f1f1e">exact fixed point of its update</text>
+<line x1="520" y1="44" x2="542" y2="44" stroke="#eb6834" stroke-width="2" stroke-dasharray="1.5 3" stroke-linecap="round"/><text x="548" y="48" font-size="11.5" fill="#1f1f1e">best representable distribution</text>
+<line x1="56" y1="258.0" x2="300" y2="258.0" stroke="#e4e4e1" stroke-width="1"/>
+<text x="51" y="262.0" font-size="10" fill="#6b6b68" text-anchor="end">0.001</text>
+<line x1="56" y1="207.1" x2="300" y2="207.1" stroke="#e4e4e1" stroke-width="1"/>
+<text x="51" y="211.1" font-size="10" fill="#6b6b68" text-anchor="end">0.01</text>
+<line x1="56" y1="156.2" x2="300" y2="156.2" stroke="#e4e4e1" stroke-width="1"/>
+<text x="51" y="160.2" font-size="10" fill="#6b6b68" text-anchor="end">0.1</text>
+<line x1="56" y1="105.3" x2="300" y2="105.3" stroke="#e4e4e1" stroke-width="1"/>
+<text x="51" y="109.3" font-size="10" fill="#6b6b68" text-anchor="end">1</text>
+<text x="56.0" y="272" font-size="10" fill="#6b6b68" text-anchor="middle">0</text>
+<text x="120.2" y="272" font-size="10" fill="#6b6b68" text-anchor="middle">5</text>
+<text x="184.4" y="272" font-size="10" fill="#6b6b68" text-anchor="middle">10</text>
+<text x="248.6" y="272" font-size="10" fill="#6b6b68" text-anchor="middle">15</text>
+<text x="300.0" y="272" font-size="10" fill="#6b6b68" text-anchor="middle">19</text>
+<line x1="190.8" y1="86" x2="190.8" y2="258" stroke="#b9b9b5" stroke-width="1"/>
+<text x="193.8" y="96" font-size="9.5" fill="#6b6b68">coin</text>
+<text x="56" y="78" font-size="12.5" font-weight="600" fill="#1f1f1e">MSE</text>
+<text x="300" y="78" font-size="10.5" fill="#6b6b68" text-anchor="end">state mean 0.343</text>
+<polygon points="56.0,128.6 68.8,126.3 81.7,124.0 94.5,121.6 107.4,119.3 120.2,117.0 133.1,114.6 145.9,112.3 158.7,110.0 171.6,107.6 184.4,105.3 197.3,258.0 210.1,258.0 222.9,258.0 235.8,258.0 248.6,258.0 261.5,258.0 274.3,258.0 287.2,258.0 300.0,258.0 300.0,258.0 287.2,258.0 274.3,258.0 261.5,258.0 248.6,258.0 235.8,258.0 222.9,258.0 210.1,258.0 197.3,258.0 184.4,105.3 171.6,107.6 158.7,110.0 145.9,112.3 133.1,114.6 120.2,117.0 107.4,119.3 94.5,121.6 81.7,124.0 68.8,126.3 56.0,128.6" fill="#2a78d6" fill-opacity="0.18"/>
+<polyline points="56.0,128.6 68.8,126.3 81.7,124.0 94.5,121.6 107.4,119.3 120.2,117.0 133.1,114.6 145.9,112.3 158.7,110.0 171.6,107.6 184.4,105.3 197.3,258.0 210.1,258.0 222.9,258.0 235.8,258.0 248.6,258.0 261.5,258.0 274.3,258.0 287.2,258.0 300.0,258.0" fill="none" stroke="#eb6834" stroke-width="2" stroke-dasharray="1.5 3" stroke-linecap="round"/>
+<polyline points="56.0,128.6 68.8,126.3 81.7,124.0 94.5,121.6 107.4,119.3 120.2,117.0 133.1,114.6 145.9,112.3 158.7,110.0 171.6,107.6 184.4,105.3 197.3,258.0 210.1,258.0 222.9,258.0 235.8,258.0 248.6,258.0 261.5,258.0 274.3,258.0 287.2,258.0 300.0,258.0" fill="none" stroke="#1f1f1e" stroke-width="1.6" stroke-dasharray="5 3"/>
+<polyline points="56.0,128.6 68.8,126.3 81.7,124.0 94.5,121.6 107.4,119.3 120.2,117.0 133.1,114.6 145.9,112.3 158.7,110.0 171.6,107.6 184.4,105.3 197.3,258.0 210.1,258.0 222.9,258.0 235.8,258.0 248.6,258.0 261.5,258.0 274.3,258.0 287.2,258.0 300.0,258.0" fill="none" stroke="#2a78d6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="56" y1="258" x2="300" y2="258" stroke="#b9b9b5" stroke-width="1"/>
+<line x1="356" y1="258.0" x2="600" y2="258.0" stroke="#e4e4e1" stroke-width="1"/>
+<text x="351" y="262.0" font-size="10" fill="#6b6b68" text-anchor="end">0.001</text>
+<line x1="356" y1="207.1" x2="600" y2="207.1" stroke="#e4e4e1" stroke-width="1"/>
+<text x="351" y="211.1" font-size="10" fill="#6b6b68" text-anchor="end">0.01</text>
+<line x1="356" y1="156.2" x2="600" y2="156.2" stroke="#e4e4e1" stroke-width="1"/>
+<text x="351" y="160.2" font-size="10" fill="#6b6b68" text-anchor="end">0.1</text>
+<line x1="356" y1="105.3" x2="600" y2="105.3" stroke="#e4e4e1" stroke-width="1"/>
+<text x="351" y="109.3" font-size="10" fill="#6b6b68" text-anchor="end">1</text>
+<text x="356.0" y="272" font-size="10" fill="#6b6b68" text-anchor="middle">0</text>
+<text x="420.2" y="272" font-size="10" fill="#6b6b68" text-anchor="middle">5</text>
+<text x="484.4" y="272" font-size="10" fill="#6b6b68" text-anchor="middle">10</text>
+<text x="548.6" y="272" font-size="10" fill="#6b6b68" text-anchor="middle">15</text>
+<text x="600.0" y="272" font-size="10" fill="#6b6b68" text-anchor="middle">19</text>
+<line x1="490.8" y1="86" x2="490.8" y2="258" stroke="#b9b9b5" stroke-width="1"/>
+<text x="493.8" y="96" font-size="9.5" fill="#6b6b68">coin</text>
+<text x="356" y="78" font-size="12.5" font-weight="600" fill="#1f1f1e">HL-Gauss</text>
+<text x="600" y="78" font-size="10.5" fill="#6b6b68" text-anchor="end">state mean 0.297</text>
+<polygon points="356.0,129.6 368.8,127.2 381.7,124.8 394.5,122.4 407.4,120.0 420.2,117.7 433.1,115.3 445.9,112.9 458.7,110.6 471.6,108.7 484.4,160.7 497.3,187.2 510.1,187.1 522.9,187.1 535.8,187.5 548.6,186.9 561.5,187.3 574.3,187.9 587.2,187.4 600.0,187.7 600.0,188.0 587.2,188.0 574.3,188.4 561.5,188.2 548.6,188.0 535.8,188.1 522.9,188.1 510.1,188.0 497.3,188.0 484.4,170.7 471.6,108.9 458.7,110.7 445.9,113.0 433.1,115.4 420.2,117.7 407.4,120.1 394.5,122.5 381.7,124.8 368.8,127.2 356.0,129.6" fill="#2a78d6" fill-opacity="0.18"/>
+<polyline points="356.0,212.7 368.8,252.3 381.7,199.3 394.5,233.4 407.4,232.2 420.2,229.9 433.1,236.6 445.9,200.4 458.7,212.0 471.6,209.7 484.4,207.3 497.3,258.0 510.1,258.0 522.9,258.0 535.8,258.0 548.6,258.0 561.5,258.0 574.3,258.0 587.2,258.0 600.0,258.0" fill="none" stroke="#eb6834" stroke-width="2" stroke-dasharray="1.5 3" stroke-linecap="round"/>
+<polyline points="356.0,129.7 368.8,127.2 381.7,124.8 394.5,122.4 407.4,120.0 420.2,117.6 433.1,115.2 445.9,112.8 458.7,110.4 471.6,108.1 484.4,191.8 497.3,196.2 510.1,196.2 522.9,196.2 535.8,196.2 548.6,196.2 561.5,196.2 574.3,196.2 587.2,196.2 600.0,196.2" fill="none" stroke="#1f1f1e" stroke-width="1.6" stroke-dasharray="5 3"/>
+<polyline points="356.0,129.6 368.8,127.2 381.7,124.8 394.5,122.4 407.4,120.1 420.2,117.7 433.1,115.3 445.9,113.0 458.7,110.6 471.6,108.8 484.4,165.2 497.3,187.6 510.1,187.5 522.9,187.6 535.8,187.8 548.6,187.4 561.5,187.7 574.3,188.1 587.2,187.7 600.0,187.9" fill="none" stroke="#2a78d6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="356" y1="258" x2="600" y2="258" stroke="#b9b9b5" stroke-width="1"/>
+<line x1="656" y1="258.0" x2="900" y2="258.0" stroke="#e4e4e1" stroke-width="1"/>
+<text x="651" y="262.0" font-size="10" fill="#6b6b68" text-anchor="end">0.001</text>
+<line x1="656" y1="207.1" x2="900" y2="207.1" stroke="#e4e4e1" stroke-width="1"/>
+<text x="651" y="211.1" font-size="10" fill="#6b6b68" text-anchor="end">0.01</text>
+<line x1="656" y1="156.2" x2="900" y2="156.2" stroke="#e4e4e1" stroke-width="1"/>
+<text x="651" y="160.2" font-size="10" fill="#6b6b68" text-anchor="end">0.1</text>
+<line x1="656" y1="105.3" x2="900" y2="105.3" stroke="#e4e4e1" stroke-width="1"/>
+<text x="651" y="109.3" font-size="10" fill="#6b6b68" text-anchor="end">1</text>
+<text x="656.0" y="272" font-size="10" fill="#6b6b68" text-anchor="middle">0</text>
+<text x="720.2" y="272" font-size="10" fill="#6b6b68" text-anchor="middle">5</text>
+<text x="784.4" y="272" font-size="10" fill="#6b6b68" text-anchor="middle">10</text>
+<text x="848.6" y="272" font-size="10" fill="#6b6b68" text-anchor="middle">15</text>
+<text x="900.0" y="272" font-size="10" fill="#6b6b68" text-anchor="middle">19</text>
+<line x1="790.8" y1="86" x2="790.8" y2="258" stroke="#b9b9b5" stroke-width="1"/>
+<text x="793.8" y="96" font-size="9.5" fill="#6b6b68">coin</text>
+<text x="656" y="78" font-size="12.5" font-weight="600" fill="#1f1f1e">C51</text>
+<text x="900" y="78" font-size="10.5" fill="#6b6b68" text-anchor="end">state mean 0.039</text>
+<polygon points="656.0,168.2 668.8,169.6 681.7,169.1 694.5,170.1 707.4,168.6 720.2,167.3 733.1,166.6 745.9,162.1 758.7,156.2 771.6,147.4 784.4,138.9 797.3,226.7 810.1,229.2 822.9,231.9 835.8,235.3 848.6,239.2 861.5,244.0 874.3,250.4 887.2,258.0 900.0,258.0 900.0,258.0 887.2,258.0 874.3,251.8 861.5,245.2 848.6,239.9 835.8,236.3 822.9,233.1 810.1,230.1 797.3,227.6 784.4,153.1 771.6,163.7 758.7,175.8 745.9,175.7 733.1,176.0 720.2,173.8 707.4,174.5 694.5,174.7 681.7,173.1 668.8,173.6 656.0,171.6" fill="#2a78d6" fill-opacity="0.18"/>
+<polyline points="656.0,204.4 668.8,237.1 681.7,206.1 694.5,246.2 707.4,210.5 720.2,208.2 733.1,227.9 745.9,209.4 758.7,258.0 771.6,258.0 784.4,207.1 797.3,258.0 810.1,258.0 822.9,258.0 835.8,258.0 848.6,258.0 861.5,258.0 874.3,258.0 887.2,258.0 900.0,258.0" fill="none" stroke="#eb6834" stroke-width="2" stroke-dasharray="1.5 3" stroke-linecap="round"/>
+<polyline points="656.0,188.6 668.8,191.1 681.7,190.3 694.5,195.1 707.4,193.2 720.2,191.6 733.1,193.7 745.9,194.4 758.7,205.4 771.6,203.1 784.4,200.7 797.3,258.0 810.1,258.0 822.9,258.0 835.8,258.0 848.6,258.0 861.5,258.0 874.3,258.0 887.2,258.0 900.0,258.0" fill="none" stroke="#1f1f1e" stroke-width="1.6" stroke-dasharray="5 3"/>
+<polyline points="656.0,169.9 668.8,171.6 681.7,171.1 694.5,172.4 707.4,171.6 720.2,170.5 733.1,171.4 745.9,168.6 758.7,164.8 771.6,155.3 784.4,145.1 797.3,227.2 810.1,229.6 822.9,232.5 835.8,235.7 848.6,239.5 861.5,244.6 874.3,251.0 887.2,258.0 900.0,258.0" fill="none" stroke="#2a78d6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="656" y1="258" x2="900" y2="258" stroke="#b9b9b5" stroke-width="1"/>
+<line x1="56" y1="488.0" x2="300" y2="488.0" stroke="#e4e4e1" stroke-width="1"/>
+<text x="51" y="492.0" font-size="10" fill="#6b6b68" text-anchor="end">0.001</text>
+<line x1="56" y1="437.1" x2="300" y2="437.1" stroke="#e4e4e1" stroke-width="1"/>
+<text x="51" y="441.1" font-size="10" fill="#6b6b68" text-anchor="end">0.01</text>
+<line x1="56" y1="386.2" x2="300" y2="386.2" stroke="#e4e4e1" stroke-width="1"/>
+<text x="51" y="390.2" font-size="10" fill="#6b6b68" text-anchor="end">0.1</text>
+<line x1="56" y1="335.3" x2="300" y2="335.3" stroke="#e4e4e1" stroke-width="1"/>
+<text x="51" y="339.3" font-size="10" fill="#6b6b68" text-anchor="end">1</text>
+<text x="56.0" y="502" font-size="10" fill="#6b6b68" text-anchor="middle">0</text>
+<text x="120.2" y="502" font-size="10" fill="#6b6b68" text-anchor="middle">5</text>
+<text x="184.4" y="502" font-size="10" fill="#6b6b68" text-anchor="middle">10</text>
+<text x="248.6" y="502" font-size="10" fill="#6b6b68" text-anchor="middle">15</text>
+<text x="300.0" y="502" font-size="10" fill="#6b6b68" text-anchor="middle">19</text>
+<line x1="190.8" y1="316" x2="190.8" y2="488" stroke="#b9b9b5" stroke-width="1"/>
+<text x="193.8" y="326" font-size="9.5" fill="#6b6b68">coin</text>
+<text x="56" y="308" font-size="12.5" font-weight="600" fill="#1f1f1e">Preconditioned C51</text>
+<text x="300" y="308" font-size="10.5" fill="#6b6b68" text-anchor="end">state mean 0.070</text>
+<polygon points="56.0,394.1 68.8,393.2 81.7,389.5 94.5,385.7 107.4,380.4 120.2,375.7 133.1,373.3 145.9,371.6 158.7,370.6 171.6,366.8 184.4,357.9 197.3,446.6 210.1,449.2 222.9,452.0 235.8,455.2 248.6,458.8 261.5,463.2 274.3,468.9 287.2,477.3 300.0,488.0 300.0,488.0 287.2,478.1 274.3,469.8 261.5,464.0 248.6,459.7 235.8,456.0 222.9,452.7 210.1,449.9 197.3,447.5 184.4,369.9 171.6,380.5 158.7,387.1 145.9,385.3 133.1,388.0 120.2,391.6 107.4,395.1 94.5,398.2 81.7,399.9 68.8,401.3 56.0,400.7" fill="#2a78d6" fill-opacity="0.18"/>
+<polyline points="56.0,434.4 68.8,467.1 81.7,436.1 94.5,476.2 107.4,440.5 120.2,438.2 133.1,457.9 145.9,439.4 158.7,488.0 171.6,488.0 184.4,437.1 197.3,488.0 210.1,488.0 222.9,488.0 235.8,488.0 248.6,488.0 261.5,488.0 274.3,488.0 287.2,488.0 300.0,488.0" fill="none" stroke="#eb6834" stroke-width="2" stroke-dasharray="1.5 3" stroke-linecap="round"/>
+<polyline points="56.0,418.6 68.8,421.1 81.7,420.3 94.5,425.1 107.4,423.2 120.2,421.6 133.1,423.7 145.9,424.4 158.7,435.4 171.6,433.1 184.4,430.7 197.3,488.0 210.1,488.0 222.9,488.0 235.8,488.0 248.6,488.0 261.5,488.0 274.3,488.0 287.2,488.0 300.0,488.0" fill="none" stroke="#1f1f1e" stroke-width="1.6" stroke-dasharray="5 3"/>
+<polyline points="56.0,397.4 68.8,397.3 81.7,394.4 94.5,391.5 107.4,387.3 120.2,383.2 133.1,380.1 145.9,377.8 158.7,377.5 171.6,372.8 184.4,363.0 197.3,447.0 210.1,449.5 222.9,452.4 235.8,455.7 248.6,459.3 261.5,463.6 274.3,469.3 287.2,477.7 300.0,488.0" fill="none" stroke="#2a78d6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="56" y1="488" x2="300" y2="488" stroke="#b9b9b5" stroke-width="1"/>
+<line x1="356" y1="488.0" x2="600" y2="488.0" stroke="#e4e4e1" stroke-width="1"/>
+<text x="351" y="492.0" font-size="10" fill="#6b6b68" text-anchor="end">0.001</text>
+<line x1="356" y1="437.1" x2="600" y2="437.1" stroke="#e4e4e1" stroke-width="1"/>
+<text x="351" y="441.1" font-size="10" fill="#6b6b68" text-anchor="end">0.01</text>
+<line x1="356" y1="386.2" x2="600" y2="386.2" stroke="#e4e4e1" stroke-width="1"/>
+<text x="351" y="390.2" font-size="10" fill="#6b6b68" text-anchor="end">0.1</text>
+<line x1="356" y1="335.3" x2="600" y2="335.3" stroke="#e4e4e1" stroke-width="1"/>
+<text x="351" y="339.3" font-size="10" fill="#6b6b68" text-anchor="end">1</text>
+<text x="356.0" y="502" font-size="10" fill="#6b6b68" text-anchor="middle">0</text>
+<text x="420.2" y="502" font-size="10" fill="#6b6b68" text-anchor="middle">5</text>
+<text x="484.4" y="502" font-size="10" fill="#6b6b68" text-anchor="middle">10</text>
+<text x="548.6" y="502" font-size="10" fill="#6b6b68" text-anchor="middle">15</text>
+<text x="600.0" y="502" font-size="10" fill="#6b6b68" text-anchor="middle">19</text>
+<line x1="490.8" y1="316" x2="490.8" y2="488" stroke="#b9b9b5" stroke-width="1"/>
+<text x="493.8" y="326" font-size="9.5" fill="#6b6b68">coin</text>
+<text x="356" y="308" font-size="12.5" font-weight="600" fill="#1f1f1e">QR, κ = 1</text>
+<text x="600" y="308" font-size="10.5" fill="#6b6b68" text-anchor="end">state mean 0.247</text>
+<polygon points="356.0,356.1 368.8,355.1 381.7,353.4 394.5,354.6 407.4,353.1 420.2,352.5 433.1,351.6 445.9,350.3 458.7,348.0 471.6,346.5 484.4,342.0 497.3,488.0 510.1,488.0 522.9,488.0 535.8,488.0 548.6,488.0 561.5,488.0 574.3,488.0 587.2,488.0 600.0,488.0 600.0,488.0 587.2,488.0 574.3,488.0 561.5,488.0 548.6,488.0 535.8,488.0 522.9,488.0 510.1,488.0 497.3,488.0 484.4,348.8 471.6,352.5 458.7,351.9 445.9,353.0 433.1,353.9 420.2,356.1 407.4,356.3 394.5,357.5 381.7,358.7 368.8,360.4 356.0,362.8" fill="#2a78d6" fill-opacity="0.18"/>
+<polyline points="356.0,488.0 368.8,488.0 381.7,488.0 394.5,488.0 407.4,488.0 420.2,488.0 433.1,488.0 445.9,488.0 458.7,488.0 471.6,488.0 484.4,488.0 497.3,488.0 510.1,488.0 522.9,488.0 535.8,488.0 548.6,488.0 561.5,488.0 574.3,488.0 587.2,488.0 600.0,488.0" fill="none" stroke="#eb6834" stroke-width="2" stroke-dasharray="1.5 3" stroke-linecap="round"/>
+<polyline points="356.0,358.9 368.8,356.7 381.7,354.6 394.5,352.5 407.4,350.5 420.2,348.7 433.1,347.2 445.9,346.1 458.7,345.9 471.6,347.7 484.4,356.3 497.3,488.0 510.1,488.0 522.9,488.0 535.8,488.0 548.6,488.0 561.5,488.0 574.3,488.0 587.2,488.0 600.0,488.0" fill="none" stroke="#1f1f1e" stroke-width="1.6" stroke-dasharray="5 3"/>
+<polyline points="356.0,359.3 368.8,358.1 381.7,356.3 394.5,356.0 407.4,354.7 420.2,354.1 433.1,352.8 445.9,351.6 458.7,350.0 471.6,349.3 484.4,345.2 497.3,488.0 510.1,488.0 522.9,488.0 535.8,488.0 548.6,488.0 561.5,488.0 574.3,488.0 587.2,488.0 600.0,488.0" fill="none" stroke="#2a78d6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="356" y1="488" x2="600" y2="488" stroke="#b9b9b5" stroke-width="1"/>
+<line x1="656" y1="488.0" x2="900" y2="488.0" stroke="#e4e4e1" stroke-width="1"/>
+<text x="651" y="492.0" font-size="10" fill="#6b6b68" text-anchor="end">0.001</text>
+<line x1="656" y1="437.1" x2="900" y2="437.1" stroke="#e4e4e1" stroke-width="1"/>
+<text x="651" y="441.1" font-size="10" fill="#6b6b68" text-anchor="end">0.01</text>
+<line x1="656" y1="386.2" x2="900" y2="386.2" stroke="#e4e4e1" stroke-width="1"/>
+<text x="651" y="390.2" font-size="10" fill="#6b6b68" text-anchor="end">0.1</text>
+<line x1="656" y1="335.3" x2="900" y2="335.3" stroke="#e4e4e1" stroke-width="1"/>
+<text x="651" y="339.3" font-size="10" fill="#6b6b68" text-anchor="end">1</text>
+<text x="656.0" y="502" font-size="10" fill="#6b6b68" text-anchor="middle">0</text>
+<text x="720.2" y="502" font-size="10" fill="#6b6b68" text-anchor="middle">5</text>
+<text x="784.4" y="502" font-size="10" fill="#6b6b68" text-anchor="middle">10</text>
+<text x="848.6" y="502" font-size="10" fill="#6b6b68" text-anchor="middle">15</text>
+<text x="900.0" y="502" font-size="10" fill="#6b6b68" text-anchor="middle">19</text>
+<line x1="790.8" y1="316" x2="790.8" y2="488" stroke="#b9b9b5" stroke-width="1"/>
+<text x="793.8" y="326" font-size="9.5" fill="#6b6b68">coin</text>
+<text x="656" y="308" font-size="12.5" font-weight="600" fill="#1f1f1e">QR, κ = 0.01</text>
+<text x="900" y="308" font-size="10.5" fill="#6b6b68" text-anchor="end">state mean 0.019</text>
+<polygon points="656.0,408.8 668.8,408.6 681.7,408.4 694.5,408.2 707.4,408.0 720.2,407.7 733.1,407.6 745.9,407.6 758.7,408.1 771.6,408.8 784.4,409.1 797.3,488.0 810.1,488.0 822.9,488.0 835.8,488.0 848.6,488.0 861.5,488.0 874.3,488.0 887.2,488.0 900.0,488.0 900.0,488.0 887.2,488.0 874.3,488.0 861.5,488.0 848.6,488.0 835.8,488.0 822.9,488.0 810.1,488.0 797.3,488.0 784.4,418.7 771.6,414.1 758.7,411.9 745.9,410.8 733.1,410.4 720.2,410.3 707.4,410.2 694.5,410.2 681.7,410.3 668.8,410.4 656.0,410.4" fill="#2a78d6" fill-opacity="0.18"/>
+<polyline points="656.0,488.0 668.8,488.0 681.7,488.0 694.5,488.0 707.4,488.0 720.2,488.0 733.1,488.0 745.9,488.0 758.7,488.0 771.6,488.0 784.4,488.0 797.3,488.0 810.1,488.0 822.9,488.0 835.8,488.0 848.6,488.0 861.5,488.0 874.3,488.0 887.2,488.0 900.0,488.0" fill="none" stroke="#eb6834" stroke-width="2" stroke-dasharray="1.5 3" stroke-linecap="round"/>
+<polyline points="656.0,418.4 668.8,419.5 681.7,420.7 694.5,422.2 707.4,424.0 720.2,426.3 733.1,429.0 745.9,432.6 758.7,437.5 771.6,444.8 784.4,458.1 797.3,488.0 810.1,488.0 822.9,488.0 835.8,488.0 848.6,488.0 861.5,488.0 874.3,488.0 887.2,488.0 900.0,488.0" fill="none" stroke="#1f1f1e" stroke-width="1.6" stroke-dasharray="5 3"/>
+<polyline points="656.0,409.6 668.8,409.5 681.7,409.3 694.5,409.2 707.4,409.0 720.2,408.9 733.1,408.9 745.9,409.2 758.7,410.0 771.6,411.5 784.4,413.7 797.3,488.0 810.1,488.0 822.9,488.0 835.8,488.0 848.6,488.0 861.5,488.0 874.3,488.0 887.2,488.0 900.0,488.0" fill="none" stroke="#2a78d6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="656" y1="488" x2="900" y2="488" stroke="#b9b9b5" stroke-width="1"/>
+<text x="462.0" y="542" font-size="11" fill="#6b6b68" text-anchor="middle">state (log scale on the vertical axis; values below 0.001 are drawn at 0.001)</text>
+</svg>

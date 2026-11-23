@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="360" viewBox="0 0 820 360" font-family="Helvetica, Arial, sans-serif">
+<rect width="820" height="360" fill="#fcfcfb"/>
+<text x="12" y="24" font-size="15" font-weight="600" fill="#1f1f1e">The chain task (variant C)</text>
+<text x="12" y="42" font-size="11.5" fill="#6b6b68">One action, move right; discount 0.9. A fair coin pays +1 or −1 on the move from state 10 to 11; all other rewards are 0.</text>
+<circle cx="40" cy="92" r="13" fill="#dbe8f8" stroke="#b9b9b5" stroke-width="1.2"/>
+<text x="40" y="96" font-size="10.5" fill="#1f1f1e" text-anchor="middle">0</text>
+<line x1="53" y1="92" x2="63" y2="92" stroke="#b9b9b5" stroke-width="1.2"/>
+<circle cx="78" cy="92" r="13" fill="#dbe8f8" stroke="#b9b9b5" stroke-width="1.2"/>
+<text x="78" y="96" font-size="10.5" fill="#1f1f1e" text-anchor="middle">1</text>
+<line x1="91" y1="92" x2="101" y2="92" stroke="#b9b9b5" stroke-width="1.2"/>
+<circle cx="116" cy="92" r="13" fill="#dbe8f8" stroke="#b9b9b5" stroke-width="1.2"/>
+<text x="116" y="96" font-size="10.5" fill="#1f1f1e" text-anchor="middle">2</text>
+<line x1="129" y1="92" x2="139" y2="92" stroke="#b9b9b5" stroke-width="1.2"/>
+<circle cx="154" cy="92" r="13" fill="#dbe8f8" stroke="#b9b9b5" stroke-width="1.2"/>
+<text x="154" y="96" font-size="10.5" fill="#1f1f1e" text-anchor="middle">3</text>
+<line x1="167" y1="92" x2="177" y2="92" stroke="#b9b9b5" stroke-width="1.2"/>
+<circle cx="192" cy="92" r="13" fill="#dbe8f8" stroke="#b9b9b5" stroke-width="1.2"/>
+<text x="192" y="96" font-size="10.5" fill="#1f1f1e" text-anchor="middle">4</text>
+<line x1="205" y1="92" x2="215" y2="92" stroke="#b9b9b5" stroke-width="1.2"/>
+<circle cx="230" cy="92" r="13" fill="#dbe8f8" stroke="#b9b9b5" stroke-width="1.2"/>
+<text x="230" y="96" font-size="10.5" fill="#1f1f1e" text-anchor="middle">5</text>
+<line x1="243" y1="92" x2="253" y2="92" stroke="#b9b9b5" stroke-width="1.2"/>
+<circle cx="268" cy="92" r="13" fill="#dbe8f8" stroke="#b9b9b5" stroke-width="1.2"/>
+<text x="268" y="96" font-size="10.5" fill="#1f1f1e" text-anchor="middle">6</text>
+<line x1="281" y1="92" x2="291" y2="92" stroke="#b9b9b5" stroke-width="1.2"/>
+<circle cx="306" cy="92" r="13" fill="#dbe8f8" stroke="#b9b9b5" stroke-width="1.2"/>
+<text x="306" y="96" font-size="10.5" fill="#1f1f1e" text-anchor="middle">7</text>
+<line x1="319" y1="92" x2="329" y2="92" stroke="#b9b9b5" stroke-width="1.2"/>
+<circle cx="344" cy="92" r="13" fill="#dbe8f8" stroke="#b9b9b5" stroke-width="1.2"/>
+<text x="344" y="96" font-size="10.5" fill="#1f1f1e" text-anchor="middle">8</text>
+<line x1="357" y1="92" x2="367" y2="92" stroke="#b9b9b5" stroke-width="1.2"/>
+<circle cx="382" cy="92" r="13" fill="#dbe8f8" stroke="#b9b9b5" stroke-width="1.2"/>
+<text x="382" y="96" font-size="10.5" fill="#1f1f1e" text-anchor="middle">9</text>
+<line x1="395" y1="92" x2="405" y2="92" stroke="#b9b9b5" stroke-width="1.2"/>
+<circle cx="420" cy="92" r="13" fill="#dbe8f8" stroke="#b9b9b5" stroke-width="1.2"/>
+<text x="420" y="96" font-size="10.5" fill="#1f1f1e" text-anchor="middle">10</text>
+<line x1="433" y1="92" x2="443" y2="92" stroke="#b9b9b5" stroke-width="1.2"/>
+<circle cx="458" cy="92" r="13" fill="#fcfcfb" stroke="#b9b9b5" stroke-width="1.2"/>
+<text x="458" y="96" font-size="10.5" fill="#1f1f1e" text-anchor="middle">11</text>
+<line x1="471" y1="92" x2="481" y2="92" stroke="#b9b9b5" stroke-width="1.2"/>
+<circle cx="496" cy="92" r="13" fill="#fcfcfb" stroke="#b9b9b5" stroke-width="1.2"/>
+<text x="496" y="96" font-size="10.5" fill="#1f1f1e" text-anchor="middle">12</text>
+<line x1="509" y1="92" x2="519" y2="92" stroke="#b9b9b5" stroke-width="1.2"/>
+<circle cx="534" cy="92" r="13" fill="#fcfcfb" stroke="#b9b9b5" stroke-width="1.2"/>
+<text x="534" y="96" font-size="10.5" fill="#1f1f1e" text-anchor="middle">13</text>
+<line x1="547" y1="92" x2="557" y2="92" stroke="#b9b9b5" stroke-width="1.2"/>
+<circle cx="572" cy="92" r="13" fill="#fcfcfb" stroke="#b9b9b5" stroke-width="1.2"/>
+<text x="572" y="96" font-size="10.5" fill="#1f1f1e" text-anchor="middle">14</text>
+<line x1="585" y1="92" x2="595" y2="92" stroke="#b9b9b5" stroke-width="1.2"/>
+<circle cx="610" cy="92" r="13" fill="#fcfcfb" stroke="#b9b9b5" stroke-width="1.2"/>
+<text x="610" y="96" font-size="10.5" fill="#1f1f1e" text-anchor="middle">15</text>
+<line x1="623" y1="92" x2="633" y2="92" stroke="#b9b9b5" stroke-width="1.2"/>
+<circle cx="648" cy="92" r="13" fill="#fcfcfb" stroke="#b9b9b5" stroke-width="1.2"/>
+<text x="648" y="96" font-size="10.5" fill="#1f1f1e" text-anchor="middle">16</text>
+<line x1="661" y1="92" x2="671" y2="92" stroke="#b9b9b5" stroke-width="1.2"/>
+<circle cx="686" cy="92" r="13" fill="#fcfcfb" stroke="#b9b9b5" stroke-width="1.2"/>
+<text x="686" y="96" font-size="10.5" fill="#1f1f1e" text-anchor="middle">17</text>
+<line x1="699" y1="92" x2="709" y2="92" stroke="#b9b9b5" stroke-width="1.2"/>
+<circle cx="724" cy="92" r="13" fill="#fcfcfb" stroke="#b9b9b5" stroke-width="1.2"/>
+<text x="724" y="96" font-size="10.5" fill="#1f1f1e" text-anchor="middle">18</text>
+<line x1="737" y1="92" x2="747" y2="92" stroke="#b9b9b5" stroke-width="1.2"/>
+<circle cx="762" cy="92" r="13" fill="#fcfcfb" stroke="#b9b9b5" stroke-width="1.2"/>
+<text x="762" y="96" font-size="10.5" fill="#1f1f1e" text-anchor="middle">19</text>
+<text x="439.0" y="70" font-size="11.5" fill="#1f1f1e" text-anchor="middle">coin: ±1</text>
+<line x1="439.0" y1="74" x2="439.0" y2="86" stroke="#1f1f1e" stroke-width="1.2"/>
+<text x="784" y="96" font-size="11" fill="#6b6b68">exit</text>
+<line x1="24" y1="330.0" x2="776" y2="330.0" stroke="#e4e4e1" stroke-width="1"/>
+<text x="20" y="334.0" font-size="10.5" fill="#6b6b68" text-anchor="end">0.0</text>
+<line x1="24" y1="301.2" x2="776" y2="301.2" stroke="#e4e4e1" stroke-width="1"/>
+<text x="20" y="305.2" font-size="10.5" fill="#6b6b68" text-anchor="end">0.2</text>
+<line x1="24" y1="272.4" x2="776" y2="272.4" stroke="#e4e4e1" stroke-width="1"/>
+<text x="20" y="276.4" font-size="10.5" fill="#6b6b68" text-anchor="end">0.4</text>
+<line x1="24" y1="243.6" x2="776" y2="243.6" stroke="#e4e4e1" stroke-width="1"/>
+<text x="20" y="247.6" font-size="10.5" fill="#6b6b68" text-anchor="end">0.6</text>
+<line x1="24" y1="214.8" x2="776" y2="214.8" stroke="#e4e4e1" stroke-width="1"/>
+<text x="20" y="218.8" font-size="10.5" fill="#6b6b68" text-anchor="end">0.8</text>
+<line x1="24" y1="186.0" x2="776" y2="186.0" stroke="#e4e4e1" stroke-width="1"/>
+<text x="20" y="190.0" font-size="10.5" fill="#6b6b68" text-anchor="end">1.0</text>
+<path d="M31,330 L31,283.8 Q31,279.8 35,279.8 L45,279.8 Q49,279.8 49,283.8 L49,330 Z" fill="#2a78d6"/>
+<path d="M69,330 L69,278.2 Q69,274.2 73,274.2 L83,274.2 Q87,274.2 87,278.2 L87,330 Z" fill="#2a78d6"/>
+<path d="M107,330 L107,272.0 Q107,268.0 111,268.0 L121,268.0 Q125,268.0 125,272.0 L125,330 Z" fill="#2a78d6"/>
+<path d="M145,330 L145,265.1 Q145,261.1 149,261.1 L159,261.1 Q163,261.1 163,265.1 L163,330 Z" fill="#2a78d6"/>
+<path d="M183,330 L183,257.5 Q183,253.5 187,253.5 L197,253.5 Q201,253.5 201,257.5 L201,330 Z" fill="#2a78d6"/>
+<path d="M221,330 L221,249.0 Q221,245.0 225,245.0 L235,245.0 Q239,245.0 239,249.0 L239,330 Z" fill="#2a78d6"/>
+<path d="M259,330 L259,239.5 Q259,235.5 263,235.5 L273,235.5 Q277,235.5 277,239.5 L277,330 Z" fill="#2a78d6"/>
+<path d="M297,330 L297,229.0 Q297,225.0 301,225.0 L311,225.0 Q315,225.0 315,229.0 L315,330 Z" fill="#2a78d6"/>
+<path d="M335,330 L335,217.4 Q335,213.4 339,213.4 L349,213.4 Q353,213.4 353,217.4 L353,330 Z" fill="#2a78d6"/>
+<path d="M373,330 L373,204.4 Q373,200.4 377,200.4 L387,200.4 Q391,200.4 391,204.4 L391,330 Z" fill="#2a78d6"/>
+<path d="M411,330 L411,190.0 Q411,186.0 415,186.0 L425,186.0 Q429,186.0 429,190.0 L429,330 Z" fill="#2a78d6"/>
+<line x1="24" y1="330" x2="776" y2="330" stroke="#b9b9b5" stroke-width="1"/>
+<text x="24" y="142" font-size="12" fill="#1f1f1e">True return at state s: ±0.9^(10−s) with equal probability (s ≤ 10), 0 after the coin.</text>
+<text x="24" y="158" font-size="11.5" fill="#6b6b68">Bars: W1 between the true return and a point mass at its mean (0) = 0.9^(10−s). A mean-only head cannot do better.</text>
+<text x="420" y="180.0" font-size="11" fill="#1f1f1e" text-anchor="middle">1.00</text>
+<text x="40" y="273.8" font-size="11" fill="#1f1f1e" text-anchor="middle">0.35</text>
+</svg>

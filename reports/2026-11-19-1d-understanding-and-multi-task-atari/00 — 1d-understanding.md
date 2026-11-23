@@ -93,7 +93,7 @@ The task is a line of 20 states with one action, "move right". Leaving the last 
 discount is 0.9. All rewards are zero except on the move from state 10 to state 11, where a fair coin pays +1 or −1.
 From a state s ≤ 10 the coin is therefore the (11 − s)-th reward, and the return is ±0.9^(10 − s). The true value is
 zero everywhere; the true distribution has two points, and its spread shrinks geometrically with distance from the
-coin. Five variants change where randomness enters:
+coin (Figure 1). Five variants change where randomness enters:
 
 | variant | randomness | regime |
 |---|---|---|
@@ -102,6 +102,8 @@ coin. Five variants change where randomness enters:
 | S | the coin, and each move fails with probability 0.25 | random transitions |
 | G | the coin, and Gaussian noise (sd 0.5) on every reward | reward noise |
 | T | the coin, and heavy-tailed t₂ noise (scale 0.5) on every reward | heavy-tailed noise |
+
+![Figure 1. The chain task. Top: the twenty states; the coin is paid on the move from state 10 to 11. Bottom: at each state, the W1 distance between the true return and a point mass at its mean. This is the smallest error any head that predicts only the mean can reach, and the reference for the ladders of §5.3.](figures-00/fig00_chain.svg)
 
 The ground truth is computed from the distributional Bellman equation on a grid of spacing 0.001, which adds at most
 0.005 to any W1. It was checked against one million Monte Carlo episodes per state: every state passed in every
@@ -219,6 +221,17 @@ Each head errs for a different reason.
 - **QR at κ = 0.01** has a small fixed-point error (0.008 to 0.015) except under heavy-tailed noise, where 200
   quantiles alone leave a representation error of 0.10.
 
+Figure 2 shows the same decomposition state by state in variant C. For MSE the learned error, the fixed point and the
+representation floor coincide with the curve of Figure 1. HL-Gauss follows that curve up to the coin and keeps a small
+error after it, the floor of its Gaussian smoothing. C51's fixed point stays within 0.023 of the truth at every
+state. Its learned error is about 2.5 times its fixed point's far from the coin (about 0.05) and grows near the coin,
+to 0.165 at the coin state itself (12 times its fixed point's), where the ±1 target makes the stochastic updates
+noisiest. QR at κ = 1 tracks its biased fixed point, with the learned error slightly
+below it at most states because of the very large step size. At κ = 0.01 the fixed point falls towards zero near the
+coin, and the remaining error is optimisation noise of nearly constant size across states.
+
+![Figure 2. Per-state W1 of each base head in variant C. Blue: the learned head (mean of ten seeds, with a 95 % band). Dashed: the exact fixed point of its expected update. Dotted: the best distribution the head can represent (for MSE it coincides with the other two lines). Logarithmic vertical axis; values below 0.001 are drawn at 0.001.](figures-00/fig00_perstate_C.svg)
+
 The decomposition also corrects a natural but wrong reading. Several runs were still slowly improving at the end of
 training, and it is tempting to read their errors as upper bounds on the fixed point's. They are not: in five of the
 fourteen runs still drifting, the learned error lies wholly below the fixed point's, because a constant step size
@@ -226,10 +239,10 @@ spreads the table around its fixed point or because the run has not converged.
 
 ### 5.3 PDC levels learn exactly what they are defined to learn
 
-Figure 1 shows the ladder of the HL-Gauss + C51 PDC with eight levels on variant C. The left panel gives each level's
+Figure 3 shows the ladder of the HL-Gauss + C51 PDC with eight levels on variant C. The left panel gives each level's
 W1 to the full return at every state; the middle and right panels give its W1 to its own level-k target.
 
-![Figure 1. PDC HL-Gauss base with eight C51 levels, variant C, tabular stage.](figures-00/partA_tab_k1_ladder_tabular_C_pdc_hlc51_L8.png)
+![Figure 3. PDC HL-Gauss base with eight C51 levels, variant C, tabular stage.](figures-00/partA_tab_k1_ladder_tabular_C_pdc_hlc51_L8.png)
 
 The predicted diagonal edge is clearly visible. Each C51 level is exact at states within k steps of the coin and a
 point mass at the mean farther away. At state 0, where the prediction is 0.9¹⁰ = 0.3487, the learned levels give
@@ -244,14 +257,14 @@ optimisation noise: at the coin state the fixed point is only 0.013 from the tar
 with four times the updates lowers the learned error by a factor of 1.7, close to the factor of 2 expected for pure
 noise. An independent simulation of the learning dynamics gave the same noise level (0.108).
 
-QR levels at κ = 1 are the exception (Figures 2 and 3). Their error against their own targets grows with k: in C from
+QR levels at κ = 1 are the exception (Figures 4 and 5). Their error against their own targets grows with k: in C from
 0.037 at level 1 to 0.126 at level 4, and the fixed points show the same order in every variant (C: 0.019, 0.109,
 0.214 at levels 1, 4, 8). Each level inherits and adds to the κ = 1 bias of the level below, so the bias compounds up
 the ladder. Their full-return distance falls only slightly with k in C and S, though by 21–33 % in G and T.
 
-![Figure 2. PDC MSE base with eight QR levels, κ = 1, variant C.](figures-00/partA_tab_k1_ladder_tabular_C_pdc_mseqr_L8.png)
+![Figure 4. PDC MSE base with eight QR levels, κ = 1, variant C.](figures-00/partA_tab_k1_ladder_tabular_C_pdc_mseqr_L8.png)
 
-![Figure 3. The same with κ = 0.01.](figures-00/partA_tab_k001_ladder_tabular_C_pdc_mseqr_L8.png)
+![Figure 5. The same with κ = 0.01.](figures-00/partA_tab_k001_ladder_tabular_C_pdc_mseqr_L8.png)
 
 ### 5.4 Accuracy of the mean, and the distributional literature
 
@@ -284,7 +297,7 @@ preconditioned C51 0.104 and QR at κ = 1 0.289. The C51 levels of the PDC are c
 from level 1 to level 8), and their full-return distance falls with k (0.293, 0.178, 0.073 at levels 1, 4, 8). The QR
 levels at κ = 1 again move further from their own targets as k grows (0.026 to 0.217).
 
-![Figure 4. PDC HL-Gauss base with eight C51 levels, variant C, neural stage.](figures-00/partA_mlpC200k_ladder_mlp_C_pdc_hlc51_L8.png)
+![Figure 6. PDC HL-Gauss base with eight C51 levels, variant C, neural stage.](figures-00/partA_mlpC200k_ladder_mlp_C_pdc_hlc51_L8.png)
 
 Two cautions arise from this stage. First, rankings between learners are fragile with respect to the step size: moving
 to a neighbouring step size changes a learner's error by −26 % to +53 %, which reverses the order of several pairs of
@@ -301,7 +314,11 @@ estimation error. With 100 rollouts per state, that error is 0.027 in variant C,
 are about the size of the better learned heads' errors in C and S (C51: 0.039 and 0.025) and larger than C51's error
 in G and T. A 100-rollout diagnostic can therefore distinguish a collapsed head (MSE, HL-Gauss, QR at κ = 1, with W1
 of 0.22 to 1.9) from a distributional one, but it cannot rank good distributional heads against each other. This bounds
-what the Atari diagnostic, which uses the same number of rollouts, can show.
+what the Atari diagnostic, which uses the same number of rollouts, can show. Figure 7 makes the comparison direct: in
+variants C and S the learned C51 error is as large as or larger than the error of 100 rollouts, while in G and T it is
+smaller, so there the rollouts are the noisier measurement.
+
+![Figure 7. Error of a K-rollout estimate of the return distribution (W1 to the exact law, state mean, ten seeds) for K = 25, 100 and 400, by variant. Diamonds beside K = 100: the error of the learned C51 head in the same variant.](figures-00/fig00_rollout.svg)
 
 ## 6. Distribution-guided exploration (preliminary; paused)
 
@@ -337,7 +354,7 @@ at 0.6 to 4.6 atom spacings and grows with k. The learned levels' error is 2.4 t
 projection alone would cause. A plausible source is learning noise, for example from the moving mean critic that the
 levels bootstrap from; this was not tested.
 
-![Figure 5. Learned against exact upper-half gap on a line of 10 states, by policy decisiveness p and level k.](figures-00/partB_m1_gap_N10.png)
+![Figure 8. Learned against exact upper-half gap on a line of 10 states, by policy decisiveness p and level k.](figures-00/partB_m1_gap_N10.png)
 
 **Discovery and commitment.** Finding the far reward becomes sharply harder as the line grows, for every method:
 nearly every exploiter seed finds it on a line of 10 states, about a third on 20, and almost none on 40. Contrary to
