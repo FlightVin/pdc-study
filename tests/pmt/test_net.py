@@ -113,7 +113,7 @@ def test_make_accepts_dict_and_attribute_configs():
     assert b.cfg.anchor == 4 and b.specs[0].size == 51 and b.cfg.channels == (8, 16, 16)
     assert b.c_m == H.precond_scale(51)
     with pytest.raises(AssertionError):
-        anchors.AnchorConfig(anchor=7)
+        anchors.AnchorConfig(anchor=8)  # 7 is the twohot ablation (owner H6)
 
 
 # ------------------------------------------------------------------------------------------------ audit 2 row 14
