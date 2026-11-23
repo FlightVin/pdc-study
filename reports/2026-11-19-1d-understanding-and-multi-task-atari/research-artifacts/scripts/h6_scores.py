@@ -4,7 +4,7 @@
 Usage: python3 -I h6_scores.py <results_dir> [step ...]
 Reads <results_dir>/pmt-final-<name>-s<seed>/*/eval.jsonl for seeds 1-3. IQM = 25 % trimmed mean of the pooled
 (game x seed) scores, as report 01 §8.1. Bootstrap: within each game, resample the seeds with replacement (5,000 draws,
-random seed 0). A difference A - B resamples A and B independently.
+random seed = the recipe's index in NAMES, so recipes are resampled independently; fixed 2026-11-23 after audit). A difference A - B resamples A and B independently.
 """
 import glob
 import json
@@ -68,7 +68,7 @@ def main(root, steps):
         bs = {}
         for n, d in data.items():
             runs = [d[s] for s in sorted(d)]
-            rng = random.Random(0)
+            rng = random.Random(NAMES.index(n))  # one generator per recipe: A and B are resampled independently
             bs[n] = boot(runs, rng)
             lo, hi = ci(bs[n])
             print(f"| {n} | {len(runs)} | {iqm(pooled(runs)):.3f} [{lo:.3f}, {hi:.3f}] | "
