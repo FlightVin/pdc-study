@@ -900,8 +900,8 @@ Effective rank (srank, δ 0.01) of the 512 torso features over 100 states per ga
 c51 (lr 3e-4) s1–s3: srank 451–456, dormant 6.1–7.0 %, norm 7.0–7.1. hl s1–s3: srank 496–497, dormant 0.0 %, norm 14.2–14.6. So the C51 torso
 is more compressed (lower rank, more dormant units, half the feature norm), while hl and pdc-hl-c51 (both with an
 HL-Gauss acting head) are alike. The best-scoring network has the lowest rank, so "a richer representation" in the
-sense of more active dimensions does not explain c51's lead. c51 at lr 1e-4 (s2, s3): srank 432–438, dormant
-15.6–15.8 %, norm 12.7–12.9. So the lower rank and the dormant units come with the C51 recipe at both learning rates
+sense of more active dimensions does not explain c51's lead. c51 at lr 1e-4 (s1–s3): srank 432–438, dormant
+14.8–15.8 %, norm 12.7–12.9. So the lower rank and the dormant units come with the C51 recipe at both learning rates
 (stronger at 1e-4), while the halved feature norm comes with the higher learning rate. The same check on two-hot and on c51
 at lr 1e-4 (after 100k, ≈ 07:30–08:15) tells whether the compression comes with the C51 head and loss or with the
 distributional backup, and whether it depends on the learning rate (readings fixed in DECISIONS 03:13).

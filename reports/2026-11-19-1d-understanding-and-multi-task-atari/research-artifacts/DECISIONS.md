@@ -744,3 +744,8 @@
   14.3). Two-hot shares C51's atoms and loss but not the distributional backup. Reading fixed now: two-hot torso like
   c51 → the compression comes from the C51 head/loss; like hl → it comes with the distributional backup; c51 at lr
   1e-4 like c51 at 3e-4 → not a learning-rate effect.
+
+## 2026-11-23 08:43 — no new jobs that end after the report check
+- Decision: leave the general slot freed at 08:43 idle; keep the held diagnostics (c51 s3, hl s3) and the preempt queue as they are.
+- Reason: the report is due 11:00 and must not be called complete while its jobs run. A 2-hour diagnostic started now
+  ends ≈ 10:45 and could not enter the report; the pdc-mse-qr s3 diagnostic already runs to ≈ 10:15.
