@@ -6,7 +6,7 @@ and mechanism logs (§8.2–8.4), the diagnostic on 6 networks (§9), the interp
 applied). Running (upside, an extension): seed 4 of the two PDC anchors (the other four done), seed 5 of five anchors,
 and the diagnostic on the 18 final networks (1 running, 17 queued). Final scores: c51 (lr 3e-4) highest, pdc-mse-qr
 lowest. Updated 2026-11-22 17:50 EST.
-**Owner amendment H6 (2026-11-22 20:00): §12 diagnoses why each recipe wins or loses** (partial; updated 2026-11-23 08:09 EST).
+**Owner amendment H6 (2026-11-22 20:00): §12 diagnoses why each recipe wins or loses** (partial; updated 2026-11-23 09:03 EST).
 Main points so far: pdc-hl-c51 level heads choose single actions as well as the base but fail over sequences of steps;
 no network ranks single actions well; pdc-mse-qr's QR levels dominate the shared network; Q1: C51's lead comes mainly from the distributional backup (≈ 3/4 of it remains at the shared learning rate).
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
@@ -748,8 +748,7 @@ the diagnostic on the final networks) is still running and is not covered by thi
 the report is called complete. The audit does not guarantee the absence of all errors.
 
 ## 12. Why each recipe wins or loses (owner amendment H6, 2026-11-22 20:00)
-**Status: partial (Q2 final for pdc-hl-c51; Q1 final at 100k for c51, c51 lr 1e-4 and hl; two-hot 100k 2 of 3 seeds;
-torso checks on two-hot running).**
+**Status: partial (Q2 final for pdc-hl-c51; Q1 final at 100k, 3 seeds each; torso check on two-hot seed 3 running).**
 Sources: FINDINGS 2026-11-22 21:42 to 2026-11-23 01:50; DECISIONS 20:07, 22:30, 22:46, 00:09 (readings fixed before
 each result). Code: `pdc_mta.diag.run_qa`, `qa_noise`, `run_follow` (commits 9967524, d91798e, 1194057, 2e0c869).
 
@@ -762,13 +761,13 @@ each result). Code: `pdc_mta.diag.run_qa`, `qa_noise`, `run_follow` (commits 996
    therefore does not separate strong from weak recipes in this setting.
 3. **Dithering explains part of L1's weakness only.** L1 changes action ~10–15 % more often than the base; L6–L8 lose
    return without switching more.
-4. **Q1 (does C51's distributional target give a richer signal?): yes.** At the shared lr 1e-4 and 100k steps, c51
+4. **Q1 (does C51's distributional target give a richer signal?): yes (final, 3 seeds).** At the shared lr 1e-4 and 100k steps, c51
    leads hl by 0.166 [+0.113, +0.216] (20 / 26 games); its own higher lr (3e-4) adds 0.052 [−0.018, +0.125], not
    significant. So about three quarters of c51's lead over hl (0.217) remains at the shared lr. Two-hot (C51's atoms
    and loss, but the scalar target) scores the same as hl at 50k (−0.013 [−0.034, +0.010]) and 75k (+0.009
    [−0.030, +0.049]) and well below c51 (−0.124 at 75k). So the gain comes from backing up the full next-state
    distribution, not from the learning rate and not from the sharper C51 encoding (readings fixed before the runs).
-   At 100k two-hot (2 of 3 seeds) again equals hl (−0.018 [−0.061, +0.026]).
+   At 100k two-hot again equals hl (+0.015 [−0.032, +0.065]) and lies 0.150 [+0.094, +0.202] below c51 at the same lr.
 5. **The distributional backup also changes the shared features.** c51's torso uses fewer effective dimensions and
    has 6–16 % dormant units at both learning rates; hl and two-hot (same atoms and loss as c51, scalar target) have
    neither (§12.4). The feature change goes with the score gain; whether it causes it is not tested.
@@ -824,7 +823,7 @@ so those states are poorly trained for every head. This is not tested. Why L1 is
 is the shortest (one reward and the base's mean).
 
 ### 12.3 Q1 — does C51's distributional target give a richer training signal?
-**Partial: 50k and 75k final (3 seeds each); 100k final except two-hot seed 3 (≈ 09:00).** Design (DECISIONS 20:07): at the shared lr 1e-4, seeds 1–3,
+**Final: 50k, 75k and 100k, 3 seeds each.** Design (DECISIONS 20:07): at the shared lr 1e-4, seeds 1–3,
 compare hl (Gaussian-smoothed target on bins) | two-hot (C51 atoms and loss, target = the scalar 3-step return,
 two-hot encoded; new anchor 7) | c51 (the full projected next-state distribution). Readings fixed before the runs:
 two-hot ≈ c51 > hl → the gain is the sharper encoding, not the distribution; two-hot ≈ hl < c51 → the distributional
@@ -874,7 +873,7 @@ At 75k (3 seeds each; same method):
 | c51 (1e-4) − two-hot | +0.124 [+0.078, +0.172] | 22 / 26 |
 | two-hot − hl | +0.009 [−0.030, +0.049] | 15 / 26 |
 
-At 100k (c51, c51 lr 1e-4, hl, pdc-hl-c51 final with 3 seeds; two-hot 2 of 3 seeds, seed 3 ≈ 09:00; same method):
+At 100k (all recipes final, 3 seeds each; same method):
 
 | recipe | IQM [95 % CI] | per seed |
 |---|---|---|
@@ -882,15 +881,15 @@ At 100k (c51, c51 lr 1e-4, hl, pdc-hl-c51 final with 3 seeds; two-hot 2 of 3 see
 | c51, lr 1e-4 | 0.441 [0.399, 0.480] | 0.475, 0.402, 0.461 |
 | pdc-hl-c51 | 0.377 [0.335, 0.421] | 0.375, 0.344, 0.446 |
 | hl | 0.276 [0.245, 0.306] | 0.263, 0.302, 0.290 |
-| two-hot (2 of 3 seeds) | 0.258 [0.228, 0.288] | 0.260, 0.275 |
+| two-hot | 0.291 [0.255, 0.331] | 0.260, 0.275, 0.359 |
 
 | difference | Δ IQM [95 % CI] | games A > B |
 |---|---|---|
 | c51 (3e-4) − c51 (1e-4) | +0.052 [−0.018, +0.125] | 13 / 26 |
 | c51 (1e-4) − hl | +0.166 [+0.113, +0.216] | 20 / 26 |
 | c51 (1e-4) − pdc-hl-c51 | +0.064 [+0.005, +0.123] | 15 / 26 |
-| c51 (1e-4) − two-hot (2 seeds) | +0.184 [+0.133, +0.233] | 22 / 26 |
-| two-hot (2 seeds) − hl | −0.018 [−0.061, +0.026] | 12 / 26 |
+| c51 (1e-4) − two-hot | +0.150 [+0.094, +0.202] | 21 / 26 |
+| two-hot − hl | +0.015 [−0.032, +0.065] | 12 / 26 |
 
 **Reading at 50k, 75k and 100k: two-hot ≈ hl < c51, so the distributional backup helps.** The higher learning rate
 of the c51 finals adds 0.072 at 75k and 0.052 at 100k (interval includes 0). Learning rate and target encoding do not
