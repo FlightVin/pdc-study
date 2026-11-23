@@ -734,3 +734,13 @@
   choices match the base. Their predicted action gaps are ~60 % of the base's, so a likely mechanism is dithering.
   Reading fixed now: level switch rate > base (most games), highest for L1 → dithering is supported; equal → rejected,
   and the cause stays open (for example reaching states where the levels' errors are larger).
+
+## 2026-11-23 03:16 — H6: torso check on two-hot and c51 lr 1e-4; free slots 03:45–07:00 to held diagnostics
+- Decision: action-value checks (with torso srank / dormant / norm) on pmt-final-twohot-s1, s2 and
+  pmt-final-c51-lr1e-4-s1, s2 (11254656, 11254658, 11254659, 11254662; held; released when each network reaches
+  100k, ≈ 06:45–07:15). Until then, the two general slots freed by the c51/hl s3 checks (≈ 03:45) go to the held
+  c51/hl diagnostics of seeds 1–2 (their checks are done, so no shared-state race), then the preempt-queued ones.
+- Reason: c51's torso is more compressed than hl's (2 seeds: srank 454–456 vs 496–497, dormant 6–7 % vs 0 %, norm 7.0 vs
+  14.3). Two-hot shares C51's atoms and loss but not the distributional backup. Reading fixed now: two-hot torso like
+  c51 → the compression comes from the C51 head/loss; like hl → it comes with the distributional backup; c51 at lr
+  1e-4 like c51 at 3e-4 → not a learning-rate effect.
