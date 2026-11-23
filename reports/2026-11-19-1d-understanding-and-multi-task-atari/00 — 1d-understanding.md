@@ -266,7 +266,62 @@ the ladder. Their full-return distance falls only slightly with k in C and S, th
 
 ![Figure 5. The same with κ = 0.01.](figures-00/partA_tab_k001_ladder_tabular_C_pdc_mseqr_L8.png)
 
-### 5.4 Accuracy of the mean, and the distributional literature
+### 5.4 Inside the PDC critics: base heads, level-by-level errors and the number of levels
+
+**Do the levels change the base head?** In the tabular stage they cannot. Every head is its own table, so the base
+head of a PDC has exactly the fixed point of the corresponding stand-alone head: 0.293 for an HL-Gauss base and 0.343
+for an MSE base in variant C. Its learned error differs from the stand-alone head's only because the step size was
+selected for the PDC as a whole (variant C: 0.295 against 0.297 for HL-Gauss; 0.343 for MSE in both cases).
+
+The neural stage is the only place in this study where levels can shape the base, because there all heads share one
+network. There the HL-Gauss base inside a PDC reaches a W1 of 0.293 to 0.294, which is the fixed point its one-step
+target allows, while a stand-alone HL-Gauss network stays at 0.358. Both are equally accurate in the mean (errors of
+0.006). Sharing the network with C51 levels therefore brought the HL-Gauss base to the best distribution its target
+permits, which the stand-alone network did not reach. This is the one-dimensional counterpart of the Atari finding
+that C51 levels improve an HL-Gauss base. It is not a controlled comparison: the selected step sizes differ (0.03 for
+the stand-alone network, trained for 400,000 updates; 0.004 and 0.00003 for the two PDC networks, trained for
+200,000). The MSE base is unchanged by its QR levels (0.345 in both), as expected, because a point mass at the mean is
+already the best it can represent.
+
+**Where each level's error comes from.** The fixed-point decomposition of §5.2 applies level by level, with each level
+compared with its own k-step target. Table 3 shows it for the three kinds of level.
+
+**Table 3.** Level heads against their own k-step targets: fixed-point error / learned error (W1, state means, eight-level
+learners). The representation floor is below 0.003 in variant C; in variant G it is 0.030 for C51 levels and 0.004 to
+0.009 for QR levels.
+
+| level type | variant | level 1 | level 2 | level 4 | level 8 |
+|---|---|---|---|---|---|
+| C51 levels (HL-Gauss base) | C | 0.001 / 0.013 | 0.001 / 0.016 | 0.003 / 0.021 | 0.006 / 0.028 |
+| | G | 0.030 / 0.094 | 0.030 / 0.070 | 0.030 / 0.064 | 0.030 / 0.063 |
+| QR levels, κ = 1 (MSE base) | C | 0.019 / 0.043 | 0.048 / 0.066 | 0.110 / 0.122 | 0.214 / 0.220 |
+| | G | 0.129 / 0.134 | 0.209 / 0.210 | 0.318 / 0.319 | 0.420 / 0.422 |
+| QR levels, κ = 0.01 (MSE base) | C | 0.000 / 0.017 | 0.001 / 0.017 | 0.002 / 0.016 | 0.005 / 0.017 |
+| | G | 0.005 / 0.040 | 0.007 / 0.032 | 0.010 / 0.028 | 0.013 / 0.030 |
+
+The table separates two kinds of level. For **C51 levels and κ = 0.01 QR levels**, the fixed point is almost exactly
+the intended target at every level (within 0.006 in variant C; at or close to the representation floor in G). Their remaining
+error, 0.013 to 0.094, is optimisation noise. It does not compound: it grows only slowly with k for C51 levels in C and
+is flat for κ = 0.01 QR levels. For **κ = 1 QR levels**, the fixed point itself drifts from the target, by about 0.028 per
+level in variant C (0.019 at level 1 to 0.214 at level 8) and from 0.13 to 0.42 in G. Their learned error is mostly
+this bias: in C the fixed point accounts for 73 % of it at level 2, 90 % at level 4 and 97 % at level 8; in G, 96 % or
+more at every level. Each level bootstraps from the biased level below and adds its own
+bias, which is why the error accumulates up the ladder. The same pattern holds in variants S and T.
+
+The full-return view confirms this. C51 levels and κ = 0.01 QR levels follow the predicted ladder down towards the full
+return (variant C: 0.293, 0.180 and 0.078 at levels 1, 4 and 8, against fixed points of 0.294, 0.174 and 0.065). κ = 1
+QR levels barely move (0.302, 0.279, 0.274), because the accumulating bias cancels most of what the extra horizon adds.
+
+**Four or eight levels?** Levels 1 to 4 of a four-level and an eight-level PDC are the same heads with the same targets.
+The extra levels 5 to 8 add heads that reach farther towards the full return, but they do not feed back into the lower
+levels. Differences between the two learners in levels 1 to 4 therefore come only from the step sizes selected for
+each. Where those step sizes coincide (the HL-Gauss + C51 PDC in variants C and T), the two learners produce identical
+numbers and are not independent replications. Elsewhere their level 1 to 4 errors differ by up to 0.025 in C, S and G,
+with no consistent direction. Under heavy-tailed noise, the eight-level MSE + QR learner's step size is five times
+larger, and its level 1 error rises from 0.23 to 0.32. The number of levels thus changes how far the ladder reaches, not
+what the lower levels learn.
+
+### 5.5 Accuracy of the mean, and the distributional literature
 
 A distributional head may also estimate the mean better than plain regression, which is one argument for using it. The
 tabular literature reports that QR beats temporal-difference regression whenever targets are noisy, that C51 helps
@@ -289,7 +344,7 @@ C51 the mean-optimal step size is about four times smaller; for preconditioned C
 370 to 1,900 times. At its mean-optimal step size, preconditioned C51 even has a larger W1 than a point mass at the
 mean in two variants.
 
-### 5.5 The neural stage
+### 5.6 The neural stage
 
 The small neural network reproduces the tabular findings on variant C. MSE's W1 again equals the mean absolute
 deviation; HL-Gauss is right in the mean but has a W1 of 0.358; C51 reaches 0.015, better than in the tabular stage,
@@ -306,7 +361,7 @@ learners (for example MSE and HL-Gauss). Second, one configuration is bimodal. T
 dedicated check confirmed that this is a step-size effect: 15 of 40 seeds fail at the selected step size and none of 40
 at the next smaller one. In the failing seeds, level 4 ends far from its target.
 
-### 5.6 How much a rollout estimate can resolve
+### 5.7 How much a rollout estimate can resolve
 
 A diagnostic that compares a learned head with an empirical distribution of rollouts inherits the rollouts' own
 estimation error. With 100 rollouts per state, that error is 0.027 in variant C, 0.024 in S, 0.14 in G and 0.50 in T
@@ -416,7 +471,9 @@ their remaining error is mostly optimisation noise. Mean-type heads cannot repre
 one-step targets retains only the next reward's randomness, however accurate its mean. QR with κ = 1 has a substantial
 bias set by κ, not by the number of quantiles. Pseudo-distributional levels follow their intended ladder precisely:
 each captures the randomness within its horizon and nothing beyond, except that QR levels at κ = 1 compound their bias
-from level to level.
+from level to level. In a shared neural network, C51 levels also brought the HL-Gauss base to the best
+distribution its target allows, which a stand-alone HL-Gauss network did not reach; different selected step sizes keep
+this from being a controlled result.
 
 The exploration study points in a cautionary direction. Learned levels carry spread that the true distribution lacks,
 and this spurious spread, rather than genuine distributional information, explains most of what a distribution-guided
