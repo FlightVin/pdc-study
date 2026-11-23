@@ -18,6 +18,58 @@ Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 o
 > reason. Do not mark the report complete while any Phase 2 job runs. At gate G2.8, add the audit summary and the
 > certification statement (§11).
 
+## 0. How training works, and what each recipe trains (read first)
+
+This section explains the agent once, so that every later result can be read against it. Every recipe ("anchor")
+uses the same agent, the same data pipeline and the same network body. Only the critic's output head and its training
+target change. Full specification: `research-artifacts/mta-spec.md`.
+
+### 0.1 The agent: DrQ-ε + BRC, one network for 26 games
+
+The agent is value-based, like DQN: there is no separate actor. One network, the **critic**, outputs for each of the
+18 Atari actions a predicted return (a distribution or a number). The agent acts ε-greedily on the **mean** of that
+prediction: it takes the action with the highest mean, or a random action with probability ε.
+
+| part | what it does | from |
+|---|---|---|
+| Data | All 26 games run in lockstep. Each joint step, the agent acts once in every game; 100k joint steps = 100k agent steps per game (≈ 400k frames each). Sticky actions 0.25; an episode segment ends at a lost life. | Atari-100k protocol |
+| Exploration | ε = 1 for the first 1,600 steps, then falls linearly to 0.01 over 5,000 steps. Evaluation uses ε = 0.001. | DrQ-ε |
+| Replay | 100k transitions per game. Each batch of 256 is drawn across the games. | BRC |
+| Augmentation | Every image in a batch is shifted randomly by up to 4 pixels. | DrQ |
+| Updates | 2 gradient updates per joint step. AdamW (weight decay 1e-4); learning rate chosen per anchor from 3e-5 / 1e-4 / 3e-4 (§7). | BRC, DrQ |
+| Target | 3-step return plus the discounted value of the state 3 steps later, from a slowly updated copy of the network (Polyak τ = 0.005 after every update). The next action is chosen by the online network (double Q-learning). γ = 0.99. | DQN family |
+| Return scale | Rewards are not clipped. Each game's returns are divided by a running estimate of that game's largest return, so targets lie in about ±8 inside a support of ±10. | BRC |
+
+**Network (shared by every anchor).** Image (4 stacked 84×84 frames) → Impala ResNet encoder (128, 256, 256 channels)
+→ concatenated with a learned 32-d embedding of the game → LayerNorm → Dense 512 → LayerNorm → ReLU. This 512-d vector
+is the **torso output**. Each head is a linear layer on it, with a dueling form (value + advantage per action). All
+heads of a network share the encoder, embedding and torso, so every head's loss shapes the same features.
+
+### 0.2 The recipes compared
+
+All supports are 101 points on [−10, 10]. "Target" is what one transition asks the head to predict for the action
+taken. y₃ = 3-step reward sum + γ³ × the target network's **mean** at the next state; for C51 the whole **distribution**
+is carried instead.
+
+| anchor | head output per action | training target | loss | what is learned about the return |
+|---|---|---|---|---|
+| **hl** (HL-Gauss) | 101 probabilities on bins | the number y₃, spread into a Gaussian bump of fixed width (σ = 0.75 bin ≈ 0.15) | cross-entropy | the mean only; the spread is set by σ, not by data |
+| **c51** | 101 probabilities on atoms | the next state's whole predicted distribution, shifted by the rewards, scaled by γ³ and projected onto the atoms | cross-entropy | the full return distribution |
+| **twohot** (ablation, H6) | as c51 | the number y₃ placed on its two neighbouring atoms (no spread) | cross-entropy | the mean only; differs from c51 only in the target |
+| **qr** | 200 quantile values | the next state's 200 quantiles, shifted and scaled | quantile Huber (κ = 1) | the full return distribution |
+| **c51-precond** | as c51 | as c51 | cross-entropy with the gradient reshaped by a preconditioner (Kastner et al. 2025) | the full return distribution |
+| **pdc-hl-c51** | an HL-Gauss **base** head + 8 C51 **level** heads | base: as hl (3-step). Level 1: the number y₁ (1-step, using the base mean) on two atoms. Level k: one reward plus γ × level k−1's distribution at the next state (C51 projection) | sum of 9 cross-entropies, weight 1 each | base: the mean. Level k: the distribution of k rewards followed by the base's value |
+| **pdc-mse-qr** | a scalar MSE **base** + 8 QR **level** heads | base: y₃ (squared error). Levels: as above, with quantiles | squared error + 8 quantile Huber losses | as pdc-hl-c51, with quantiles |
+
+Three facts follow from the table and matter for the results:
+1. **Every head acts on its mean.** The distribution changes the agent only through training: what the target asks,
+   and how the gradient shapes the shared torso.
+2. **In a PDC network all heads estimate the same action values.** The level targets use the base head's greedy action
+   at the next state and end in the base head's value. So base and levels all predict, in expectation, the return of
+   the base head's greedy policy. Acting with a level head therefore tests how well that head **ranks actions**.
+3. **Levels are auxiliary training signals.** The agent acts with the base head. The level heads change the base only
+   through their gradients on the shared torso; for pdc-mse-qr these gradients are 33–40× the base's (§8.3).
+
 ## 1. Question
 
 In one multi-task agent trained on 26 Atari games, how do a classification critic (HL-Gauss), distributional critics
