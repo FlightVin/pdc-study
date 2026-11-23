@@ -679,3 +679,12 @@
 - Reason: upside rule item 4 comes after seeds 4–5, which have all their slots. ≈ 2 h per network, so each slot from
   17:30 to Mon 04:00 holds several; all end before Mon 06:00. Raw output is small (6 grid diagnostics: 81 MB).
   Purpose: test whether §9 (one seed-0 network per anchor) holds across seeds 1–3.
+
+## 2026-11-22 19:42 — owner H5: c51 learning-rate control (option B)
+- Decision: c51 at lr 1e-4, seeds 1–3, 100k steps; expids pmt-final-c51-lr1e-4-s1..s3 (make_finals.sh gains an
+  optional TAG suffix so the expids and checkpoint directories differ from the lr 3e-4 finals). Submit now on preempt
+  (20 of 24 preempt GPUs requested with the 17 diagnostics); move to general only after every diagnostic has a slot.
+- Reason: owner choice (PROJECT.md H5). Option A (two seeds tonight) would give a weak interval and would push about
+  10 of the 17 diagnostics past the Mon 08:00 cut. Forecast: the last seed-5 slot frees Mon ≈ 06:00; with the
+  diagnostics first, the three runs start Mon ≈ 06:00–09:00 and end ≈ 18:00–21:00 (10.7–12.2 h each; ≈ 8 h on an A100).
+- Same code path and recipe as the c51 finals except --lr and the expid, so no canary.

@@ -1240,3 +1240,15 @@ harvesting, without raising the cap."):
 come back; checkpoints, raw arrays and environments stay on compute. The raise is a permission, not a target: jobs
 keep emitting compact summaries.
 
+
+### Amendment H5 (owner, 2026-11-22, received by 19:42 EST) — c51 learning-rate control, after the deadline
+
+Verbatim (in reply to the option table "A. two seeds tonight / B. all three after the seed-5 runs"):
+
+> Let's do "Recommendation: option B. Two seeds give a weak interval. The value-accuracy runs on the final networks are already queued.".
+
+**Reading applied.** Run c51 at the shared learning rate 1e-4, seeds 1–3, 100k steps (`pmt-final-c51-lr1e-4-s1..s3`;
+`TAG=lr1e-4 exp/make_finals.sh 100000 preempt c51 1e-4`). They take `general` slots only after the 17 diagnostics on
+the final networks have slots; no running or queued work is displaced. They end after the Mon 11:00 deadline
+(forecast Mon ≈ 18:00–21:00) and are reported as an addendum to report 01. Report 01 at 11:00 states that this control
+is running. Purpose: resolve the learning-rate caveat of §8.1 item 2 (c51 is the only anchor at 3e-4).
