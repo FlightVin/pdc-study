@@ -735,7 +735,7 @@
   Reading fixed now: level switch rate > base (most games), highest for L1 → dithering is supported; equal → rejected,
   and the cause stays open (for example reaching states where the levels' errors are larger).
 
-## 2026-11-23 03:16 — H6: torso check on two-hot and c51 lr 1e-4; free slots 03:45–07:00 to held diagnostics
+## 2026-11-23 03:13 — H6: torso check on two-hot and c51 lr 1e-4; free slots 03:45–07:00 to held diagnostics
 - Decision: action-value checks (with torso srank / dormant / norm) on pmt-final-twohot-s1, s2 and
   pmt-final-c51-lr1e-4-s1, s2 (11254656, 11254658, 11254659, 11254662; held; released when each network reaches
   100k, ≈ 06:45–07:15). Until then, the two general slots freed by the c51/hl s3 checks (≈ 03:45) go to the held
