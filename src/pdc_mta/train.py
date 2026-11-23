@@ -1086,6 +1086,8 @@ def parse_args(argv=None):
     p.add_argument("--deterministic", action="store_true",
                    help="XLA deterministic GPU ops (bitwise-reproducible runs and resumes; slower scatter/convs)")
     # test flags
+    p.add_argument("--sticky", type=float, default=None, help="sticky-action probability (default 0.25; owner H7 control: 0)")
+    p.add_argument("--noop-max", type=int, default=None, help="max random no-ops at reset (default 1; owner H7 control: 30)")
     p.add_argument("--learning-starts", type=int, default=None, help="TEST ONLY")
     p.add_argument("--replay-capacity", type=int, default=None, help="TEST ONLY")
     p.add_argument("--max-episode-steps", type=int, default=None, help="TEST ONLY")
@@ -1107,7 +1109,7 @@ def config_from_args(a) -> tuple:
                        ("gradnorm_every", "gradnorm_every"),
                        ("horizon_every", "horizon_every"), ("probe_windows", "probe_windows"),
                        ("learning_starts", "learning_starts"), ("replay_capacity", "replay_capacity"),
-                       ("max_episode_steps", "max_episode_steps")):
+                       ("max_episode_steps", "max_episode_steps"), ("sticky", "sticky"), ("noop_max", "noop_max")):
         v = getattr(a, attr)
         if v is not None:
             kw[name] = v

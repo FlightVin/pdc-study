@@ -453,3 +453,28 @@ def test_real_anchor_throughput(tmp_path, anchor, fused):
     assert r["status"] == "done"
     del tr, r
     gc.collect()
+
+
+def test_sticky_and_noop_flags_reach_the_real_env_pools():
+    """Owner H7: --sticky / --noop-max set the generated Config, and the training and evaluation pools built from it
+    (envs.make_pool, used by TrainEnvs and run_eval) carry those values. Defaults stay 0.25 and 1."""
+    from pdc_mta import envs as E
+
+    def pool_cfg(cfg):
+        env = E.make_pool("Pong", 0, 1, 1000, cfg)
+        spec = getattr(env, "spec", None)
+        c = getattr(spec, "config", None)
+        if c is None:
+            c = getattr(env, "config", None)
+        get = (lambda k: c[k]) if isinstance(c, dict) else (lambda k: getattr(c, k))
+        out = (float(get("repeat_action_probability")), int(get("noop_max")))
+        env.close()
+        return out
+
+    cfg, _, _ = TR.config_from_args(TR.parse_args(["--anchor", "c51", "--seed", "1", "--lr", "1e-4"]))
+    assert (cfg.sticky, cfg.noop_max) == (0.25, 1)
+    assert pool_cfg(cfg) == (0.25, 1)
+    cfg, _, _ = TR.config_from_args(TR.parse_args(["--anchor", "c51", "--seed", "1", "--lr", "1e-4",
+                                                   "--sticky", "0", "--noop-max", "30"]))
+    assert (cfg.sticky, cfg.noop_max) == (0.0, 30)
+    assert pool_cfg(cfg) == (0.0, 30)
