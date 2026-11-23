@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-23 07:27 EST, review 80)
+# STATE — pdc-study, study 2 (updated 2026-11-23 08:28 EST, review 81)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -53,7 +53,10 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
   Head-follow s1 (FINDINGS 00:09): yes, the gap builds up over several steps (L1 −0.23, 22/26 games; lives lost sooner).
   Three seeds: L1 worst in each; head-follow loss tracks the evaluation gap (Spearman 0.76, 24 heads; FINDINGS 01:03).
   Switch rate: dithering explains part of L1/L2 only (FINDINGS 01:50). Report 01 §12 written.
-- Q1 at 50k (FINDINGS 02:26): twohot ≈ hl < c51(1e-4) ≈ c51(3e-4): the distributional backup gives c51's lead. 100k pending.
+- Q1 (FINDINGS 02:26–08:10): twohot = hl < c51 at 50k, 75k, 100k (twohot 100k 2/3 seeds). At 100k c51(1e-4) − hl +0.166
+  [+0.113, +0.216]; lr adds +0.052 [−0.018, +0.125]: the distributional backup gives ~3/4 of c51's lead.
+- Torso: C51 recipe → lower srank (432–456 vs 496–497), dormant 6–16 % vs 0 %; halved norm only at lr 3e-4. Twohot torso pending.
+- Report 01 §12 written; audit 5 (§12) done 08:10, bootstrap-independence defect fixed, no conclusion changed.
 - Existing finals: pdc-hl-c51 − hl is +0.019 [−0.006, +0.048] at 50k and +0.101 at 100k: the PDC gain comes late.
 
 ## Blockers
