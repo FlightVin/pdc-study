@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-23 12:27 EST, review 85: both reports complete, rewritten as syntheses; no study job runs)
+# STATE — pdc-study, study 2 (updated 2026-11-23 13:30 EST, review 86: H7 runs (8) started; reports complete)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
