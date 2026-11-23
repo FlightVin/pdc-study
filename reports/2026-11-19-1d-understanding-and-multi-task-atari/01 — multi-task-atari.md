@@ -1,14 +1,18 @@
 # 01 — Multi-task Atari: classification, distributional and pseudo-distributional critics in one 26-game agent
 
-**Status: open — the H1 work is complete and audited; extension runs still run.** Done: build, canaries, audits 1–3,
-the learning-rate grid and selection (§7), 18 of 18 final runs (seeds 1–3; §8), the per-head evaluation, horizon check
-and mechanism logs (§8.2–8.4), the diagnostic on 6 networks (§9), the interpretation (§10) and audit 4 (§11; fixes
-applied). Running (upside, an extension): seed 4 of the two PDC anchors (the other four done), seed 5 of five anchors,
-and the diagnostic on the 18 final networks (1 running, 17 queued). Final scores: c51 (lr 3e-4) highest, pdc-mse-qr
-lowest. Updated 2026-11-22 17:50 EST.
-**Owner amendment H6 (2026-11-22 20:00): §12 diagnoses why each recipe wins or loses** (partial; updated 2026-11-23 09:01 EST).
-Main points so far: pdc-hl-c51 level heads choose single actions as well as the base but fail over sequences of steps;
-no network ranks single actions well; pdc-mse-qr's QR levels dominate the shared network; Q1: C51's lead comes mainly from the distributional backup (≈ 3/4 of it remains at the shared learning rate).
+**Status (2026-11-23 09:50 EST): the H1 work and the owner's H6 diagnostics are complete and audited (audits 4 and 5).**
+Done: build, canaries, audits 1–3, the learning-rate grid and selection (§7), 18 of 18 final runs (seeds 1–3; §8), the
+per-head evaluation, horizon check and mechanism logs (§8.2–8.4), the diagnostic on 6 networks (§9), the
+interpretation (§10), audit 4 (§11) and the H6 diagnostics (§12; audit 5). Extension: 6 extra-seed runs complete, 5
+cancelled by the owner (§8); the value diagnostic on final networks done for 10 of 18 (pdc-hl-c51 s1–s3, c51 s1–s2,
+hl s1–s2, pdc-mse-qr s1; FINDINGS), pdc-mse-qr s2–s3 running to ≈ 10:15, the other 6 not run (held for H6). Final
+scores: c51 (lr 3e-4) highest, pdc-mse-qr lowest.
+**Owner amendment H6 (2026-11-22 20:00): §0 explains how training works and what each recipe trains; §12 diagnoses
+why each recipe wins or loses.** Main points: (1) C51's lead over HL-Gauss comes from backing up the full next-state
+distribution, not from its learning rate or its encoding (a two-hot control equals HL-Gauss; ≈ 3/4 of the lead remains
+at the shared learning rate); the same backup compresses the shared features. (2) pdc-hl-c51 level heads choose single
+actions as well as the base but fail over sequences of steps (L1 worst); dithering explains part of L1 only. (3) No
+network ranks single actions well. (4) pdc-mse-qr's QR levels dominate the shared network (observation (b)).
 **Deadline (Amendment H1): complete by Monday 2026-11-23, 11:00 EST.** The schedule is project.md §0.1 (M1–M9).
 Initialised 2026-11-19 22:39 EST at the handoff; corrected 22:58. Phase 2 of 2 of study 2. Definition of the work:
 [`research-artifacts/project.md`](research-artifacts/project.md) §6. Source sketch (read-only):
@@ -332,6 +336,9 @@ Same recipes as seeds 1–3 except the seed. They enter the comparison only as a
 | c51 seed 4 (lr 3e-4) | 11244351 | Sun 17:33, COMPLETED | 100,000 | 0.6172 | 0.5855 |
 | hl seed 5 | 11245553 | Sun 19:44, COMPLETED (A100 80GB, 8.2 h) | 100,000 | 0.2749 | 0.2343 |
 | pdc-hl-c51 seed 4 | 11244343 | Sun 23:20, COMPLETED (18.7 h, incl. 9-head final evaluation) | 100,000 | 0.3551 | 0.3437 |
+| pdc-mse-qr seed 4; seed 5 of pdc-mse-qr, qr, c51-precond, c51 | 11244341, 11245243, 11246542, 11246543, 11247282 | CANCELLED Sun 20:03 (owner, H6: GPUs to the diagnostics) | — | — | — |
+
+The extension ends here: 6 runs complete, 5 cancelled by the owner's H6 priority. It is not used in any comparison.
 
 For reference only, the selection run of the same setting (hl, lr 1e-4, seed 0; §7) has 0.3819 and 0.3337. Seed 0 is
 selection data and is not part of the comparison. The two configurations differ only in the seed and the commit; the
@@ -919,7 +926,7 @@ units (mean |activation| ≤ 2.5 % of the layer mean); mean feature norm. Source
 3. **"A richer representation" in the sense of more active dimensions does not explain c51's lead:** the best networks
    have the lowest rank.
 4. **Single-action ranking is equally poor in every network** (seeds 1–3): advantage over a random action +0.005 to
-   +0.018 (c51), −0.000 to +0.014 (hl), −0.018 to +0.031 (two-hot); rank correlation with the true Q ≤ 0.05.
+   +0.018 (c51), −0.000 to +0.014 (hl), −0.018 to +0.031 (two-hot); rank correlation with the true Q ≤ 0.06 (median over games, per seed).
 
 ### 12.5 Observation (b): pdc-mse-qr is weak because its QR levels take over the shared network
 Evidence (§8.3): each QR level's gradient on the shared parameters is 33–40 times the MSE base's (12.8–15.2 against
