@@ -1,11 +1,11 @@
 # 01 — Multi-task Atari: classification, distributional and pseudo-distributional critics in one 26-game agent
 
-**Status (2026-11-23 09:43 EST): the H1 work and the owner's H6 diagnostics are complete and audited (audits 4 and 5).**
+**Status (2026-11-23 10:53 EST): complete. the H1 work and the owner's H6 diagnostics are complete and audited (audits 4 and 5).**
 Done: build, canaries, audits 1–3, the learning-rate grid and selection (§7), 18 of 18 final runs (seeds 1–3; §8), the
 per-head evaluation, horizon check and mechanism logs (§8.2–8.4), the diagnostic on 6 networks (§9), the
 interpretation (§10), audit 4 (§11) and the H6 diagnostics (§12; audit 5). Extension: 6 extra-seed runs complete, 5
 cancelled by the owner (§8); the value diagnostic on final networks done for 10 of 18 (pdc-hl-c51 s1–s3, c51 s1–s2,
-hl s1–s2, pdc-mse-qr s1; FINDINGS), pdc-mse-qr s2–s3 running to ≈ 10:15, the other 6 not run (held for H6). Final
+hl s1–s2, pdc-mse-qr s1–s3; FINDINGS); the other 6 not run (held for H6). No study job runs. Final
 scores: c51 (lr 3e-4) highest, pdc-mse-qr lowest.
 **Owner amendment H6 (2026-11-22 20:00): §0 explains how training works and what each recipe trains; §12 diagnoses
 why each recipe wins or loses.** Main points: (1) C51's lead over HL-Gauss comes from backing up the full next-state
@@ -192,7 +192,7 @@ of the 103 commits the file tree is byte-identical; the other 4 differ only in t
 | G2.5 | grid complete; selection recorded | passed 2026-11-21 05:59 (c51, the last anchor, selected after its edge run; §7) |
 | G2.6 | final runs complete (18 under H1); per-head PDC evaluation | passed 2026-11-22 11:28 (18 of 18; per-head evaluation in all 6 PDC runs, §8.2); seeds 4–5 run as an extension |
 | G2.7 | diagnostic complete or recorded as partial | passed 2026-11-22 05:20 (6 of 6 networks, §9); the diagnostic on the 18 final networks runs as an extension |
-| G2.8 | report complete, audited, certified | in progress: audit 4 written 2026-11-22 (74 rows; §11); fixes applied; certification after the extension runs end |
+| G2.8 | report complete, audited, certified | passed 2026-11-23 10:53: audit 4 (74 rows) and audit 5 (§12, 37 rows) applied; certified (§11) |
 
 **H1 due times:** G2.1 Fri 14:00 (M1); G2.2–G2.4 and grid release Fri 20:00 (M2); grid ends and selection
 Sat 04:00–12:00 (M4); diagnostic Sun 24:00 (M6); finals Mon 06:00 (M7); report Mon 10:30 (M8); delivery Mon 11:00.
@@ -754,9 +754,15 @@ fixed every high and medium finding and re-checked each fix against the source. 
 the diagnostic on the final networks) is still running and is not covered by this audit; it will be checked before
 the report is called complete. The audit does not guarantee the absence of all errors.
 
+**Certification (final, 2026-11-23 10:53 EST).** Audit 5 (`research-artifacts/audits/2026-11-23-audit-5-report01-s12.md`)
+recomputed every number in §12 from the harvested files with independent code; its one method defect (bootstrap
+independence in `h6_scores.py`) and its text findings were fixed, and the numbers added after it (two-hot seed 3, the
+two-hot and c51 lr 1e-4 torso checks, the pdc-mse-qr diagnostics) were re-checked against their files. The extension is
+closed (§8). No study job runs (Slurm, 10:51). Not covered: cluster-only raw arrays and checkpoints. The audits do not
+guarantee the absence of all errors.
+
 ## 12. Why each recipe wins or loses (owner amendment H6, 2026-11-22 20:00)
-**Status: final for its scope (Q1 and Q2 answered with 3 seeds each; audit 5 applied).** Two pdc-mse-qr value
-diagnostics (descriptive, §12.5) end ≈ 09:45–10:15.
+**Status: final for its scope (Q1 and Q2 answered with 3 seeds each; audit 5 applied).** 
 Sources: FINDINGS 2026-11-22 21:42 to 2026-11-23 09:16; DECISIONS 2026-11-22 20:07, 22:30, 22:46 and 2026-11-23 00:09,
 03:13 (readings fixed before each result). Code: `pdc_mta.diag.run_qa`, `qa_noise`, `run_follow` (commits 9967524,
 d91798e, 1194057, 2e0c869); analysis `scripts/h6_scores.py`, `scripts/h6_qa.py`. Audit: `research-artifacts/audits/
@@ -934,9 +940,9 @@ Evidence (§8.3): each QR level's gradient on the shared parameters is 33–40 t
 also weights the 26 games very unevenly (acting-head loss differs between games by a factor of 5,837, against 1.6–2.5
 for hl, c51 and pdc-hl-c51). The base head, the one that acts, therefore receives a shared torso shaped almost only by
 eight quantile losses. pdc-mse-qr scores lowest of all anchors (0.217, §8.1). The value diagnostic on the seed 1
-final networks fits this (FINDINGS 2026-11-23 09:16, 10:02): relative to the spread of the true return (the
+final networks fits this (FINDINGS 2026-11-23 09:16–10:51): relative to the spread of the true return (the
 scale-free measure; raw W1 depends on each run's return scale), the MSE base has the largest error of every network
-measured: median W1 / GT sd 4.15 and 3.79 (seeds 1–2), against 2.2–2.5 for the pdc-hl-c51 base and 2.8–3.0 for hl and
+measured: median W1 / GT sd 4.15, 3.79 and 4.60 (seeds 1–3), against 2.2–2.5 for the pdc-hl-c51 base and 2.8–3.0 for hl and
 c51 (descriptive).
 Limit: the study has no MSE-only anchor and no run with reweighted levels, so this is an observation consistent with
 the low score, not a tested cause.

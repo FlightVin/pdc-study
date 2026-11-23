@@ -17,12 +17,11 @@ M6 Sun 24:00 · M7 Mon 06:00 · M8 Mon 10:30 · M9 Mon 11:00.
 - [x] H3 (owner ≈ 19:10): Part B stopped; its report 00 sections marked "Superseded for now" (text kept, 19:14). O.
 - [x] H4 (owner, received by 22:45): harvest cap may be raised to 10 MB → `AE_HARVEST_MAX_KB=10240` in config.sh (22:45). O.
 - [~] H5 (owner, Sun 19:42): c51 at lr 1e-4, seeds 1–3 (pmt-final-c51-lr1e-4-s1..s3) submitted 19:44 on preempt (11250627–29, d8112c5), after the diagnostics take their general slots; addendum to report 01 after the deadline. O.
-- [~] H6 (owner, Sun 20:00): diagnose why recipes win or lose before the deadline (PROJECT.md H6): extra seeds cancelled 20:03, 15 final-network diagnostics held; H5 c51 lr 1e-4 moved to general 20:03; twohot ablation (anchor 7) ×3; action-value diagnostic (run_qa) on pdc-hl-c51, hl, c51 final networks; report 01 opening section on training and architecture; observation (b). O.
+- [x] H6 (owner, Sun 20:00; done Mon 10:53): diagnose why recipes win or lose before the deadline (PROJECT.md H6): extra seeds cancelled 20:03, 15 final-network diagnostics held; H5 c51 lr 1e-4 moved to general 20:03; twohot ablation (anchor 7) ×3; action-value diagnostic (run_qa) on pdc-hl-c51, hl, c51 final networks; report 01 opening section on training and architecture; observation (b). O.
   - [x] §0 training/architecture section written (829ad03). [x] tests job passed (45 passed). [x] diagnostics pdc-hl-c51 s2/s3 done (FINDINGS 21:42, 21:56).
   - [~] Q1 ladder: c51 lr 1e-4 s1–s3, twohot s1–s3 running (general). [~] Q2 checks: pdc-hl-c51 s1, s2 done (one-step choices of levels = base), s3 running; noise check done; head-follow s1–s3 done (levels lose over several steps; tracks evaluation); switch-rate run s1 done (dithering partial); c51 s1 check done; hl s1, c51 s2 running; Q1 50k read (distributional backup); report §12 drafted; s2/s3 held for general; c51/hl s1–s3 on preempt (DECISIONS 22:30). [~] 9 diagnostics (pdc-mse-qr, qr, c51-precond) on preempt; c51/hl diagnostics held until their checks end.
   - [x] h6_qa.py and h6_scores.py run; report 01 §12 (Q1, Q2, torso, observation (b)) and §10 updated; audit 5 done 08:10.
-  - [ ] twohot s3 100k (≈ 08:55) → final 100k table; twohot torso checks (≈ 08:45–09:40) → §12.4; re-check new numbers;
-        header status; final check 10:00–10:30; publish/mirror by 11:00 (report stays 'open' while any job runs).
+  - [x] twohot s3 100k → final table; twohot torso → §12.4; numbers re-checked; header; report 01 certified 10:53 (G2.8, M8, M9).
 - [x] H3: Part A deeper diagnosis and verification with the freed compute; design + predictions in DECISIONS before
       runs; new report 00 section with its own audit. Priority: Phase 2 critical path, then this, then upside. O.
       - [x] Design + predictions P-D1…D6, P-N1, V1–V4, P-S1, P-M1 (DECISIONS 19:19); brief RA/briefs/p1d-deepA.md (861190f). O.

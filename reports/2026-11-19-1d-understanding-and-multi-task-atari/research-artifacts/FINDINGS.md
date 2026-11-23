@@ -350,3 +350,5 @@
 - 2026-11-23 09:43 — pmt-qa-twohot-s3 (11256187, COMPLETED 09:42, general): twohot seed 3 torso: srank 496, dormant 0.0 %, norm 14.6. Three seeds: twohot srank 496, dormant 0.0 %, norm 14.4–14.6 = hl. Advantage over random +0.031 (18 / 26); rank correlation 0.038.
 - 2026-11-23  **pmt-diag-pdc-mse-qr-s2**  COMPLETED  sha=faca39ae8a14490503dd7e6dd718f9ac84e9575f  job=11249748  results=slurm-agentic-engineering/results/pmt-diag-pdc-mse-qr-s2/
 - 2026-11-23 10:03 — pmt-diag-pdc-mse-qr-s2 (11249748, COMPLETED 10:02, general): pdc-mse-qr seed 2. Base head vs full GT: W1 / GT sd 3.79 (median over games), mean error > 0 in 26 / 26. Seeds 1–2: 4.15, 3.79 — above pdc-hl-c51 base (2.2–2.5) and hl, c51 (2.8–3.0). s3 ≈ 10:25.
+- 2026-11-23  **pmt-diag-pdc-mse-qr-s3**  COMPLETED  sha=faca39ae8a14490503dd7e6dd718f9ac84e9575f  job=11249749  results=slurm-agentic-engineering/results/pmt-diag-pdc-mse-qr-s3/
+- 2026-11-23 10:51 — pmt-diag-pdc-mse-qr-s3 (11249749, COMPLETED 10:17, general): pdc-mse-qr seed 3 base: W1 / GT sd 4.60, mean error > 0 in 26 / 26. Seeds 1–3: 4.15, 3.79, 4.60.
