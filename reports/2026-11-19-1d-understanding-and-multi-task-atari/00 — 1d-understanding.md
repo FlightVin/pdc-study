@@ -91,8 +91,8 @@ We also report the error of the predicted mean where the mean alone matters (§5
 
 **What W1 measures.** Picture each distribution as one unit of mass spread along the return axis. W1 is the least
 total work needed to move the predicted mass into the shape of the reference, where work is the mass moved times the
-distance it moves. W1 is therefore in units of return: a W1 of 0.1 means that the mass is, on average, 0.1 away from
-where it should be. W1 is zero only when the two distributions are identical. It has two properties that matter here.
+distance it moves. W1 is therefore in units of return: a W1 of 0.1 means that, moved in the cheapest way, the mass
+travels 0.1 on average. W1 is zero only when the two distributions are identical. It has two properties that matter here.
 First, it grows with how far mass is misplaced, so a prediction that is slightly off scores better than one that is
 far off. Second, it compares distributions with different supports: a histogram on fixed atoms, a set of free quantile
 values and a single number are all measured on the same scale.
@@ -118,23 +118,24 @@ around v.
 
 *Example.* At state 10 of the coin variant, the true return is −1 or +1, each with probability ½. The nearest C51
 atoms are −0.99 and +0.99 (spacing 0.03). A prediction with probability ½ at each gives the merged points −1, −0.99,
-0.99 and 1. On the three intervals between them, the true CDF is ½, ½, ½ and the predicted CDF is 0, ½, 1. The sum is ½ · 0.01 + 0 · 1.98 + ½ · 0.01 = 0.01. A single
-point at the correct mean, 0, gives W1 = ½ · 1 + ½ · 1 = 1.
+0.99 and 1. On the three intervals between them, the true CDF is ½, ½, ½ and the predicted CDF is 0, ½, 1. The sum
+is ½ · 0.01 + 0 · 1.98 + ½ · 0.01 = 0.01. A single point at the correct mean, 0, gives W1 = ½ · 1 + ½ · 1 = 1.
 
 **How each critic's output is read.** W1 needs a distribution from every critic. A PDC's base head and levels are read
 in the same way as the critic of the same kind.
 
 - *MSE* (and an MSE base): all mass at the predicted value v.
 - *HL-Gauss* (and an HL-Gauss base): the predicted probability of each of the 101 bins, placed at the bin centre. The
-  Gaussian smoothing shapes only the training target; the prediction is read as a histogram, like C51's.
+  Gaussian smoothing enters only through the training target. W1 reads the predicted probabilities as they are, so
+  any spread that the smoothing leaves in the prediction counts as error.
 - *C51, preconditioned C51 and PDC C51 levels*: the predicted probability of each of the 101 atoms, at the atom.
 - *QR and PDC QR levels*: the 200 predicted values, each with probability 1/200. The values are sorted first, because
   learned quantile values can cross; sorting does not change the distribution they describe.
 
 The atoms and bins span [−1.5, 1.5] in the deterministic, coin and slip variants (atom spacing 0.03), [−6, 6] under
 Gaussian noise (0.12) and [−20, 20] under heavy-tailed noise (0.4). A categorical head cannot put mass outside its
-range, so any true mass outside it adds fully to its W1. The chain's returns, ±0.9ⁿ, generally fall between atoms,
-so even a perfect categorical head keeps a small W1: 0.01 at state 10 in the example above.
+range, so any true mass outside it adds fully to its W1. The coin returns, ±0.9ⁿ, generally fall between atoms, so
+even the best categorical prediction keeps a small W1: 0.01 at state 10 in the example above.
 
 **Reference distributions.** Three references appear in the report.
 
@@ -160,8 +161,9 @@ nearest atom, with mass beyond the range moved to the end atom. For a QR head, i
 at the probability levels (2i − 1) / 400, i = 1 … 200. For an MSE head, it is the W1 of a point at the true value.
 
 **From per-state values to reported numbers.** W1 is computed for every state, seed and checkpoint. The tables report
-the mean over the 20 states, each with equal weight, and then the mean over the ten report seeds. Figures by state show
-the mean over seeds with a 95 % percentile-bootstrap interval over seeds. The neural setting uses the same procedure.
+the mean over the 20 states, each with equal weight, and then the mean over the ten report seeds. Where a figure
+shows a band around a seed mean, the band is a 95 % percentile-bootstrap interval over seeds. The neural setting uses
+the same procedure.
 
 **W2.** We also compute the Wasserstein-2 distance, W2 = ( ∫₀¹ (F_P⁻¹(u) − F_Q⁻¹(u))² du )^½, by the same exact
 method. It is also in units of return, but it weighs large misplacements more heavily. W2 is not reported for the
@@ -200,9 +202,19 @@ parameters, updated by stochastic gradient descent; this isolates what a target 
 generalisation between states. In the **neural** setting a small network (two hidden layers of 64 units) represents
 all states of the coin variant, so that heads sharing the network can influence each other.
 
-Each critic's step size was chosen from eight values on three selection seeds, by the lowest W1, and results are
-reported on ten different seeds; tabular runs lasted 200,000 updates, or 400,000 when still improving. Because the
-step size determines how much learning noise remains at the end, its selection matters for several conclusions below.
+Each critic's step size was chosen from eight values on three selection seeds, and results are reported on ten
+different seeds. The selection criterion depends on what the critic aims to learn:
+
+- C51, preconditioned C51 and QR: the lowest W1 to the true distribution (§2.2), averaged over states.
+- MSE and HL-Gauss: the lowest absolute error of the predicted mean, averaged over states. Their targets carry only
+  the mean.
+- PDC: the lowest average over its heads, each with equal weight. The base head contributes its absolute error of the
+  mean; each level contributes its W1 to its own k-step target computed with the true value (§2.2). Each term is
+  averaged over states.
+
+Tabular runs lasted 200,000 updates, or 400,000 when the selection criterion, on the selection seeds, still fell by
+more than 5 % over the last tenth of training. Because the step size determines how much learning noise remains at
+the end, its selection matters for several conclusions below.
 
 To explain errors rather than only measure them, we computed for every tabular critic the exact *fixed point* of its
 update: the prediction at which the update, averaged over all randomness, no longer changes anything. This splits
@@ -219,8 +231,9 @@ every error into three parts, each with a clear meaning:
 ### 5.1 C51 learns the full distribution; scalar targets cannot
 
 C51 learns the return distribution closely in every variant. Its W1 to the truth is 0.039 on the coin variant, 0.025
-with slips and 0.062 with Gaussian reward noise. Only under heavy-tailed noise is it larger (0.26), because a fixed
-grid on [−10, 10] cannot represent infinite-variance tails.
+with slips and 0.062 with Gaussian reward noise. Only under heavy-tailed noise is it larger (0.26). There its 101 atoms
+are 0.4 apart and end at ±20, which cannot represent tails of infinite variance: the closest distribution they can
+express is already 0.145 from the truth, averaged over states.
 
 The scalar-target critics fail in the way the task predicts. Both MSE and HL-Gauss estimate the mean accurately, with
 errors below 0.05 in every variant, but their distributions are far from the truth: W1 of 0.34 (MSE) and 0.30
@@ -448,7 +461,7 @@ not learning to act. Each variant uses one noise level and one slip probability.
 variant, so interactions between heads through shared parameters were tested only there, and the comparison of base
 heads in that setting is confounded by different step sizes. The deterministic variant cannot reveal the categorical
 critics' representation limits, because its only return, zero, lies exactly on their grid. Step sizes were selected on
-three seeds by a single criterion, and conclusions that depend on optimisation noise are sensitive to that choice.
+three seeds by one criterion per critic (§4), and conclusions that depend on optimisation noise are sensitive to that choice.
 Several runs were still improving slightly at the end of training. The exploration study used small tabular tasks,
 tested one reading of the idea, and ran for a fixed budget, so "no commitment" means none within that budget. The step
 from the chain to Atari is an argument, not a measurement.
