@@ -139,22 +139,76 @@ the true CDF has passed −1 and is at ½, but B's CDF has not yet reached −0.
 have passed one point and are at ½. Between 0.9 and 1, B's CDF has passed both its points and is at 1, but the true CDF
 has not yet reached +1. The sum of the last column is W1 = 0.1, as above.
 
-**How each critic's output is read.** W1 needs a distribution from every critic. A PDC's base head and levels are read
-in the same way as the critic of the same kind.
+**How each critic's output is read.** W1 compares two distributions, so every critic's output must first be read as
+a distribution: a list of return values, each with a probability. The critics produce different kinds of output, so
+each kind has its own reading. A *head* is the part of a critic that produces one prediction; most critics have one
+head, and a PDC has several. The examples below use a handful of numbers instead of 101 or 200, but the reading is the
+same.
 
-- *MSE* (and an MSE base): all mass at the predicted value v.
-- *HL-Gauss* (and an HL-Gauss base): the predicted probability of each of the 101 bins, placed at the bin centre. The
-  Gaussian smoothing enters only through the training target. W1 reads the predicted probabilities as they are, so
-  any spread that the smoothing leaves in the prediction counts as error.
-- *C51, preconditioned C51 and PDC C51 levels*: the predicted probability of each of the 101 atoms, at the atom.
-- *QR and PDC QR levels*: the 200 predicted values, each with probability 1/200. The values are sorted first, because
-  learned quantile values can cross; sorting does not change the distribution they describe.
+*MSE.* The head outputs one number, v. It is read as all probability at v. Example: v = 0.02 is read as "the return is
+0.02 with probability 1".
 
-The atoms and bins span [−1.5, 1.5] in the deterministic, coin and slip variants (atom spacing 0.03), [−6, 6] under
-Gaussian noise (0.12) and [−20, 20] under heavy-tailed noise (0.4). A categorical head cannot put mass outside its
-range, so any true mass outside it adds fully to its W1. The coin returns, ±0.9ⁿ, generally fall between atoms, so
-even the best categorical prediction keeps a small W1. At state 10, for example, the atoms nearest to ±1 are ±0.99;
-moving each half of the mass 0.01 gives W1 = 0.01.
+*C51 and preconditioned C51.* The head has 101 fixed return values, called *atoms*, evenly spaced across a range. In
+the coin variant the range is [−1.5, 1.5], so the atoms are −1.5, −1.47, −1.44, …, 1.47, 1.5, 0.03 apart. The head
+outputs 101 raw scores, called *logits*, one per atom. A softmax turns them into probabilities: atom i gets
+e^(lᵢ) / Σⱼ e^(lⱼ), so the probabilities are positive and add up to 1. The prediction is the list of atoms,
+each with its probability. The atoms never move; learning changes only the probabilities.
+
+Example with five atoms at −1, −0.5, 0, 0.5 and 1. Suppose the softmax gives probabilities 0.45, 0.05, 0, 0.05 and
+0.45. The prediction is: return −1 with probability 0.45, −0.5 with 0.05, 0.5 with 0.05 and 1 with 0.45. Against a
+true return of ±1 with probability ½ each, mass 0.05 must move from −0.5 to −1 and 0.05 from 0.5 to 1, each a
+distance of 0.5, so W1 = 0.05 · 0.5 + 0.05 · 0.5 = 0.05.
+
+The fixed atoms have two consequences. First, a categorical head cannot put mass outside its range, so any true mass
+outside it adds fully to its W1. The ranges are [−1.5, 1.5] in the deterministic, coin and slip variants (atom
+spacing 0.03), [−6, 6] under Gaussian noise (0.12) and [−20, 20] under heavy-tailed noise (0.4). Second, a true
+return that falls between two atoms cannot be matched exactly. The return +1 lies between the atoms 0.99 and 1.02,
+so at state 10 even the best prediction keeps W1 = 0.01. Some other coin returns, such as ±0.9 and ±0.81, lie
+exactly on atoms.
+
+*HL-Gauss.* The head has 101 equal bins that cover the same range as the C51 atoms. It outputs 101 logits, and a
+softmax turns them into one probability per bin. For W1, each bin's probability is placed at the bin's centre, so the
+prediction is read exactly like a C51 histogram, on slightly different points (in the coin variant the centres are
+−1.485, −1.455, …, 1.485, about 0.0297 apart). The Gaussian that gives HL-Gauss its name is used only to build the
+training target: the target value y is spread over the bins near y as a Gaussian with a standard deviation of 0.75 bin
+widths. W1 reads the predicted probabilities as they are, so any spread that this smoothing leaves in the prediction
+counts as error. In the deterministic variant, where every return is exactly 0, this leftover spread gives HL-Gauss a
+W1 of 0.016.
+
+*QR.* The head outputs 200 numbers, θ₁ … θ₂₀₀. Number i is trained to be the return below which a fraction
+τᵢ = (2i − 1) / 400 of the outcomes fall: θ₁ aims at the 0.25 % point of the distribution, θ₂₀₀ at the 99.75 %
+point. (With the standard Huber threshold κ = 1, the values reach these points only approximately; see §2.1.) The
+prediction is read as "each of the 200 values, with probability 1/200". Unlike C51's atoms, these values move during
+learning, and the probabilities stay fixed.
+
+Example with four values instead of 200. They aim at the fractions 0.125, 0.375, 0.625 and 0.875. Suppose the head
+outputs θ = (−1.1, 0.9, −0.9, 1.1). Learned values can come out of order, as θ₂ and θ₃ do here, because each value
+is trained separately. Sorting them gives −1.1, −0.9, 0.9 and 1.1, each with probability ¼; sorting does not change
+which values are predicted. The true quantiles of a return of ±1 with probability ½ each are −1, −1, 1 and 1, so
+each quarter of the mass must move 0.1, and W1 = 4 · ¼ · 0.1 = 0.1.
+
+*PDC.* A PDC is not a new kind of output. It is several heads, each of a kind above, and each head is read and measured
+on its own. We test two designs:
+
+- an HL-Gauss base with C51 levels: the base is read as HL-Gauss, and each level as C51;
+- an MSE base with QR levels: the base is read as a single point, and each level as 200 values.
+
+The heads differ in what they aim at. The base aims at the mean return. Level k aims at its own k-step target: the
+distribution of the first k rewards, plus 0.9ᵏ times the base's value at the state reached after k steps.
+
+Example: an HL-Gauss base with C51 levels at state 9 of the coin variant. From state 9, the first move pays 0 and the
+second pays the coin, ±1, discounted once, so the true return is +0.9 or −0.9 with probability ½ each. Its mean is 0.
+
+- The base should predict a narrow histogram around 0, the mean.
+- Level 1 sees one reward, 0, plus 0.9 times the base's value at state 10, which is 0. Its target is therefore a point at 0,
+  and it should put nearly all its probability on the atom at 0. Its W1 to its own target is then near 0, but its W1
+  to the true return is 0.9: from state 9 the coin lies beyond its one-step horizon.
+- Level 2 sees the first two rewards, 0 and then ±1 discounted to ±0.9, plus 0.81 times the base's value at state
+  11, which is 0. Its target is ±0.9 with probability ½ each, which is also the true return. It should put
+  probability ½ on each of the atoms −0.9 and 0.9, and its W1 to both its target and the true return is then near 0.
+
+Each head's W1 is computed separately. A PDC therefore yields one error for its base and, for each level, two kinds
+of error: its W1 to the true return and its W1 to its own target (see "Reference distributions" below).
 
 **Reference distributions.** Three references appear in the report.
 
