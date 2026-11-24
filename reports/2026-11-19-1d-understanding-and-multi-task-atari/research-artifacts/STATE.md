@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-24 04:30 EST, review 98: H7 8 runs training to 400k; finish Tue ≈ 23:00 – Wed ≈ 14:00)
+# STATE — pdc-study, study 2 (updated 2026-11-24 05:32 EST, review 99: H7 8 runs training to 400k; finish Tue ≈ 23:00 – Wed ≈ 14:00)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
