@@ -174,7 +174,7 @@ state 10 is +0.9^(10 − s) or −0.9^(10 − s) with equal probability, so its 
 0.9^(10 − s): 0.349 at state 0, rising to 1 at state 10 (Figure 1). After the coin the return is always 0, and the
 floor is 0.
 
-**Representation floor.** The same distance defines the smallest error each kind of head can reach (§4). For a C51 or
+**Representation floor.** The same distance defines the smallest error each kind of head can reach (§4.4). For a C51 or
 HL-Gauss head, it is the W1 of the closest distribution on its atoms or bin centres: each true mass moved to its
 nearest atom, with mass beyond the range moved to the end atom. For a QR head, it is the W1 of the 200 true quantiles
 at the probability levels (2i − 1) / 400, i = 1 … 200. For an MSE head, it is the W1 of a point at the true value.
@@ -231,10 +231,79 @@ them with their outcomes.
 
 ## 4. Methods
 
-Each critic was trained on every variant in two settings. In the **tabular** setting each state has its own table of
-parameters, updated by stochastic gradient descent; this isolates what a target and a loss do, without any
-generalisation between states. In the **neural** setting a small network (two hidden layers of 64 units) represents
-all states of the coin variant, so that heads sharing the network can influence each other.
+Each critic was trained in two settings, which differ in how the critic stores its predictions. In the **tabular**
+setting each state has its own separate set of numbers. In the **neural** setting one small neural network produces
+the predictions for all states. The tabular setting shows what a critic's target and loss do on their own; the neural
+setting adds the effects of sharing parameters between states and between heads. §4.1 and §4.2 describe each setting,
+§4.3 the choice of step size, and §4.4 how each error is split into its causes.
+
+### 4.1 The tabular setting
+
+"Tabular" means that the critic is a lookup table with one row per state. A row holds the numbers that the head
+outputs at that state:
+
+- MSE: one value;
+- HL-Gauss and C51: 101 logits, which a softmax turns into the 101 probabilities of the histogram;
+- QR: 200 quantile values.
+
+A PDC has one such table per head: one for the base head and one for each level. Nothing is shared: changing the row of
+one state changes no prediction at any other state. The only link between states is the target, which reads the row
+of the next state.
+
+Every run starts from a random table: values and quantile values drawn uniformly from [−0.5, 0.5] (quantile values
+sorted), logits drawn from a standard normal distribution. One update then does four things:
+
+1. Draw a state s uniformly from the 20 states. The states are not visited along episodes.
+2. Simulate one move from s: this gives a reward r and a next state s′, or the end of the episode.
+3. Build each head's target from r and the row of s′ in the *current* table (§2.1). There is no separate, delayed copy
+   of the table for targets.
+4. Move each head's row at s one step towards its target. The step is plain stochastic gradient descent on the row's
+   own numbers, with step size α:
+   - MSE: v ← v − α (v − y), where y is the target value;
+   - HL-Gauss and C51: logits ← logits − α (p − q), where p is the predicted histogram and q the target histogram;
+     p − q is the gradient of the cross-entropy loss with respect to the logits;
+   - preconditioned C51: the same, with p − q replaced by its reshaped gradient (§2.1);
+   - QR: each quantile value takes a step of size α against the gradient of the quantile Huber loss.
+
+In a PDC every head takes its own step, with the same step size. A tabular run lasted 200,000 updates, or 400,000
+when extended (§4.3), so each state was updated about 10,000 or 20,000 times.
+
+Each seed has one pre-drawn stream of transitions. Every critic and every step size with that seed learns from the same
+stream, so differences between critics are not caused by different luck in the data.
+
+The tabular setting has two advantages. First, with no sharing between states, an error at a state can come only from
+the target, the loss and the noise of learning, never from changes that spread from other states. Second, the
+expected update has an exact *fixed point* that we can compute (§4.4); this is what lets us split every error into its
+causes.
+
+### 4.2 The neural setting
+
+In the neural setting one network computes the predictions for all states. Its input is a single number, the state
+index divided by 19, which lies between 0 and 1. Two hidden layers of 64 units follow; each applies a linear map, layer
+normalisation and a ReLU. A final linear layer for each head gives that head's outputs, in the same form as one table
+row in §4.1 (one value, 101 logits or 200 quantile values).
+
+All heads of one critic share the two hidden layers. In a PDC, the base head and every level therefore read the same
+internal features, and a gradient from any head changes the features that the others use. Each critic has its own
+network; critics never share one. The weights start from the usual random initialisation of each layer type. As in
+the tabular setting, every critic and step size with the same seed starts from the same initial network and learns
+from the same stream of transitions.
+
+Training differs from the tabular setting in four ways:
+
+1. Each update uses a batch of 64 transitions, each from a state drawn uniformly, and averages the loss over them.
+   The losses of a PDC's heads are added with equal weight.
+2. Targets come from a *target network*: a copy of the network's weights that is refreshed every 100 updates. This is
+   the standard way to keep the targets from chasing a network that changes at every step.
+3. The optimiser is Adam, not plain gradient descent.
+4. Training runs on the coin variant only, for 200,000 updates, or 400,000 when extended (§4.3).
+
+Because the weights are shared, a step that improves the prediction at one state also changes the predictions at
+other states. This is the main difference from the tabular setting: it can help, by generalising between similar
+states, or hurt, by letting one state's or one head's errors spill into others. The neural setting tests whether the
+tabular findings survive this sharing.
+
+### 4.3 Step-size selection
 
 Each critic's step size was chosen from eight values on three selection seeds, and results are reported on ten
 different seeds. The selection criterion depends on what the critic aims to learn:
@@ -246,9 +315,12 @@ different seeds. The selection criterion depends on what the critic aims to lear
   mean; each level contributes its W1 to its own k-step target computed with the true value (§2.2). Each term is
   averaged over states.
 
-Tabular runs lasted 200,000 updates, or 400,000 when the selection criterion, on the selection seeds, still fell by
-more than 5 % over the last tenth of training. Because the step size determines how much learning noise remains at
-the end, its selection matters for several conclusions below.
+In both settings a run lasted 200,000 updates, or 400,000 when the selection criterion, on the selection seeds, still
+fell by more than 5 % over the last tenth of training. In the neural setting this extension applied to MSE and
+HL-Gauss. Because the step size determines how much learning noise remains at the end, its selection matters for
+several conclusions below.
+
+### 4.4 Splitting the error into its causes
 
 To explain errors rather than only measure them, we computed for every tabular critic the exact *fixed point* of its
 update: the prediction at which the update, averaged over all randomness, no longer changes anything. This splits
@@ -495,7 +567,7 @@ not learning to act. Each variant uses one noise level and one slip probability.
 variant, so interactions between heads through shared parameters were tested only there, and the comparison of base
 heads in that setting is confounded by different step sizes. The deterministic variant cannot reveal the categorical
 critics' representation limits, because its only return, zero, lies exactly on their grid. Step sizes were selected on
-three seeds by one criterion per critic (§4), and conclusions that depend on optimisation noise are sensitive to that choice.
+three seeds by one criterion per critic (§4.3), and conclusions that depend on optimisation noise are sensitive to that choice.
 Several runs were still improving slightly at the end of training. The exploration study used small tabular tasks,
 tested one reading of the idea, and ran for a fixed budget, so "no commitment" means none within that budget. The step
 from the chain to Atari is an argument, not a measurement.
