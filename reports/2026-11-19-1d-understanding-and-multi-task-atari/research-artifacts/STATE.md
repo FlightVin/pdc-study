@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-23 19:32 EST, review 89: H7 8 runs training to 400k + final eval)
+# STATE — pdc-study, study 2 (updated 2026-11-23 20:30 EST, review 90: H7 8 runs training to 400k; first 150k evaluations in)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
