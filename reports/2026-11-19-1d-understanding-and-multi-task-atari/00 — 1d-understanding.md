@@ -286,8 +286,8 @@ row in §4.1 (one value, 101 logits or 200 quantile values).
 All heads of one critic share the two hidden layers. In a PDC, the base head and every level therefore read the same
 internal features, and a gradient from any head changes the features that the others use. Each critic has its own
 network; critics never share one. The weights start from the usual random initialisation of each layer type. As in
-the tabular setting, every critic and step size with the same seed starts from the same initial network and learns
-from the same stream of transitions.
+the tabular setting, every critic and step size with the same seed learns from the same stream of transitions, and
+the step sizes of one critic with the same seed also start from the same initial network.
 
 Training differs from the tabular setting in four ways:
 
