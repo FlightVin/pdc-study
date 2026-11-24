@@ -116,10 +116,28 @@ cases are simpler. If both distributions lie on one grid of spacing δ, then W1 
 points. If the prediction is a single point v, then W1 = E|X − v|: the average absolute deviation of the true return X
 around v.
 
-*Example.* At state 10 of the coin variant, the true return is −1 or +1, each with probability ½. The nearest C51
-atoms are −0.99 and +0.99 (spacing 0.03). A prediction with probability ½ at each gives the merged points −1, −0.99,
-0.99 and 1. On the three intervals between them, the true CDF is ½, ½, ½ and the predicted CDF is 0, ½, 1. The sum
-is ½ · 0.01 + 0 · 1.98 + ½ · 0.01 = 0.01. A single point at the correct mean, 0, gives W1 = ½ · 1 + ½ · 1 = 1.
+*Example.* At state 10 of the coin variant, the true return is −1 or +1, each with probability ½. Compare two
+predictions with it.
+
+- *Prediction A: a single point at 0,* the correct mean. To turn it into the truth, half of its mass moves from 0 to
+  −1 and half moves from 0 to +1. Each half moves a distance of 1, so W1 = ½ · 1 + ½ · 1 = 1.
+- *Prediction B: probability ½ at −0.9 and ½ at +0.9.* Each half moves 0.1 outwards, so W1 = ½ · 0.1 + ½ · 0.1 = 0.1.
+
+Both predictions have the correct mean, but W1 shows that B has nearly the right shape and A does not.
+
+The CDF formula gives the same answer, and shows how the code computes it. For prediction B, the merged points are −1, −0.9, 0.9 and 1, which cut the
+return axis into three intervals:
+
+| interval | true CDF | predicted CDF | gap | width | gap × width |
+|---|---|---|---|---|---|
+| −1 to −0.9 | ½ | 0 | ½ | 0.1 | 0.05 |
+| −0.9 to 0.9 | ½ | ½ | 0 | 1.8 | 0 |
+| 0.9 to 1 | ½ | 1 | ½ | 0.1 | 0.05 |
+
+Read each CDF from left to right: it rises by a point's probability when it passes that point. Between −1 and −0.9,
+the true CDF has passed −1 and is at ½, but B's CDF has not yet reached −0.9 and is still 0. Between −0.9 and 0.9, both
+have passed one point and are at ½. Between 0.9 and 1, B's CDF has passed both its points and is at 1, but the true CDF
+has not yet reached +1. The sum of the last column is W1 = 0.1, as above.
 
 **How each critic's output is read.** W1 needs a distribution from every critic. A PDC's base head and levels are read
 in the same way as the critic of the same kind.
@@ -135,7 +153,8 @@ in the same way as the critic of the same kind.
 The atoms and bins span [−1.5, 1.5] in the deterministic, coin and slip variants (atom spacing 0.03), [−6, 6] under
 Gaussian noise (0.12) and [−20, 20] under heavy-tailed noise (0.4). A categorical head cannot put mass outside its
 range, so any true mass outside it adds fully to its W1. The coin returns, ±0.9ⁿ, generally fall between atoms, so
-even the best categorical prediction keeps a small W1: 0.01 at state 10 in the example above.
+even the best categorical prediction keeps a small W1. At state 10, for example, the atoms nearest to ±1 are ±0.99;
+moving each half of the mass 0.01 gives W1 = 0.01.
 
 **Reference distributions.** Three references appear in the report.
 
