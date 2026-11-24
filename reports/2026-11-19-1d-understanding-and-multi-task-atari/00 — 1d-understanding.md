@@ -191,8 +191,8 @@ W2 is not reported for the heavy-tailed variant, because there it is infinite fo
 follows.
 
 1. The reward noise of that variant is a Student-t distribution with 2 degrees of freedom (scale 0.5). Its mean is
-   finite, but its variance is infinite: the density falls off like 1/|x|³, so E[X²] diverges. A return is a
-   discounted sum of independent noise terms, so it also has infinite variance.
+   finite, but its variance is infinite: the density falls off like 1/|x|³, so E[X²] diverges. Every return
+   contains a discounted sum of independent noise terms, so it also has infinite variance.
 2. W2 to a point at 0 equals the root mean square, √E[X²]. W2 is a distance, so by the triangle inequality, for any
    prediction P and true distribution Q, W2(P, Q) ≥ √E_Q[X²] − √E_P[X²].
 3. Every prediction in this study has bounded support, so √E_P[X²] is finite. The true √E_Q[X²] is infinite, so
