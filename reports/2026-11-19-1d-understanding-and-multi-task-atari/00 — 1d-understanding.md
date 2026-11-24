@@ -415,7 +415,12 @@ The fixed-point decomposition shows why HL-Gauss fails. Its error is almost enti
 its target asks for, not a failure of learning. Neither its bins nor its smoothing are responsible: on the coin
 variant its fixed-point error is 0.293 whether the Gaussian is half a bin, three quarters of a bin or a full bin wide.
 Because its target first collapses the next state's prediction to a mean, the coin's randomness is lost after a single
-step backwards, and no choice of encoding can restore it. Where every reward carries noise, HL-Gauss does recover part of
+step backwards, and no choice of encoding can restore it. State 10 shows both sides of this (Figure 2, dotted line).
+There the coin is the immediate reward, so the target itself is +1 or −1, and HL-Gauss learns both outcomes: its fixed
+point is 0.020 from the truth, and its learned prediction 0.067 (mean of ten seeds). One step earlier, at state 9, the target is the reward
+0 plus 0.9 times the *mean* value of state 10, which is 0. The target is therefore always a narrow bump at 0, the
+coin's randomness never reaches state 9, and the fixed point is 0.884 from the truth, close to the mean-only floor of
+0.9. Where every reward carries noise, HL-Gauss does recover part of
 the spread (its error is about half of MSE's in the two reward-noise variants), because that noise enters through the
 immediate reward that its target does carry.
 
@@ -437,10 +442,11 @@ updates, lowered C51's error on the coin variant from 0.039 to 0.026, as expecte
 Figure 2 shows where this noise sits. Away from the coin, C51's learned error is about two and a half times its
 fixed-point error. It rises sharply towards the coin and is largest at the coin state itself, where every update
 sees an outcome of +1 or −1 and the predicted probabilities are pushed back and forth hardest. The other panels show
-the contrasting cases: MSE and HL-Gauss lie on the mean-only curve of Figure 1, and QR with κ = 1 follows a fixed
-point that is itself biased.
+the contrasting cases. MSE lies on the mean-only curve of Figure 1 at every state. HL-Gauss lies on it, or slightly
+below it because its smoothing adds a little spread, at states 0 to 9, but drops far below it at state 10, where its
+target carries the coin. QR with κ = 1 follows a fixed point that is itself biased.
 
-![Figure 2. Error at each state on the coin variant, for six critics. Blue: the learned prediction (mean of ten seeds, with a 95 % band). Dashed: the exact fixed point of the critic's update. Dotted: the best distribution the critic can represent. The vertical axis is logarithmic.](figures-00/fig00_perstate_C.svg)
+![Figure 2. Error at each state on the coin variant, for six critics. Blue: the learned prediction (mean of ten seeds, with a 95 % band). Dashed: the exact fixed point of the critic's update. Dotted orange: the best distribution the critic can represent. Dotted vertical line: state 10, the last state before the coin, whose move pays +1 or −1. The vertical axis is logarithmic.](figures-00/fig00_perstate_C.svg)
 
 Two further observations sharpen this picture. Preconditioned C51 has exactly C51's fixed point but, at its selected
 step size, roughly twice its optimisation noise on the coin and slip variants. Changing the learning dynamics alone

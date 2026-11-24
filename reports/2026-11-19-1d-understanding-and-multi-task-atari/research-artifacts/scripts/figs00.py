@@ -110,8 +110,10 @@ def fig_perstate(dec, out):
             o.append(f'<text x="{x0 - 5}" y="{Y(v) + 4:.1f}" font-size="10" fill="{MUTED}" text-anchor="end">{v:g}</text>')
         for s in (0, 5, 10, 15, 19):
             o.append(f'<text x="{X(s):.1f}" y="{y0 + 14}" font-size="10" fill="{MUTED}" text-anchor="middle">{s}</text>')
-        o.append(f'<line x1="{X(10.5):.1f}" y1="{y1 - 4}" x2="{X(10.5):.1f}" y2="{y0}" stroke="{AXIS}" stroke-width="1"/>')
-        o.append(f'<text x="{X(10.5) + 3:.1f}" y="{y1 + 6}" font-size="9.5" fill="{MUTED}">coin</text>')
+        # state 10: the last state before the coin, which is paid on the move from state 10 to 11
+        o.append(f'<line x1="{X(10):.1f}" y1="{y1 - 4}" x2="{X(10):.1f}" y2="{y0}" stroke="{MUTED}" stroke-width="1.2" '
+                 f'stroke-dasharray="2 3"/>')
+        o.append(f'<text x="{X(10) + 3:.1f}" y="{y1 + 6}" font-size="9.5" fill="{MUTED}">state 10 (coin)</text>')
         o.append(f'<text x="{x0}" y="{cy + 18}" font-size="12.5" font-weight="600" fill="{INK}">{label}</text>')
         o.append(f'<text x="{x1}" y="{cy + 18}" font-size="10.5" fill="{MUTED}" text-anchor="end">state mean {sum(tot) / 20:.3f}</text>')
         # band (states 0..10 carry the signal; after the coin all errors are ~0 and drop off the log axis)
