@@ -84,10 +84,88 @@ head's value at its end, so all levels describe the returns of the same policy.
 
 ### 2.2 Measuring error
 
-We compare a predicted distribution with the true one by the Wasserstein-1 distance (W1): the average distance that
-probability mass must move to turn one distribution into the other. It is measured in units of return. For a
-prediction that is a single number, W1 equals the average absolute deviation of the true return around that number,
-so a mean-only critic has an unavoidable W1 even when its mean is perfect.
+The main error measure in this report is the distance between a critic's predicted return distribution and a
+reference distribution, usually the true one. The distance is the Wasserstein-1 distance (W1). This section defines W1,
+shows how it is computed exactly, states how each critic's output is read as a distribution, and names the references.
+We also report the error of the predicted mean where the mean alone matters (§5.1, §5.4).
+
+**What W1 measures.** Picture each distribution as one unit of mass spread along the return axis. W1 is the least
+total work needed to move the predicted mass into the shape of the reference, where work is the mass moved times the
+distance it moves. W1 is therefore in units of return: a W1 of 0.1 means that the mass is, on average, 0.1 away from
+where it should be. W1 is zero only when the two distributions are identical. It has two properties that matter here.
+First, it grows with how far mass is misplaced, so a prediction that is slightly off scores better than one that is
+far off. Second, it compares distributions with different supports: a histogram on fixed atoms, a set of free quantile
+values and a single number are all measured on the same scale.
+
+**Formula.** Let F be a distribution's cumulative distribution function (CDF): F(t) is the probability that the return
+is at most t. Let F⁻¹ be its inverse, the quantile function. In one dimension W1 has two equal closed forms:
+
+    W1(P, Q) = ∫ |F_P(t) − F_Q(t)| dt  =  ∫₀¹ |F_P⁻¹(u) − F_Q⁻¹(u)| du.
+
+The first form is the area between the two CDFs; the second is the same area, measured along the probability axis.
+
+**Exact computation.** Every distribution in this study is discrete: a finite set of support points, each with a
+probability. Each CDF is therefore a step function, and the integral is a finite sum with no approximation. Merge the
+support points of both distributions and sort them, t₁ < t₂ < … < tₙ. Both CDFs are constant between neighbouring
+points, so
+
+    W1 = Σⱼ |F_P(tⱼ) − F_Q(tⱼ)| · (tⱼ₊₁ − tⱼ),  summed over j = 1 … n − 1.
+
+The evaluation code computes this sum, or the equal sum in the quantile form; tests check that the two agree. Two
+cases are simpler. If both distributions lie on one grid of spacing δ, then W1 = δ · Σ |F_P − F_Q| over the grid
+points. If the prediction is a single point v, then W1 = E|X − v|: the average absolute deviation of the true return X
+around v.
+
+*Example.* At state 10 of the coin variant, the true return is −1 or +1, each with probability ½. The nearest C51
+atoms are −0.99 and +0.99 (spacing 0.03). A prediction with probability ½ at each gives the merged points −1, −0.99,
+0.99 and 1. On the three intervals between them, the true CDF is ½, ½, ½ and the predicted CDF is 0, ½, 1. The sum is ½ · 0.01 + 0 · 1.98 + ½ · 0.01 = 0.01. A single
+point at the correct mean, 0, gives W1 = ½ · 1 + ½ · 1 = 1.
+
+**How each critic's output is read.** W1 needs a distribution from every critic. A PDC's base head and levels are read
+in the same way as the critic of the same kind.
+
+- *MSE* (and an MSE base): all mass at the predicted value v.
+- *HL-Gauss* (and an HL-Gauss base): the predicted probability of each of the 101 bins, placed at the bin centre. The
+  Gaussian smoothing shapes only the training target; the prediction is read as a histogram, like C51's.
+- *C51, preconditioned C51 and PDC C51 levels*: the predicted probability of each of the 101 atoms, at the atom.
+- *QR and PDC QR levels*: the 200 predicted values, each with probability 1/200. The values are sorted first, because
+  learned quantile values can cross; sorting does not change the distribution they describe.
+
+The atoms and bins span [−1.5, 1.5] in the deterministic, coin and slip variants (atom spacing 0.03), [−6, 6] under
+Gaussian noise (0.12) and [−20, 20] under heavy-tailed noise (0.4). A categorical head cannot put mass outside its
+range, so any true mass outside it adds fully to its W1. The chain's returns, ±0.9ⁿ, generally fall between atoms,
+so even a perfect categorical head keeps a small W1: 0.01 at state 10 in the example above.
+
+**Reference distributions.** Three references appear in the report.
+
+1. *The true return distribution of each state.* It is computed from the distributional Bellman equation on a grid of
+   spacing 0.001 (§3). Each projection onto that grid moves mass by at most half a spacing, and the discount shrinks
+   earlier errors, so the grid adds at most 0.001 / (2 · (1 − 0.9)) = 0.005 to any W1.
+2. *A PDC level's own target.* Level k aims at the distribution of the first k rewards plus 0.9ᵏ times the value of
+   the state reached after k steps; an episode that ends sooner contributes only its rewards. This target is computed
+   twice: with the true value, and with the PDC's learned base value. W1 to the true distribution asks how much of the
+   full randomness a level captures. W1 to its own target asks whether the level learned what its update aims at.
+3. *A rollout estimate* (§8): K simulated returns from the state, each with probability 1/K.
+
+**The mean-only floor.** For a prediction that is a single point v, W1 = E|X − v|. This is smallest when v is a median
+of X, not its mean. A critic that predicts one number therefore cannot get below the mean absolute deviation of the
+return around its median, however accurate that number is. In the coin variant, the return at a state s up to
+state 10 is +0.9^(10 − s) or −0.9^(10 − s) with equal probability, so its mean and median are both 0. The floor is
+0.9^(10 − s): 0.349 at state 0, rising to 1 at state 10 (Figure 1). After the coin the return is always 0, and the
+floor is 0.
+
+**Representation floor.** The same distance defines the smallest error each kind of head can reach (§4). For a C51 or
+HL-Gauss head, it is the W1 of the closest distribution on its atoms or bin centres: each true mass moved to its
+nearest atom, with mass beyond the range moved to the end atom. For a QR head, it is the W1 of the 200 true quantiles
+at the probability levels (2i − 1) / 400, i = 1 … 200. For an MSE head, it is the W1 of a point at the true value.
+
+**From per-state values to reported numbers.** W1 is computed for every state, seed and checkpoint. The tables report
+the mean over the 20 states, each with equal weight, and then the mean over the ten report seeds. Figures by state show
+the mean over seeds with a 95 % percentile-bootstrap interval over seeds. The neural setting uses the same procedure.
+
+**W2.** We also compute the Wasserstein-2 distance, W2 = ( ∫₀¹ (F_P⁻¹(u) − F_Q⁻¹(u))² du )^½, by the same exact
+method. It is also in units of return, but it weighs large misplacements more heavily. W2 is not reported for the
+heavy-tailed variant, whose returns have infinite variance.
 
 ## 3. A test bed with exact answers
 
