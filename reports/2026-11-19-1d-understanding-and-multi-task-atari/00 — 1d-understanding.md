@@ -185,8 +185,23 @@ shows a band around a seed mean, the band is a 95 % percentile-bootstrap interva
 the same procedure.
 
 **W2.** We also compute the Wasserstein-2 distance, W2 = ( ∫₀¹ (F_P⁻¹(u) − F_Q⁻¹(u))² du )^½, by the same exact
-method. It is also in units of return, but it weighs large misplacements more heavily. W2 is not reported for the
-heavy-tailed variant, whose returns have infinite variance.
+method. It is also in units of return, but it weighs large misplacements more heavily.
+
+W2 is not reported for the heavy-tailed variant, because there it is infinite for every critic. The reason is as
+follows.
+
+1. The reward noise of that variant is a Student-t distribution with 2 degrees of freedom (scale 0.5). Its mean is
+   finite, but its variance is infinite: the density falls off like 1/|x|³, so E[X²] diverges. A return is a
+   discounted sum of independent noise terms, so it also has infinite variance.
+2. W2 to a point at 0 equals the root mean square, √E[X²]. W2 is a distance, so by the triangle inequality, for any
+   prediction P and true distribution Q, W2(P, Q) ≥ √E_Q[X²] − √E_P[X²].
+3. Every prediction in this study has bounded support, so √E_P[X²] is finite. The true √E_Q[X²] is infinite, so
+   W2(P, Q) is infinite for every critic and cannot rank them.
+
+A W2 computed on the finite ground-truth grid would be finite, but it would measure the grid, not the critic: the
+second moment of the clipped distribution grows with the logarithm of the grid's range. W1 does not have this problem.
+It needs only a finite mean, E|X| < ∞, which the Student-t distribution with 2 degrees of freedom has, so W1 is
+finite and comparable across critics in every variant.
 
 ## 3. A test bed with exact answers
 
