@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-23 18:32 EST, review 88: H7 revised to 400k + final eval; canary resubmitted after a recipe fix)
+# STATE — pdc-study, study 2 (updated 2026-11-23 19:32 EST, review 89: H7 8 runs training to 400k + final eval)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
