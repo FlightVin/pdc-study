@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-24 16:28 EST, review 108: H7 hl s2 done at 400k (0.463); 7 runs training; finish Tue ≈ 23:30 – Wed ≈ 16:30)
+# STATE — pdc-study, study 2 (updated 2026-11-24 17:27 EST, review 109: H7 hl s2 done at 400k (0.463); 7 runs training; finish Tue ≈ 23:30 – Wed ≈ 16:30)
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
