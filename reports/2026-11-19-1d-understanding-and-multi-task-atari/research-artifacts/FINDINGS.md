@@ -377,3 +377,4 @@
 - 2026-11-25 11:04 **pmt-h7-nosticky-hl-s1 at 400k**: HNS IQM 0.504 (26 games; 350k 0.505, 300k 0.536). Run extended to 500k (owner); reading (c) moves to the final common step.
 - 2026-11-25 12:25 **PDC 400k base evaluation** (catch-up at resume; per-head skipped by owner option 2): pmt-h7-ext-pdc-hl-c51-s1 0.619, -s3 0.694 (350k: 0.549, 0.806). Means at 400k: PDC 0.657, hl 0.493 (+0.163; at 100k +0.128). Descriptive; reading (b) at 500k.
 - 2026-11-25 15:25 **pmt-h7-nosticky-c51-s1 at 400k**: HNS IQM 0.929 (350k 0.869). Sticky-off gap c51 − hl at 400k: +0.425 (hl 0.504). One seed; reading (c) at 500k.
+- 2026-11-25 17:25 **H7 450k evaluations**: c51 s1 0.952, s2 0.914; hl s1 0.558, s2 0.508; pdc s1 0.698; sticky-off hl 0.508. c51 − hl at 450k: +0.394 (s1), +0.405 (s2). Descriptive; final readings at 500k.
