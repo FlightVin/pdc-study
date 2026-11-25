@@ -1,4 +1,4 @@
-# STATE — pdc-study, study 2 (updated 2026-11-25 06:28 EST, review 122: H7 c51 s1, s2 and hl s1, s2 done at 400k (0.852, 0.883; 0.524, 0.463), reading (a) applied; 4 runs training; finish Wed ≈ 11:00 – 16:00)
+updated 2026-11-25 07:26 EST, review 123: H7 c51 s1, s2 and hl s1, s2 done at 400k (0.852, 0.883; 0.524, 0.463), reading (a) applied; 4 runs training; finish Wed ≈ 11:00 – 15:15
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
