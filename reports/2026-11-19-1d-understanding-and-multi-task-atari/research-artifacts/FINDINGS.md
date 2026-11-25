@@ -376,3 +376,4 @@
 - 2026-11-25  **pmt-h7-nosticky-hl-s1**  COMPLETED  sha=9437aaef7adb0483f88da5580cf296f9cbb0446d  job=11261055  results=slurm-agentic-engineering/results/pmt-h7-nosticky-hl-s1/
 - 2026-11-25 11:04 **pmt-h7-nosticky-hl-s1 at 400k**: HNS IQM 0.504 (26 games; 350k 0.505, 300k 0.536). Run extended to 500k (owner); reading (c) moves to the final common step.
 - 2026-11-25 12:25 **PDC 400k base evaluation** (catch-up at resume; per-head skipped by owner option 2): pmt-h7-ext-pdc-hl-c51-s1 0.619, -s3 0.694 (350k: 0.549, 0.806). Means at 400k: PDC 0.657, hl 0.493 (+0.163; at 100k +0.128). Descriptive; reading (b) at 500k.
+- 2026-11-25 15:25 **pmt-h7-nosticky-c51-s1 at 400k**: HNS IQM 0.929 (350k 0.869). Sticky-off gap c51 − hl at 400k: +0.425 (hl 0.504). One seed; reading (c) at 500k.
