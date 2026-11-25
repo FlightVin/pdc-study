@@ -1,4 +1,4 @@
-updated 2026-11-25 11:26 EST, review 127: H7 extended to 500k (owner, deadline Thu 09:00); all 8 runs training from 400k checkpoints since 11:00–11:24 (sticky-off c51 from 369k); 400k: c51 0.852, 0.883; hl 0.524, 0.463; sticky-off hl 0.504; finish Thu ≈ 06:30
+updated 2026-11-25 12:26 EST, review 128 (PDC 400k base: 0.619, 0.694): H7 extended to 500k (owner, deadline Thu 09:00); all 8 runs training from 400k checkpoints since 11:00–11:24 (sticky-off c51 from 369k); 400k: c51 0.852, 0.883; hl 0.524, 0.463; sticky-off hl 0.504; finish Thu ≈ 06:30
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
