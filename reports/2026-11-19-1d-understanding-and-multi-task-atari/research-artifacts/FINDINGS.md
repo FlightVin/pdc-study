@@ -373,3 +373,5 @@
   | 2 | +0.100 | +0.314 | +0.420 | +0.385 |
 
   The gap is not smaller in both seeds at 300k (seed 1 −0.037, below the interpretable size; seed 2 +0.214), and it is larger in both at 400k. Reading: C51's lead over HL-Gauss persists, and grows, with 4× the data; it is not a data-scarcity effect. Descriptive (2 seeds; single evaluations swing ±0.1–0.15). Final values: c51 0.852, 0.883; hl 0.524, 0.463.
+- 2026-11-25  **pmt-h7-nosticky-hl-s1**  COMPLETED  sha=9437aaef7adb0483f88da5580cf296f9cbb0446d  job=11261055  results=slurm-agentic-engineering/results/pmt-h7-nosticky-hl-s1/
+- 2026-11-25 11:04 **pmt-h7-nosticky-hl-s1 at 400k**: HNS IQM 0.504 (26 games; 350k 0.505, 300k 0.536). Run extended to 500k (owner); reading (c) moves to the final common step.

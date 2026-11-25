@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #EXP gpus=1 cpus=16 time=48:00:00 part=general constraint=L40S|6000Ada|A100_80GB mem=96G exclude=babel-p9-28,babel-u9-20,babel-v9-28,babel-s5-32,babel-x5-24,babel-x5-28,babel-n9-28,babel-x5-32,babel-m5-32
-# HYPOTHESIS: owner H7: continue pmt-final-hl-s1 (anchor hl, lr 1e-4, seed 1) from a copy of its 100k checkpoint, sticky actions 0.25 as before. Trains to 400,000 steps (owner 18:10), evaluation every 50,000 steps and a final
-# evaluation at 400k; readings fixed in DECISIONS 2026-11-23 13:00, 13:45 and 18:10.
+# HYPOTHESIS: owner H7: continue pmt-final-hl-s1 (anchor hl, lr 1e-4, seed 1) from a copy of its 100k checkpoint, sticky actions 0.25 as before. Trains to 500000 steps (owner 18:10; 500k: owner 2026-11-25 11:00), evaluation every 50,000 steps and a final
+# evaluation at 500000; readings fixed in DECISIONS 2026-11-23 13:00, 13:45 and 18:10.
 export PROJ_DATA="/data/user_data/$USER/pdc-study"
 export S2="$PROJ_DATA/study2"
 phase copy "test -f \$S2/pmt/ckpt/pmt-h7-ext-hl-s1/LATEST" "
@@ -20,12 +20,12 @@ phase train "test -f \$AE_RESULTS/DONE" "
         if [ \${#prev} -gt 0 ]; then for f in \$prev*/curve.jsonl \$prev*/episodes.jsonl \$prev*/eval.jsonl; do if [ -f \$f ]; then s=\$(basename \$(dirname \$f)); mkdir -p \$AE_RESULTS/\$s; cp \$f \$AE_RESULTS/\$s/; fi; done; echo carried logs from \$prev; fi
     fi
     DL=\$AE_RESULTS/deadline_epoch
-    [ -f \$DL ] || echo \$(( \$(date +%s) + 169200 )) > \$DL
+    [ -f \$DL ] || echo 1795701600 > \$DL
     left=\$(( \$(cat \$DL) - \$(date +%s) ))
     echo \"deadline \$(date -d @\$(cat \$DL)); \$left s left\"
     if [ \$left -le 600 ]; then touch \$AE_RESULTS/DONE; exit 0; fi
     rc=0
-    timeout --preserve-status -s USR1 -k 1800 \$left python -m pdc_mta.train --anchor hl --seed 1 --lr 1e-4 --steps 400000 \\
+    timeout --preserve-status -s USR1 -k 1800 \$left python -m pdc_mta.train --anchor hl --seed 1 --lr 1e-4 --steps 500000 \\
         --eval-every 50000  --ckpt \$S2/pmt/ckpt/pmt-h7-ext-hl-s1 --ckpt-replay --ckpt-every 10000 --group pmt-h7 --expid \$AE_EXPID \\
         --setting h7-lr1e-4 --out \$AE_RESULTS --wandb online || rc=\$?
     if [ \$rc -eq 143 ] && [ \$(date +%s) -ge \$(( \$(cat \$DL) - 600 )) ]; then

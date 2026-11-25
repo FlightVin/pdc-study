@@ -1,4 +1,4 @@
-updated 2026-11-25 10:26 EST, review 126: H7 c51 s1, s2 and hl s1, s2 done at 400k (0.852, 0.883; 0.524, 0.463), reading (a) applied; PDC per-head eval running (ends ≈ 13:50–14:30); finish Wed ≈ 11:10 – 14:35
+updated 2026-11-25 11:05 EST: H7 extended to 500k (owner, deadline Thu 09:00); all 8 runs resumed or queued from 400k checkpoints (sticky-off c51 from 369k); 400k: c51 0.852, 0.883; hl 0.524, 0.463; sticky-off hl 0.504; finish Thu ≈ 06:30
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):

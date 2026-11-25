@@ -1308,3 +1308,6 @@ the 3-step window (gamma^3); all eight runs train for the full 48 h without step
 
 ### Owner amendment — 2026-11-23 18:08 (H7, 400k cap)
 "Let's do one thing - train everything until 400K final steps since the minimum within 48 hours seems to be 440K. Schedule final evals after it." Supersedes the 13:45 "no step cap" form of H7. Also: "You are explicitly authorized to delete jobs that you submit yourself."
+
+### Owner amendment — 2026-11-25 ≈ 10:50–11:00 EST (H7, 500k, deadline Thu 09:00)
+Owner: "if I give you until 9AM tomorrow morning, how many more steps can we squeeze in before the final evals?" After my estimate (450k with the PDC 400k per-head evaluation kept; 500k if stopped), the owner chose: "1 — option 2" (stop the PDC 400k per-head evaluation now; PDC to 500k) and "2 — same final step for every run". Applied: every H7 run trains to 500,000 steps with its final evaluation there (PDC: per-head); safety deadline Thu 2026-11-26 09:00 EST. Supersedes the 400k cap of 2026-11-23 18:08.
