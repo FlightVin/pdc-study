@@ -363,3 +363,13 @@
 - 2026-11-24 23:26 — pmt-h7-ext-hl-s1 (11261050, COMPLETED ≈ 23:20, general, babel-p9-20): hl seed 1, resumed at 142,129, status done at 400,000 / 400,000. Evaluation IQM HNS 0.408 / 0.386 / 0.462 / 0.444 / 0.550 / **0.524** at 150k–400k (26 games each; 100k = 0.263 in pmt-final-hl-s1); training 0.505. Both hl seeds now done at 400k: 0.524 and 0.463.
 - 2026-11-25  **pmt-h7-ext-c51-s2**  COMPLETED  sha=9437aaef7adb0483f88da5580cf296f9cbb0446d  job=11261046  results=slurm-agentic-engineering/results/pmt-h7-ext-c51-s2/
 - 2026-11-24 23:36 — pmt-h7-ext-c51-s2 (11261046, COMPLETED ≈ 23:32, general, babel-q9-32): c51 lr 1e-4 seed 2, resumed at 142,692, status done at 400,000 / 400,000. Evaluation IQM HNS 0.545 / 0.563 / 0.669 / 0.738 / 0.793 / **0.883** at 150k–400k (26 games each; 100k = 0.402 in pmt-final-c51-lr1e-4-s2); training 0.845. Rises at every evaluation from 150k. Paired with hl s2 (0.463): gap +0.420 at 400k (100k: +0.100).
+- 2026-11-25  **pmt-h7-ext-c51-s1**  COMPLETED  sha=9437aaef7adb0483f88da5580cf296f9cbb0446d  job=11261044  results=slurm-agentic-engineering/results/pmt-h7-ext-c51-s1/
+- 2026-11-25 00:36 — pmt-h7-ext-c51-s1 (11261044, COMPLETED ≈ 00:31, general, babel-q9-24): c51 lr 1e-4 seed 1, resumed at 134,464, status done at 400,000 / 400,000. Evaluation IQM HNS 0.593 / 0.642 / 0.629 / 0.619 / 0.769 / **0.852** at 150k–400k (26 games each; 100k = 0.475 in pmt-final-c51-lr1e-4-s1); training 0.774.
+- 2026-11-25 00:36 — H7 reading (a) (DECISIONS 2026-11-23 13:00), all four runs done. c51 − hl per seed:
+
+  | seed | 100k | 300k (fixed step) | 400k | mean of 350k and 400k |
+  |---|---|---|---|---|
+  | 1 | +0.212 | +0.175 | +0.328 | +0.273 |
+  | 2 | +0.100 | +0.314 | +0.420 | +0.385 |
+
+  The gap is not smaller in both seeds at 300k (seed 1 −0.037, below the interpretable size; seed 2 +0.214), and it is larger in both at 400k. Reading: C51's lead over HL-Gauss persists, and grows, with 4× the data; it is not a data-scarcity effect. Descriptive (2 seeds; single evaluations swing ±0.1–0.15). Final values: c51 0.852, 0.883; hl 0.524, 0.463.
