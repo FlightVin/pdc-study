@@ -8,7 +8,8 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
 - [ ] 0.3 No silent reduction of games, seeds, steps, evals, levels, validation, reporting, monitoring [O, P15.3].
       Checked in every hourly audit table.
 - [ ] 0.4 Initial report Fri 2026-11-27 21:00 EST + dated snapshot; training continues [O, P16].
-- [ ] 0.5 Use all 8 general GPUs for main runs; preempt for PDC (A first, then B) [O compute].
+- [ ] 0.5 Use all 8 general GPUs for main runs; preempt for PDC (A first, then B) [O compute]. A3 (15:27): preempt GPUs
+      that PDC leaves free may run main runs; PDC keeps first access.
 - [x] 0.7 A1 (2026-11-26 13:58): harvest cap 25 MB. Evidence: config.sh AE_HARVEST_MAX_KB=25600.
 - [~] 0.8 A2 (2026-11-26 14:49 recorded, NON-NEGOTIABLE): training sticky 0.25 for A, B, PDC; every checkpoint evaluated
       under sticky_on (0.25, primary) and sticky_off (0, sensitivity), 10 complete episodes each, eps 0.001, condition

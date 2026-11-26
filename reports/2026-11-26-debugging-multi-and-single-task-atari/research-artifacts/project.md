@@ -700,3 +700,9 @@ episodes each: 70 evaluations and 700 episodes per run; 3,360 evaluations for 48
 0.25, 1.25M steps). Status at 14:49: no run has started, so no evaluation exists and nothing needs backfill;
 dms-core was instructed to implement both conditions, per-condition seeds and bookkeeping, and a backfill entry point
 from milestone parameter files. Verified in every hourly review.
+
+### A3 — 2026-11-26 15:27 EST recorded (owner, chat): main runs may use spare preempt GPUs
+Question asked: "can main-comparison runs use `preempt` GPUs that PDC leaves free?" Owner answer, verbatim: "Yes."
+Effect on §11: PDC keeps first access to `preempt` (Group A PDC first, then Group B PDC). Preempt GPUs that PDC does
+not use may run main-comparison runs (Groups A and B), besides the 8 `general` GPUs. Training, evaluation and the
+budget are unchanged. Status: to apply in the launch plan (DECISIONS).
