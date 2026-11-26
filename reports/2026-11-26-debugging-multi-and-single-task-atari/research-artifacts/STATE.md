@@ -36,10 +36,10 @@ Pending backfills: none (no run started). Unrecoverable checkpoints: none.
 |---|---|---|---|
 | A main | 25.3 h | 10 points × ≤ 330 s ≈ ≤ 1 h | ~26–27 h |
 | A PDC | 33.5 h | ≤ 1 h | ~35 h |
-| B main | 14.5 h at K=1; 4 processes per GPU unmeasured | 70 points × ≤ 330 s ≈ ≤ 6.4 h | ~15–21 h if sharing does not slow it |
+| B main | 14.5 h (one learner per GPU, D10) | 70 points × ≤ 330 s ≈ ≤ 6.4 h | ~15–21 h after start |
 | B PDC | unmeasured (measure on its first job) | ≤ 6.4 h | unknown |
-Launch ~18:00 Thu → A main seed 1 (general) ready ~Fri 20:00–21:00, at the report deadline edge. A seed 2, PDC and
-B on preempt depend on queue starts (unmeasured).
+A seed 1 started 18:21–18:5x on general → ready ~Fri 20:00–21:30, at the report deadline edge. B seed 1 then runs
+on general (~15–21 h → ~Sat evening). A seed 2, PDC and B seed 2 on preempt depend on queue starts (32 pending, 18:48).
 
 ## Decisions (DECISIONS.md)
 D10 one learner per GPU for every family (4 Nature processes per GPU gave no aggregate gain). D1 code base; D2 Group B definition; D3 milestones; D4 diagnostics at every point; D6 one learner per process;
