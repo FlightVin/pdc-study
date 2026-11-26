@@ -1,4 +1,4 @@
-updated 2026-11-25 22:40 EST: H7 extended to 500k (owner, deadline Thu 09:00). Done at 500k: c51 s1, s2 0.877, 0.847; hl s1, s2 0.591, 0.454; reading (a) at 500k applied. Running: sticky-off hl (final evaluation), sticky-off c51 (≈ 02:45), PDC s1 (per-head, ≈ 03:25), PDC s3 (≈ 06:45–07:00).
+updated 2026-11-25 22:40 EST: H7 extended to 500k (owner, deadline Thu 09:00). Done at 500k: c51 s1, s2 0.877, 0.847; hl s1, s2 0.591, 0.454; reading (a) at 500k applied. Done: sticky-off hl 0.566. Running: sticky-off c51 (≈ 02:45), PDC s1 (per-head, ≈ 03:25), PDC s3 (≈ 06:45–07:00).
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):

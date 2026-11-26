@@ -396,3 +396,5 @@
   | 2 | +0.100 | +0.314 | +0.420 | +0.393 | +0.399 |
 
   The lead is larger at 500k than at 100k in both seeds, on the single 500k evaluation and on the 450k/500k mean. Reading unchanged from 400k: C51's lead over HL-Gauss persists with 5× the data; it is not a data-scarcity effect. Descriptive (2 seeds).
+- 2026-11-26  **pmt-h7-nosticky-hl-s1**  COMPLETED  sha=224a26cadc7a306706e700db03cda75b8b2fa6d3  job=11276556  results=slurm-agentic-engineering/results/pmt-h7-nosticky-hl-s1/  previous=slurm-agentic-engineering/results/pmt-h7-nosticky-hl-s1/.prev-11261055-20261126T034409Z/
+- 2026-11-25 22:44 **pmt-h7-nosticky-hl-s1 at 500k** (job 11276556, DONE): HNS IQM 0.566 (450k 0.508; 400k 0.504). eval.jsonl continuous 50k–500k, 26 games each; summary done 500000/500000. Mean of 450k and 500k: 0.537. Reading (c) waits for sticky-off c51 at 500k.
