@@ -22,3 +22,12 @@ Read first: `project.md` (protocol), `original_prompt.md` (owner instructions), 
 
 ## Runs
 None submitted yet. The manifest will be `manifest.csv` in this folder.
+
+## Production (submitted 2026-11-26 18:21–18:48)
+- 48 single-learner jobs; job IDs, commits and checkpoint folders in `manifest.csv` (built by `scripts/manifest.py`
+  from `runs.csv` and the harness ledger). Recipes: `exp/` (generator `exp/make_dms.py`).
+- Cancelled before start: `dms-b-main-breakout` (11289633; obsolete 4-learner layout, D10). Released standbys:
+  11286784, 11286785 (hung GPU, babel-o9-28), 11289419, 11289420.
+- Logs: Slurm log via `bin/ae logs <expid>`; trainer log `$S3/logs/<run>.log` (compute storage); curves and
+  evaluations in `~/ae-pdc/results/<expid>/<sha>-<recipe>/<run>/s<seed>-lr0.0001/` (harvested by `ae harvest`).
+  Diagnostic .npz: `$S3/diag3/<run>/` (except the 3 Breakout canaries at 84fc80c: in their results folder).

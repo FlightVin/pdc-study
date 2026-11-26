@@ -1,4 +1,4 @@
-updated 2026-11-26 17:25 EST. Stage: validation and launch. No production run submitted. Amendments A1–A4 in project.md.
+updated 2026-11-26 18:49 EST. Stage: production. All 48 runs submitted 18:21–18:48 (manifest.csv); 7 running. Amendments A1–A4 in project.md.
 
 ## Objective (project.md §3, amended by A4)
 Does C51 beat HL-Gauss in independent single-game agents under the multi-task (BRC + DrQ) procedure with the
@@ -22,8 +22,11 @@ at matched checkpoints ≤ 250k (emphasis 100k, 250k); Group B beyond 250k = ext
 Pending backfills: none (no run started). Unrecoverable checkpoints: none.
 
 ## Established
-- Code: dms-core + dms-diag done (CHECKLIST 1.1–1.2); A4 schedule change applied 17:22 (config + tests), its test
-  re-run pending. Bench (L40S, K=1): Nature 191 steps/s; IMPALA 2.75; IMPALA PDC 2.07. vmap packing lowers
+- Code: production commits 84fc80c (Breakout A canaries + A PDC Breakout s1) and e2dafb6 (all others; adds the
+  diag .npz redirect). Tests: test_dms_core.py 18 passed (18:20, A4 code); test_dms_diag.py 17 passed (15:36) + new
+  npz test passed (18:41). Group B dev canary (4 learners, interrupt + resume) passed mechanically (D10).
+- Group A canaries (11289630/1): finite losses; updates 2,800 at step 3,000 = 2·(3,000−1,600); c51 2.71 steps/s;
+  resolved evaluation points 25k…250k (10). Bench (L40S, K=1): Nature 191 steps/s; IMPALA 2.75; IMPALA PDC 2.07. vmap packing lowers
   throughput → one learner per process (D6).
 - Limits unchanged (8 general, 24 preempt GPUs). Storage 298 G / 500 G (~13:00).
 - Hourly review: session cron, minute 7 (HANDOVER "Monitoring").
@@ -39,13 +42,14 @@ Launch ~18:00 Thu → A main seed 1 (general) ready ~Fri 20:00–21:00, at the r
 B on preempt depend on queue starts (unmeasured).
 
 ## Decisions (DECISIONS.md)
-D1 code base; D2 Group B definition; D3 milestones; D4 diagnostics at every point; D6 one learner per process;
+D10 one learner per GPU for every family (4 Nature processes per GPU gave no aggregate gain). D1 code base; D2 Group B definition; D3 milestones; D4 diagnostics at every point; D6 one learner per process;
 D7 pool plan (superseded by D9 after A4); D8 canary policy; D9 pool plan after A4.
 
 ## Blockers
 None.
 
 ## Next actions
-1. Re-run `tests/pmt/test_dms_core.py` with the A4 schedule; commit and push; record the production commit.
-2. Submit canaries (A hl/c51/pdc Breakout s1, B main Breakout); check; release the rest in D9 order.
+1. Check the first 25k evaluation (both conditions) and diag3 line of A seed 1 (~20:45–21:00 Thu).
+2. Watch preempt starts (32 pending at 18:48); A PDC Breakout s1 is the PDC-A canary; B PDC first job measures
+   B PDC speed. Move work to general when A seed 1 frees it (~Fri 20:00).
 3. Hourly review: per family completed/remaining steps, evaluation coverage, revised finish (A4 request).

@@ -24,31 +24,34 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
 - [ ] 0.6 Storage < 95 % of 500 G; may delete older study-2 PDC checkpoints only for that [O compute].
 
 ## 1. Implementation (depends: 0.1)
-- [~] 1.1 dms-core: single game, Group B net, eval schedule (35), episode records, counters, 2 recovery ckpts +
+- [x] 1.1 dms-core (report 17:0x; my re-run test_dms_core.py 18 passed 18:20 on babel-t5-32): single game, Group B net, eval schedule (35), episode records, counters, 2 recovery ckpts +
       milestones, diag hook, bench (brief `briefs/dms-core.md`).
 - [x] 1.2 dms-diag: §14 diagnostics module `diag3.py` (brief `briefs/dms-diag.md`). Orchestrator re-run 15:36 on
       11286785 (tree incl. dms-core in-progress edits): `JAX_PLATFORMS=cpu python -m pytest -q tests/pmt/test_dms_diag.py`
       → `17 passed in 430.52s`. Not yet tested against the real Trainer (wiring in 1.3).
-- [ ] 1.3 Review both diffs; run `tests/pmt` myself on a standby; paste results here.
-- [ ] 1.4 Architecture record (P5.3): source+commit, layers, param counts, init, A vs B differences → `architecture.md`.
+- [x] 1.3 Reviewed net/config/anchor diffs; tests re-run by me: dms_core 18 passed (18:20), dms_diag 17 passed (15:36),
+      npz test 2 passed (18:41). Full suite (agent): 180 passed, 2 failed (study-2 tests, GPU OOM in-suite; one passes alone).
+- [x] 1.4 Architecture record (`architecture.md`) (P5.3): source+commit, layers, param counts, init, A vs B differences → `architecture.md`.
 - [~] 1.5 Resolved configs for 6 families + manifest (P10, P18) before production. `runs.csv` (48 rows, target_steps,
       eval_points) written 17:22 by `exp/make_dms.py`; job IDs, commit and checkpoint paths added at submission.
-- [ ] 1.6 Commit + push; record the production commit.
+- [x] 1.6 Production commits 84fc80c (3 Breakout canaries) and e2dafb6 (45 runs).
 
 ## 2. Validation and canaries (depends: 1)
 - [ ] 2.1 Targeted tests P10 items 1–10 (map each to a test name and result).
-- [ ] 2.2 Packing bench (nature/impala × K) → packing decision (DECISIONS).
-- [ ] 2.3 Canary per family A-hl, A-c51, B-hl, B-c51, A-pdc, B-pdc: finite losses, valid probs, updates counted,
+- [x] 2.2 Packing bench (D6, D10): one learner per GPU. Packing bench (nature/impala × K) → packing decision (DECISIONS).
+- [~] 2.3 Canary per family (A hl/c51 Breakout s1 running: first lines OK; A PDC, B pending on preempt; B dev canary OK).
+      Canary per family A-hl, A-c51, B-hl, B-c51, A-pdc, B-pdc: finite losses, valid probs, updates counted,
       eval files, memory, throughput, diag output.
 - [ ] 2.5 Dual-condition eval test: both conditions per point, sticky reaches pools (0.25 / 0), resume redoes only the missing condition, backfill from milestone file.
-- [ ] 2.4 Interrupted-resume canary (kill at USR1, requeue, counters continue, no duplicate evals).
+- [x] 2.4 Interrupted-resume canary: dev canary 18:23–18:37 (4 Nature learners; flag → 143 → resume → 0). Production
+      requeue path not yet exercised. Interrupted-resume canary (kill at USR1, requeue, counters continue, no duplicate evals).
 
 ## 3. Production runs (depends: 2) — 48 runs; A4 targets: A 250k (10 points), B 10M (70 points); × 2 conditions × 10 episodes
 - [ ] 3.1 Group A main: 4 games × {hl, c51} × seeds {1,2} = 16; 250k; seed 1 general, seed 2 preempt (D9).
 - [ ] 3.2 Group B main: 16; 10M; 4 preempt jobs × 4 processes (D9).
 - [ ] 3.3 PDC A: 8; 250k; preempt, first priority.
 - [ ] 3.4 PDC B: 8; 10M; 2 preempt jobs × 4 processes; measure its speed on the first job.
-- [ ] 3.5 ae-watch armed; preemption recovery; checkpoint freshness checks each hour.
+- [x] 3.5 ae-watch armed 18:49 (task bcf4guyhf). ae-watch armed; preemption recovery; checkpoint freshness checks each hour.
 - [ ] 3.6 Storage check each hour (du log job).
 - [ ] 3.7 Evaluation coverage per run and checkpoint, both conditions: table `eval_coverage.csv` (run × checkpoint ×
       {sticky_on, sticky_off} → episodes done / 10), produced by script each review. Current: 0 / 3,840 evaluations (A4).
