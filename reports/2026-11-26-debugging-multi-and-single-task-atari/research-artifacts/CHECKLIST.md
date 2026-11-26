@@ -9,6 +9,7 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
       Checked in every hourly audit table.
 - [ ] 0.4 Initial report Fri 2026-11-27 21:00 EST + dated snapshot; training continues [O, P16].
 - [ ] 0.5 Use all 8 general GPUs for main runs; preempt for PDC (A first, then B) [O compute].
+- [x] 0.7 A1 (2026-11-26 13:58): harvest cap 25 MB. Evidence: config.sh AE_HARVEST_MAX_KB=25600.
 - [ ] 0.6 Storage < 95 % of 500 G; may delete older study-2 PDC checkpoints only for that [O compute].
 
 ## 1. Implementation (depends: 0.1)

@@ -665,3 +665,10 @@ Before declaring the full study complete:
 The handover must identify code versions, configurations, result locations, checkpoint locations, reproduction commands, known limitations, and any unresolved work.
 
 Continue autonomously until these conditions are met or a specific hard blocker prevents further authorized progress.
+
+## Amendments
+
+### A1 — 2026-11-26 13:58 EST (owner, chat)
+Verbatim: "You may increase the cap to 25MB." Context: the per-experiment harvest cap (`AE_HARVEST_MAX_KB`), raised
+from 10 MB to 25 MB so per-state diagnostic files can come back to the laptop. Affects: harvest only. Status:
+applied in `slurm-agentic-engineering/config.sh` (`AE_HARVEST_MAX_KB=25600`) at 13:58.
