@@ -419,16 +419,53 @@ At scheduled checkpoints, compute reproducible diagnostics from sampled replay w
 
 Use a separate random generator so diagnostics do not alter training samples.
 
-Record:
+Record the following at each diagnostic checkpoint. Report distributions across sampled states, including the median, 10th and 90th percentiles, and maximum where useful.
+
+### Reward scaling and support
 
 - Reward-normalization scale and its history.
 - C51 target mass below and above the support before projection.
 - C51 target mean before and after projection.
 - Signed and absolute projection-induced mean changes.
 - HL-Gauss scalar-target clipping frequency and magnitude.
-- Probability mass near support boundaries.
-- Losses and gradient norms.
-- Throughput, GPU memory, host memory, and numerical failures.
+- Predicted probability mass at the support boundaries.
+
+### Gradients and parameter updates
+
+- Loss for each head.
+- Gradient L2 norm for the encoder, torso, and each output head, measured before the optimizer update.
+- Gradient RMS within each module to account for differences in parameter count.
+- Parameter L2 norm and actual optimizer-update norm per module.
+- Update-to-parameter norm ratio per module, with the denominator convention recorded.
+- Frequency of nonfinite losses, activations, gradients, parameters, and updates.
+- For PDC, separate base-loss and auxiliary-loss gradient norms on shared parameters.
+- For PDC, cosine similarity between base and auxiliary gradients, both per level and for their sum. Record zero-norm cases separately.
+
+### Features and activations
+
+- Per-module activation mean, standard deviation, RMS, and fraction of zero activations.
+- Per-state L2 norm of the 512-dimensional feature vector.
+- Dormant-unit fraction in the final feature layer, using the earlier study's threshold and recording its exact definition.
+- Feature effective rank on centered probe features. Define it as the exponential entropy of normalized singular values and record the probe sample count.
+- For Group A, activation statistics before and after LayerNorm, and task-embedding norm.
+
+### Predicted values and distributional spread
+
+- Predicted expected values across states and actions.
+- Difference between the largest and second-largest predicted action values.
+- Predictive standard deviation, interquartile range, and categorical entropy for each head.
+- These spread statistics for the acting policy's chosen action and averaged across actions.
+- Predicted and target spread on the same replay samples.
+- For PDC, each level's mean-value difference from the base, greedy-action disagreement rate, and spread as a function of level.
+- Label each head's target semantics when interpreting spread, including HL-Gauss smoothing and PDC horizon.
+
+### Runtime and measurement controls
+
+- Environment steps per second, optimizer updates per second, GPU memory, host memory, and diagnostic runtime.
+- Compute training diagnostics on each run's replay. Also compare feature and output statistics on a fixed, shared observation set with documented provenance.
+- Use separate diagnostic randomness. Extra gradient measurements must leave optimizer state and training gradients intact.
+- Preserve the training normalization state during diagnostics.
+- Freeze metric definitions and sampling procedures before comparing results.
 
 Compute C51 coverage from shifted, discounted target atoms before projection. Endpoint occupancy alone is insufficient evidence of truncation.
 
