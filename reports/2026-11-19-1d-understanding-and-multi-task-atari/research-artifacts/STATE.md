@@ -1,4 +1,4 @@
-updated 2026-11-26 05:20 EST: H7 complete (8 runs at 500k, owner deadline Thu 09:00 met). Pooled IQM at 500k: C51 (lr 1e-4) 0.859, PDC 0.649, HL-Gauss 0.515. (a) C51 lead grows (+0.161 → +0.344); (b) PDC gain over HL holds (+0.125 → +0.134), with selection bias; (c) sticky off: C51 still leads (+0.394, 1 seed). Report 01 §9 written and audited (audit 6). No jobs running.
+updated 2026-11-26 12:35 EST: STUDY CLOSED (owner). Handover: research-artifacts/HANDOVER.md; next study: reports/2026-11-26-debugging-multi-and-single-task-atari/. H7 complete (8 runs at 500k, owner deadline Thu 09:00 met). Pooled IQM at 500k: C51 (lr 1e-4) 0.859, PDC 0.649, HL-Gauss 0.515. (a) C51 lead grows (+0.161 → +0.344); (b) PDC gain over HL holds (+0.125 → +0.134), with selection bias; (c) sticky off: C51 still leads (+0.394, 1 seed). Report 01 §9 written and audited (audit 6). No jobs running.
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
