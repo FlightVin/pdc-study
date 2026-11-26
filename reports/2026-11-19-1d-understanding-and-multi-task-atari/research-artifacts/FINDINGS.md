@@ -404,3 +404,9 @@
 - `pmt-h7-nosticky-c51-s1` (job 11276555): 500k HNS IQM 0.961 (450k 0.857; noise mean of 450k and 500k 0.909). 26 games, done 500000/500000, logs carried from 9437aae.
 - Gap c51 − hl, sticky actions off, seed 1: 100k +0.086, 200k +0.218, 300k +0.294, 400k +0.425, 450k +0.350, 500k +0.394; noise mean +0.372 (c51 0.909, hl 0.537).
 - Reading (c) (DECISIONS 2026-11-23 13:00/18:08): c51 is clearly above hl (≥ ~0.1) at the common step, so the c51 lead does not depend on sticky actions. One seed: descriptive only.
+- 2026-11-26  **pmt-h7-ext-pdc-hl-c51-s1**  COMPLETED  sha=224a26cadc7a306706e700db03cda75b8b2fa6d3  job=11276554  results=slurm-agentic-engineering/results/pmt-h7-ext-pdc-hl-c51-s1/
+
+### 2026-11-26 02:50 EST — PDC s1 done at 500k, with the per-head evaluation
+- `pmt-h7-ext-pdc-hl-c51-s1` (job 11276554): 500k base HNS IQM 0.571 (450k 0.698; noise mean 0.634). 26 games, done 500000/500000, logs carried from 9437aae. Per-head evaluation took 16,020 s in total (base part 1,777 s).
+- Curve 150k–500k: 0.400, 0.463, 0.548, 0.596, 0.549, 0.619, 0.698, 0.571. The 500k drop (−0.127) is of the same kind as the 350k dip (−0.047) and the c51 sticky-off 450k dip (−0.072); use the noise mean.
+- Per-head HNS IQM at 500k (each head acting alone): L1 0.281, L2 0.445, L3 0.483, L4 0.487, L5 0.524, L6 0.522, L7 0.493, L8 0.539. Heads rise with level; every single head is below the base policy (0.571). Descriptive, 1 seed; PDC s3 pending.

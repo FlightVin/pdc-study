@@ -1,4 +1,4 @@
-updated 2026-11-26 02:25 EST: H7 extended to 500k (owner, deadline Thu 09:00). Done at 500k: c51 s1, s2 0.877, 0.847; hl s1, s2 0.591, 0.454 (reading (a) applied); sticky-off c51 0.961, hl 0.566 (reading (c): c51 clearly above, +0.394; 1 seed). Running: PDC s1 (per-head, ≈ 03:25), PDC s3 (per-head, ≈ 06:45–07:00).
+updated 2026-11-26 02:50 EST: H7 extended to 500k (owner, deadline Thu 09:00). Done at 500k: c51 s1, s2 0.877, 0.847; hl s1, s2 0.591, 0.454 (reading (a) applied); sticky-off c51 0.961, hl 0.566 (reading (c): c51 clearly above, +0.394; 1 seed). Done: PDC s1 0.571 (450k 0.698; per-head L1 0.281 … L8 0.539, all below base). Running: PDC s3 (per-head, ≈ 06:45).
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
