@@ -1,4 +1,4 @@
-updated 2026-11-26 02:50 EST: H7 extended to 500k (owner, deadline Thu 09:00). Done at 500k: c51 s1, s2 0.877, 0.847; hl s1, s2 0.591, 0.454 (reading (a) applied); sticky-off c51 0.961, hl 0.566 (reading (c): c51 clearly above, +0.394; 1 seed). Done: PDC s1 0.571 (450k 0.698; per-head L1 0.281 … L8 0.539, all below base). Running: PDC s3 (per-head, ≈ 06:45).
+updated 2026-11-26 05:20 EST: H7 complete (8 runs at 500k, owner deadline Thu 09:00 met). Pooled IQM at 500k: C51 (lr 1e-4) 0.859, PDC 0.649, HL-Gauss 0.515. (a) C51 lead grows (+0.161 → +0.344); (b) PDC gain over HL holds (+0.125 → +0.134), with selection bias; (c) sticky off: C51 still leads (+0.394, 1 seed). Report 01 §9 written and audited (audit 6). No jobs running.
 
 ## Objective
 Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1):
@@ -63,16 +63,7 @@ Two programs, both answers by **Mon 2026-11-23 11:00 EST** (H1, project.md §0.1
 None.
 
 ## Next actions
-1. Grid done (18 + c51 edge run at 1e-3). Selected: c51 lr 3e-4; pdc-hl-c51, pdc-mse-qr, hl, qr, c51-precond lr 1e-4
-   (report 01 §7). Finals: 18 of 18 done (M7 met 11:28) (pdc-hl-c51 base 0.3746/0.3439/0.4458,
-   pdc-mse-qr 0.2688/0.2012/0.2187; 47 of 48 level-head scores below base), hl s1–s3 0.2625/0.3020/0.2903, qr s1–s3 0.2740/0.2794/0.2849, c51-precond s1–s3 0.3222/0.3741/0.3474, c51 s1–s3 0.4520/0.5223/0.5242; FINDINGS 10:16–06:23.
-   §8.1 analysed (11:32): IQM evaluation HNS c51 (lr 3e-4) 0.493 [0.439, 0.554] above all others; pdc-hl-c51 0.377,
-   c51-precond 0.334, hl 0.276, qr 0.270, pdc-mse-qr 0.217. c51's lead may partly be its lr (only anchor at 3e-4). §8.2–8.4 (11:35): bias positive, not growing,
-   uneven, unlinked to score; pdc-mse-qr QR levels give 33–40× the base's shared gradient and are miscalibrated (KS 3–6× noise);
-   C51 levels closer to calibrated than QR levels, neither within noise. §10 written (13:27: C51 strongest, lr caveat; C51 levels help an HL-Gauss base, +0.101 over hl; QR levels dominate pdc-mse-qr's gradient; pessimism condition met, owner's call). Audit 4 done 17:50 (74 rows; 3 high, 9 medium fixed; §11 partial certification); seed 4: hl done 16:35 (0.3194/0.3236), c51-precond done 17:18 (0.3059/0.3349), qr done 17:26 (0.3079/0.3102), c51 done 17:33 (0.6172/0.5855), pdc-mse-qr since 03:42, pdc-hl-c51 since 04:38 (all six; ends ≈ 16:15–23:45); all 6 diagnostics done (M6 met 05:20). Next general slots (DECISIONS 2026-11-21 06:02):
-   seed 4 of all six anchors (upside item 3, DECISIONS 03:27), then seed 5 where it ends before Mon 06:00 (diagnostics: 6 of 6 done 05:20). Last final (c51 s3) Sun ≈ 11:30–12:00; seed 5: pdc-mse-qr (11245243) running on general since 09:17 (ends Mon ≈ 03:15–05:20); hl (11245553) done 19:44 (0.2749/0.2343); qr (11246542) running on general since 16:40 (hl s4 slot); c51-precond (11246543) running on general since 17:18 (c51-precond s4 slot); c51 (11247282) running on general since 17:31 (qr s4 slot); canary (11247288) running on general since 17:40 (c51 s4 slot); c51 (11247282) for the c51-precond s4 slot;
-   (review 54). A moved job may be
-   recorded PREEMPTED at completion (IMPLEMENTATION-LOG 19:21): verify DONE, cancel, harvest. New watcher label at each re-arm.
-2. Part A deep check (H3): done; audited, fixes re-checked; report 00 complete (23:53). M5 met.
-3. Diagnostic: 6 of 6 done (M6 met 05:20); analysed in report 01 §9 (05:26): every network overestimates (W1 ≈ mean shift);
-   PDC levels learn k-step targets, less well as k grows; C51 levels mostly by excess spread, QR levels mostly by shift (audit 4 A44). W2 / W1 1.03–1.20 (§9).
+1. All planned work is done: M1–M9 met; H6 done; H7 done (report 01 §9, audit 6). No jobs run. Earlier next-action
+   details (grid, finals, diagnostics) are in FINDINGS and log/2026-11.md.
+2. Wait for the owner. Open questions from report 01 §8 and §9: does representation compression cause C51's gain;
+   do QR levels harm a squared-error base; why do level heads drift; does the PDC gain hold with unselected seeds.

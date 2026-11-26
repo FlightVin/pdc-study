@@ -26,6 +26,10 @@ base's one step at a time, but their errors compound over sequences of steps. Ev
 and none ranks the actions of a single state much better than chance. Both findings limit how far per-state value
 accuracy can explain differences in score.
 
+*Addendum (§9, 2026-11-26).* Trained to 500,000 steps (two seeds), C51 at HL-Gauss's learning rate still leads HL-Gauss, and the gap grows from
+0.16 to 0.34–0.37. The lead also holds with sticky actions off (one seed). The PDC gain over HL-Gauss holds at about
+0.13–0.18 but does not grow, and part of it may come from seed selection.
+
 ## 1. Introduction
 
 Deep RL agents for Atari estimate the action value Q(s, a): the expected discounted return after taking action a in
@@ -542,6 +546,101 @@ Several questions remain open. Does compression of the representation cause C51'
 QR levels harm a squared-error base, as the gradient evidence suggests? Why do level heads drift into failure: by
 visiting unfamiliar states, or by some other mechanism? Would pessimistic value estimates help, given the uneven
 overestimation? And does the ranking hold beyond 100,000 steps, where most designs are still improving?
+
+## 9. Addendum: training to 500,000 steps, and a control without sticky actions
+
+*Added 2026-11-26. The runs in this section ended between 2026-11-25 22:00 and 2026-11-26 04:45 EST.*
+
+**Main result.** With five times the training data, C51 still leads HL-Gauss, and its lead grows. The lead also
+holds when sticky actions are off. The PDC levels keep their gain over plain HL-Gauss, but this gain does not grow,
+and PDC falls further behind C51. These results come from two seeds per design (one seed without sticky actions),
+so they describe these runs and do not test significance.
+
+### 9.1 What we ran
+
+We continued three designs from their 100,000-step checkpoints to 500,000 steps, with sticky actions on as in §3:
+
+| design | seeds | note |
+|---|---|---|
+| C51 at learning rate 10⁻⁴ | 1, 2 | the control of §5.2; equal learning rate to HL-Gauss |
+| HL-Gauss | 1, 2 | as in §5.1 |
+| PDC HL-Gauss + C51 | 1, 3 | the two best of four seeds at 100k (see 9.3) |
+
+We also trained C51 (10⁻⁴) and HL-Gauss from scratch to 500,000 steps with sticky actions off (repeat probability 0)
+and up to 30 random no-op actions at the start of each game. This setting is closer to BRC's reference configuration
+(§6.1). Each design has one seed (seed 1).
+
+The agent evaluated every 50,000 steps, as in §3.3 (ten games per title, ε = 0.001). At 500,000 steps the PDC runs
+also evaluated each level head on its own. Scores are HNS IQM over the 26 games. "Pooled" means the IQM over 26
+games × 2 seeds, as in §5. A single evaluation of one run can move by 0.1 or more between neighbouring points (for
+example, PDC seed 1: 0.698 at 450k, 0.571 at 500k). We therefore also give the mean of the 450k and 500k evaluations.
+
+![Figure 4. Evaluation score to 500,000 steps. Left: sticky actions on, continued from the 100k checkpoints; thin lines are seeds, thick lines the pooled IQM over 26 games × 2 seeds. Right: sticky actions off, one seed per design, trained from scratch. Evaluations every 50,000 steps.](figures-01/fig_h7_curves.svg)
+
+### 9.2 C51's lead over HL-Gauss grows with more data
+
+| C51 − HL-Gauss | 100k | 200k | 300k | 400k | 500k | mean of 450k and 500k |
+|---|---|---|---|---|---|---|
+| seed 1 | +0.213 | +0.256 | +0.175 | +0.328 | +0.286 | +0.340 |
+| seed 2 | +0.100 | +0.163 | +0.314 | +0.420 | +0.393 | +0.399 |
+| pooled | +0.161 | +0.198 | +0.235 | +0.373 | +0.344 | +0.367 |
+
+In both seeds the gap at 400k and 500k is larger than at 100k. At 500k the pooled scores are 0.859 for C51 and 0.515
+for HL-Gauss. HL-Gauss improves slowly after 350k; C51 keeps rising to 450k.
+
+§8 suggested that the value of distributional targets may be largest when data are scarce. This result does not
+support that idea: in this range of data, the advantage does not shrink as data grow.
+
+### 9.3 PDC keeps its gain over HL-Gauss, but the gain does not grow
+
+| PDC − HL-Gauss | 100k | 200k | 300k | 400k | 500k | mean of 450k and 500k |
+|---|---|---|---|---|---|---|
+| pooled | +0.125 | +0.171 | +0.182 | +0.144 | +0.134 | +0.149 |
+| mean of the seed IQMs | +0.128 | +0.165 | +0.189 | +0.163 | +0.181 | +0.177 |
+
+The gap is about the same at 500k as at 100k: it holds. It does not grow as C51's lead does. Pooled PDC scores
+0.649 at 500k, so C51's lead over PDC grows from +0.036 at 100k to +0.210 at 500k.
+
+**Selection bias.** We continued PDC seeds 1 and 3, the two highest of four seeds at 100k (0.375 and 0.446; seeds 2
+and 4: 0.344 and 0.355). HL-Gauss and C51 seeds 1 and 2 were not chosen by score. With all four PDC seeds and all
+five HL-Gauss seeds, the gap at 100k is +0.090 (mean of seed IQMs), not +0.128. The continued PDC runs therefore
+start with an advantage that is partly due to selection. The two PDC seeds also differ a lot from each other (0.571
+and 0.835 at 500k).
+
+### 9.4 Level heads remain poor policies at 500k
+
+| acting head | L1 | L2 | L3 | L4 | L5 | L6 | L7 | L8 | base |
+|---|---|---|---|---|---|---|---|---|---|
+| seed 1 | 0.281 | 0.445 | 0.483 | 0.487 | 0.524 | 0.522 | 0.493 | 0.539 | 0.571 |
+| seed 3 | 0.318 | 0.532 | 0.555 | 0.558 | 0.539 | 0.628 | 0.582 | 0.585 | 0.835 |
+| pooled | 0.293 | 0.481 | 0.511 | 0.510 | 0.525 | 0.563 | 0.526 | 0.550 | 0.649 |
+
+All 16 level heads score below their base, and level 1 is the weakest head in both seeds. This repeats the pattern
+of §5.4 at 100k (base 0.377, best level 0.272, level 1 0.185). The gap between the base and the best level is
+similar: 0.105 at 100k, 0.086 at 500k (pooled).
+
+### 9.5 Without sticky actions, C51 still leads
+
+| sticky actions off, seed 1 | 100k | 200k | 300k | 400k | 500k | mean of 450k and 500k |
+|---|---|---|---|---|---|---|
+| C51 | 0.366 | 0.670 | 0.830 | 0.929 | 0.961 | 0.909 |
+| HL-Gauss | 0.280 | 0.452 | 0.536 | 0.504 | 0.566 | 0.537 |
+| C51 − HL-Gauss | +0.086 | +0.218 | +0.294 | +0.425 | +0.394 | +0.372 |
+
+The rule fixed before the runs was: C51 clearly above HL-Gauss (a gap of about 0.1 or more) means that C51's
+advantage does not depend on random (stochastic) game dynamics. The gap is +0.394 at 500k and +0.372 on the
+two-point mean, so C51's advantage does not need sticky actions. Stop Regressing's explanation for HL-Gauss (robustness
+to noisy targets, §6.2) therefore does not reverse the ranking here. Compare these scores only with each other: the
+setting differs from §5.
+
+### 9.6 What this changes
+
+- §7 said the ranking might change with longer training. For C51 against HL-Gauss it does not change up to
+  500,000 steps; the gap grows.
+- §8 linked C51's advantage to data scarcity. These runs do not support that link up to 5× the data.
+- The PDC gain over HL-Gauss holds but does not grow. It may be smaller than it looks because of seed selection.
+- The analysis script is `research-artifacts/scripts/h7_addendum.py`. It recomputes every score from the raw game
+  returns; all 80 evaluations and 16 head scores match the stored values (largest difference 5 × 10⁻⁶).
 
 ## Appendix A. Learning-rate grid (selection seed, training-return IQM)
 

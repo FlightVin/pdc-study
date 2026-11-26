@@ -410,3 +410,13 @@
 - `pmt-h7-ext-pdc-hl-c51-s1` (job 11276554): 500k base HNS IQM 0.571 (450k 0.698; noise mean 0.634). 26 games, done 500000/500000, logs carried from 9437aae. Per-head evaluation took 16,020 s in total (base part 1,777 s).
 - Curve 150k–500k: 0.400, 0.463, 0.548, 0.596, 0.549, 0.619, 0.698, 0.571. The 500k drop (−0.127) is of the same kind as the 350k dip (−0.047) and the c51 sticky-off 450k dip (−0.072); use the noise mean.
 - Per-head HNS IQM at 500k (each head acting alone): L1 0.281, L2 0.445, L3 0.483, L4 0.487, L5 0.524, L6 0.522, L7 0.493, L8 0.539. Heads rise with level; every single head is below the base policy (0.571). Descriptive, 1 seed; PDC s3 pending.
+- 2026-11-26  **pmt-h7-ext-pdc-hl-c51-s3**  COMPLETED  sha=224a26cadc7a306706e700db03cda75b8b2fa6d3  job=11276536  results=slurm-agentic-engineering/results/pmt-h7-ext-pdc-hl-c51-s3/
+
+### 2026-11-26 05:20 EST — H7 complete: all 8 runs at 500k; readings (a), (b), (c); report 01 §9
+- `pmt-h7-ext-pdc-hl-c51-s3` (job 11276536, done ≈ 04:43): 500k base 0.835 (450k 0.715; noise mean 0.775). Per-head L1 0.318 … L8 0.585, max L6 0.628; all below base. 26 games, done 500000/500000, logs carried.
+- Pooled IQM (26 games × 2 seeds) at 500k: C51 (lr 1e-4) 0.859, PDC HL-Gauss + C51 0.649, HL-Gauss 0.515; noise means 0.883, 0.665, 0.516.
+- (a) c51 − hl pooled: 100k +0.161 → 500k +0.344 (mean 450k/500k +0.367); larger in both seeds → the lead persists and grows; not a data-scarcity effect up to 5× data.
+- (b) pdc − hl pooled: +0.125 → +0.134 (mean +0.149); seed-IQM mean +0.128 → +0.181 → holds, does not grow. Selection bias: PDC s1, s3 were the top 2 of 4 at 100k; all-seed gap at 100k +0.090. C51 − PDC grows +0.036 → +0.210.
+- (c) sticky off, seed 1: c51 − hl +0.394 at 500k (mean +0.372) → C51's lead does not depend on sticky actions.
+- PDC per-head pooled at 500k: L1 0.293 … best L6 0.563, base 0.649; 16/16 heads below base; L1 weakest in both seeds (as §5.4 at 100k).
+- All 80 evaluations and 16 head scores recomputed from raw returns (scripts/h7_addendum.py): max diff 5e-06. Report 01 §9 + abstract note + Figure 4; audit 6 (10/10 verified).
