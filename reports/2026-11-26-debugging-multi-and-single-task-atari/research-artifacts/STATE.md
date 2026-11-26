@@ -4,7 +4,8 @@ updated 2026-11-26 13:05 EST (study start; stamp corrected 13:30 from file mtime
 Does C51 beat HL-Gauss in independent single-game agents under the multi-task (BRC + DrQ) procedure (Group A,
 study-2 IMPALA network), and does the gap change with the study-1 Nature-DQN network (Group B)? Does an HL-Gauss
 base with eight C51 level heads (PDC) beat plain HL-Gauss in each group? 4 games × 2 critics × 2 seeds × 2 groups =
-32 main runs; 16 PDC runs; 1.25M agent steps each; 35 evaluations × 10 episodes.
+32 main runs; 16 PDC runs; 1.25M agent steps each; 35 checkpoints, each evaluated with sticky 0.25 (primary) and
+sticky 0 (sensitivity), 10 episodes per condition (amendment A2).
 
 ## Deadlines
 - Initial report: Fri 2026-11-27 21:00 EST (`report.md` + dated snapshot). Not a stop point.
@@ -18,6 +19,14 @@ base with eight C51 level heads (PDC) beat plain HL-Gauss in each group? 4 games
 - Reuse plan: study-2 trainer `src/pdc_mta` (production commit 224a26c, last code change db4a9b9) for Group A and
   PDC; study-1 Nature-DQN network (`src/pdc_initial/nets.py`, moved at e046b0f) re-implemented for Group B.
 - Hourly review: session cron `7 * * * *` (job a9b77d76), created before 13:05 (exact time unrecorded); first fire 13:27. See HANDOVER "Monitoring".
+
+## Evaluation coverage (A2)
+- Completed: 0 of 3,360 evaluations (48 runs × 35 checkpoints × 2 conditions). Pending backfills: none (no run has
+  started; no single-condition evaluation exists). Unrecoverable: none.
+- Evaluation-time forecast (revised for A2): evaluation cost doubles per checkpoint. Study 2 measured 10–33 min per
+  26-game evaluation (lockstep to the longest episode); single-game cost per condition is unmeasured. Provisional:
+  ≤ 2 × ~5–15 min per checkpoint × 35 = ~6–18 h of evaluation per run on top of training. The dms-core bench will
+  replace this.
 
 ## Uncertain
 - Throughput. Study 2 measured ~7 updates/s for the IMPALA network on an A100 (100k joint steps, 26 games, in

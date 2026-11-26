@@ -672,3 +672,31 @@ Continue autonomously until these conditions are met or a specific hard blocker 
 Verbatim: "You may increase the cap to 25MB." Context: the per-experiment harvest cap (`AE_HARVEST_MAX_KB`), raised
 from 10 MB to 25 MB so per-state diagnostic files can come back to the laptop. Affects: harvest only. Status:
 applied in `slurm-agentic-engineering/config.sh` (`AE_HARVEST_MAX_KB=25600`) at 13:58.
+
+### A2 — 2026-11-26 14:49 EST recorded (owner, chat; received shortly before): evaluation under two sticky-action conditions
+Verbatim:
+> Keep training sticky actions enabled at probability 0.25 for all A, B, and PDC runs.
+>
+> At every scheduled evaluation checkpoint, evaluate the same frozen model under both conditions:
+>
+> - Sticky actions on, probability 0.25.
+> - Sticky actions off, probability 0.
+>
+> Run ten complete episodes per condition. Keep all other evaluation settings identical, including epsilon 0.001.
+> Record the condition and evaluation seeds in every result.
+>
+> Treat sticky-on evaluation as the primary comparison and sticky-off evaluation as a sensitivity test. Report both
+> separately.
+>
+> Backfill missing conditions from saved checkpoints where available. Record any checkpoint that cannot be recovered
+> and explain the gap. Preserve existing valid evaluations.
+>
+> Update the checklist to track both conditions for every run and checkpoint. Update state with completed coverage,
+> pending backfills, and the revised evaluation-time forecast. Preserve the training budget and initial-report
+> deadline, and verify this amendment in each hourly review.
+
+Effect on §13: each of the 35 checkpoints now has two evaluations (sticky_on primary, sticky_off sensitivity), 10
+episodes each: 70 evaluations and 700 episodes per run; 3,360 evaluations for 48 runs. Training is unchanged (sticky
+0.25, 1.25M steps). Status at 14:49: no run has started, so no evaluation exists and nothing needs backfill;
+dms-core was instructed to implement both conditions, per-condition seeds and bookkeeping, and a backfill entry point
+from milestone parameter files. Verified in every hourly review.

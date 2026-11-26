@@ -10,6 +10,11 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
 - [ ] 0.4 Initial report Fri 2026-11-27 21:00 EST + dated snapshot; training continues [O, P16].
 - [ ] 0.5 Use all 8 general GPUs for main runs; preempt for PDC (A first, then B) [O compute].
 - [x] 0.7 A1 (2026-11-26 13:58): harvest cap 25 MB. Evidence: config.sh AE_HARVEST_MAX_KB=25600.
+- [~] 0.8 A2 (2026-11-26 14:49 recorded, NON-NEGOTIABLE): training sticky 0.25 for A, B, PDC; every checkpoint evaluated
+      under sticky_on (0.25, primary) and sticky_off (0, sensitivity), 10 complete episodes each, eps 0.001, condition
+      + eval seeds in every record; report both separately; backfill missing conditions from saved checkpoints; record
+      unrecoverable ones; verify in each hourly review. Implementation: sent to dms-core 14:4x (before 14:49). Backfill: none needed
+      (no evaluation exists at 14:49).
 - [ ] 0.6 Storage < 95 % of 500 G; may delete older study-2 PDC checkpoints only for that [O compute].
 
 ## 1. Implementation (depends: 0.1)
@@ -26,18 +31,23 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
 - [ ] 2.2 Packing bench (nature/impala × K) → packing decision (DECISIONS).
 - [ ] 2.3 Canary per family A-hl, A-c51, B-hl, B-c51, A-pdc, B-pdc: finite losses, valid probs, updates counted,
       eval files, memory, throughput, diag output.
+- [ ] 2.5 Dual-condition eval test: both conditions per point, sticky reaches pools (0.25 / 0), resume redoes only the missing condition, backfill from milestone file.
 - [ ] 2.4 Interrupted-resume canary (kill at USR1, requeue, counters continue, no duplicate evals).
 
-## 3. Production runs (depends: 2) — 48 runs, each 1.25M steps, 35 evals × 10 episodes
+## 3. Production runs (depends: 2) — 48 runs, each 1.25M steps, 35 checkpoints × 2 conditions × 10 episodes
 - [ ] 3.1 Group A main: 4 games × {hl, c51} × seeds {1,2} = 16 (general).
 - [ ] 3.2 Group B main: 16 (general; schedule from bench).
 - [ ] 3.3 PDC A: 8 (preempt, first priority).
 - [ ] 3.4 PDC B: 8 (preempt, as capacity frees).
 - [ ] 3.5 ae-watch armed; preemption recovery; checkpoint freshness checks each hour.
 - [ ] 3.6 Storage check each hour (du log job).
+- [ ] 3.7 Evaluation coverage per run and checkpoint, both conditions: table `eval_coverage.csv` (run × checkpoint ×
+      {sticky_on, sticky_off} → episodes done / 10), produced by script each review. Current: 0 / 3,360 evaluations.
+- [ ] 3.8 Backfill queue: checkpoints with a missing condition and a milestone file → backfill job; without a file →
+      listed as unrecoverable with the reason. Current: empty (no runs).
 
 ## 4. Analysis and reports (depends: 3 partial)
-- [ ] 4.1 Analysis scripts (`scripts/`): coverage, learning curves (4 panels, both seeds), matched-step gaps
+- [ ] 4.1 Analysis scripts (sticky_on primary and sticky_off sensitivity reported separately everywhere) (`scripts/`): coverage, learning curves (4 panels, both seeds), matched-step gaps
       (A c51−hl, B c51−hl, A gap − B gap, PDC − hl), HNS with audited table (Asterix human 8503.3).
 - [ ] 4.2 Historical recomputation: study-2 eval on these 4 games at 100k/500k (harness `results/pmt-final-*`,
       `pmt-h7-ext-*`).
