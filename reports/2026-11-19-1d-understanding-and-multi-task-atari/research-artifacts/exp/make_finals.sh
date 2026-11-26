@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Generate the final-run recipes (project.md §6.6; H1 C1, C8): one anchor, its selected lr, seeds 1–3 (or given), 100k.
-# Usage: exp/make_finals.sh <steps> <general|preempt> <anchor> <lr> [seed ...]
+# Usage: [TAG=<suffix>] exp/make_finals.sh <steps> <general|preempt> <anchor> <lr> [seed ...]  (TAG adds -<suffix> to the expid; 2026-11-22 owner H5)
 # PDC anchors also evaluate every level head at the FINAL evaluation point only (--eval-all-heads; audit 1
 # resolution; train.py evaluate(); comment corrected 2026-11-21 06:27: it said "at each evaluation point").
 set -euo pipefail
@@ -9,7 +9,7 @@ SEEDS=${*:-1 2 3}
 EXC=$(grep '^AE_DBG_EXCLUDE' "$(dirname "$0")/../config.sh" | cut -d'"' -f2)
 case $A in pdc_*) T=30:00:00; EXTRA="--eval-all-heads";; *) T=17:00:00; EXTRA="";; esac
 for S in $SEEDS; do
-  E=pmt-final-${A//_/-}-s$S
+  E=pmt-final-${A//_/-}${TAG:+-$TAG}-s$S
   if [ "$POOL" = general ]; then CKR=""; else CKR="--ckpt-replay"; fi
   cat > "$(dirname "$0")/$E.sh" <<EOT
 #!/usr/bin/env bash
