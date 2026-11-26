@@ -398,3 +398,9 @@
   The lead is larger at 500k than at 100k in both seeds, on the single 500k evaluation and on the 450k/500k mean. Reading unchanged from 400k: C51's lead over HL-Gauss persists with 5× the data; it is not a data-scarcity effect. Descriptive (2 seeds).
 - 2026-11-26  **pmt-h7-nosticky-hl-s1**  COMPLETED  sha=224a26cadc7a306706e700db03cda75b8b2fa6d3  job=11276556  results=slurm-agentic-engineering/results/pmt-h7-nosticky-hl-s1/  previous=slurm-agentic-engineering/results/pmt-h7-nosticky-hl-s1/.prev-11261055-20261126T034409Z/
 - 2026-11-25 22:44 **pmt-h7-nosticky-hl-s1 at 500k** (job 11276556, DONE): HNS IQM 0.566 (450k 0.508; 400k 0.504). eval.jsonl continuous 50k–500k, 26 games each; summary done 500000/500000. Mean of 450k and 500k: 0.537. Reading (c) waits for sticky-off c51 at 500k.
+- 2026-11-26  **pmt-h7-nosticky-c51-s1**  COMPLETED  sha=224a26cadc7a306706e700db03cda75b8b2fa6d3  job=11276555  results=slurm-agentic-engineering/results/pmt-h7-nosticky-c51-s1/
+
+### 2026-11-26 02:25 EST — sticky-off c51 s1 done at 500k; reading (c) applied
+- `pmt-h7-nosticky-c51-s1` (job 11276555): 500k HNS IQM 0.961 (450k 0.857; noise mean of 450k and 500k 0.909). 26 games, done 500000/500000, logs carried from 9437aae.
+- Gap c51 − hl, sticky actions off, seed 1: 100k +0.086, 200k +0.218, 300k +0.294, 400k +0.425, 450k +0.350, 500k +0.394; noise mean +0.372 (c51 0.909, hl 0.537).
+- Reading (c) (DECISIONS 2026-11-23 13:00/18:08): c51 is clearly above hl (≥ ~0.1) at the common step, so the c51 lead does not depend on sticky actions. One seed: descriptive only.
