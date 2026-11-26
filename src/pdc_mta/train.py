@@ -30,8 +30,24 @@ segment. A resume restarts every game (envpool state cannot be saved); the unfin
 
 Checkpoints (`--ckpt DIR`; project.md §6.8): params, target params, optimiser state, Gbar, episode records, step and
 probe windows; with `--ckpt-replay` also the replay (small arrays compressed; frames in compressed chunks written
-incrementally, so a preemption save writes only the frames since the last save). Only the latest checkpoint is
-kept: write new, verify, switch LATEST, delete old. SIGUSR1 or the file $AE_PREEMPT_FLAG => save and exit 143.
+incrementally, so a preemption save writes only the frames since the last save). The newest `ckpt_keep` checkpoints
+are kept (study 2: 1; study 3: 2): write new, verify, switch LATEST, then delete older ones. SIGUSR1 or the file
+$AE_PREEMPT_FLAG => save and exit 143.
+
+Study 3 (project.md §4-§13; brief dms-core). `--games Breakout` trains one game per learner (n_tasks = 1,
+per_game = 256, a 1 x 32 embedding table for Group A); `--net nature` selects the Group B network; `--eval-schedule dms`
+selects the 35 study-3 evaluation points AND the study-3 defaults (2 retained checkpoints, a checkpoint at every
+evaluation point and every 1,800 wall seconds, online-parameter milestones, and owner amendment A2: two evaluation
+conditions per point, sticky_on (sticky 0.25, primary) and sticky_off (sticky 0, sensitivity), 10 episodes each, with
+per-(point, condition) completion bookkeeping). `scripts/study3/backfill_eval.py` evaluates a milestone file. Every study-2 default is unchanged.
+Always on (cheap, study-2 results unaffected): per-episode evaluation records (eval_episodes.jsonl); separate counters
+of training transitions, optimiser updates and replay samples drawn, checked against
+updates == utd * max(0, t - learning_starts) at every evaluation point and after a restore (when the replay is
+continuous); the hook `--diag-module MODULE` (MODULE.run(trainer, eval_index) after each evaluation); the parameter
+change over the first training step after each evaluation point (diag_update.jsonl). Canonical study-3 command:
+
+  python -m pdc_mta.train --games Breakout --net impala|nature --anchor hl|c51|pdc_hl_c51 --seed 1 --steps 1250000 \
+      --eval-schedule dms --ckpt $S3/ckpt/<run> --ckpt-replay --out $AE_RESULTS [--diag-module pdc_mta.diag3]
 """
 from __future__ import annotations
 
@@ -66,7 +82,8 @@ from . import replay as RP  # noqa: E402
 
 EXIT_PREEMPTED = 143
 STATE_FIELDS = ("anchor", "m", "M", "L", "channels", "embed_dim", "width", "depth", "n_actions", "replay_capacity",
-                "games", "dtype", "n_tasks")
+                "games", "dtype", "n_tasks", "net")
+STATE_DEFAULTS = {"net": "impala"}   # fields missing from checkpoints written before they existed
 
 
 class Preempted(Exception):
@@ -204,7 +221,41 @@ def _verify_zip(path: str) -> None:
         raise IOError(f"checkpoint file {os.path.basename(path)} failed its CRC check at {bad}")
 
 
-def latest_checkpoint(ckpt_dir: str | None):
+def _read_manifest(ckpt_dir: str, name: str) -> dict:
+    d = os.path.join(ckpt_dir, name)
+    with open(os.path.join(d, "manifest.json")) as f:
+        man = json.load(f)
+    man["dir"] = d
+    return man
+
+
+def validate_checkpoint(ckpt_dir: str, man: dict) -> None:
+    """CRC check of every file of a checkpoint and of the frame chunks it references; raises IOError if bad."""
+    d = man["dir"]
+    for fn in os.listdir(d):
+        if fn.endswith(".npz"):
+            _verify_zip(os.path.join(d, fn))
+    for c in man.get("chunks", []):
+        p = os.path.join(ckpt_dir, c)
+        if not os.path.exists(p):
+            raise IOError(f"frame chunk {c} of {os.path.basename(d)} is missing")
+        _verify_zip(p)
+
+
+def checkpoint_names(ckpt_dir: str) -> list:
+    """Complete checkpoint directories (with a manifest), oldest first."""
+    if not ckpt_dir or not os.path.isdir(ckpt_dir):
+        return []
+    return sorted(fn for fn in os.listdir(ckpt_dir) if fn.startswith("ckpt-") and not fn.endswith((".tmp", ".old"))
+                  and os.path.exists(os.path.join(ckpt_dir, fn, "manifest.json")))
+
+
+def latest_checkpoint(ckpt_dir: str | None, validate: bool = False):
+    """Manifest of the checkpoint named by LATEST (None if there is none).
+
+    validate=True (used when resuming): CRC-check it first; if it is damaged, fall back to the newest older retained
+    checkpoint that validates (project.md §12: two validated recovery checkpoints) and log the fallback.
+    """
     if not ckpt_dir:
         return None
     p = os.path.join(ckpt_dir, "LATEST")
@@ -212,13 +263,123 @@ def latest_checkpoint(ckpt_dir: str | None):
         return None
     with open(p) as f:
         name = f.read().strip()
-    d = os.path.join(ckpt_dir, name)
-    if not os.path.exists(os.path.join(d, "manifest.json")):
-        raise IOError(f"LATEST names {name}, which has no manifest")
-    with open(os.path.join(d, "manifest.json")) as f:
-        man = json.load(f)
-    man["dir"] = d
-    return man
+    if not validate:
+        d = os.path.join(ckpt_dir, name)
+        if not os.path.exists(os.path.join(d, "manifest.json")):
+            raise IOError(f"LATEST names {name}, which has no manifest")
+        return _read_manifest(ckpt_dir, name)
+    order = [name] + [n for n in reversed(checkpoint_names(ckpt_dir)) if n < name]
+    errors = []
+    for n in order:
+        try:
+            man = _read_manifest(ckpt_dir, n)
+            validate_checkpoint(ckpt_dir, man)
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"{n}: {type(e).__name__}: {e}")
+            continue
+        if n != name:
+            log(f"LATEST checkpoint {name} is not usable ({errors}); falling back to {n}")
+            man["fallback_from"] = name
+        return man
+    raise IOError(f"no valid checkpoint in {ckpt_dir}: {errors}")
+
+
+def expected_updates(step: int, cfg) -> int:
+    """Optimiser updates after `step` joint steps with a continuous replay (project.md §6.1):
+    utd * max(0, step - learning_starts); 2,496,800 at 1,250,000 steps."""
+    return int(cfg.utd) * max(0, int(step) - int(cfg.learning_starts))
+
+
+def eval_conditions(cfg) -> list:
+    """Evaluation conditions of each point: [None] (study 2: one evaluation) or cfg.eval_conditions (A2)."""
+    return list(cfg.eval_conditions) or [None]
+
+
+def cond_key(condition) -> str:
+    """Bookkeeping label of a condition ("" for the study-2 single evaluation)."""
+    return condition or ""
+
+
+def eval_seed_schedule(cfg, seeds) -> dict:
+    """Pool seeds of every evaluation: {run seed: [eval index][game]} (study 2) or {run seed: {condition: [eval
+    index][game]}} (owner amendment A2). Episode j runs with envpool seed = pool seed + j (envs.py)."""
+    n = len(cfg.eval_points())
+
+    def table(s, c):
+        return [[E.pool_eval_seed(cfg, s, g, i, c) for g in range(cfg.n_games)] for i in range(n)]
+
+    if not cfg.eval_conditions:
+        return {str(s): table(s, None) for s in seeds}
+    return {str(s): {c: table(s, c) for c in cfg.eval_conditions} for s in seeds}
+
+
+def make_eval_policy(anchor, cfg):
+    """jit(params (K, ...), obs (K, B, 84, 84, 4), task (B,), keys (K, 2), head) -> (actions (K, B), q_taken (K, B)):
+    epsilon-greedy (eps_eval = 0.001) on the acting head (head=None) or on one named head. Shared by the trainer
+    and the milestone backfill, so both act identically."""
+    A = cfg.n_actions
+
+    def eval_policy_k(params, obs, task_b, key_t, head):
+        def one(p, o, k):
+            if head is None:
+                q = anchor.act_values(p, o, task_b)
+            else:
+                q = anchor.head_means(p, o, task_b)[head]
+            greedy = jnp.argmax(q, axis=-1)
+            k1, k2 = jax.random.split(k)
+            rand = jax.random.randint(k1, greedy.shape, 0, A)
+            a = jnp.where(jax.random.uniform(k2, greedy.shape) < cfg.eps_eval, rand, greedy).astype(jnp.int32)
+            return a, jnp.take_along_axis(q, a[:, None], axis=-1)[:, 0]
+
+        return jax.vmap(one)(params, obs, key_t)
+
+    return jax.jit(eval_policy_k, static_argnums=(4,))
+
+
+KEY_PURPOSES = ("init", "act", "upd", "diag", "probe", "eval", "gnorm")
+
+
+def run_keys(seed: int) -> dict:
+    """{purpose: key} of one run: fold_in(PRNGKey(seed), index of the purpose)."""
+    base = jax.random.PRNGKey(int(seed))
+    return {name: jax.random.fold_in(base, i) for i, name in enumerate(KEY_PURPOSES)}
+
+
+def eval_step_keys(eval_keys, eval_index: int, condition, counter: int):
+    """Keys (K, 2) of evaluation step `counter` of (eval index, condition); eval_keys (K, 2) are the runs' "eval"
+    keys. The study-2 single evaluation (condition None) keeps its original derivation."""
+    def one(k):
+        k = jax.random.fold_in(k, eval_index)
+        if condition is not None:
+            k = jax.random.fold_in(k, 1000 + E.EVAL_CONDITION_INDEX[condition])
+        return jax.random.fold_in(k, counter)
+
+    return jax.vmap(one)(eval_keys)
+
+
+def eval_episode_records(cfg, seeds, lrs, r, eval_index: int, eval_step: int, condition, head: str, extra: dict):
+    """[(k, record)] per evaluation episode of EvalResult r (project.md §13; brief dms-core item 4; A2)."""
+    out = []
+    for k, (seed, lr) in enumerate(zip(seeds, lrs)):
+        chash = config_hash(cfg, lr)
+        for g, game in enumerate(cfg.games):
+            pool_seed = E.pool_eval_seed(cfg, seed, g, eval_index, condition)
+            for i in range(r.score.shape[2]):
+                rec = dict(run_seed=seed, game=game, eval_index=eval_index, eval_step=eval_step, condition=condition,
+                           sticky=C.condition_sticky(cfg, condition), episode=i, eval_env_seed=pool_seed + i,
+                           score=float(r.score[k, g, i]), length=int(r.length[k, g, i]),
+                           termination="truncation" if bool(r.truncated[k, g, i]) else "game_over", head=head,
+                           config_hash=chash, eps=cfg.eps_eval)
+                rec.update(extra)
+                out.append((k, rec))
+    return out
+
+
+def config_hash(cfg, lr: float) -> str:
+    """Identity of one run's resolved configuration (cfg with the run's own learning rate), 12 hex digits."""
+    d = cfg.to_dict()
+    d["lr"] = float(lr)
+    return hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()[:12]
 
 
 # ===================================================================================================== the trainer
@@ -236,8 +397,11 @@ class Trainer:
     def __init__(self, cfg: C.Config, seeds, lrs=None, out: str | None = None, ckpt_dir: str | None = None,
                  ckpt_replay: bool = False, anchor=None, wandb_mode: str = "online", group: str = "pmt-dev",
                  expid: str | None = None, setting: str | None = None, wandb_dir: str | None = None,
-                 max_gpu_used_gb: float | None = 2.0, require_gpu: bool = True):
+                 max_gpu_used_gb: float | None = 2.0, require_gpu: bool = True, diag_module: str | None = None,
+                 attempt: int = 1):
         self.cfg = cfg
+        self.diag_module = diag_module
+        self.attempt = int(attempt)
         self.seeds = [int(s) for s in seeds]
         self.K = len(self.seeds)
         self.lrs = [float(x) for x in (lrs if lrs is not None else [cfg.lr] * self.K)]
@@ -278,9 +442,8 @@ class Trainer:
         self.N = cfg.replay_capacity
         self.task = jnp.arange(self.G, dtype=jnp.int32)
         self.tx = make_tx(cfg, self.lrs[0])
-        base = [jax.random.PRNGKey(s) for s in self.seeds]
-        self.keys = {name: jnp.stack([jax.random.fold_in(k, i) for k in base])
-                     for i, name in enumerate(("init", "act", "upd", "diag", "probe", "eval", "gnorm"))}
+        rk = [run_keys(s) for s in self.seeds]
+        self.keys = {name: jnp.stack([r[name] for r in rk]) for name in KEY_PURPOSES}
         self.runs = []
         for s, lr in zip(self.seeds, self.lrs):
             tag = f"s{s}-lr{lr:g}"
@@ -383,27 +546,19 @@ class Trainer:
             ks = jax.vmap(lambda k: jax.random.fold_in(k, t))(keys)
             return jax.vmap(gradnorm_one)(learner, rs, gbar, ks)
 
-        def eval_policy_k(params, obs, task_b, key_t, head):
-            def one(p, o, k):
-                if head is None:
-                    q = anchor.act_values(p, o, task_b)
-                else:
-                    q = anchor.head_means(p, o, task_b)[head]
-                greedy = jnp.argmax(q, axis=-1)
-                k1, k2 = jax.random.split(k)
-                rand = jax.random.randint(k1, greedy.shape, 0, A)
-                a = jnp.where(jax.random.uniform(k2, greedy.shape) < cfg.eps_eval, rand, greedy).astype(jnp.int32)
-                return a, jnp.take_along_axis(q, a[:, None], axis=-1)[:, 0]
-
-            return jax.vmap(one)(params, obs, key_t)
-
         self.act_fn = jax.jit(act_k)
         self.update_fn = jax.jit(update_k, donate_argnums=(0, 1))
         self.fused_fn = jax.jit(fused_k, donate_argnums=(0, 1))
         self.store_fn = jax.jit(store_k, donate_argnums=(0,))
+        def sample_windows_one(rs_all, k, key, gbar, n):
+            cfg_n = dataclasses.replace(cfg, batch_size=n, per_game=n // G)
+            rs = jax.tree_util.tree_map(lambda x: x[k], rs_all)   # inside the jit: no copy of the frame buffer
+            return RP.sample(rs, key, gbar, cfg_n)[0]
+
+        self._sample_windows_fn = jax.jit(sample_windows_one, static_argnums=(4,))
         self.diag_fn = jax.jit(diag_k)
         self.gradnorm_fn = jax.jit(gradnorm_k)
-        self.eval_fn = jax.jit(eval_policy_k, static_argnums=(4,))
+        self.eval_fn = make_eval_policy(anchor, cfg)
         self._scan_updates = scan_updates
         if cfg.pdc and self.specs is not None:
             self.horizon_fn = jax.jit(jax.vmap(self._horizon_one, in_axes=(0, 0, 0, 0, 0, 0, 0)))
@@ -447,6 +602,57 @@ class Trainer:
             diffs.append(head_mean(spec, xk, cfg) - yk)
         return jnp.stack(pits, 1), jnp.stack(diffs, 1), onp
 
+    # ------------------------------------------------------------------------------------------ diagnostics API
+    def sample_windows(self, k: int, n: int, key) -> dict:
+        """n replay windows of learner k drawn with `key` only: the batch dict of the training update (obs0, obs1,
+        obs3, act0, task, rew (Gbar applied, current scale), done). Stratified by game exactly as the update (one game:
+        all n rows from it). Reads the replay and Gbar; changes nothing and draws no training randomness."""
+        gb = jnp.asarray(self.gbar_eff()[k], jnp.float32)
+        return self._sample_windows_fn(self.replay, jnp.int32(k), key, gb, int(n))
+
+    def learner_k(self, k: int) -> dict:
+        """Learner k's {params, target, opt} (views of the stacked state; do not donate)."""
+        return tree_index(self.learner, k)
+
+    def run_dir(self, k: int) -> str:
+        """Per-run output folder of learner k (<out>/<tag>)."""
+        return os.path.join(self.out, self.runs[k].tag)
+
+    def run_diagnostics(self, eval_index: int) -> None:
+        """Brief dms-core item 7: importlib.import_module(diag_module).run(self, eval_index), if a module is given."""
+        if not self.diag_module:
+            return
+        t0 = time.time()
+        importlib.import_module(self.diag_module).run(self, eval_index)
+        log(f"diagnostics {self.diag_module} at eval index {eval_index} (step {self.step}) took "
+            f"{time.time() - t0:.1f} s")
+
+    def _snapshot_for_update_diag(self, eval_index: int) -> None:
+        """Copy of the online parameters before the first training step after an evaluation point."""
+        self._upd_snap = (eval_index, self.step, jax.tree_util.tree_map(jnp.copy, self.learner["params"]))
+
+    def _write_update_diag(self) -> None:
+        """diag_update.jsonl: per learner and top-level module, ||theta_after - theta_before|| over the first training
+        step after an evaluation point (utd = 2 updates) and ||theta_before|| (brief dms-core item 7)."""
+        eval_index, step0, before = self._upd_snap
+        self._upd_snap = None
+        from .net import module_groups, group_norms
+
+        for k in range(self.K):
+            b = jax.device_get(tree_index(before, k))
+            a = jax.device_get(tree_index(self.learner["params"], k))
+            groups = module_groups(b)
+            diff = jax.tree_util.tree_map(lambda x, y: np.asarray(x, np.float64) - np.asarray(y, np.float64), a, b)
+            dn, pn = group_norms(diff, groups), group_norms(b, groups)
+            line = dict(step=self.step, eval_index=eval_index, step_before=step0, updates=self.updates,
+                        updates_in_step=self.updates - self._upd_before,
+                        update_l2={g: LU.rnd(v, 6) for g, v in dn.items()},
+                        param_l2_before={g: LU.rnd(v, 6) for g, v in pn.items()},
+                        ratio={g: (LU.rnd(dn[g] / pn[g], 6) if pn[g] > 0 else None) for g in dn},
+                        total_update_l2=LU.rnd(float(np.sqrt(sum(v * v for v in dn.values()))), 6),
+                        total_param_l2_before=LU.rnd(float(np.sqrt(sum(v * v for v in pn.values()))), 6))
+            self.files[k].append("diag_update.jsonl", line)
+
     # ------------------------------------------------------------------------------------------ state
     def _init_learner(self):
         cfg = self.cfg
@@ -485,7 +691,16 @@ class Trainer:
                     gbar_seen=self.gbar_seen.tolist(), rmax_seen=self.rmax_seen.tolist(), episodes=self.episodes, evals_done=sorted(self.evals_done),
                     wandb_ids=self.wandb_ids, seeds=self.seeds, lrs=self.lrs, wall=self._wall(),
                     state_cfg={k: getattr(self.cfg, k) for k in STATE_FIELDS}, cfg=self.cfg.to_dict(),
-                    probe_draw_count=self.probe_draw_count)
+                    probe_draw_count=self.probe_draw_count,
+                    counters=dict(transitions=self.step, updates=self.updates, replay_samples=self.samples,
+                                  updates_base=self.updates_base, replay_count=self.count),
+                    eval_points=list(self.cfg.eval_points()),
+                    completed_eval_indices=sorted(self.cfg.eval_points().index(p) for p in self.evals_done
+                                                  if p in self.cfg.eval_points()),
+                    eval_conds_done=sorted([int(p), c] for p, c in self.eval_conds_done),
+                    eval_seed_schedule=eval_seed_schedule(self.cfg, self.seeds),
+                    restarts=self.restarts, attempt=self.attempt, commit=self._commit(),
+                    diag_done=sorted(self.diag_done))
 
     def save_checkpoint(self, reason: str) -> None:
         if not self.ckpt_dir:
@@ -535,20 +750,55 @@ class Trainer:
             if c in self._new_chunks:
                 _verify_zip(os.path.join(self.ckpt_dir, c))
         self._new_chunks = set()
-        shutil.rmtree(final, ignore_errors=True)
-        os.replace(tmp, final)
+        if os.path.exists(final):          # a second save at the same step replaces the first one
+            old = final + ".old"
+            shutil.rmtree(old, ignore_errors=True)
+            os.replace(final, old)
+            os.replace(tmp, final)
+            shutil.rmtree(old, ignore_errors=True)
+        else:
+            os.replace(tmp, final)
         with open(os.path.join(self.ckpt_dir, "LATEST.tmp"), "w") as f:
             f.write(name)
         os.replace(os.path.join(self.ckpt_dir, "LATEST.tmp"), os.path.join(self.ckpt_dir, "LATEST"))
         self.frames_saved_upto = self.count if self.ckpt_replay else self.frames_saved_upto
-        # delete older checkpoints and unused frame chunks
+        self.last_ckpt_wall = time.time()
+        self.last_ckpt_step = self.step
+        # keep the newest cfg.ckpt_keep checkpoints; delete older ones and frame chunks no kept checkpoint uses
+        # (names after this one exist only after a fallback restore past a damaged checkpoint: they are deleted)
+        names = [n for n in checkpoint_names(self.ckpt_dir) if n <= name]
+        keep = set(names[-max(1, int(self.cfg.ckpt_keep)):]) | {name}
+        used = set(chunks)
+        for n in keep:
+            if n != name:
+                try:
+                    used |= set(_read_manifest(self.ckpt_dir, n).get("chunks", []))
+                except Exception:  # noqa: BLE001  (unreadable: it is deleted below on the next save)
+                    pass
         for fn in os.listdir(self.ckpt_dir):
             p = os.path.join(self.ckpt_dir, fn)
-            if fn.startswith("ckpt-") and fn != name:
+            if fn.startswith("ckpt-") and fn not in keep:
                 shutil.rmtree(p, ignore_errors=True)
-            elif fn.startswith("frames-") and fn not in chunks:
+            elif fn.startswith("frames-") and fn not in used and not fn.endswith(".tmp"):
                 os.remove(p)
-        log(f"checkpoint {name} written ({reason}; replay={self.ckpt_replay}) in {time.time() - t0:.1f} s")
+        log(f"checkpoint {name} written ({reason}; replay={self.ckpt_replay}; kept {sorted(keep)}) in "
+            f"{time.time() - t0:.1f} s")
+
+    def save_milestone(self) -> None:
+        """Online parameters only (float32; no target, optimiser or replay; coordinator amendment to brief item 6) at
+        an evaluation point: <ckpt>/milestones/step-<N>.npz, never rotated. Keys: "online/<param path>" with a
+        leading learner axis K, plus "seeds"."""
+        if not self.ckpt_dir:
+            return
+        d = os.path.join(self.ckpt_dir, "milestones")
+        os.makedirs(d, exist_ok=True)
+        arrays = {"seeds": np.asarray(self.seeds, np.int64), "step": np.asarray(self.step, np.int64)}
+        for path, x in jax.tree_util.tree_leaves_with_path(self.learner["params"]):
+            key = "online/" + "/".join(getattr(q, "key", str(q)) for q in path)
+            arrays[key] = np.asarray(x, np.float32)
+        final = os.path.join(d, f"step-{self.step}.npz")
+        _zip_arrays(final, arrays, 0)
+        _verify_zip(final)
 
     def _write_frame_chunk(self, path: str, t0: int, t1: int) -> None:
         """Frames of times [t0, t1) as one array (T, K, G, 84, 84), streamed in blocks from the GPU."""
@@ -571,7 +821,8 @@ class Trainer:
         d = man["dir"]
         host = man["host"]
         want = {k: getattr(self.cfg, k) for k in STATE_FIELDS}
-        got = {k: (tuple(v) if isinstance(v, list) else v) for k, v in host["state_cfg"].items()}
+        got = dict(STATE_DEFAULTS)
+        got.update({k: (tuple(v) if isinstance(v, list) else v) for k, v in host["state_cfg"].items()})
         if want != got or host["seeds"] != self.seeds or [float(x) for x in host["lrs"]] != self.lrs:
             raise ValueError(f"checkpoint in {self.ckpt_dir} does not match this run's configuration/seeds/lrs")
         leaves, treedef = jax.tree_util.tree_flatten(self.learner)
@@ -586,6 +837,11 @@ class Trainer:
         self.rmax_seen = np.asarray(host.get("rmax_seen", np.zeros_like(self.gbar_max)), np.float64)
         self.episodes = [[tuple(e) for e in run] for run in host["episodes"]]
         self.evals_done = set(int(x) for x in host["evals_done"])
+        self.diag_done = set(int(x) for x in host.get("diag_done", []))
+        if "eval_conds_done" in host:
+            self.eval_conds_done = {(int(p), str(c)) for p, c in host["eval_conds_done"]}
+        else:  # checkpoint written before amendment A2: every condition of a completed point is complete
+            self.eval_conds_done = {(p, cond_key(c)) for p in self.evals_done for c in eval_conditions(self.cfg)}
         self.wandb_ids = host["wandb_ids"]
         self.wall_before = float(host["wall"])
         if man["has_replay"]:
@@ -616,8 +872,39 @@ class Trainer:
             self.count = 0  # empty replay: learning restarts after learning_starts new transitions
             self.frame_chunks, self.frames_saved_upto = [], 0
             self.probes, self.probe_draw_count = None, None
+        # counters, schedules (brief dms-core items 4-6)
+        ctr = host.get("counters")
+        if ctr is not None:
+            self.updates, self.samples = int(ctr["updates"]), int(ctr["replay_samples"])
+            self.updates_base = int(ctr.get("updates_base", 0))
+            assert int(ctr["transitions"]) == self.step, (ctr, self.step)
+        else:  # study-2 checkpoint without counters: reconstructed from the schedule
+            self.updates = expected_updates(self.step, self.cfg)
+            self.samples = self.updates * self.cfg.batch_size
+            self.updates_base = 0
+        if "eval_points" in host and self.cfg.eval_schedule == "dms":
+            # study 3: the points already passed and their seeds must be unchanged. (Not checked for the study-2
+            # schedule: a study-2 resume may extend --steps, which moves its final evaluation point.)
+            past = [q for q in host["eval_points"] if q <= self.step]
+            assert past == [q for q in self.cfg.eval_points() if q <= self.step], "evaluation schedule changed"
+            if "eval_seed_schedule" in host:
+                new = eval_seed_schedule(self.cfg, self.seeds)
+                n = len(past)
+                for s_ in new:
+                    old_t, new_t = host["eval_seed_schedule"][s_], new[s_]
+                    if isinstance(new_t, dict):     # per condition (owner amendment A2)
+                        assert sorted(old_t) == sorted(new_t), "evaluation conditions changed"
+                        same = all(old_t[c][:n] == new_t[c][:n] for c in new_t)
+                    else:
+                        same = old_t[:n] == new_t[:n]
+                    assert same, "evaluation seed schedule changed"
+        self.restarts = int(host.get("restarts", 0)) + 1
+        if not man["has_replay"]:
+            # the replay restarts empty: updates resume after learning_starts new transitions
+            self.updates_base = self.updates
+        self._check_counters("restore")
         log(f"resumed from {os.path.basename(d)}: step {self.step}, replay count {self.count}, "
-            f"replay restored {man['has_replay']}")
+            f"replay restored {man['has_replay']}, updates {self.updates}, restart {self.restarts}")
 
     # ------------------------------------------------------------------------------------------ bookkeeping
     def _wall(self) -> float:
@@ -659,17 +946,40 @@ class Trainer:
             f = LU.RunFiles(os.path.join(self.out, r.tag))
             # Resume: keep the lines up to the checkpoint step. Fresh start: drop every line of an earlier attempt (a
             # requeue preempted before its first checkpoint starts again at step 0; DECISIONS 2026-11-20 04:33).
-            f.truncate_after_step(self.step if resumed else -1)
+            f.truncate_after_step(self.step if resumed else -1, self.eval_conds_done if resumed else None)
             conf = dict(cfg=self.cfg.to_dict(), seed=r.seed, lr=r.lr, K=self.K, packed_seeds=self.seeds,
                         packed_lrs=self.lrs, commit=commit, expid=self.expid, group=self.group, name=r.name,
                         wandb_id=self.wandb_ids[k], slurm_job=os.environ.get("SLURM_JOB_ID"),
                         node=socket.gethostname(), ckpt=bool(self.ckpt_dir), ckpt_replay=self.ckpt_replay,
-                        jax=jax.__version__, xla_flags=os.environ.get("XLA_FLAGS", ""))
+                        jax=jax.__version__, xla_flags=os.environ.get("XLA_FLAGS", ""),
+                        config_hash=config_hash(self.cfg, r.lr), attempt=self.attempt, restarts=self.restarts,
+                        diag_module=self.diag_module, eval_points=self.cfg.eval_points(),
+                        eval_seed_rule=(E.EVAL_SEED_RULE_DMS if self.cfg.eval_schedule == "dms" else
+                                        "study 2: envs.eval_seed(run_seed, task, eval_index) + episode"),
+                        eval_seed_schedule=eval_seed_schedule(self.cfg, [r.seed])[str(r.seed)],
+                        counters_rule=f"updates = {self.cfg.utd} * max(0, transitions - {self.cfg.learning_starts}); "
+                                      f"replay_samples = updates * {self.cfg.batch_size}",
+                        expected_updates_at_end=expected_updates(self.cfg.steps, self.cfg),
+                        network=self._network_record())
             self.files.append(f)
             wb = LU.WandbRun(self.wandb_mode, "pdc-study", self.group, r.name, conf, self.wandb_ids[k], wb_dir, log)
             conf["wandb_mode"] = wb.mode
             f.write_json("config.json", conf)
             self.wb.append(wb)
+
+    def _network_record(self) -> dict:
+        """Parameter counts per top-level module (project.md §5.3), from the stacked learner 0."""
+        from .net import module_groups, param_count
+
+        try:
+            p0 = tree_index(self.learner["params"], 0)
+            groups = module_groups(p0)
+            flat = {"/".join(getattr(q, "key", str(q)) for q in path): x
+                    for path, x in jax.tree_util.tree_leaves_with_path(p0)}
+            counts = {g: int(sum(np.prod(flat[k].shape) for k in ks)) for g, ks in groups.items()}
+            return dict(net=self.cfg.net, total=param_count(p0), per_module=counts)
+        except Exception as e:  # noqa: BLE001  (stub anchors in tests)
+            return dict(net=self.cfg.net, error=type(e).__name__)
 
     def _new_bin(self):
         self.bin = dict(t0=self.step, wall0=self._wall(), ret=np.zeros((self.K, self.G)),
@@ -701,6 +1011,7 @@ class Trainer:
             line = dict(step=self.step, t0=b["t0"], wall=LU.rnd(self._wall(), 6), sps=LU.rnd(n_steps / dt, 4),
                         eps=LU.rnd(self.cfg.epsilon(self.step - 1), 4), count=self.count,
                         ret=LU.rnd_list(ret), n=b["n"][k].tolist(), gbar=LU.rnd_list(gb[k], 4), upd=b["upd"],
+                        counters=self._counters(),
                         m=losses,
                         time=dict(env=LU.rnd(b["env"] / n_steps, 4), wait=LU.rnd(b["wait"] / n_steps, 4),
                                   store=LU.rnd(b["store"] / n_steps, 4), host=LU.rnd(b["host"] / n_steps, 4)),
@@ -733,10 +1044,11 @@ class Trainer:
         self._new_bin()
 
     # ------------------------------------------------------------------------------------------ evaluation
-    def evaluate(self, eval_index: int):
+    def evaluate(self, eval_index: int, condition=None):
         """10 games per task with eps = 0.001 (mta-spec §5), value bias (§6), and, if asked, every level head at the
         FINAL evaluation point only (project.md §6.6: "evaluate the final networks once per head"; at every point the
-        8 extra evaluations x 4 points would add hours to a PDC run; DECISIONS 2026-11-20 03:10)."""
+        8 extra evaluations x 4 points would add hours to a PDC run; DECISIONS 2026-11-20 03:10).
+        condition (owner amendment A2): the evaluation condition (sticky_on / sticky_off), or None (study 2)."""
         cfg = self.cfg
         heads = [None]
         if cfg.eval_all_heads and cfg.pdc and self.specs is not None and self.step >= cfg.steps:
@@ -748,13 +1060,13 @@ class Trainer:
 
             def policy(stack, task_b, head=head):
                 self._check_preempt()
-                kt = jax.vmap(lambda k: jax.random.fold_in(jax.random.fold_in(k, eval_index), counter[0]))(
-                    self.keys["eval"])
+                kt = eval_step_keys(self.keys["eval"], eval_index, condition, counter[0])
                 counter[0] += 1
                 a, q = self.eval_fn(params, stack, jnp.asarray(task_b), kt, head)
                 return np.asarray(a), np.asarray(q)
 
-            results[head] = E.run_eval(cfg, self.seeds, eval_index, policy, record=(head is None))
+            results[head] = E.run_eval(cfg, self.seeds, eval_index, policy, record=(head is None),
+                                       condition=condition)
         return results
 
     def horizon_check(self):
@@ -817,73 +1129,146 @@ class Trainer:
             res.append(dict(ks=ks, bias=bias, share=share, n_windows=nk, drawn_at_count=self.probe_draw_count))
         return res
 
-    def _eval_point(self, eval_index: int, do_eval: bool):
+    def _eval_point(self, eval_index: int, do_eval: bool, conditions=None):
+        """One evaluation point: per condition (owner amendment A2; [None] for study 2) an evaluation of the frozen
+        model, its episode records and one eval.jsonl line per run, then (step, condition) is marked complete, so a
+        resume redoes only a missing condition. Horizon check and task embedding go into the first line written."""
         cfg = self.cfg
         t0 = time.time()
-        ev = self.evaluate(eval_index) if do_eval else None
+        self._check_counters(f"evaluation point {eval_index}")
         hz = self.horizon_check() if (cfg.pdc and getattr(cfg, "level_n", 1) == 1 and self.specs is not None
                                      and self.count > cfg.L + 4) else None  # 1-step levels only (owner H7)
         gb = self.gbar_eff()
         emb = None
         net = getattr(self.anchor, "net", None)
-        if net is not None and hasattr(net, "embedding_table"):
+        if net is not None and hasattr(net, "embedding_table") and getattr(net, "has_embedding", True):
             emb = np.asarray(jax.vmap(lambda p: net.embedding_table(p, self.G))(self.learner["params"]))
-        for k in range(self.K):
-            line = dict(step=self.step, eval_index=eval_index, kind="eval" if do_eval else "horizon")
-            wbm = {}
+        if not do_eval:
+            conds = [None]
+        elif conditions is None:
+            conds = [c for c in eval_conditions(cfg) if (self.step, cond_key(c)) not in self.eval_conds_done]
+        else:
+            conds = list(conditions)
+        first = True
+        for cond in conds:
+            tc = time.time()
+            ev = self.evaluate(eval_index, cond) if do_eval else None
             if ev is not None:
-                base = ev[None]
-                sc = base.score[k]
-                mean = sc.mean(1)
-                hn = LU.hns_list(self.cfg.games, mean)
-                line.update(score=[LU.rnd_list(x, 6) for x in sc], mean=LU.rnd_list(mean, 6),
-                            length=base.length[k].tolist(), truncated=base.truncated[k].astype(int).tolist(),
-                            hns=None if hn is None else LU.rnd_list(hn), seconds=LU.rnd(base.seconds, 4))
-                if hn is not None:
-                    line["hns_iqm"] = LU.rnd(LU.iqm(hn))
-                    wbm["eval/hns_iqm"] = line["hns_iqm"]
-                vb = LU.value_bias([tr for tr in base.traj if tr["run"] == k], gb[k], cfg.gamma, cfg.reward_scale,
-                                   cfg.gbar_floor, self.G)
-                line["value_bias"] = vb
-                for i, g in enumerate(cfg.games):
-                    wbm[f"eval/score/{g}"] = float(mean[i])
-                    if hn is not None:
-                        wbm[f"eval/hns/{g}"] = float(hn[i])
-                    if vb["bias"][i] is not None:
-                        wbm[f"bias/{g}"] = vb["bias"][i]
-                finite = [b for b in vb["bias"] if b is not None]
-                if finite:
-                    wbm["bias/mean"] = float(np.mean(finite))
-                    wbm["bias/std"] = float(np.std(finite))
-                heads = {}
-                for h, r in ev.items():
-                    if h is None:
-                        continue
-                    hm = r.score[k].mean(1)
-                    hh = LU.hns_list(self.cfg.games, hm)
-                    heads[h] = dict(mean=LU.rnd_list(hm, 6), hns_iqm=None if hh is None else LU.rnd(LU.iqm(hh)))
-                    if hh is not None:
-                        wbm[f"eval_head/{h}/hns_iqm"] = heads[h]["hns_iqm"]
-                if heads:
-                    line["heads"] = heads
-            if hz is not None:
-                line["horizon"] = hz[k]
-                for lv in range(cfg.L):
-                    col = lambda key: [row[lv] for row in hz[k][key] if row[lv] is not None]  # noqa: E731
-                    for key in ("ks", "bias", "share"):
-                        v = col(key)
-                        if v:
-                            wbm[f"horizon/{key}/L{lv + 1}"] = float(np.mean(v))
-            if emb is not None:
-                line["embedding"] = [LU.rnd_list(row, 4) for row in emb[k]]
-                self.wb[k].log_table("task_embedding", ["game"] + [f"e{j}" for j in range(emb.shape[2])],
-                                     [[g] + emb[k, i].tolist() for i, g in enumerate(cfg.games)], self.step)
-            line["gbar"] = LU.rnd_list(gb[k], 4)
-            line["seconds_total"] = LU.rnd(time.time() - t0, 4)
-            self.files[k].append("eval.jsonl", line)
-            self.wb[k].log_metrics(wbm, self.step)
-        log(f"evaluation point {eval_index} at step {self.step} ({'eval + ' if do_eval else ''}"
+                self._write_eval_episodes(ev, eval_index, cond)
+            for k in range(self.K):
+                self._write_eval_line(k, eval_index, do_eval, cond, ev, gb, hz if first else None,
+                                      emb if first else None, time.time() - tc)
+            if do_eval:
+                self.eval_conds_done.add((self.step, cond_key(cond)))
+            first = False
+            log(f"evaluation point {eval_index} at step {self.step}: "
+                f"{('condition ' + str(cond)) if do_eval else 'horizon only'} took {time.time() - tc:.1f} s")
+        log(f"evaluation point {eval_index} at step {self.step} ({len(conds)} condition(s); "
             f"{'horizon' if hz is not None else 'no horizon'}) took {time.time() - t0:.1f} s")
+
+    def _write_eval_line(self, k, eval_index, do_eval, cond, ev, gb, hz, emb, seconds):
+        cfg = self.cfg
+        line = dict(step=self.step, eval_index=eval_index, kind="eval" if do_eval else "horizon",
+                    counters=self._counters(), source="train")
+        if do_eval and cfg.eval_conditions:
+            line.update(condition=cond, sticky=C.condition_sticky(cfg, cond))
+        pre = "eval" if cond in (None, "sticky_on") else f"eval_{cond}"     # W&B: primary keeps the study-2 names
+        wbm = {}
+        if ev is not None:
+            base = ev[None]
+            sc = base.score[k]
+            mean = sc.mean(1)
+            hn = LU.hns_list(cfg.games, mean)
+            line.update(score=[LU.rnd_list(x, 6) for x in sc], mean=LU.rnd_list(mean, 6),
+                        length=base.length[k].tolist(), truncated=base.truncated[k].astype(int).tolist(),
+                        hns=None if hn is None else LU.rnd_list(hn), seconds=LU.rnd(base.seconds, 4))
+            if cfg.eval_conditions:
+                line["eval_env_seeds"] = [E.pool_eval_seed(cfg, self.seeds[k], g, eval_index, cond)
+                                          for g in range(self.G)]
+            if hn is not None:
+                line["hns_iqm"] = LU.rnd(LU.iqm(hn))
+                wbm[f"{pre}/hns_iqm"] = line["hns_iqm"]
+            vb = LU.value_bias([tr for tr in base.traj if tr["run"] == k], gb[k], cfg.gamma, cfg.reward_scale,
+                               cfg.gbar_floor, self.G)
+            line["value_bias"] = vb
+            bpre = "bias" if pre == "eval" else f"bias_{cond}"
+            for i, g in enumerate(cfg.games):
+                wbm[f"{pre}/score/{g}"] = float(mean[i])
+                if hn is not None:
+                    wbm[f"{pre}/hns/{g}"] = float(hn[i])
+                if vb["bias"][i] is not None:
+                    wbm[f"{bpre}/{g}"] = vb["bias"][i]
+            finite = [b for b in vb["bias"] if b is not None]
+            if finite:
+                wbm[f"{bpre}/mean"] = float(np.mean(finite))
+                wbm[f"{bpre}/std"] = float(np.std(finite))
+            heads = {}
+            for h, r in ev.items():
+                if h is None:
+                    continue
+                hm = r.score[k].mean(1)
+                hh = LU.hns_list(cfg.games, hm)
+                heads[h] = dict(mean=LU.rnd_list(hm, 6), hns_iqm=None if hh is None else LU.rnd(LU.iqm(hh)))
+                if hh is not None:
+                    wbm[f"{pre}_head/{h}/hns_iqm"] = heads[h]["hns_iqm"]
+            if heads:
+                line["heads"] = heads
+        if hz is not None:
+            line["horizon"] = hz[k]
+            for lv in range(cfg.L):
+                col = lambda key: [row[lv] for row in hz[k][key] if row[lv] is not None]  # noqa: E731
+                for key in ("ks", "bias", "share"):
+                    v = col(key)
+                    if v:
+                        wbm[f"horizon/{key}/L{lv + 1}"] = float(np.mean(v))
+        if emb is not None:
+            line["embedding"] = [LU.rnd_list(row, 4) for row in emb[k]]
+            self.wb[k].log_table("task_embedding", ["game"] + [f"e{j}" for j in range(emb.shape[2])],
+                                 [[g] + emb[k, i].tolist() for i, g in enumerate(cfg.games)], self.step)
+        line["gbar"] = LU.rnd_list(gb[k], 4)
+        line["seconds_total"] = LU.rnd(seconds, 4)
+        self.files[k].append("eval.jsonl", line)
+        self.wb[k].log_metrics(wbm, self.step)
+
+    def _counters(self) -> dict:
+        """Training transitions (= joint steps; per learner), optimiser updates, replay samples drawn by updates."""
+        return dict(transitions=self.step, updates=self.updates, replay_samples=self.samples)
+
+    def _check_counters(self, where: str) -> None:
+        """updates == updates_base + utd * max(0, count - learning_starts), samples == updates * batch; with a
+        continuous replay (no resume without replay) updates == utd * max(0, step - learning_starts) (project.md
+        §6.1; brief dms-core item 5)."""
+        cfg = self.cfg
+        exp = self.updates_base + int(cfg.utd) * max(0, self.count - int(cfg.learning_starts))
+        assert self.updates == exp, f"{where}: {self.updates} optimiser updates, expected {exp}"
+        assert self.samples == self.updates * cfg.batch_size, f"{where}: replay samples {self.samples}"
+        if self.updates_base == 0 and self.count == self.step:
+            assert self.updates == expected_updates(self.step, cfg), (where, self.updates, self.step)
+
+    def _write_eval_episodes(self, ev: dict, eval_index: int, condition=None) -> None:
+        """eval_episodes.jsonl: one line per evaluation episode (project.md §13; brief dms-core item 4; A2)."""
+        extra = dict(commit=self._commit(), attempt=self.attempt, restarts=self.restarts, counters=self._counters(),
+                     source="train")
+        for head, r in ev.items():
+            hname = head if head is not None else (self.specs[0].name if self.specs else "acting")
+            for k, rec in eval_episode_records(self.cfg, self.seeds, self.lrs, r, eval_index, self.step, condition,
+                                               hname, extra):
+                self.files[k].append("eval_episodes.jsonl", rec)
+
+    def _after_eval(self, eval_index: int) -> None:
+        """Study-3 work after an evaluation (and its eval.jsonl line): diagnostics hook, milestone parameters, the
+        parameter-change snapshot, and a recovery checkpoint (brief dms-core items 6-7)."""
+        cfg = self.cfg
+        if self.diag_module and eval_index not in self.diag_done:
+            self.run_diagnostics(eval_index)
+            self.diag_done.add(eval_index)
+        if cfg.milestones:
+            self.save_milestone()
+        if self.step < cfg.steps:
+            self._snapshot_for_update_diag(eval_index)
+            self._upd_before = self.updates
+        if self.ckpt_dir and cfg.ckpt_at_eval and self.step < cfg.steps:
+            self.save_checkpoint(f"evaluation point {eval_index}")
 
     def write_summary(self, status: str):
         cfg = self.cfg
@@ -914,13 +1299,19 @@ class Trainer:
         self.rmax_seen = np.zeros((K, G))
         self.episodes = [[] for _ in range(K)]
         self.evals_done = set()
+        self.diag_done = set()
+        self.eval_conds_done = set()
+        self.updates, self.samples, self.updates_base, self.restarts = 0, 0, 0, 0
+        self._upd_snap, self._upd_before = None, 0
+        self.last_ckpt_wall = time.time()
+        self.last_ckpt_step = -1
         self.wandb_ids = []
         self.probes, self.probe_draw_count = None, None
         self.frame_chunks, self.frames_saved_upto, self._new_chunks = [], 0, set()
         self.learner = self._init_learner()
         self.replay = self._init_replay()
         log(f"replay allocated: {K} x {RP.nbytes(G, self.N) / 1e9:.2f} GB; GPU {LU.gpu_mem_gb()}")
-        man = latest_checkpoint(self.ckpt_dir)
+        man = latest_checkpoint(self.ckpt_dir, validate=True)
         if man is not None:
             self.restore(man)
         resumed = man is not None
@@ -947,8 +1338,15 @@ class Trainer:
             # an evaluation point interrupted by a preemption: the checkpoint holds that step's parameters
             for i, p in enumerate(eval_pts):
                 if p <= self.step and p not in self.evals_done:
-                    self._eval_point(i, do_eval=True)
+                    self._eval_point(i, do_eval=True)      # only the conditions not yet complete (A2)
                     self.evals_done.add(p)
+                    self._after_eval(i)
+                elif p == self.step and self.diag_module and i not in self.diag_done:
+                    self.run_diagnostics(i)       # evaluated, but the hook was interrupted
+                    self.diag_done.add(i)
+            if self.step in eval_pts and self.step < cfg.steps and self._upd_snap is None:
+                self._snapshot_for_update_diag(eval_pts.index(self.step))
+                self._upd_before = self.updates
             while self.step < cfg.steps:
                 if stop_after_steps is not None and n_this_call >= stop_after_steps:
                     status = "stopped"
@@ -1002,6 +1400,11 @@ class Trainer:
                 b["env"] += out.env_seconds
                 b["store"] += h3 - h2
                 b["upd"] += int(learning)
+                if learning:
+                    self.updates += int(cfg.utd)
+                    self.samples += int(cfg.utd) * int(cfg.batch_size)
+                    if self._upd_snap is not None:
+                        self._write_update_diag()
                 b["host"] += time.perf_counter() - h3
                 # periodic work
                 if learning and cfg.diag_every > 0 and self.step % cfg.diag_every == 0:
@@ -1021,11 +1424,17 @@ class Trainer:
                     self._eval_point(eval_pts.index(self.step), do_eval=True)
                     self.evals_done.add(self.step)
                     self.write_summary("running" if self.step < cfg.steps else "done")
+                    self._after_eval(eval_pts.index(self.step))
                 elif cfg.horizon_every > 0 and self.step % cfg.horizon_every == 0 and learning:
                     self._eval_point(-1, do_eval=False)
-                if self.ckpt_dir and cfg.ckpt_every > 0 and self.step % cfg.ckpt_every == 0 \
+                if self.last_ckpt_step == self.step:
+                    pass                          # already saved at this step (evaluation-point checkpoint)
+                elif self.ckpt_dir and cfg.ckpt_every > 0 and self.step % cfg.ckpt_every == 0 \
                         and self.step < cfg.steps:
                     self.save_checkpoint("periodic")
+                elif self.ckpt_dir and cfg.ckpt_secs > 0 and time.time() - self.last_ckpt_wall >= cfg.ckpt_secs \
+                        and self.step < cfg.steps:
+                    self.save_checkpoint("wall clock")
         except Preempted:
             status = "preempted"
             log(f"preemption notice at step {self.step}: saving and exiting with {EXIT_PREEMPTED}")
@@ -1046,6 +1455,91 @@ class Trainer:
         return dict(status=status, step=self.step, count=self.count,
                     params=jax.device_get(self.learner["params"]), target=jax.device_get(self.learner["target"]),
                     gbar=self.gbar_eff(), episodes=self.episodes, sps=sps)
+
+
+# ===================================================================================================== backfill
+def load_milestone_params(anchor, path: str, seed: int):
+    """(online params of run `seed` with a leading learner axis of 1, step) from <ckpt>/milestones/step-N.npz."""
+    template = jax.eval_shape(anchor.init, jax.random.PRNGKey(0))
+    paths, treedef = jax.tree_util.tree_flatten_with_path(template)
+    with np.load(path) as z:
+        seeds = [int(x) for x in z["seeds"]]
+        assert int(seed) in seeds, f"seed {seed} not in milestone {path} (seeds {seeds})"
+        k = seeds.index(int(seed))
+        leaves = []
+        for pth, sd in paths:
+            key = "online/" + "/".join(getattr(q, "key", str(q)) for q in pth)
+            x = z[key][k]
+            assert x.shape == sd.shape and x.dtype == np.float32, (key, x.shape, sd.shape, x.dtype)
+            leaves.append(jnp.asarray(x)[None])
+        step = int(z["step"])
+    return jax.tree_util.tree_unflatten(treedef, leaves), step
+
+
+def backfill_eval(run_dir: str, milestone: str, condition: str, out_dir: str | None = None) -> dict:
+    """Evaluate a milestone (online parameters only) under one condition and append the records with
+    source="backfill" (owner amendment A2). run_dir holds the run's config.json; records go to out_dir (default
+    run_dir): eval_episodes.jsonl (one line per episode) and one eval.jsonl summary line.
+
+    The evaluation is the in-run one: same policy code (make_eval_policy), same evaluation keys (run_keys(seed)
+    ["eval"] folded with eval index and condition), same pool seeds and settings. It refuses to write a duplicate of
+    an existing (eval index, condition) record. Value bias is not computed (it needs the run's Gbar at that step).
+    Counters in the records are inferred from the step (marked "inferred").
+    """
+    from . import anchors as A
+
+    out_dir = out_dir or run_dir
+    with open(os.path.join(run_dir, "config.json")) as f:
+        conf = json.load(f)
+    cfg = C.from_dict(conf["cfg"])
+    seed, lr = int(conf["seed"]), float(conf["lr"])
+    assert condition in C.EVAL_CONDITIONS, condition
+    anchor = A.make(dataclasses.replace(cfg, feat_grad_norms=False))
+    params, step = load_milestone_params(anchor, milestone, seed)
+    pts = cfg.eval_points()
+    assert step in pts, f"milestone step {step} is not an evaluation point of this run"
+    eval_index = pts.index(step)
+    ep_path = os.path.join(out_dir, "eval_episodes.jsonl")
+    if os.path.exists(ep_path):
+        with open(ep_path) as f:
+            for line in f:
+                try:
+                    r = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                rc = r.get("condition") or "sticky_on"     # a study-2 style record is a sticky_on evaluation
+                if r.get("eval_index") == eval_index and rc == condition:
+                    raise ValueError(f"{ep_path} already holds eval index {eval_index} condition {condition}")
+    policy_fn = make_eval_policy(anchor, cfg)
+    ekeys = run_keys(seed)["eval"][None]
+    counter = [0]
+
+    def policy(stack, task_b):
+        kt = eval_step_keys(ekeys, eval_index, condition, counter[0])
+        counter[0] += 1
+        a, q = policy_fn(params, stack, jnp.asarray(task_b), kt, None)
+        return np.asarray(a), np.asarray(q)
+
+    r = E.run_eval(cfg, [seed], eval_index, policy, record=False, condition=condition)
+    ups = expected_updates(step, cfg)
+    extra = dict(source="backfill", milestone=os.path.basename(milestone), commit=conf.get("commit"),
+                 attempt=conf.get("attempt"), restarts=None,
+                 counters=dict(transitions=step, updates=ups, replay_samples=ups * cfg.batch_size, inferred=True))
+    os.makedirs(out_dir, exist_ok=True)
+    files = LU.RunFiles(out_dir)
+    for _, rec in eval_episode_records(cfg, [seed], [lr], r, eval_index, step, condition, anchor.specs[0].name, extra):
+        files.append("eval_episodes.jsonl", rec)
+    sc = r.score[0]
+    summary = dict(step=step, eval_index=eval_index, kind="eval", source="backfill", condition=condition,
+                   sticky=C.condition_sticky(cfg, condition), milestone=os.path.basename(milestone),
+                   score=[LU.rnd_list(x, 6) for x in sc], mean=LU.rnd_list(sc.mean(1), 6),
+                   length=r.length[0].tolist(), truncated=r.truncated[0].astype(int).tolist(),
+                   eval_env_seeds=[E.pool_eval_seed(cfg, seed, g, eval_index, condition) for g in range(cfg.n_games)],
+                   seconds=LU.rnd(r.seconds, 4), counters=extra["counters"])
+    files.append("eval.jsonl", summary)
+    files.close()
+    log(f"backfill: {os.path.basename(milestone)} condition {condition}: mean {summary['mean']} in {r.seconds:.1f} s")
+    return summary
 
 
 # ===================================================================================================== CLI
@@ -1084,6 +1578,19 @@ def parse_args(argv=None):
     p.add_argument("--probe-windows", type=int, default=None)
     p.add_argument("--mode", default="fused", choices=("fused", "overlap"))
     p.add_argument("--max-gpu-used-gb", type=float, default=2.0, help="fail if the GPU holds more before start")
+    # study 3 (brief dms-core)
+    p.add_argument("--games", default=None, help="comma list of games (default: the 26 study-2 games); study 3: one")
+    p.add_argument("--net", default="impala", choices=C.NETS, help="impala (Group A) | nature (Group B)")
+    p.add_argument("--conv-impl", default=None, choices=("lax", "patch"), help="Group B convolution implementation")
+    p.add_argument("--eval-schedule", default="every", choices=C.EVAL_SCHEDULES,
+                   help="every (study 2) | dms (study 3: 35 points + study-3 checkpoint/milestone defaults)")
+    p.add_argument("--ckpt-secs", type=float, default=None, help="wall seconds between checkpoints (dms: 1800)")
+    p.add_argument("--ckpt-keep", type=int, default=None, help="recovery checkpoints kept (default 1; dms: 2)")
+    p.add_argument("--diag-module", default=None, help="MODULE with run(trainer, eval_index), after each evaluation")
+    p.add_argument("--attempt", type=int, default=1, help="attempt number (a fresh initialisation is a new attempt)")
+    p.add_argument("--eval-points", default=None, help="TEST ONLY: comma list of evaluation steps")
+    p.add_argument("--eval-conditions", default=None,
+                   help="comma list of sticky_on,sticky_off, or 'none' (default none; dms: sticky_on,sticky_off)")
     p.add_argument("--deterministic", action="store_true",
                    help="XLA deterministic GPU ops (bitwise-reproducible runs and resumes; slower scatter/convs)")
     # test flags
@@ -1105,6 +1612,26 @@ def config_from_args(a) -> tuple:
         lrs = lrs * len(seeds)
     assert len(lrs) == len(seeds), "give one lr, or one per seed"
     kw = dict(anchor=a.anchor, steps=a.steps, lr=lrs[0], fused=(a.mode == "fused"), eval_all_heads=a.eval_all_heads)
+    kw["net"] = getattr(a, "net", "impala")
+    kw["eval_schedule"] = getattr(a, "eval_schedule", "every")
+    if getattr(a, "games", None):
+        games = tuple(_list(a.games, str))
+        unknown = [g for g in games if g not in C.GAMES]
+        assert not unknown, f"unknown games {unknown}; names as in config.GAMES"
+        assert len(set(games)) == len(games), games
+        kw.update(games=games, n_tasks=len(games), per_game=C.Config.batch_size // len(games))
+    if kw["eval_schedule"] == "dms":  # study-3 bookkeeping defaults (project.md §12)
+        kw.update(ckpt_keep=2, ckpt_secs=1800.0, ckpt_at_eval=True, milestones=True,
+                  eval_conditions=("sticky_on", "sticky_off"))           # owner amendment A2
+    ec = getattr(a, "eval_conditions", None)
+    if ec is not None:
+        kw["eval_conditions"] = () if ec == "none" else tuple(_list(ec, str))
+    for name in ("conv_impl", "ckpt_secs", "ckpt_keep"):
+        v = getattr(a, name, None)
+        if v is not None:
+            kw[name] = v
+    if getattr(a, "eval_points", None):
+        kw["eval_points_override"] = tuple(_list(a.eval_points, int))
     for name, attr in (("ckpt_every", "ckpt_every"), ("eval_every", "eval_every"), ("eval_games", "eval_games"),
                        ("eval_max_steps", "eval_max_steps"), ("m", "m"), ("M", "M"), ("L", "L"),
                        ("sigma_per_bin", "sigma_per_bin"), ("log_every", "log_every"), ("diag_every", "diag_every"),
@@ -1131,7 +1658,7 @@ def main(argv=None) -> int:
     anchor = load_anchor_impl(a.anchor_impl, cfg) if a.anchor_impl else None
     tr = Trainer(cfg, seeds, lrs, out=a.out, ckpt_dir=a.ckpt, ckpt_replay=a.ckpt_replay, anchor=anchor,
                  wandb_mode=a.wandb, group=a.group, expid=a.expid, setting=a.setting, wandb_dir=a.wandb_dir,
-                 max_gpu_used_gb=a.max_gpu_used_gb)
+                 max_gpu_used_gb=a.max_gpu_used_gb, diag_module=a.diag_module, attempt=a.attempt)
     res = tr.run(stop_after_steps=a.stop_after)
     if res["status"] == "preempted":
         return EXIT_PREEMPTED

@@ -62,8 +62,11 @@ class AnchorConfig:
     feat_grad_norms: bool = True    # cheap per-head gradient norms w.r.t. the torso output, every update
     dtype: str = "float32"          # "float64" only for CPU tests
     level_n: int = 1                # PDC levels: 1-step backups (design default); 3 = the base's 3-step window (owner H7)
+    net: str = "impala"             # "impala" (Group A, study 2) | "nature" (Group B, study 3 project.md §5.2)
+    conv_impl: str = "lax"          # Group B convolutions: "lax" | "patch" (same function)
 
     def __post_init__(self):
+        assert self.net in ("impala", "nature"), self.net
         assert int(self.level_n) in (1, 3), f"level_n must be 1 or 3, got {self.level_n}"
         a = self.anchor
         if isinstance(a, str):
@@ -130,7 +133,8 @@ class Anchor:
         self.acting = self.specs[0].name
         self.dtype = jnp.dtype(c.dtype)
         self.net = Network(self.specs, channels=c.channels, n_tasks=c.n_tasks, embed_dim=c.embed_dim,
-                           width=c.width, depth=c.depth, n_actions=c.n_actions, dtype=self.dtype)
+                           width=c.width, depth=c.depth, n_actions=c.n_actions, dtype=self.dtype, net=c.net,
+                           conv_impl=c.conv_impl)
         self.c_m = H.precond_scale(c.m) if self.family == "c51_precond" else None
         self.sigma = H.hl_sigma(c.m, c.sigma_per_bin)
 

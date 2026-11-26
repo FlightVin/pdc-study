@@ -1,8 +1,17 @@
-"""The Phase 2 network (mta-spec §2): one shared network per run.
+"""The Phase 2 network (mta-spec §2) and the study-3 Group B network (project.md §5.2): one shared network per run.
+
+Group A, net="impala" (study 2, unchanged):
 
 Impala encoder (128, 256, 256) -> concat with a learned 26 x 32 task embedding (L2-normalised to unit norm) ->
 LayerNorm -> [Dense 512 -> LayerNorm -> ReLU] x depth (1 by default: sketch, BRC Fig. 14; audit 3 row 36) -> one
-dueling output per head.
+dueling output per head. Flax default initialisation.
+
+Group B, net="nature" (study 3 project.md §5.2; a re-implementation of the study-1 network `src/pdc_initial/nets.py`):
+uint8 / 255 -> conv 32 8x8/4 -> ReLU -> conv 64 4x4/2 -> ReLU -> conv 64 3x3/1 -> ReLU -> flatten (11 x 11 x 64 = 7744,
+SAME padding) -> Dense 512 -> ReLU. Xavier-uniform kernels, zero biases. No LayerNorm, no residual connection, no task
+embedding (the task id is ignored). Heads: one plain linear layer per head (A * size outputs, xavier-uniform, zero
+bias), reshaped to (B, 18, size): the study-1 head structure, not dueling. For PDC every head (base, L1..L8) is its own
+linear layer on the shared 512 features.
 
 The parameters are a plain dict {"trunk": ..., "heads": ...}. The trunk (encoder, embedding, torso) is shared by
 every head; the split lets callers compute per-head gradients w.r.t. the shared parameters.
@@ -138,6 +147,71 @@ class HeadSet(nn.Module):
         return out
 
 
+XAVIER = nn.initializers.xavier_uniform()   # study-1 network (Dopamine JAX NatureDQNNetwork)
+
+
+class PatchConv(nn.Module):
+    """SAME-padded convolution as patch extraction + matrix multiply (the same function and the same parameters
+    kernel (kh, kw, C, F) and bias (F,) as nn.Conv). Under vmap over packed learners it is a batched GEMM instead of a
+    grouped convolution. Re-implemented after the study-1 `PatchConv`."""
+
+    features: int
+    kernel: tuple
+    stride: tuple
+    dtype: jnp.dtype = jnp.float32
+
+    @nn.compact
+    def __call__(self, x):
+        kh, kw = self.kernel
+        C = x.shape[-1]
+        k = self.param("kernel", XAVIER, (kh, kw, C, self.features), self.dtype)
+        b = self.param("bias", nn.initializers.zeros, (self.features,), self.dtype)
+        p = jax.lax.conv_general_dilated_patches(x, (kh, kw), self.stride, "SAME",
+                                                 dimension_numbers=("NHWC", "OIHW", "NHWC"))   # [..., C*kh*kw]
+        w = jnp.transpose(k, (2, 0, 1, 3)).reshape(C * kh * kw, self.features)                # (C, kh, kw) order
+        return p @ w + b
+
+
+class NatureTrunk(nn.Module):
+    """Group B trunk (project.md §5.2): 3 convolutions + Dense 512, ReLU after each. Output (B, 512)."""
+
+    width: int = 512
+    conv_impl: str = "lax"
+    dtype: jnp.dtype = jnp.float32
+
+    @nn.compact
+    def __call__(self, obs, task=None):
+        del task  # no task embedding in the Group B network
+        x = obs.astype(self.dtype) / 255.0
+        for i, (f, k, s) in enumerate(((32, 8, 4), (64, 4, 2), (64, 3, 1))):
+            if self.conv_impl == "patch":
+                x = PatchConv(f, (k, k), (s, s), dtype=self.dtype, name=f"Conv_{i}")(x)
+            else:
+                x = nn.Conv(f, (k, k), (s, s), padding="SAME", kernel_init=XAVIER, dtype=self.dtype,
+                            param_dtype=self.dtype, name=f"Conv_{i}")(x)
+            x = nn.relu(x)
+        x = x.reshape((x.shape[0], -1))
+        return nn.relu(nn.Dense(self.width, kernel_init=XAVIER, dtype=self.dtype, param_dtype=self.dtype,
+                                name="Dense_0")(x))
+
+
+class PlainHeadSet(nn.Module):
+    """Group B heads: one linear layer per HeadSpec (A * size outputs, xavier-uniform, zero bias) -> (B, A, size)."""
+
+    specs: Sequence[HeadSpec]
+    n_actions: int = 18
+    dtype: jnp.dtype = jnp.float32
+
+    @nn.compact
+    def __call__(self, h):
+        out = {}
+        for s in self.specs:
+            y = nn.Dense(self.n_actions * s.size, kernel_init=XAVIER, dtype=self.dtype, param_dtype=self.dtype,
+                         name=s.name)(h).reshape((h.shape[0], self.n_actions, s.size))
+            out[s.name] = y[..., 0] if s.kind == "scalar" else y
+        return out
+
+
 class Network:
     """Trunk + heads with a plain-dict parameter tree {"trunk", "heads"}.
 
@@ -146,13 +220,21 @@ class Network:
     """
 
     def __init__(self, head_specs: Sequence[HeadSpec], channels=(128, 256, 256), n_tasks: int = 26,
-                 embed_dim: int = 32, width: int = 512, depth: int = 1, n_actions: int = 18, dtype=jnp.float32):
+                 embed_dim: int = 32, width: int = 512, depth: int = 1, n_actions: int = 18, dtype=jnp.float32,
+                 net: str = "impala", conv_impl: str = "lax"):
+        assert net in ("impala", "nature"), net
         self.head_specs = tuple(head_specs)
         self.n_actions = n_actions
         self.width = width
         self.dtype = jnp.dtype(dtype)
-        self.trunk = Trunk(tuple(channels), n_tasks, embed_dim, width, depth, dtype=self.dtype)
-        self.headset = HeadSet(self.head_specs, n_actions, dtype=self.dtype)
+        self.kind = net
+        self.has_embedding = net == "impala"
+        if net == "impala":
+            self.trunk = Trunk(tuple(channels), n_tasks, embed_dim, width, depth, dtype=self.dtype)
+            self.headset = HeadSet(self.head_specs, n_actions, dtype=self.dtype)
+        else:
+            self.trunk = NatureTrunk(width, conv_impl, dtype=self.dtype)
+            self.headset = PlainHeadSet(self.head_specs, n_actions, dtype=self.dtype)
 
     def init(self, rng) -> dict:
         k1, k2 = jax.random.split(rng)
@@ -174,14 +256,50 @@ class Network:
         return self.heads(params, self.features(params, obs, task))
 
     def embedding_table(self, params, n_tasks: int = 26):
-        """The (n_tasks, embed_dim) unit-norm embedding rows."""
+        """The (n_tasks, embed_dim) unit-norm embedding rows (Group A only)."""
+        assert self.has_embedding, "the Group B (nature) network has no task embedding"
         return self.trunk.apply({"params": params["trunk"]}, jnp.arange(n_tasks), method=Trunk.embedding)
 
     def head_values(self, params, h):
         """{head name: V (B, size)}, the value stream of each dueling head (for the dueling identity test)."""
+        assert self.kind == "impala", "only the Group A network has dueling heads"
         _, state = self.headset.apply({"params": params["heads"]}, h, mutable=["intermediates"])
         return {k: v["v_stream"][0] for k, v in state["intermediates"].items()}
 
 
 def param_count(tree) -> int:
     return int(sum(np.prod(x.shape) for x in jax.tree_util.tree_leaves(tree)))
+
+
+def module_groups(params) -> dict:
+    """{group: [parameter path, ...]} of a {"trunk", "heads"} tree, the top-level modules of project.md §14.
+
+    Group A (impala): "encoder" (IMPALA conv stack), "embedding" (task embedding), "torso" (ln_in, dense_*, ln_*).
+    Group B (nature): "encoder" (Conv_0..2, the conv trunk), "torso" (Dense_0).
+    Both: "head/<name>" per output head.
+    """
+    out = {}
+    for path, _ in jax.tree_util.tree_leaves_with_path(params):
+        keys = [getattr(p, "key", str(p)) for p in path]
+        top, mod = keys[0], (keys[1] if len(keys) > 1 else keys[0])
+        if top not in ("trunk", "heads"):
+            g = top                       # not a {"trunk", "heads"} tree (test stubs): one group per top-level key
+        elif top == "heads":
+            g = f"head/{mod}"
+        elif mod == "encoder" or mod.startswith("Conv_"):
+            g = "encoder"
+        elif mod == "task_embed":
+            g = "embedding"
+        else:
+            g = "torso"
+        out.setdefault(g, []).append("/".join(keys))
+    return out
+
+
+def group_norms(params, groups: dict | None = None) -> dict:
+    """{group: L2 norm over the group's parameters} (float64 on the host) for the groups of module_groups."""
+    groups = groups or module_groups(params)
+    flat = {"/".join(getattr(p, "key", str(p)) for p in path): x
+            for path, x in jax.tree_util.tree_leaves_with_path(params)}
+    return {g: float(np.sqrt(sum(float(np.sum(np.asarray(flat[k], np.float64) ** 2)) for k in ks)))
+            for g, ks in groups.items()}

@@ -5,7 +5,9 @@ Files under `--out` (= $AE_RESULTS in jobs), one directory per run (`<out>/<tag>
     curve.jsonl      one line per bin of `log_every` joint steps (training returns of games ended in the bin, Gbar,
                      losses, throughput, memory)
     episodes.jsonl   one line per completed training game: [step, task, raw return, length, "over" | "trunc"]
-    eval.jsonl       one line per evaluation point (scores, value bias, horizon check, task embedding)
+    eval.jsonl       one line per evaluation point (scores, value bias, horizon check, task embedding, counters)
+    eval_episodes.jsonl  one line per evaluation episode (study 3, project.md §13): seeds, score, length, termination
+    diag_update.jsonl    per evaluation point: parameter change over the first training step after it, per module
     summary.json     training score (mean raw score of games that ended in the last 10 % of steps), HNS, IQM
 The files are appended and flushed at every write, so a harvest of a running or preempted job brings a partial run
 home. W&B is the permanent record; it never receives the key from this code (environment or ~/.netrc only).
@@ -225,13 +227,23 @@ class RunFiles:
             tot += sum(os.path.getsize(os.path.join(dp, f)) for f in fs)
         return tot
 
-    def truncate_after_step(self, step: int) -> None:
-        """On resume: drop curve/episode/eval lines written after the checkpoint step (they will be rewritten)."""
-        for name, key in (("curve.jsonl", "step"), ("episodes.jsonl", 0), ("eval.jsonl", "step")):
+    def truncate_after_step(self, step: int, evals_done=None) -> None:
+        """On resume: drop curve/episode/eval lines written after the checkpoint step (they will be rewritten).
+
+        evals_done (set of (evaluation step, condition label) pairs complete in the checkpoint, label "" without
+        conditions; or None): evaluation lines (eval.jsonl lines of kind "eval", eval_episodes.jsonl) of an evaluation
+        that the checkpoint does not record as complete are also dropped, because the resumed run redoes exactly that
+        evaluation (project.md §12-§13, owner amendment A2: no duplicate evaluation records). Dropped evaluation
+        lines are kept in `<name>.discarded` (the failed attempt is preserved). Lines with source "backfill" (written
+        by the milestone backfill, not by the run) are always kept.
+        """
+        done = None if evals_done is None else {(int(p), str(c)) for p, c in evals_done}
+        for name, key in (("curve.jsonl", "step"), ("episodes.jsonl", 0), ("eval.jsonl", "step"),
+                          ("eval_episodes.jsonl", "eval_step"), ("diag_update.jsonl", "step")):
             p = self.path(name)
             if not os.path.exists(p):
                 continue
-            keep = []
+            keep, drop = [], []
             with open(p) as f:
                 for line in f:
                     try:
@@ -239,10 +251,22 @@ class RunFiles:
                     except json.JSONDecodeError:
                         continue
                     s = obj[key] if isinstance(key, int) else obj.get(key, 0)
-                    if s <= step:
-                        keep.append(line if line.endswith("\n") else line + "\n")
+                    line = line if line.endswith("\n") else line + "\n"
+                    if isinstance(obj, dict) and obj.get("source") == "backfill":
+                        keep.append(line)
+                        continue
+                    is_eval = name == "eval_episodes.jsonl" or (name == "eval.jsonl" and obj.get("kind") == "eval")
+                    complete = (not is_eval or done is None
+                                or (s, str(obj.get("condition") or "")) in done)
+                    if s <= step and complete:
+                        keep.append(line)
+                    elif is_eval:
+                        drop.append(line)
             with open(p, "w") as f:
                 f.writelines(keep)
+            if drop:
+                with open(p + ".discarded", "a") as f:
+                    f.writelines(drop)
 
     def close(self):
         for fh in self._fh.values():

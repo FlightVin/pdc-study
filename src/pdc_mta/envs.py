@@ -36,6 +36,32 @@ def eval_seed(run_seed: int, task: int, eval_index: int) -> int:
     return int((1_000_000_000 + 100_000 * eval_index + 1000 * run_seed + 10 * task) % (2 ** 31 - 1))
 
 
+EVAL_CONDITION_INDEX = {None: 0, "sticky_on": 0, "sticky_off": 1}
+
+
+def eval_seed_dms(run_seed: int, game: str, eval_index: int, condition=None) -> int:
+    """Study 3 (project.md §13; owner amendment A2): envpool seed of the evaluation pool of (run seed, game,
+    evaluation index, condition).
+
+    Episode i (0..9) of the pool runs in env i, which envpool seeds with this seed + i (verified in
+    tests/pmt/test_dms_core.py). So the episode seed is eval_seed_dms(run_seed, game, eval_index, condition) + episode,
+    a fixed function of (run seed, game, eval index, condition, episode). Condition index c: sticky_on 0, sticky_off 1.
+    The game enters through its index in the fixed 26-game list config.GAMES (not through its task id, which is 0 for
+    every single-game run). Distinct for run seeds < 2000, 26 games, eval index < 100, 2 conditions, episode < 50.
+    """
+    from .config import GAMES
+
+    g = GAMES.index(game)
+    c = EVAL_CONDITION_INDEX[condition]
+    return int((1_200_000_000 + 1_000_003 * int(run_seed) + 10_007 * g + 100 * int(eval_index) + 50 * c)
+               % (2 ** 31 - 1))
+
+
+EVAL_SEED_RULE_DMS = ("episode seed = (1200000000 + 1000003 * run_seed + 10007 * GAMES.index(game) + 100 * eval_index"
+                      " + 50 * c) % (2**31 - 1) + episode, with c = 0 for sticky_on and 1 for sticky_off; the envpool "
+                      "pool seed is the value for episode 0 and env i gets pool seed + i")
+
+
 def make_pool(game: str, seed: int, num_envs: int, max_episode_steps: int, cfg=None, num_threads: int = 1):
     """One envpool pool of `num_envs` copies of `game` with the settings of mta-spec §1."""
     import envpool
@@ -197,20 +223,44 @@ class EvalResult:
     seconds: float
 
 
+def pool_eval_seed(cfg, run_seed: int, task: int, eval_index: int, condition=None) -> int:
+    """Pool seed of an evaluation pool: study-2 `eval_seed` by default; `eval_seed_dms` under the study-3 schedule."""
+    if getattr(cfg, "eval_schedule", "every") == "dms":
+        return eval_seed_dms(run_seed, tuple(cfg.games)[task], eval_index, condition)
+    assert condition in (None, "sticky_on"), "evaluation conditions other than sticky_on need the dms seed rule"
+    return eval_seed(run_seed, task, eval_index)
+
+
+class _ConditionCfg:
+    """cfg seen by the evaluation pools of a condition: every attribute of cfg, except `sticky` (owner amendment A2)."""
+
+    def __init__(self, cfg, condition):
+        from .config import condition_sticky
+
+        self._cfg = cfg
+        self.sticky = condition_sticky(cfg, condition)
+
+    def __getattr__(self, name):
+        return getattr(self._cfg, name)
+
+
 def run_eval(cfg, seeds, eval_index: int, policy, record: bool = True, n_games: int | None = None,
-             max_steps: int | None = None) -> EvalResult:
+             max_steps: int | None = None, condition=None) -> EvalResult:
     """Play `n_games` (10) games per task and run, one game per env, with `policy`.
 
     policy(stack (R, G*n, 84, 84, 4) uint8, task (G*n,) int32) -> (actions (R, G*n) int, q_taken (R, G*n) float):
     epsilon-greedy with eps = 0.001 is the policy's job. q_taken is the acting value Q(s_t, a_t) used for the value
     bias. Each env stops counting after its first game (game over, or truncation at `max_steps` agent steps).
+    condition (owner amendment A2): None (study 2) or a config.EVAL_CONDITIONS name; it sets the pools' sticky-action
+    probability and enters the pool seed. Everything else is identical across conditions.
     """
     n = int(n_games or cfg.eval_games)
     ms = int(max_steps or cfg.eval_max_steps)
     games = tuple(cfg.games)
     R, G = len(seeds), len(games)
     t_start = time.perf_counter()
-    pools = [[make_pool(gm, eval_seed(s, i, eval_index), n, ms, cfg, num_threads=min(n, 2))
+    pool_cfg = _ConditionCfg(cfg, condition) if condition is not None else cfg
+    pools = [[make_pool(gm, pool_eval_seed(cfg, s, i, eval_index, condition), n, ms, pool_cfg, num_threads=min(n, 2))
               for i, gm in enumerate(games)] for s in seeds]
     env_ids = np.arange(n, dtype=np.int32)
     stack = np.zeros((R, G, n, H, W, STACK), np.uint8)
