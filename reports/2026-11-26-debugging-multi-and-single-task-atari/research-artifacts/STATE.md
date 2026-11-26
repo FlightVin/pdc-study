@@ -1,4 +1,4 @@
-updated 2026-11-26 13:40 EST (study start). Stage: implementation (I1–I3). No production run submitted.
+updated 2026-11-26 13:05 EST (study start; stamp corrected 13:30 from file mtime). Stage: implementation (I1–I3). No production run submitted.
 
 ## Objective (project.md §3)
 Does C51 beat HL-Gauss in independent single-game agents under the multi-task (BRC + DrQ) procedure (Group A,
@@ -13,11 +13,11 @@ base with eight C51 level heads (PDC) beat plain HL-Gauss in each group? 4 games
 ## Established
 - Limits re-measured 2026-11-26 13:05 (`sacctmgr`): general `normal` 8 GPU / 10 running / 50 submitted;
   `preempt_qos` 24 GPU / 24 / 100; `preempt_cpu_qos` 64 CPU. Unchanged from study 2.
-- Storage 2026-11-26 13:30: `/data/user_data/$USER` 298 G of 500 G (60 %); study-2 checkpoints 136 G.
+- Storage 2026-11-26 ~13:00: `/data/user_data/$USER` 298 G of 500 G (60 %); study-2 checkpoints 136 G.
   95 % ceiling = 475 G.
 - Reuse plan: study-2 trainer `src/pdc_mta` (production commit 224a26c, last code change db4a9b9) for Group A and
   PDC; study-1 Nature-DQN network (`src/pdc_initial/nets.py`, moved at e046b0f) re-implemented for Group B.
-- Hourly review: session cron `7 * * * *` (job a9b77d76), created 13:20; first fire 13:27. See HANDOVER "Monitoring".
+- Hourly review: session cron `7 * * * *` (job a9b77d76), created before 13:05 (exact time unrecorded); first fire 13:27. See HANDOVER "Monitoring".
 
 ## Uncertain
 - Throughput. Study 2 measured ~7 updates/s for the IMPALA network on an A100 (100k joint steps, 26 games, in

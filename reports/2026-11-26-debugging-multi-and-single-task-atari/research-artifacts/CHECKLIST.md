@@ -1,8 +1,8 @@
-Updated 2026-11-26 13:40 EST (study start). Status: [x] done, [~] active, [!] blocked, [ ] pending.
+Updated 2026-11-26 13:05 EST (study start). Status: [x] done, [~] active, [!] blocked, [ ] pending.
 Every item names its evidence. Requirement source in brackets (P = project.md §, O = original_prompt.md).
 
 ## 0. Owner instructions (NON-NEGOTIABLE)
-- [x] 0.1 Read project.md, original_prompt.md, prior reports/handovers/spec [O start 1–2]. Evidence: log 13:40.
+- [x] 0.1 Read project.md, original_prompt.md, prior reports/handovers/spec [O start 1–2]. Evidence: log 13:05.
 - [~] 0.2 Hourly review every hour, survives context resets and restarts [O start 4, P15]. Session cron a9b77d76
       (`7 * * * *`); re-created at every session start from workspace PROJECT.md bootstrap note. Verify first fire.
 - [ ] 0.3 No silent reduction of games, seeds, steps, evals, levels, validation, reporting, monitoring [O, P15.3].
