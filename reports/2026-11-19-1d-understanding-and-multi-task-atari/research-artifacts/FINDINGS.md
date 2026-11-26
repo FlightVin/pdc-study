@@ -380,3 +380,5 @@
 - 2026-11-25 17:25 **H7 450k evaluations**: c51 s1 0.952, s2 0.914; hl s1 0.558, s2 0.508; pdc s1 0.698; sticky-off hl 0.508. c51 − hl at 450k: +0.394 (s1), +0.405 (s2). Descriptive; final readings at 500k.
 - 2026-11-25 19:25 **pmt-h7-ext-pdc-hl-c51-s3 at 450k**: 0.715 (400k 0.694). PDC mean at 450k 0.707 vs hl 0.533 (+0.174; 400k +0.163; 100k +0.128). Descriptive; reading (b) at 500k.
 - 2026-11-25 21:25 **pmt-h7-nosticky-c51-s1 at 450k**: 0.857 (400k 0.929). Sticky-off gap c51 − hl at 450k: +0.350 (400k +0.425). One seed; reading (c) at 500k.
+- 2026-11-26  **pmt-h7-ext-hl-s1**  COMPLETED  sha=224a26cadc7a306706e700db03cda75b8b2fa6d3  job=11276550  results=slurm-agentic-engineering/results/pmt-h7-ext-hl-s1/  previous=slurm-agentic-engineering/results/pmt-h7-ext-hl-s1/.prev-11261050-20261126T030359Z/
+- 2026-11-25 22:04 **pmt-h7-ext-hl-s1 at 500k** (job 11276550, DONE): HNS IQM 0.591 (450k 0.558; 400k 0.524). eval.jsonl continuous 150k–500k, 26 games each; summary done 500000/500000. Mean of 450k and 500k: 0.575.
