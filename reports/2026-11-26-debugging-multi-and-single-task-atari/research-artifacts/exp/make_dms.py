@@ -19,7 +19,7 @@ SEEDS = (1, 2)
 ANCHOR = {"hl": "hl", "c51": "c51", "pdc": "pdc_hl_c51"}
 NET = {"a": "impala", "b": "nature"}
 EXCLUDE = ("babel-p9-28,babel-u9-20,babel-v9-28,babel-s5-32,babel-x5-24,babel-x5-28,babel-n9-28,babel-x5-32,"
-           "babel-m5-32")
+           "babel-m5-32,babel-o9-28")
 GPU_TYPES = "L40S|6000Ada|A100_80GB|L40|A6000|H100"
 ATTEMPT = 1
 # Amendment A4 (2026-11-26 17:22): Group A (incl. PDC) 250k steps; Group B (incl. PDC) 10M steps.

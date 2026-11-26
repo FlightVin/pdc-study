@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#EXP gpus=1 cpus=8 time=48:00:00 part=general constraint=L40S|6000Ada|A100_80GB|L40|A6000|H100 mem=64G exclude=babel-p9-28,babel-u9-20,babel-v9-28,babel-s5-32,babel-x5-24,babel-x5-28,babel-n9-28,babel-x5-32,babel-m5-32
+#EXP gpus=1 cpus=8 time=48:00:00 part=general constraint=L40S|6000Ada|A100_80GB|L40|A6000|H100 mem=64G exclude=babel-p9-28,babel-u9-20,babel-v9-28,babel-s5-32,babel-x5-24,babel-x5-28,babel-n9-28,babel-x5-32,babel-m5-32,babel-o9-28
 # HYPOTHESIS: Group A (IMPALA) main run: c51 on Qbert, seed 1.
 # Study 3 (reports/2026-11-26-debugging-multi-and-single-task-atari): 1 independent learner(s), one process
 # each (scripts/study3/run_group.sh); targets and evaluation points per amendment A4; 2 sticky conditions x 10

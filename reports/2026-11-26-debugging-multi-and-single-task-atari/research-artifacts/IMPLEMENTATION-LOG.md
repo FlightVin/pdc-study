@@ -24,3 +24,9 @@
 ## 2026-11-26 13:27 — Estimated timestamps corrected
 - The start documents were stamped 13:35–13:45 by estimate; file mtimes show 13:05. Corrected to 13:05 / ~13:00.
   Rule (auto-memory "timestamps from date"): take every stamp from `date`.
+
+## 2026-11-26 18:11 — Hung GPU on babel-o9-28
+- Symptom: `nvidia-smi` via srun did not return; core-test re-run made no progress for 73 min.
+- Evidence: processes in Dl state, wchan os_acquire_rwlock_wr (NVIDIA driver), oldest from ~15:21.
+- Fix: cancelled standby 11286785; excluded babel-o9-28 in config.sh and all study-3 recipes; new standbys.
+- Rule: wrap every nvidia-smi in `timeout 20`; treat a D-state GPU process as a node fault, not slowness.
