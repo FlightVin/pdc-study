@@ -1,4 +1,4 @@
-Updated 2026-11-26 13:05 EST (study start). Status: [x] done, [~] active, [!] blocked, [ ] pending.
+Updated 2026-11-26 17:25 EST (amendment A4). Status: [x] done, [~] active, [!] blocked, [ ] pending.
 Every item names its evidence. Requirement source in brackets (P = project.md §, O = original_prompt.md).
 
 ## 0. Owner instructions (NON-NEGOTIABLE)
@@ -16,6 +16,11 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
       + eval seeds in every record; report both separately; backfill missing conditions from saved checkpoints; record
       unrecoverable ones; verify in each hourly review. Implementation: sent to dms-core 14:4x (before 14:49). Backfill: none needed
       (no evaluation exists at 14:49).
+- [~] 0.9 A4 (2026-11-26 17:22, owner): targets Group A + A PDC 250k (eval every 25k → 10 points); Group B + B PDC
+      10M (35 points through 1.25M, then every 250k → 70 points); both sticky conditions, 10 episodes each; A-vs-B only
+      at matched points ≤ 250k (emphasis 100k, 250k); B > 250k = extended training; deadline unchanged. Applied:
+      config.py DMS_EVAL_POINTS (70), tests, make_dms.py, runs.csv (17:22). Nothing to resume/backfill (no run).
+      To verify: every launcher, stopping condition, progress display, completion check and report uses A4 targets.
 - [ ] 0.6 Storage < 95 % of 500 G; may delete older study-2 PDC checkpoints only for that [O compute].
 
 ## 1. Implementation (depends: 0.1)
@@ -26,7 +31,8 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
       → `17 passed in 430.52s`. Not yet tested against the real Trainer (wiring in 1.3).
 - [ ] 1.3 Review both diffs; run `tests/pmt` myself on a standby; paste results here.
 - [ ] 1.4 Architecture record (P5.3): source+commit, layers, param counts, init, A vs B differences → `architecture.md`.
-- [ ] 1.5 Resolved configs for 6 families + manifest `manifest.csv` (P10, P18) before production.
+- [~] 1.5 Resolved configs for 6 families + manifest (P10, P18) before production. `runs.csv` (48 rows, target_steps,
+      eval_points) written 17:22 by `exp/make_dms.py`; job IDs, commit and checkpoint paths added at submission.
 - [ ] 1.6 Commit + push; record the production commit.
 
 ## 2. Validation and canaries (depends: 1)
@@ -37,20 +43,21 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
 - [ ] 2.5 Dual-condition eval test: both conditions per point, sticky reaches pools (0.25 / 0), resume redoes only the missing condition, backfill from milestone file.
 - [ ] 2.4 Interrupted-resume canary (kill at USR1, requeue, counters continue, no duplicate evals).
 
-## 3. Production runs (depends: 2) — 48 runs, each 1.25M steps, 35 checkpoints × 2 conditions × 10 episodes
-- [ ] 3.1 Group A main: 4 games × {hl, c51} × seeds {1,2} = 16 (general).
-- [ ] 3.2 Group B main: 16 (general; schedule from bench).
-- [ ] 3.3 PDC A: 8 (preempt, first priority).
-- [ ] 3.4 PDC B: 8 (preempt, as capacity frees).
+## 3. Production runs (depends: 2) — 48 runs; A4 targets: A 250k (10 points), B 10M (70 points); × 2 conditions × 10 episodes
+- [ ] 3.1 Group A main: 4 games × {hl, c51} × seeds {1,2} = 16; 250k; seed 1 general, seed 2 preempt (D9).
+- [ ] 3.2 Group B main: 16; 10M; 4 preempt jobs × 4 processes (D9).
+- [ ] 3.3 PDC A: 8; 250k; preempt, first priority.
+- [ ] 3.4 PDC B: 8; 10M; 2 preempt jobs × 4 processes; measure its speed on the first job.
 - [ ] 3.5 ae-watch armed; preemption recovery; checkpoint freshness checks each hour.
 - [ ] 3.6 Storage check each hour (du log job).
 - [ ] 3.7 Evaluation coverage per run and checkpoint, both conditions: table `eval_coverage.csv` (run × checkpoint ×
-      {sticky_on, sticky_off} → episodes done / 10), produced by script each review. Current: 0 / 3,360 evaluations.
+      {sticky_on, sticky_off} → episodes done / 10), produced by script each review. Current: 0 / 3,840 evaluations (A4).
 - [ ] 3.8 Backfill queue: checkpoints with a missing condition and a milestone file → backfill job; without a file →
       listed as unrecoverable with the reason. Current: empty (no runs).
 
 ## 4. Analysis and reports (depends: 3 partial)
-- [ ] 4.1 Analysis scripts (sticky_on primary and sticky_off sensitivity reported separately everywhere) (`scripts/`): coverage, learning curves (4 panels, both seeds), matched-step gaps
+- [ ] 4.1 Analysis scripts (sticky_on primary and sticky_off sensitivity reported separately everywhere; A-vs-B at
+      matched points ≤ 250k, emphasis 100k and 250k; Group B > 250k and its 10M endpoint as a separate extended section) (`scripts/`): coverage, learning curves (4 panels, both seeds), matched-step gaps
       (A c51−hl, B c51−hl, A gap − B gap, PDC − hl), HNS with audited table (Asterix human 8503.3).
 - [ ] 4.2 Historical recomputation: study-2 eval on these 4 games at 100k/500k (harness `results/pmt-final-*`,
       `pmt-h7-ext-*`).

@@ -706,3 +706,66 @@ Question asked: "can main-comparison runs use `preempt` GPUs that PDC leaves fre
 Effect on §11: PDC keeps first access to `preempt` (Group A PDC first, then Group B PDC). Preempt GPUs that PDC does
 not use may run main-comparison runs (Groups A and B), besides the 8 `general` GPUs. Training, evaluation and the
 budget are unchanged. Status: to apply in the launch plan (DECISIONS).
+
+
+### A4 — 2026-11-26 17:22 EST recorded (owner, chat): revised training budgets
+Supersedes the 1.25M-step target of §4.3, §6.1 (update count), §13 (schedule), §16, §19 and amendment A2's "35 checkpoints".
+Verbatim:
+> Amend `project.md`, `STATE.md`, `CHECKLIST.md`, run configurations, and the manifest with these revised training budgets.
+>
+> ## Training targets
+>
+> - Group A, including Group A PDC — 250,000 agent steps per run.
+> - Group B, including Group B PDC — 10,000,000 agent steps per run.
+>
+> These replace the previous 1.25M-step targets. Preserve the games, seeds, critic definitions, optimizer settings, and update schedule.
+>
+> Resume existing runs from validated checkpoints. Preserve optimizer, replay, normalization, random-generator, and counter state. Continue exploration schedules from their current positions.
+>
+> For runs already beyond the new target, preserve their artifacts and record the overshoot. Use the target-step checkpoint where available.
+>
+> ## Evaluation
+>
+> - Group A — every 25k steps through 250k.
+> - Group B — retain the existing schedule through 1.25M, then evaluate every 250k through 10M.
+> - Evaluate every checkpoint with sticky actions both on and off, ten episodes per condition.
+> - Keep training stickiness at 0.25 and evaluation epsilon at 0.001.
+>
+> Backfill required evaluations from saved checkpoints where possible. Record unavailable checkpoints explicitly.
+>
+> ## Comparisons and reporting
+>
+> Use matched checkpoints up to 250k for direct A-versus-B comparisons, emphasizing 100k and 250k.
+>
+> Report Group B's results beyond 250k as extended-training results. Keep its 10M endpoint separate from the matched-budget architecture comparison.
+>
+> Keep the initial report deadline at Friday, November 27, 2026, at 21:00 EST. Continue training afterward until the amended targets and evaluations are complete.
+>
+> ## Forecast and execution
+>
+> At the measured speeds, approximate training-only times per run are:
+>
+> | Run family | Target | Estimated time |
+> |---|---:|---:|
+> | Group B Nature | 10M | 14.5 hours |
+> | Group A IMPALA | 250k | 25.3 hours |
+> | Group A PDC | 250k | 33.5 hours |
+>
+> Measure Group B PDC separately. Update forecasts to include evaluations, diagnostics, checkpointing, packing, and preemption.
+>
+> Verify that every launcher, stopping condition, progress display, completion check, and report uses the amended target. Keep historical records intact and date this amendment.
+>
+> In the next hourly review, report completed steps, remaining steps, evaluation coverage, and revised finish estimates for every run family.
+
+Resolved effect (orchestrator, 17:22):
+| family | runs | target steps | evaluation points | evaluations (× 2 conditions) | episodes per run | optimiser updates at target |
+|---|---:|---:|---:|---:|---:|---:|
+| A main (hl, c51) | 16 | 250,000 | 10 (25k … 250k, every 25k) | 20 | 200 | 496,800 |
+| A PDC | 8 | 250,000 | 10 | 20 | 200 | 496,800 |
+| B main (hl, c51) | 16 | 10,000,000 | 70 (35 through 1.25M; every 250k 1.5M … 10M) | 140 | 1,400 | 19,996,800 |
+| B PDC | 8 | 10,000,000 | 70 | 140 | 1,400 | 19,996,800 |
+Total evaluations: 24 × 20 + 24 × 140 = 3,840 (each 10 episodes). Matched A-vs-B comparison: checkpoints ≤ 250k
+(10 shared points), emphasis 100k and 250k; Group B beyond 250k is reported as extended training.
+Status at 17:22: no run had started, so there is nothing to resume, no overshoot and nothing to backfill. Applied in
+`src/pdc_mta/config.py` (`DMS_EVAL_POINTS`, 70 points; a run keeps the points ≤ its `--steps`), the tests, the recipe
+generator `exp/make_dms.py` (`--steps 250000` / `--steps 10000000`) and the manifest `runs.csv`.

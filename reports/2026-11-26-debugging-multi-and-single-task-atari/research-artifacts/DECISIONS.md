@@ -25,3 +25,46 @@ On 1,024 replay windows per learner drawn with a separate key (`fold_in(seed, 0x
 
 ## 2026-11-26 ~13:00 — D5 Development on two general standbys before production
 Jobs 11286784, 11286785 (L40S, 13 h). They are released before the main runs need all 8 general GPUs.
+
+## 2026-11-26 17:00 — D6 One learner per process (no vmap packing)
+Evidence: dms-core bench (L40S, Breakout, 1,000 timed joint steps, production diagnostics cadence): Nature c51 K=1
+191.2 steps/s, K=2 44.0 aggregate, K=8 52.9; IMPALA c51 K=1 2.75, K=2 1.76 aggregate; IMPALA PDC K=1 2.07. vmap
+packing lowers aggregate throughput for both networks. Group B learners run as several separate processes on one
+GPU (`scripts/study3/run_group.sh`), 4 per GPU; this multi-process layout is unbenchmarked and is checked on the first
+Group B job (throughput per learner vs the K=1 bench).
+
+## 2026-11-26 17:00 — D7 Pool and GPU plan (owner instructions + A3)
+| family | runs | jobs | pool | GPUs |
+|---|---|---|---|---|
+| B main | 16 | 4 (one per game, 4 processes) | general | 4 |
+| A main seed 1 | 8 | 8 (1 learner) | general | 8 (4 at once; 4 more when B main frees its GPUs) |
+| A main seed 2 | 8 | 8 | preempt (A3) | 8 |
+| A PDC | 8 | 8 | preempt (first priority) | 8 |
+| B PDC | 8 | 2 (4 processes) | preempt | 2 |
+Peak: 8 general, 18 preempt (≤ 24). Submission order gives PDC first access to preempt: A PDC, then B PDC, then A
+main seed 2. Reason: general holds the main comparison (owner: all 8 general GPUs for main runs); B main is short
+(1.8 h training per learner at K=1 + ≤ 3 h evaluation) and frees its GPUs for A seed 1; A3 lets A seed 2 use spare
+preempt GPUs so both A seeds progress now instead of after ~5 days.
+Forecast from the bench (training only, K=1, L40S): A main 126 h; A PDC 168 h; plus evaluation and diagnostics.
+Faster GPUs (A100) shorten this; preemptions lengthen it.
+
+## 2026-11-26 17:00 — D8 Canary policy
+Each family's first job is a production job (same recipe, seeds fixed in advance), used as the canary before the
+rest of its family is released: B main Breakout (also the multi-process check and the interrupted-resume canary via
+a deliberate USR1 → requeue), then A hl/c51/pdc Breakout seed 1. Release the family after the canary shows finite
+losses, counted updates, curve lines, a 25k evaluation under both conditions and a diag3 line (B) or its first
+training lines (A; its first evaluation at 25k comes ~2.5 h later and is checked then). project.md §10 permits this
+reuse; recorded here before any score is seen.
+
+## 2026-11-26 17:25 — D9 Pool plan after amendment A4 (supersedes D7's row for B main)
+A4 makes Group B long (10M steps ≈ 14.5 h training + ≤ 6.4 h evaluation per learner) and Group A short (250k ≈ 25 h).
+| family | runs | jobs | pool | GPUs | submission order |
+|---|---|---|---|---|---|
+| A main seed 1 | 8 | 8 | general | 8 | canaries first |
+| A PDC | 8 | 8 | preempt | 8 | 1 (PDC first access) |
+| B PDC | 8 | 2 × 4 processes | preempt | 2 | 2 |
+| A main seed 2 | 8 | 8 | preempt (A3) | 8 | 3 |
+| B main | 16 | 4 × 4 processes | preempt (A3) | 4 | 4 |
+Peak: 8 general, 22 preempt (≤ 24). Reason: all 8 general GPUs run main runs (owner); A seed 1 then finishes in one
+~26 h wave on non-preemptible GPUs, close to the initial report; PDC has first access to preempt; spare preempt runs
+the other main runs (A3). If a preempt family does not start, move it to general when A seed 1 frees GPUs (~Fri 20:00).

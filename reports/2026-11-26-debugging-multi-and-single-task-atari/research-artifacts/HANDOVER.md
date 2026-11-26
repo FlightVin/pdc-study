@@ -4,7 +4,7 @@ Read first: `project.md` (protocol), `original_prompt.md` (owner instructions), 
 `DECISIONS.md`, `log/2026-11.md` (hourly reviews). Report: `../report.md` (from the first verified results).
 
 ## Monitoring (restore after any restart)
-- Hourly review = Claude Code session cron, schedule `7 * * * *`, prompt in `log/2026-11.md` entry "13:05 Study start".
+- Hourly review = Claude Code session cron, schedule `7 * * * *`, newest prompt in `log/2026-11.md` (v2: entry "Amendment A4 applied; hourly review prompt v2").
   It is session-only: at every session start, run CronList; if no hourly review exists, create it again with that
   prompt. Keep exactly one.
 - Event monitoring: `slurm-agentic-engineering/bin/ae-watch` as a background task; re-arm after each event.
