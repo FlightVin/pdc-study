@@ -386,3 +386,13 @@
 - 2026-11-25 22:16 **pmt-h7-ext-c51-s1 at 500k** (job 11276548, DONE): HNS IQM 0.877 (450k 0.952; 400k 0.852). eval.jsonl continuous 150k–500k, 26 games each; summary done 500000/500000. Mean of 450k and 500k: 0.915. Seed 1, c51 − hl: 500k +0.286; mean of 450k/500k +0.340 (hl 0.575).
 - 2026-11-26  **pmt-h7-ext-c51-s2**  COMPLETED  sha=224a26cadc7a306706e700db03cda75b8b2fa6d3  job=11276549  results=slurm-agentic-engineering/results/pmt-h7-ext-c51-s2/  previous=slurm-agentic-engineering/results/pmt-h7-ext-c51-s2/.prev-11261046-20261126T033509Z/
 - 2026-11-25 22:35 **pmt-h7-ext-c51-s2 at 500k** (job 11276549, DONE): HNS IQM 0.847 (450k 0.914; 400k 0.883). eval.jsonl continuous 150k–500k, 26 games each; summary done 500000/500000. Mean of 450k and 500k: 0.880.
+- 2026-11-26  **pmt-h7-ext-hl-s2**  COMPLETED  sha=224a26cadc7a306706e700db03cda75b8b2fa6d3  job=11276551  results=slurm-agentic-engineering/results/pmt-h7-ext-hl-s2/  previous=slurm-agentic-engineering/results/pmt-h7-ext-hl-s2/.prev-11261051-20261126T033736Z/
+- 2026-11-25 22:37 **pmt-h7-ext-hl-s2 at 500k** (job 11276551, DONE): HNS IQM 0.454 (450k 0.508; 400k 0.463). eval.jsonl continuous 150k–500k, 26 games each; summary done 500000/500000. Mean of 450k and 500k: 0.481.
+- 2026-11-25 22:37 **Reading (a) at 500k (all 4 sticky-on c51/hl runs done).** c51 − hl per seed:
+
+  | seed | 100k | 300k | 400k | 500k | mean of 450k and 500k |
+  |---|---|---|---|---|---|
+  | 1 | +0.212 | +0.175 | +0.328 | +0.286 | +0.340 |
+  | 2 | +0.100 | +0.314 | +0.420 | +0.393 | +0.399 |
+
+  The lead is larger at 500k than at 100k in both seeds, on the single 500k evaluation and on the 450k/500k mean. Reading unchanged from 400k: C51's lead over HL-Gauss persists with 5× the data; it is not a data-scarcity effect. Descriptive (2 seeds).
