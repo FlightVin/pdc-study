@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-#EXP gpus=1 cpus=8 time=96:00:00 part=preempt constraint=L40S|6000Ada|A100_80GB|L40|A6000|H100 mem=64G exclude=babel-p9-28,babel-u9-20,babel-v9-28,babel-s5-32,babel-x5-24,babel-x5-28,babel-n9-28,babel-x5-32,babel-m5-32,babel-o9-28
+#EXP gpus=1 cpus=8 time=120:00:00 part=preempt constraint=L40S|6000Ada|A100_80GB|L40|A6000|H100 mem=64G exclude=babel-p9-28,babel-u9-20,babel-v9-28,babel-s5-32,babel-x5-24,babel-x5-28,babel-n9-28,babel-x5-32,babel-m5-32,babel-o9-28
 # HYPOTHESIS: Group A (IMPALA) main run: c51 on Breakout, seed 2.
 # Study 3 (reports/2026-11-26-debugging-multi-and-single-task-atari): 1 independent learner(s), one process
 # each (scripts/study3/run_group.sh); targets and evaluation points per amendment A4; 2 sticky conditions x 10
 # episodes per point (A2).
 phase train "test -f \$AE_RESULTS/ALLDONE" "
     source scripts/study3/env.sh
+    export DMS_DIAG_NPZ_ROOT=\$S3/diag3
     nvidia-smi --query-gpu=name,memory.total,memory.used --format=csv,noheader
     rc=0
     bash scripts/study3/run_group.sh \\

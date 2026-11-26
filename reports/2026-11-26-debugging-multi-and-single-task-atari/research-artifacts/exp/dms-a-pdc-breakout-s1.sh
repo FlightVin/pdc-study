@@ -6,6 +6,7 @@
 # episodes per point (A2).
 phase train "test -f \$AE_RESULTS/ALLDONE" "
     source scripts/study3/env.sh
+    export DMS_DIAG_NPZ_ROOT=\$S3/diag3
     nvidia-smi --query-gpu=name,memory.total,memory.used --format=csv,noheader
     rc=0
     bash scripts/study3/run_group.sh \\

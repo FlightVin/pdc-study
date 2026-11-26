@@ -50,6 +50,7 @@ def recipe(expid, runs, part, time, cpus, mem, hyp):
 # episodes per point (A2).
 phase train "test -f \\$AE_RESULTS/ALLDONE" "
     source scripts/study3/env.sh
+    export DMS_DIAG_NPZ_ROOT=\\$S3/diag3
     nvidia-smi --query-gpu=name,memory.total,memory.used --format=csv,noheader
     rc=0
     bash scripts/study3/run_group.sh \\\\
@@ -65,30 +66,31 @@ phase train "test -f \\$AE_RESULTS/ALLDONE" "
 def main():
     os.makedirs(EXP, exist_ok=True)
     jobs, rows = [], []
-    # Group B main: one general job per game, 4 learners (hl s1, s2, c51 s1, s2) as separate processes.
-    for game in GAMES:
-        runs = [(run_name("b", c, game, s), run_args("b", c, game, s)) for c in ("hl", "c51") for s in SEEDS]
-        jobs.append((f"dms-b-main-{game.lower()}", runs, "preempt", "120:00:00", 16, "96G",
-                     f"Group B (Nature-DQN) main runs on {game}: HL-Gauss and C51, seeds 1-2."))
-    # Group A main: one learner per GPU; seed 1 on general, seed 2 on preempt (owner A3).
+    # D10 (2026-11-26 18:4x): one learner per GPU for every family (4 Nature processes on one GPU ran at 36-45 steps/s
+    # each, no aggregate gain over 191 steps/s for one). Listed in submission order (preempt priority: PDC first).
+    def single(g, crit, game, s, part, time, hyp):
+        n = run_name(g, crit, game, s)
+        jobs.append((n, [(n, run_args(g, crit, game, s))], part, time, 8, "64G", hyp))
+    for game in GAMES:                                   # A main seed 1: general (canaries first)
+        for c in ("hl", "c51"):
+            single("a", c, game, 1, "general", "48:00:00", f"Group A (IMPALA) main run: {c} on {game}, seed 1.")
+    for game in GAMES:                                   # A PDC: preempt, first priority
+        for s in SEEDS:
+            single("a", "pdc", game, s, "preempt", "120:00:00",
+                   f"PDC (HL-Gauss base + 8 C51 levels), Group A network, {game}, seed {s}.")
+    for game in GAMES:                                   # B PDC: preempt, second priority
+        for s in SEEDS:
+            single("b", "pdc", game, s, "preempt", "120:00:00",
+                   f"PDC (HL-Gauss base + 8 C51 levels), Group B network, {game}, seed {s}; 10M steps (A4).")
+    for game in GAMES:                                   # A main seed 2: spare preempt (A3)
+        for c in ("hl", "c51"):
+            single("a", c, game, 2, "preempt", "120:00:00", f"Group A (IMPALA) main run: {c} on {game}, seed 2.")
+    for game in GAMES:                                   # B main seed 1: general after A seed 1; seed 2: preempt (A3)
+        for c in ("hl", "c51"):
+            single("b", c, game, 1, "general", "48:00:00", f"Group B (Nature-DQN) main run: {c} on {game}, seed 1; 10M (A4).")
     for game in GAMES:
         for c in ("hl", "c51"):
-            for s in SEEDS:
-                n = run_name("a", c, game, s)
-                part, time = ("general", "48:00:00") if s == 1 else ("preempt", "96:00:00")
-                jobs.append((n, [(n, run_args("a", c, game, s))], part, time, 8, "64G",
-                             f"Group A (IMPALA) main run: {c} on {game}, seed {s}."))
-    # PDC Group A: one learner per GPU on preempt (first priority).
-    for game in GAMES:
-        for s in SEEDS:
-            n = run_name("a", "pdc", game, s)
-            jobs.append((n, [(n, run_args("a", "pdc", game, s))], "preempt", "120:00:00", 8, "64G",
-                         f"PDC (HL-Gauss base + 8 C51 levels), Group A network, {game}, seed {s}."))
-    # PDC Group B: two preempt jobs, 4 learners each (2 games x 2 seeds).
-    for pair in (("Breakout", "Qbert"), ("Seaquest", "Asterix")):
-        runs = [(run_name("b", "pdc", g, s), run_args("b", "pdc", g, s)) for g in pair for s in SEEDS]
-        jobs.append((f"dms-b-pdc-{pair[0].lower()}-{pair[1].lower()}", runs, "preempt", "120:00:00", 16, "96G",
-                     f"PDC, Group B network, {pair[0]} and {pair[1]}, seeds 1-2."))
+            single("b", c, game, 2, "preempt", "120:00:00", f"Group B (Nature-DQN) main run: {c} on {game}, seed 2; 10M (A4).")
     for expid, runs, part, time, cpus, mem, hyp in jobs:
         text = recipe(expid, runs, part, time, cpus, mem, hyp)
         for d in (EXP, HERE):

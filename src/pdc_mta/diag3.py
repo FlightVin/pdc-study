@@ -851,15 +851,20 @@ def write_outputs(run_dir: str, eval_index: int, rec: dict) -> dict:
     """Append rec (without "arrays") to <run_dir>/diag.jsonl and write the arrays to <run_dir>/diag3/e<idx>.npz.
     Singular values and dormancy scores stay float32; per-state arrays are float16."""
     arrays = rec.pop("arrays", {})
-    os.makedirs(os.path.join(run_dir, "diag3"), exist_ok=True)
+    # Study 3 (A4, 2026-11-26): with DMS_DIAG_NPZ_ROOT set, the .npz goes to <root>/<run>/<seed dir>/diag3/ on compute
+    # storage (kept there, not harvested; 70 points x ~250 KB would exceed the harvest cap). diag.jsonl stays in run_dir.
+    root = os.environ.get("DMS_DIAG_NPZ_ROOT")
+    npz_base = os.path.join(root, *os.path.normpath(run_dir).split(os.sep)[-2:]) if root else run_dir
+    os.makedirs(os.path.join(npz_base, "diag3"), exist_ok=True)
     rel = os.path.join("diag3", f"e{int(eval_index):02d}.npz")
     keep32 = ("sv_centred", "dormant_score")
     payload = {k.replace("/", "__"): (np.asarray(v, np.float32) if k.split("/")[-1] in keep32 else _f16(v))
                for k, v in arrays.items()}
-    tmp = os.path.join(run_dir, rel + ".tmp.npz")
+    tmp = os.path.join(npz_base, rel + ".tmp.npz")
     np.savez_compressed(tmp, **payload)
-    os.replace(tmp, os.path.join(run_dir, rel))
-    rec["npz"] = {"path": rel, "bytes": os.path.getsize(os.path.join(run_dir, rel)), "keys": sorted(payload)}
+    os.replace(tmp, os.path.join(npz_base, rel))
+    rec["npz"] = {"path": rel if not root else os.path.join(npz_base, rel),
+                  "bytes": os.path.getsize(os.path.join(npz_base, rel)), "keys": sorted(payload)}
     with open(os.path.join(run_dir, "diag.jsonl"), "a") as f:
         f.write(json.dumps(rec, separators=(",", ":")) + "\n")
     return rec

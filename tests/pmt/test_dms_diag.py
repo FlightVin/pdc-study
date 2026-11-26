@@ -307,3 +307,19 @@ def test_probe_loader():
     print("probe provenance:", json.dumps(prov))
     assert obs.shape == (1024, 84, 84, 4) and obs.dtype == np.uint8 and prov["n_file"] >= 1024
     assert prov["meta"]["ref_arm"] == "mse" and "ref_ckpt" not in prov["meta"]
+
+
+def test_write_outputs_npz_root(tmp_path, monkeypatch):
+    """DMS_DIAG_NPZ_ROOT moves only the .npz to <root>/<run>/<seed dir>/diag3/; diag.jsonl stays in run_dir."""
+    import json, os
+    from pdc_mta import diag3
+    run_dir = tmp_path / "res" / "dms-b-hl-breakout-s1" / "s1-lr0.0001"
+    run_dir.mkdir(parents=True)
+    root = tmp_path / "s3diag"
+    monkeypatch.setenv("DMS_DIAG_NPZ_ROOT", str(root))
+    rec = diag3.write_outputs(str(run_dir), 3, {"eval_index": 3, "arrays": {"x": np.arange(4.0)}})
+    want = root / "dms-b-hl-breakout-s1" / "s1-lr0.0001" / "diag3" / "e03.npz"
+    assert want.exists() and rec["npz"]["path"] == str(want)
+    assert not (run_dir / "diag3" / "e03.npz").exists()
+    line = json.loads((run_dir / "diag.jsonl").read_text().splitlines()[-1])
+    assert line["eval_index"] == 3 and line["npz"]["path"] == str(want)

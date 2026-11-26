@@ -68,3 +68,23 @@ A4 makes Group B long (10M steps ≈ 14.5 h training + ≤ 6.4 h evaluation per 
 Peak: 8 general, 22 preempt (≤ 24). Reason: all 8 general GPUs run main runs (owner); A seed 1 then finishes in one
 ~26 h wave on non-preemptible GPUs, close to the initial report; PDC has first access to preempt; spare preempt runs
 the other main runs (A3). If a preempt family does not start, move it to general when A seed 1 frees GPUs (~Fri 20:00).
+
+## 2026-11-26 18:42 — D10 One learner per GPU for Group B too (supersedes D6's multi-process layout and D9's rows)
+Evidence (dev canary on standby 11289419, L40S, 4 Nature learners as separate processes on one GPU, 18:23–18:37):
+36–45 joint steps/s per learner including compile, evaluation and checkpoints, i.e. ~160 aggregate vs 191 for one
+learner alone (bench). Sharing gives no gain and would make a 10M run take ~64 h instead of ~15 h.
+The same canary verified: USR1-flag interrupt → all 4 saved and exited 143 at 18:25:50; resume → all reached 30k
+and exited 0; both sticky conditions evaluated at each point; diag3 0.5–0.8 s; 2 checkpoints kept.
+New layout (48 single-learner jobs; submission order = preempt priority):
+| family | runs | pool | note |
+|---|---|---|---|
+| A main seed 1 | 8 | general | running now (Breakout canaries) / submitted next |
+| A PDC | 8 | preempt | first priority |
+| B PDC | 8 | preempt | second priority |
+| A main seed 2 | 8 | preempt (A3) | |
+| B main seed 1 | 8 | general | start when A seed 1 frees general (~Fri 20:00) |
+| B main seed 2 | 8 | preempt (A3) | start when preempt slots free |
+Demand: 16 general (8 at a time), 32 preempt (24 at a time). Diagnostic .npz files go to `$S3/diag3/` (compute storage)
+via `DMS_DIAG_NPZ_ROOT` (diag3 change, test `test_write_outputs_npz_root` passed 18:41); diag.jsonl is harvested.
+The two Group A Breakout seed-1 canaries and the A PDC Breakout canary use the earlier recipe (npz harvested; 10
+points × ~250 KB fits the cap).
