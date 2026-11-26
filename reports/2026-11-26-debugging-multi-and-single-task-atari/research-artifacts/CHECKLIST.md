@@ -21,7 +21,9 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
 ## 1. Implementation (depends: 0.1)
 - [~] 1.1 dms-core: single game, Group B net, eval schedule (35), episode records, counters, 2 recovery ckpts +
       milestones, diag hook, bench (brief `briefs/dms-core.md`).
-- [~] 1.2 dms-diag: §14 diagnostics module `diag3.py` (brief `briefs/dms-diag.md`).
+- [x] 1.2 dms-diag: §14 diagnostics module `diag3.py` (brief `briefs/dms-diag.md`). Orchestrator re-run 15:36 on
+      11286785 (tree incl. dms-core in-progress edits): `JAX_PLATFORMS=cpu python -m pytest -q tests/pmt/test_dms_diag.py`
+      → `17 passed in 430.52s`. Not yet tested against the real Trainer (wiring in 1.3).
 - [ ] 1.3 Review both diffs; run `tests/pmt` myself on a standby; paste results here.
 - [ ] 1.4 Architecture record (P5.3): source+commit, layers, param counts, init, A vs B differences → `architecture.md`.
 - [ ] 1.5 Resolved configs for 6 families + manifest `manifest.csv` (P10, P18) before production.
