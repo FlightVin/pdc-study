@@ -7,33 +7,33 @@ HNS gap = difference of human-normalized scores. A-vs-B only at steps ≤ 250k (
 
 | game | seed | A_c51_minus_hl | B_c51_minus_hl | A_gap_minus_B_gap | A_pdc_minus_hl | B_pdc_minus_hl |
 |---|---:|---:|---:|---:|---:|---:|
-| Breakout | 1 | — | — | — | — | — |
+| Breakout | 1 | +3.4 (+0.118) | — | — | — | — |
 | Breakout | 2 | — | — | — | — | — |
-| Qbert | 1 | — | — | — | — | — |
+| Qbert | 1 | +57.5 (+0.004) | — | — | — | — |
 | Qbert | 2 | — | — | — | — | — |
 | Seaquest | 1 | — | — | — | — | — |
 | Seaquest | 2 | — | — | — | — | — |
 | Asterix | 1 | — | — | — | — | — |
 | Asterix | 2 | — | — | — | — | — |
-| mean HNS gap, seed 1 | | — | — | — | — | — |
+| mean HNS gap, seed 1 | | +0.061 (n=2) | — | — | — | — |
 | mean HNS gap, seed 2 | | — | — | — | — | — |
-| mean HNS gap, all pairs | | — | — | — | — | — |
+| mean HNS gap, all pairs | | +0.061 (n=2) | — | — | — | — |
 
 ## 100,000 steps, sticky_off
 
 | game | seed | A_c51_minus_hl | B_c51_minus_hl | A_gap_minus_B_gap | A_pdc_minus_hl | B_pdc_minus_hl |
 |---|---:|---:|---:|---:|---:|---:|
-| Breakout | 1 | — | — | — | — | — |
+| Breakout | 1 | +2.9 (+0.101) | — | — | — | — |
 | Breakout | 2 | — | — | — | — | — |
-| Qbert | 1 | — | — | — | — | — |
+| Qbert | 1 | -2.5 (-0.000) | — | — | — | — |
 | Qbert | 2 | — | — | — | — | — |
 | Seaquest | 1 | — | — | — | — | — |
 | Seaquest | 2 | — | — | — | — | — |
 | Asterix | 1 | — | — | — | — | — |
 | Asterix | 2 | — | — | — | — | — |
-| mean HNS gap, seed 1 | | — | — | — | — | — |
+| mean HNS gap, seed 1 | | +0.050 (n=2) | — | — | — | — |
 | mean HNS gap, seed 2 | | — | — | — | — | — |
-| mean HNS gap, all pairs | | — | — | — | — | — |
+| mean HNS gap, all pairs | | +0.050 (n=2) | — | — | — | — |
 
 ## 250,000 steps, sticky_on
 
