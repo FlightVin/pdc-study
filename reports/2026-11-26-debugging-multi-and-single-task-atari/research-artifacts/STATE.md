@@ -1,4 +1,4 @@
-updated 2026-11-27 05:09 EST. Stage: production. All 48 runs submitted 18:21–18:48 Thu (manifest.csv); 8 running (A seed 1, general); 40 pending. Amendments A1–A4 in project.md.
+updated 2026-11-27 06:08 EST. Stage: production. All 48 runs submitted 18:21–18:48 Thu (manifest.csv); 8 running (A seed 1, general); 40 pending. Amendments A1–A4 in project.md.
 
 ## Objective (project.md §3, amended by A4)
 Does C51 beat HL-Gauss in independent single-game agents under the multi-task (BRC + DrQ) procedure with the
@@ -15,11 +15,11 @@ at matched checkpoints ≤ 250k (emphasis 100k, 250k); Group B beyond 250k = ext
 ## Coverage (A4 units)
 | family | runs | steps done / target per run | evaluations done / required |
 |---|---:|---|---|
-| A main | 16 | seed 1: 92k–106k / 250k (05:09 Fri); seed 2: 0 | 60 / 320 (30 per condition) |
+| A main | 16 | seed 1: 101k–116k / 250k (06:08 Fri); seed 2: 0 | 64 / 320 (32 per condition) |
 | A PDC | 8 | 0 / 250k | 0 / 160 |
 | B main | 16 | 0 / 10M | 0 / 2,240 |
 | B PDC | 8 | 0 / 10M | 0 / 1,120 |
-Pending backfills: none (60/60 evaluations pass `scripts/check_evals.py`, 05:09). Unrecoverable checkpoints: none.
+Pending backfills: none (64/64 evaluations pass `scripts/check_evals.py`, 06:08). Unrecoverable checkpoints: none.
 
 ## Established
 - Code: production commits 84fc80c (Breakout A canaries + A PDC Breakout s1) and e2dafb6 (all others; adds the
@@ -34,8 +34,8 @@ Pending backfills: none (60/60 evaluations pass `scripts/check_evals.py`, 05:09)
 - Hourly review: session cron, minute 7 (HANDOVER "Monitoring").
 - Analysis tools (laptop, on pulled distillates): `scripts/pull_results.sh`, `analyze.py` (coverage, scores, gaps,
   figures), `diag_summary.py`, `historical.py`; `check_evals.py` runs on Babel. Draft `report.md` skeleton exists.
-- Preliminary A seed 1 at 100k, C51 − HL-Gauss (sticky on / off): Breakout +3.4 / +2.9; Qbert +57.5 / −2.5
-  (`results/gaps.md`). One seed; not a conclusion. Study 2 at 500k: C51 ahead on all 4 games (`results/historical.md`).
+- Preliminary A seed 1 at 100k, C51 − HL-Gauss (sticky on / off): Breakout +3.4 / +2.9; Qbert +57.5 / −2.5;
+  Seaquest +116 / −38; Asterix +430 / +70 (`results/gaps.md`). One seed; not a conclusion. Study 2 at 500k: C51 ahead on all 4 games (`results/historical.md`).
 
 ## Forecast (training + evaluation, before preemption losses; revised for A4)
 | family | training (bench) | evaluation (2 conditions) | total per run |
@@ -55,7 +55,7 @@ D7 pool plan (superseded by D9 after A4); D8 canary policy; D9 pool plan after A
 None.
 
 ## Next actions
-1. Verify 100k for c51 Seaquest/Asterix (~06:00); re-pull and re-run analysis each review.
+1. Verify each new evaluation point (125k due ~08:30–10:00); re-pull and re-run analysis each review.
 2. Watch preempt starts (32 pending at 18:48); A PDC Breakout s1 is the PDC-A canary; B PDC first job measures
    B PDC speed. B seed 1 takes general when A seed 1 ends (~Fri 20:30–Sat 00:30). Preempt: 0 of 32 started (Fri 05:09).
 3. Initial report Fri 21:00: fill report.md from results/, snapshot report-initial-2026-11-27.md.

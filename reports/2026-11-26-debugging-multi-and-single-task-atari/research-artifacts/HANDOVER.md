@@ -21,7 +21,17 @@ Read first: `project.md` (protocol), `original_prompt.md` (owner instructions), 
   passes 95 % (owner permission for older PDC checkpoints only).
 
 ## Runs
-None submitted yet. The manifest will be `manifest.csv` in this folder.
+All 48 submitted; see "Production" below and `manifest.csv`.
+
+## Analysis (laptop; from `research-artifacts/`)
+1. `ssh babel python3 - < scripts/progress.py` — per-run step, steps/s, evaluation counts.
+2. `ssh babel python3 - < scripts/check_evals.py` — A2 audit of every (run, point, condition).
+3. `bash scripts/pull_results.sh` — copy distillates to `data/live/`.
+4. `/Users/vineethbhat/Desktop/Research/pdc-study/.venv-analysis/bin/python -I scripts/analyze.py data/live results ../figures`
+   — coverage, scores, gaps, figures. Then `python3 -I scripts/diag_summary.py data/live results`.
+5. `python3 -I scripts/historical.py ../../../slurm-agentic-engineering/results results` — study-2 comparison.
+Storage check: `ssh babel 'srun --jobid=<running dms job> --overlap df -h /data/user_data/$USER'`.
+D11: Group A excludes RTX A6000 (Features `L40S|6000Ada|A100_80GB|L40|H100`); Group B keeps it.
 
 ## Production (submitted 2026-11-26 18:21–18:48)
 - 48 single-learner jobs; job IDs, commits and checkpoint folders in `manifest.csv` (built by `scripts/manifest.py`
