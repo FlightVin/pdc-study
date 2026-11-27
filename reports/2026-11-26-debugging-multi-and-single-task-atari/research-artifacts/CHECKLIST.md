@@ -80,9 +80,9 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
         labelled "estimated from plot".
       - [x] 4.6.2 (Fri 08:35: in `results/prior_sources.md`; numbers checked against report/addendum) Study-1 notes: `reports/2026-11-17-pdc-atari/report.md` + `addendum-2026-11-18.md` corrections; HL vs
         C51 vs PDC per game, horizon, training return vs evaluation, sticky condition.
-      - [ ] 4.6.3 Compact comparison table (network, games, budget, reward processing, support, update frequency,
+      - [x] 4.6.3 (Fri 10:09: report.md "Comparison with prior results" → Setup) Compact comparison table (network, games, budget, reward processing, support, update frequency,
         evaluation conditions) for paper / study 1 / study 2 / study 3 A / study 3 B.
-      - [ ] 4.6.4 Matched games and horizons where data permit; agreements, reversals, plausible explanations, what blocks
+      - [~] 4.6.4 (draft Fri 10:09, preliminary; refresh with A 250k, B, PDC) Matched games and horizons where data permit; agreements, reversals, plausible explanations, what blocks
         a causal conclusion; PDC where a baseline exists; missing evidence listed.
       - [~] 4.6.6 A6a: every paper and study-1 value stated beside current results. `scripts/prior_compare.py` →
         `results/prior_comparison.{md,csv}` (76 rows, Fri 08:41); rerun after each analyze.py; copy tables into report.
