@@ -39,10 +39,10 @@ C51 − HL uses the same row's numbers (paper: midpoints of the estimated ranges
 | study 2 (multi-task) | IMPALA + task emb. | 100k / 0.4M per game | eval, 10 ep (HL s1,s2,s3,s4,s5; C51 s1,s2,s3; PDC s1,s2,s3,s4) | 0.25 | 807.0 | 640.8 | 696.2 | not run | -217.5 (common s1,2,3) | `results/historical.md` |
 | study 2 (multi-task) | IMPALA + task emb. | 500k / 2M per game | eval, 10 ep (HL s1,s2; C51 s1,s2; PDC s1,s3) | 0.25 | 1,277.5 | 4,766.2 | 1,322.5 | not run | 3,488.8 (common s1,2) | `results/historical.md` |
 | study 3 A | IMPALA (study-2 net) | 100k / 0.4M | eval, 10 ep (s1) | 0.25 | 675.0 | 732.5 | — | not run | 57.5 | `results/scores.csv` |
-| study 3 A | IMPALA (study-2 net) | 175k (latest) / 0.7M | eval, 10 ep (s1) | 0.25 | 832.5 | 4,015.0 | — | not run | 3,182.5 | `results/scores.csv` |
+| study 3 A | IMPALA (study-2 net) | 200k (latest) / 0.8M | eval, 10 ep (s1) | 0.25 | 1,140.0 | 1,525.0 | — | not run | 385.0 | `results/scores.csv` |
 | study 3 A | IMPALA (study-2 net) | 250k / 1M | eval, 10 ep (no data yet) | 0.25 | — | — | — | not run | — | `results/scores.csv` |
 | study 3 A | IMPALA (study-2 net) | 100k / 0.4M | eval, 10 ep (s1) | 0 | 675.0 | 672.5 | — | not run | -2.5 | `results/scores.csv` |
-| study 3 A | IMPALA (study-2 net) | 175k (latest) / 0.7M | eval, 10 ep (s1) | 0 | 732.5 | 3,845.0 | — | not run | 3,112.5 | `results/scores.csv` |
+| study 3 A | IMPALA (study-2 net) | 200k (latest) / 0.8M | eval, 10 ep (s1) | 0 | 742.5 | 1,350.0 | — | not run | 607.5 | `results/scores.csv` |
 | study 3 A | IMPALA (study-2 net) | 250k / 1M | eval, 10 ep (no data yet) | 0 | — | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 100k / 0.4M | eval, 10 ep (no data yet) | 0.25 | — | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 250k / 1M | eval, 10 ep (no data yet) | 0.25 | — | — | — | not run | — | `results/scores.csv` |
@@ -63,10 +63,10 @@ C51 − HL uses the same row's numbers (paper: midpoints of the estimated ranges
 | study 2 (multi-task) | IMPALA + task emb. | 100k / 0.4M per game | eval, 10 ep (HL s1,s2,s3,s4,s5; C51 s1,s2,s3; PDC s1,s2,s3,s4) | 0.25 | 384.4 | 568.0 | 578.5 | not run | 196.7 (common s1,2,3) | `results/historical.md` |
 | study 2 (multi-task) | IMPALA + task emb. | 500k / 2M per game | eval, 10 ep (HL s1,s2; C51 s1,s2; PDC s1,s3) | 0.25 | 485.0 | 1,020.0 | 947.0 | not run | 535.0 (common s1,2) | `results/historical.md` |
 | study 3 A | IMPALA (study-2 net) | 100k / 0.4M | eval, 10 ep (s1) | 0.25 | 168.0 | 284.0 | — | not run | 116.0 | `results/scores.csv` |
-| study 3 A | IMPALA (study-2 net) | 175k (latest) / 0.7M | eval, 10 ep (s1) | 0.25 | 262.0 | — | — | not run | — | `results/scores.csv` |
+| study 3 A | IMPALA (study-2 net) | 200k (latest) / 0.8M | eval, 10 ep (s1) | 0.25 | 158.0 | — | — | not run | — | `results/scores.csv` |
 | study 3 A | IMPALA (study-2 net) | 250k / 1M | eval, 10 ep (no data yet) | 0.25 | — | — | — | not run | — | `results/scores.csv` |
 | study 3 A | IMPALA (study-2 net) | 100k / 0.4M | eval, 10 ep (s1) | 0 | 242.0 | 204.0 | — | not run | -38.0 | `results/scores.csv` |
-| study 3 A | IMPALA (study-2 net) | 175k (latest) / 0.7M | eval, 10 ep (s1) | 0 | 220.0 | — | — | not run | — | `results/scores.csv` |
+| study 3 A | IMPALA (study-2 net) | 200k (latest) / 0.8M | eval, 10 ep (s1) | 0 | 204.0 | — | — | not run | — | `results/scores.csv` |
 | study 3 A | IMPALA (study-2 net) | 250k / 1M | eval, 10 ep (no data yet) | 0 | — | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 100k / 0.4M | eval, 10 ep (no data yet) | 0.25 | — | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 250k / 1M | eval, 10 ep (no data yet) | 0.25 | — | — | — | not run | — | `results/scores.csv` |
@@ -87,10 +87,10 @@ C51 − HL uses the same row's numbers (paper: midpoints of the estimated ranges
 | study 2 (multi-task) | IMPALA + task emb. | 100k / 0.4M per game | eval, 10 ep (HL s1,s2,s3,s4,s5; C51 s1,s2,s3; PDC s1,s2,s3,s4) | 0.25 | 764.0 | 1,180.0 | 1,208.8 | not run | 465.0 (common s1,2,3) | `results/historical.md` |
 | study 2 (multi-task) | IMPALA + task emb. | 500k / 2M per game | eval, 10 ep (HL s1,s2; C51 s1,s2; PDC s1,s3) | 0.25 | 1,062.5 | 2,052.5 | 2,015.0 | not run | 990.0 (common s1,2) | `results/historical.md` |
 | study 3 A | IMPALA (study-2 net) | 100k / 0.4M | eval, 10 ep (s1) | 0.25 | 590.0 | 1,020.0 | — | not run | 430.0 | `results/scores.csv` |
-| study 3 A | IMPALA (study-2 net) | 175k (latest) / 0.7M | eval, 10 ep (s1) | 0.25 | 625.0 | 1,110.0 | — | not run | 485.0 | `results/scores.csv` |
+| study 3 A | IMPALA (study-2 net) | 200k (latest) / 0.8M | eval, 10 ep (s1) | 0.25 | 610.0 | — | — | not run | — | `results/scores.csv` |
 | study 3 A | IMPALA (study-2 net) | 250k / 1M | eval, 10 ep (no data yet) | 0.25 | — | — | — | not run | — | `results/scores.csv` |
 | study 3 A | IMPALA (study-2 net) | 100k / 0.4M | eval, 10 ep (s1) | 0 | 630.0 | 700.0 | — | not run | 70.0 | `results/scores.csv` |
-| study 3 A | IMPALA (study-2 net) | 175k (latest) / 0.7M | eval, 10 ep (s1) | 0 | 350.0 | 950.0 | — | not run | 600.0 | `results/scores.csv` |
+| study 3 A | IMPALA (study-2 net) | 200k (latest) / 0.8M | eval, 10 ep (s1) | 0 | 570.0 | — | — | not run | — | `results/scores.csv` |
 | study 3 A | IMPALA (study-2 net) | 250k / 1M | eval, 10 ep (no data yet) | 0 | — | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 100k / 0.4M | eval, 10 ep (no data yet) | 0.25 | — | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 250k / 1M | eval, 10 ep (no data yet) | 0.25 | — | — | — | not run | — | `results/scores.csv` |
