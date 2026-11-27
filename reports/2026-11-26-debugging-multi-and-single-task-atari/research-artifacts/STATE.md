@@ -51,7 +51,7 @@ Pending backfills: none (76/76 evaluations pass `scripts/check_evals.py`, 08:08)
 | B PDC | unmeasured (measure on its first job) | ≤ 6.4 h | unknown |
 A seed 1 (2.50–2.79 steps/s) → ready ~Fri 20:00–22:00; c51-seaquest ~23:30. At the 21:00 deadline some 250k evaluations may be missing. B seed 1 then runs
 on general (~15–21 h → ~Sat evening). Order on general (A5/D12): B seed 1 (~Fri 21:00 → ~Sat 18:00) → A seed 2 (~27 h → ~Sun 21:00) → B seed 2
-(~21 h → ~Mon 18:00); estimates from bench speeds, before preemption-free general variance. PDC: preempt only (0 started).
+(~21 h → ~Mon 18:00); estimates from measured speeds, no queue delays assumed. PDC: preempt only (0 started).
 
 ## Decisions (DECISIONS.md)
 D11 no A6000 for Group A. D10 one learner per GPU for every family (4 Nature processes per GPU gave no aggregate gain). D1 code base; D2 Group B definition; D3 milestones; D4 diagnostics at every point; D6 one learner per process;
