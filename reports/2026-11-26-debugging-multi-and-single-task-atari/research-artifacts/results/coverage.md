@@ -1,21 +1,21 @@
 # Evaluation coverage
 
-Source: `data/live` (pulled 2026-11-27 06:08 EST).
+Source: `data/live` (pulled 2026-11-27 07:08 EST).
 A point counts per condition only with all 10 episodes. Targets (A4): Group A 10 points, Group B 70 points.
 
 | family | runs | runs with ≥1 point | sticky_on done / required | sticky_off done / required |
 |---|---:|---:|---:|---:|
-| A main | 16 | 8 | 32 / 160 | 32 / 160 |
+| A main | 16 | 8 | 33 / 160 | 33 / 160 |
 | A PDC | 8 | 0 | 0 / 80 | 0 / 80 |
 | B main | 16 | 0 | 0 / 1120 | 0 / 1120 |
 | B PDC | 8 | 0 | 0 / 560 | 0 / 560 |
 
-Total: 64 / 3840 evaluations (point × condition).
+Total: 66 / 3840 evaluations (point × condition).
 
 | run | points required | sticky_on done | sticky_off done |
 |---|---:|---:|---:|
 | dms-a-hl-breakout-s1 | 10 | 4 | 4 |
-| dms-a-c51-breakout-s1 | 10 | 4 | 4 |
+| dms-a-c51-breakout-s1 | 10 | 5 | 5 |
 | dms-a-hl-qbert-s1 | 10 | 4 | 4 |
 | dms-a-c51-qbert-s1 | 10 | 4 | 4 |
 | dms-a-hl-seaquest-s1 | 10 | 4 | 4 |

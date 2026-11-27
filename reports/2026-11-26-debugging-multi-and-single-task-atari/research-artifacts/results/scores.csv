@@ -39,6 +39,8 @@ A,c51,breakout,1,75000,sticky_off,12.70,0.3819
 A,c51,breakout,1,75000,sticky_on,10.50,0.3056
 A,c51,breakout,1,100000,sticky_off,11.90,0.3542
 A,c51,breakout,1,100000,sticky_on,12.60,0.3785
+A,c51,breakout,1,125000,sticky_off,17.30,0.5417
+A,c51,breakout,1,125000,sticky_on,14.60,0.4479
 A,c51,qbert,1,25000,sticky_off,700.00,0.0403
 A,c51,qbert,1,25000,sticky_on,807.50,0.0484
 A,c51,qbert,1,50000,sticky_off,3777.50,0.2719
