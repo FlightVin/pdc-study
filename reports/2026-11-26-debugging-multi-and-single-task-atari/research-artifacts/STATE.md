@@ -1,4 +1,4 @@
-updated 2026-11-27 15:08 EST. Stage: production. All 48 runs submitted 18:21–18:48 Thu (manifest.csv); 8 running (A seed 1, general); 40 pending. Amendments A1–A4 in project.md.
+updated 2026-11-27 16:08 EST. Stage: production. All 48 runs submitted 18:21–18:48 Thu (manifest.csv); 8 running (A seed 1, general); 40 pending. Amendments A1–A4 in project.md.
 
 ## Objective (project.md §3, amended by A4)
 Does C51 beat HL-Gauss in independent single-game agents under the multi-task (BRC + DrQ) procedure with the
@@ -20,7 +20,7 @@ at matched checkpoints ≤ 250k (emphasis 100k, 250k); Group B beyond 250k = ext
 ## Coverage (A4 units)
 | family | runs | steps done / target per run | evaluations done / required |
 |---|---:|---|---|
-| A main | 16 | seed 1: 182k–205k / 250k (15:08 Fri); seed 2: 0 | 122 / 320 (61 per condition) |
+| A main | 16 | seed 1: 191k–215k / 250k (16:08 Fri); seed 2: 0 | 126 / 320 (63 per condition) |
 | A PDC | 8 | 0 / 250k | 0 / 160 |
 | B main | 16 | 0 / 10M | 0 / 2,240 |
 | B PDC | 8 | 0 / 10M | 0 / 1,120 |
@@ -41,7 +41,8 @@ Pending backfills: none (92/92 evaluations pass `scripts/check_evals.py`, 10:08)
   figures), `diag_summary.py`, `historical.py`; `check_evals.py` runs on Babel. Draft `report.md` skeleton exists.
 - Preliminary A seed 1 at 100k, C51 − HL-Gauss (sticky on / off): Breakout +3.4 / +2.9; Qbert +57.5 / −2.5;
   Seaquest +116 / −38; Asterix +430 / +70 (`results/gaps.md`). One seed; not a conclusion.
-  Trajectory 25k–200k (`results/gap_trajectory.md`, 15:08): C51 > HL-Gauss at 28/29 points sticky on, 19/29 sticky off. Study 2 at 500k: C51 ahead on all 4 games (`results/historical.md`).
+  Trajectory 25k–200k (`results/gap_trajectory.md`, 16:08): C51 > HL-Gauss at 30/31 points sticky on, 21/31 sticky off.
+  Diagnostics: targets inside the support for both critics (HL clip 0); saturation does not explain the C51 lead. Study 2 at 500k: C51 ahead on all 4 games (`results/historical.md`).
 
 ## Forecast (training + evaluation, before preemption losses; revised for A4)
 | family | training (bench) | evaluation (2 conditions) | total per run |

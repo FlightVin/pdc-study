@@ -58,9 +58,9 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
 - [x] 3.5 ae-watch armed 18:49 (task bcf4guyhf). ae-watch armed; preemption recovery; checkpoint freshness checks each hour.
 - [ ] 3.6 Storage check each hour (du log job).
 - [ ] 3.7 Evaluation coverage per run and checkpoint, both conditions: table `eval_coverage.csv` (run × checkpoint ×
-      {sticky_on, sticky_off} → episodes done / 10), produced by script each review. Current (Fri 15:08): 122 / 3,840 evaluations (A seed 1: 25k–175k all 8, 200k 5 of 8; `scripts/check_evals.py` 122/122 ok). ACTIVE.
+      {sticky_on, sticky_off} → episodes done / 10), produced by script each review. Current (Fri 16:08): 126 / 3,840 evaluations (A seed 1: 25k–175k all 8, 200k 7 of 8; `scripts/check_evals.py` 126/126 ok). ACTIVE.
 - [ ] 3.8 Backfill queue: checkpoints with a missing condition and a milestone file → backfill job; without a file →
-      listed as unrecoverable with the reason. Current (Fri 15:08): empty; no condition missing.
+      listed as unrecoverable with the reason. Current (Fri 16:08): empty; no condition missing.
 
 ## 4. Analysis and reports (depends: 3 partial)
 - [~] 4.1 (ACTIVE; Fri 01:10: `pull_results.sh` + `analyze.py` built and run on live data: coverage.md, scores.csv,
@@ -72,7 +72,7 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
       `pmt-h7-ext-*`).
 - [~] 4.3 Diagnostics summaries (support, normalization). ACTIVE (Fri 02:09): `scripts/diag_summary.py` → results/diag_summary.{csv,md},
       17 rows (A seed 1). Left: PDC level-head columns when PDC runs exist; short reading for the report.
-- [~] 4.4 Initial report + snapshot `report-initial-2026-11-27.md` by Fri 21:00 EST. Results drafted Fri 14:08 (`scripts/gap_table.py`), Compute drafted Fri 15:08; Answers, Diagnostics remain.
+- [~] 4.4 Initial report + snapshot `report-initial-2026-11-27.md` by Fri 21:00 EST. Results drafted Fri 14:08 (`scripts/gap_table.py`), Compute drafted Fri 15:08, Answers and Diagnostics drafted Fri 16:08; refresh + snapshot at 21:00 remain.
 - [~] 4.6 A6 "Comparison with prior results" (after Results; in initial and final report). Subtasks:
       - [x] 4.6.1 (Fri 08:35: `results/prior_sources.md`, verified section at end) Source notes `results/prior_sources.md`: paper setup (network, games, budget in agent steps vs frames,
         reward processing, support/bins/sigma, update frequency, evaluation incl. sticky), HL-Gauss vs C51 per-game and
