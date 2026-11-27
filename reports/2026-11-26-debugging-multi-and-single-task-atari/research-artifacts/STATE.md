@@ -1,4 +1,4 @@
-updated 2026-11-26 18:49 EST. Stage: production. All 48 runs submitted 18:21–18:48 (manifest.csv); 7 running. Amendments A1–A4 in project.md.
+updated 2026-11-26 20:30 EST. Stage: production. All 48 runs submitted 18:21–18:48 (manifest.csv); 8 running (A seed 1, general). Amendments A1–A4 in project.md.
 
 ## Objective (project.md §3, amended by A4)
 Does C51 beat HL-Gauss in independent single-game agents under the multi-task (BRC + DrQ) procedure with the
@@ -15,11 +15,11 @@ at matched checkpoints ≤ 250k (emphasis 100k, 250k); Group B beyond 250k = ext
 ## Coverage (A4 units)
 | family | runs | steps done / target per run | evaluations done / required |
 |---|---:|---|---|
-| A main | 16 | 0 / 250k | 0 / 320 |
+| A main | 16 | seed 1: 9k–21k / 250k (20:29); seed 2: 0 | 0 / 320 |
 | A PDC | 8 | 0 / 250k | 0 / 160 |
 | B main | 16 | 0 / 10M | 0 / 2,240 |
 | B PDC | 8 | 0 / 10M | 0 / 1,120 |
-Pending backfills: none (no run started). Unrecoverable checkpoints: none.
+Pending backfills: none (no evaluation point reached yet). Unrecoverable checkpoints: none.
 
 ## Established
 - Code: production commits 84fc80c (Breakout A canaries + A PDC Breakout s1) and e2dafb6 (all others; adds the
@@ -28,7 +28,9 @@ Pending backfills: none (no run started). Unrecoverable checkpoints: none.
 - Group A canaries (11289630/1): finite losses; updates 2,800 at step 3,000 = 2·(3,000−1,600); c51 2.71 steps/s;
   resolved evaluation points 25k…250k (10). Bench (L40S, K=1): Nature 191 steps/s; IMPALA 2.75; IMPALA PDC 2.07. vmap packing lowers
   throughput → one learner per process (D6).
-- Limits unchanged (8 general, 24 preempt GPUs). Storage 298 G / 500 G (~13:00).
+- Limits unchanged (8 general, 24 preempt GPUs). Storage 304 G / 500 G (61 %, 20:2x).
+- RTX A6000 runs IMPALA at 1.43 steps/s (half of L40S); Group A excludes it (D11). Recovery resume verified on a
+  production run (11289775, 20:27: step 9,154, updates 15,108).
 - Hourly review: session cron, minute 7 (HANDOVER "Monitoring").
 
 ## Forecast (training + evaluation, before preemption losses; revised for A4)
@@ -38,11 +40,11 @@ Pending backfills: none (no run started). Unrecoverable checkpoints: none.
 | A PDC | 33.5 h | ≤ 1 h | ~35 h |
 | B main | 14.5 h (one learner per GPU, D10) | 70 points × ≤ 330 s ≈ ≤ 6.4 h | ~15–21 h after start |
 | B PDC | unmeasured (measure on its first job) | ≤ 6.4 h | unknown |
-A seed 1 started 18:21–18:5x on general → ready ~Fri 20:00–21:30, at the report deadline edge. B seed 1 then runs
+A seed 1 (2.50–2.79 steps/s) → ready ~Fri 20:00–22:00; c51-seaquest ~23:30. At the 21:00 deadline some 250k evaluations may be missing. B seed 1 then runs
 on general (~15–21 h → ~Sat evening). A seed 2, PDC and B seed 2 on preempt depend on queue starts (32 pending, 18:48).
 
 ## Decisions (DECISIONS.md)
-D10 one learner per GPU for every family (4 Nature processes per GPU gave no aggregate gain). D1 code base; D2 Group B definition; D3 milestones; D4 diagnostics at every point; D6 one learner per process;
+D11 no A6000 for Group A. D10 one learner per GPU for every family (4 Nature processes per GPU gave no aggregate gain). D1 code base; D2 Group B definition; D3 milestones; D4 diagnostics at every point; D6 one learner per process;
 D7 pool plan (superseded by D9 after A4); D8 canary policy; D9 pool plan after A4.
 
 ## Blockers

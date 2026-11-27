@@ -88,3 +88,15 @@ Demand: 16 general (8 at a time), 32 preempt (24 at a time). Diagnostic .npz fil
 via `DMS_DIAG_NPZ_ROOT` (diag3 change, test `test_write_outputs_npz_root` passed 18:41); diag.jsonl is harvested.
 The two Group A Breakout seed-1 canaries and the A PDC Breakout canary use the earlier recipe (npz harvested; 10
 points × ~250 KB fits the cap).
+
+## D11 2026-11-26 20:23 — No RTX A6000 for IMPALA (Group A) runs
+**Evidence.** `dms-a-c51-asterix-s1` (job 11289775) got an RTX A6000 on babel-n5-16 (`ae logs` nvidia-smi line,
+`AllocTRES gres/gpu:a6000`). It ran at 1.43 steps/s, while the seven runs on other GPUs ran at 2.51–2.78 (curve
+`sps`, 20:08). At 1.43 steps/s, 250k steps take ~48 h: past the general 2-day wall and ~1 day late.
+**Decision.** (1) Removed A6000 from the `Features` of all 16 pending Group A / A PDC jobs (`ae slurm update`,
+20:12–20:16; now `L40S|6000Ada|A100_80GB|L40|H100`). (2) After checkpoint `ckpt-000009154` (20:22), ran `ae slurm
+requeuehold 11289775`, set the same `Features`, and released it. The run resumes from step 9,154 with the same job ID;
+loss ≈ 1 min of training. The 8 Group B seed-1 jobs were held while it waits, so that it gets the next general GPU;
+they are released when it starts. (3) Group B keeps A6000: its speed there is unmeasured, not shown slow.
+**Scope.** Scheduling only. Recipes (`exp/dms-*.sh`) still list A6000; the Slurm job records differ from the recipe in
+`Features` only. Results do not depend on the GPU model beyond floating-point nondeterminism.
