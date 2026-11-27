@@ -31,6 +31,10 @@ All 48 submitted; see "Production" below and `manifest.csv`.
    — coverage, scores, gaps, figures. Then `python3 -I scripts/diag_summary.py data/live results`.
 5. `python3 -I scripts/historical.py ../../../slurm-agentic-engineering/results results` — study-2 comparison.
 Storage check: `ssh babel 'srun --jobid=<running dms job> --overlap df -h /data/user_data/$USER'`.
+W&B (online, verified 2026-11-27 08:21 via the W&B API from a compute node; `config.json` `wandb_mode: online`):
+https://forge.coreweave.com/wandb/RL-experiments/pdc-study , group `dms`; run id = `config.json` `wandb_id`.
+Run files: `$PROJ_DATA/study2/wandb/` (the recipe's `S2` path). Evaluation curves there are the same numbers as
+`eval_episodes.jsonl`; the report uses the files, not W&B.
 D11: Group A excludes RTX A6000 (Features `L40S|6000Ada|A100_80GB|L40|H100`); Group B keeps it.
 
 ## Production (submitted 2026-11-26 18:21–18:48)
