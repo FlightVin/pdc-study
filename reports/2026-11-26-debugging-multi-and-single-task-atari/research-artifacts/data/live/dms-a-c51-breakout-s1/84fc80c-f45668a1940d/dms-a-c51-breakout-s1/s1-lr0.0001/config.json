@@ -1,0 +1,196 @@
+{
+ "cfg": {
+  "anchor": "c51",
+  "m": 101,
+  "M": 200,
+  "L": 8,
+  "sigma_per_bin": 0.75,
+  "kappa": 1.0,
+  "vmin": -10.0,
+  "vmax": 10.0,
+  "net": "impala",
+  "conv_impl": "lax",
+  "channels": [
+   128,
+   256,
+   256
+  ],
+  "n_tasks": 1,
+  "embed_dim": 32,
+  "width": 512,
+  "depth": 1,
+  "n_actions": 18,
+  "augment": true,
+  "pad": 4,
+  "feat_grad_norms": false,
+  "dtype": "float32",
+  "lr": 0.0001,
+  "weight_decay": 0.0001,
+  "adam_eps": 0.00015,
+  "tau": 0.005,
+  "gamma": 0.99,
+  "n_step": 3,
+  "level_n": 1,
+  "batch_size": 256,
+  "per_game": 256,
+  "utd": 2,
+  "learning_starts": 1600,
+  "replay_capacity": 100000,
+  "eps_start": 1.0,
+  "eps_end": 0.01,
+  "eps_decay_steps": 5000,
+  "eps_eval": 0.001,
+  "reward_scale": 8.0,
+  "gbar_floor": 1.0,
+  "gbar_init": 1.0,
+  "sample_candidates": 8,
+  "games": [
+   "Breakout"
+  ],
+  "frame_skip": 4,
+  "sticky": 0.25,
+  "noop_max": 1,
+  "max_episode_steps": 27000,
+  "env_threads": 1,
+  "steps": 250000,
+  "eval_every": 50000,
+  "eval_games": 10,
+  "eval_max_steps": 27000,
+  "eval_schedule": "dms",
+  "eval_conditions": [
+   "sticky_on",
+   "sticky_off"
+  ],
+  "eval_points_override": [],
+  "eval_all_heads": false,
+  "probe_windows": 2000,
+  "horizon_every": 0,
+  "diag_every": 1000,
+  "gradnorm_every": 1000,
+  "log_every": 1000,
+  "flush_secs": 600.0,
+  "ckpt_every": 10000,
+  "ckpt_keep": 2,
+  "ckpt_secs": 1800.0,
+  "ckpt_at_eval": true,
+  "milestones": true,
+  "ckpt_compress_level": 1,
+  "fused": true
+ },
+ "seed": 1,
+ "lr": 0.0001,
+ "K": 1,
+ "packed_seeds": [
+  1
+ ],
+ "packed_lrs": [
+  0.0001
+ ],
+ "commit": "84fc80c0fbc37484ad034f247bbdb1202f44d664",
+ "expid": "dms-a-c51-breakout-s1",
+ "group": "dms",
+ "name": "dms-a-c51-breakout-s1-c51-dms-a-c51-s1",
+ "wandb_id": "dms-a-c51-breakout-s1-c51-dms-a-c51-s1-31265a67",
+ "slurm_job": "11289631",
+ "node": "babel-m5-24",
+ "ckpt": true,
+ "ckpt_replay": true,
+ "jax": "0.5.3",
+ "xla_flags": "",
+ "config_hash": "6d68c04066bf",
+ "attempt": 1,
+ "restarts": 0,
+ "diag_module": "pdc_mta.diag3",
+ "eval_points": [
+  25000,
+  50000,
+  75000,
+  100000,
+  125000,
+  150000,
+  175000,
+  200000,
+  225000,
+  250000
+ ],
+ "eval_seed_rule": "episode seed = (1200000000 + 1000003 * run_seed + 10007 * GAMES.index(game) + 100 * eval_index + 50 * c) % (2**31 - 1) + episode, with c = 0 for sticky_on and 1 for sticky_off; the envpool pool seed is the value for episode 0 and env i gets pool seed + i",
+ "eval_seed_schedule": {
+  "sticky_on": [
+   [
+    1201070052
+   ],
+   [
+    1201070152
+   ],
+   [
+    1201070252
+   ],
+   [
+    1201070352
+   ],
+   [
+    1201070452
+   ],
+   [
+    1201070552
+   ],
+   [
+    1201070652
+   ],
+   [
+    1201070752
+   ],
+   [
+    1201070852
+   ],
+   [
+    1201070952
+   ]
+  ],
+  "sticky_off": [
+   [
+    1201070102
+   ],
+   [
+    1201070202
+   ],
+   [
+    1201070302
+   ],
+   [
+    1201070402
+   ],
+   [
+    1201070502
+   ],
+   [
+    1201070602
+   ],
+   [
+    1201070702
+   ],
+   [
+    1201070802
+   ],
+   [
+    1201070902
+   ],
+   [
+    1201071002
+   ]
+  ]
+ },
+ "counters_rule": "updates = 2 * max(0, transitions - 1600); replay_samples = updates * 256",
+ "expected_updates_at_end": 496800,
+ "network": {
+  "net": "impala",
+  "total": 23125087,
+  "per_module": {
+   "head/main": 984447,
+   "torso": 15939648,
+   "encoder": 6200960,
+   "embedding": 32
+  }
+ },
+ "wandb_mode": "online"
+}

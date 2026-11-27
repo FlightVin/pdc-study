@@ -1,0 +1,165 @@
+# Matched-step gaps
+
+Gap = mean score of 10 evaluation episodes, critic X minus HL-Gauss, same game, seed, step and condition.
+HNS gap = difference of human-normalized scores. A-vs-B only at steps ≤ 250k (A4). '—' = not available yet.
+
+## 100,000 steps, sticky_on
+
+| game | seed | A_c51_minus_hl | B_c51_minus_hl | A_gap_minus_B_gap | A_pdc_minus_hl | B_pdc_minus_hl |
+|---|---:|---:|---:|---:|---:|---:|
+| Breakout | 1 | — | — | — | — | — |
+| Breakout | 2 | — | — | — | — | — |
+| Qbert | 1 | — | — | — | — | — |
+| Qbert | 2 | — | — | — | — | — |
+| Seaquest | 1 | — | — | — | — | — |
+| Seaquest | 2 | — | — | — | — | — |
+| Asterix | 1 | — | — | — | — | — |
+| Asterix | 2 | — | — | — | — | — |
+| mean HNS gap, seed 1 | | — | — | — | — | — |
+| mean HNS gap, seed 2 | | — | — | — | — | — |
+| mean HNS gap, all pairs | | — | — | — | — | — |
+
+## 100,000 steps, sticky_off
+
+| game | seed | A_c51_minus_hl | B_c51_minus_hl | A_gap_minus_B_gap | A_pdc_minus_hl | B_pdc_minus_hl |
+|---|---:|---:|---:|---:|---:|---:|
+| Breakout | 1 | — | — | — | — | — |
+| Breakout | 2 | — | — | — | — | — |
+| Qbert | 1 | — | — | — | — | — |
+| Qbert | 2 | — | — | — | — | — |
+| Seaquest | 1 | — | — | — | — | — |
+| Seaquest | 2 | — | — | — | — | — |
+| Asterix | 1 | — | — | — | — | — |
+| Asterix | 2 | — | — | — | — | — |
+| mean HNS gap, seed 1 | | — | — | — | — | — |
+| mean HNS gap, seed 2 | | — | — | — | — | — |
+| mean HNS gap, all pairs | | — | — | — | — | — |
+
+## 250,000 steps, sticky_on
+
+| game | seed | A_c51_minus_hl | B_c51_minus_hl | A_gap_minus_B_gap | A_pdc_minus_hl | B_pdc_minus_hl |
+|---|---:|---:|---:|---:|---:|---:|
+| Breakout | 1 | — | — | — | — | — |
+| Breakout | 2 | — | — | — | — | — |
+| Qbert | 1 | — | — | — | — | — |
+| Qbert | 2 | — | — | — | — | — |
+| Seaquest | 1 | — | — | — | — | — |
+| Seaquest | 2 | — | — | — | — | — |
+| Asterix | 1 | — | — | — | — | — |
+| Asterix | 2 | — | — | — | — | — |
+| mean HNS gap, seed 1 | | — | — | — | — | — |
+| mean HNS gap, seed 2 | | — | — | — | — | — |
+| mean HNS gap, all pairs | | — | — | — | — | — |
+
+## 250,000 steps, sticky_off
+
+| game | seed | A_c51_minus_hl | B_c51_minus_hl | A_gap_minus_B_gap | A_pdc_minus_hl | B_pdc_minus_hl |
+|---|---:|---:|---:|---:|---:|---:|
+| Breakout | 1 | — | — | — | — | — |
+| Breakout | 2 | — | — | — | — | — |
+| Qbert | 1 | — | — | — | — | — |
+| Qbert | 2 | — | — | — | — | — |
+| Seaquest | 1 | — | — | — | — | — |
+| Seaquest | 2 | — | — | — | — | — |
+| Asterix | 1 | — | — | — | — | — |
+| Asterix | 2 | — | — | — | — | — |
+| mean HNS gap, seed 1 | | — | — | — | — | — |
+| mean HNS gap, seed 2 | | — | — | — | — | — |
+| mean HNS gap, all pairs | | — | — | — | — | — |
+
+## 500,000 steps, sticky_on (Group B extended training)
+
+| game | seed | B_c51_minus_hl | B_pdc_minus_hl |
+|---|---:|---:|---:|
+| Breakout | 1 | — | — |
+| Breakout | 2 | — | — |
+| Qbert | 1 | — | — |
+| Qbert | 2 | — | — |
+| Seaquest | 1 | — | — |
+| Seaquest | 2 | — | — |
+| Asterix | 1 | — | — |
+| Asterix | 2 | — | — |
+| mean HNS gap, seed 1 | | — | — |
+| mean HNS gap, seed 2 | | — | — |
+| mean HNS gap, all pairs | | — | — |
+
+## 500,000 steps, sticky_off (Group B extended training)
+
+| game | seed | B_c51_minus_hl | B_pdc_minus_hl |
+|---|---:|---:|---:|
+| Breakout | 1 | — | — |
+| Breakout | 2 | — | — |
+| Qbert | 1 | — | — |
+| Qbert | 2 | — | — |
+| Seaquest | 1 | — | — |
+| Seaquest | 2 | — | — |
+| Asterix | 1 | — | — |
+| Asterix | 2 | — | — |
+| mean HNS gap, seed 1 | | — | — |
+| mean HNS gap, seed 2 | | — | — |
+| mean HNS gap, all pairs | | — | — |
+
+## 1,250,000 steps, sticky_on (Group B extended training)
+
+| game | seed | B_c51_minus_hl | B_pdc_minus_hl |
+|---|---:|---:|---:|
+| Breakout | 1 | — | — |
+| Breakout | 2 | — | — |
+| Qbert | 1 | — | — |
+| Qbert | 2 | — | — |
+| Seaquest | 1 | — | — |
+| Seaquest | 2 | — | — |
+| Asterix | 1 | — | — |
+| Asterix | 2 | — | — |
+| mean HNS gap, seed 1 | | — | — |
+| mean HNS gap, seed 2 | | — | — |
+| mean HNS gap, all pairs | | — | — |
+
+## 1,250,000 steps, sticky_off (Group B extended training)
+
+| game | seed | B_c51_minus_hl | B_pdc_minus_hl |
+|---|---:|---:|---:|
+| Breakout | 1 | — | — |
+| Breakout | 2 | — | — |
+| Qbert | 1 | — | — |
+| Qbert | 2 | — | — |
+| Seaquest | 1 | — | — |
+| Seaquest | 2 | — | — |
+| Asterix | 1 | — | — |
+| Asterix | 2 | — | — |
+| mean HNS gap, seed 1 | | — | — |
+| mean HNS gap, seed 2 | | — | — |
+| mean HNS gap, all pairs | | — | — |
+
+## 10,000,000 steps, sticky_on (Group B extended training)
+
+| game | seed | B_c51_minus_hl | B_pdc_minus_hl |
+|---|---:|---:|---:|
+| Breakout | 1 | — | — |
+| Breakout | 2 | — | — |
+| Qbert | 1 | — | — |
+| Qbert | 2 | — | — |
+| Seaquest | 1 | — | — |
+| Seaquest | 2 | — | — |
+| Asterix | 1 | — | — |
+| Asterix | 2 | — | — |
+| mean HNS gap, seed 1 | | — | — |
+| mean HNS gap, seed 2 | | — | — |
+| mean HNS gap, all pairs | | — | — |
+
+## 10,000,000 steps, sticky_off (Group B extended training)
+
+| game | seed | B_c51_minus_hl | B_pdc_minus_hl |
+|---|---:|---:|---:|
+| Breakout | 1 | — | — |
+| Breakout | 2 | — | — |
+| Qbert | 1 | — | — |
+| Qbert | 2 | — | — |
+| Seaquest | 1 | — | — |
+| Seaquest | 2 | — | — |
+| Asterix | 1 | — | — |
+| Asterix | 2 | — | — |
+| mean HNS gap, seed 1 | | — | — |
+| mean HNS gap, seed 2 | | — | — |
+| mean HNS gap, all pairs | | — | — |
+

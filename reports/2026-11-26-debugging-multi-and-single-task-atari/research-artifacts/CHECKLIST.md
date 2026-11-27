@@ -59,7 +59,8 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
       listed as unrecoverable with the reason. Current (Fri 01:08): empty; no condition missing.
 
 ## 4. Analysis and reports (depends: 3 partial)
-- [ ] 4.1 Analysis scripts (sticky_on primary and sticky_off sensitivity reported separately everywhere; A-vs-B at
+- [~] 4.1 (ACTIVE; Fri 01:3x: `pull_results.sh` + `analyze.py` built and run on live data: coverage.md, scores.csv,
+      gaps.csv/md, curves_*.svg; 32 scores = check_evals.py count. Left: diagnostics panel, aggregates check at 100k) Analysis scripts (sticky_on primary and sticky_off sensitivity reported separately everywhere; A-vs-B at
       matched points ≤ 250k, emphasis 100k and 250k; Group B > 250k and its 10M endpoint as a separate extended section) (`scripts/`): coverage, learning curves (4 panels, both seeds), matched-step gaps
       (A c51−hl, B c51−hl, A gap − B gap, PDC − hl), HNS with audited table (Asterix human 8503.3).
 - [ ] 4.2 Historical recomputation: study-2 eval on these 4 games at 100k/500k (harness `results/pmt-final-*`,

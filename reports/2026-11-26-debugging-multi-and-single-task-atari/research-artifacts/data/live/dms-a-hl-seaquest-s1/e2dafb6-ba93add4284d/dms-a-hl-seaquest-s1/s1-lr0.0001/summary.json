@@ -1,0 +1,29 @@
+{
+ "status": "running",
+ "step": 50000,
+ "steps_target": 250000,
+ "wall": 17839.0,
+ "train_score": [
+  167.5
+ ],
+ "train_n": [
+  8
+ ],
+ "train_fallback": [
+  false
+ ],
+ "train_hns": [
+  0.0023603
+ ],
+ "train_hns_iqm": 0.0023603,
+ "sps_mean": 2.803,
+ "gpu": {
+  "in_use": 1.079,
+  "peak": 7.568,
+  "limit": 45.31
+ },
+ "host_peak_gb": 3.193,
+ "games": [
+  "Seaquest"
+ ]
+}
