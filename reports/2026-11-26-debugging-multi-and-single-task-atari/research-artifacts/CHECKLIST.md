@@ -65,7 +65,8 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
       (A c51−hl, B c51−hl, A gap − B gap, PDC − hl), HNS with audited table (Asterix human 8503.3).
 - [ ] 4.2 Historical recomputation: study-2 eval on these 4 games at 100k/500k (harness `results/pmt-final-*`,
       `pmt-h7-ext-*`).
-- [ ] 4.3 Diagnostics summaries (support, normalization).
+- [~] 4.3 Diagnostics summaries (support, normalization). ACTIVE (Fri 02:09): `scripts/diag_summary.py` → results/diag_summary.{csv,md},
+      17 rows (A seed 1). Left: PDC level-head columns when PDC runs exist; short reading for the report.
 - [ ] 4.4 Initial report + snapshot `report-initial-2026-11-27.md` by Fri 21:00 EST.
 - [ ] 4.5 Final report: figures, raw eval summaries, manifest, config differences, deviations.
 
