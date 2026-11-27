@@ -84,6 +84,8 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
         evaluation conditions) for paper / study 1 / study 2 / study 3 A / study 3 B.
       - [ ] 4.6.4 Matched games and horizons where data permit; agreements, reversals, plausible explanations, what blocks
         a causal conclusion; PDC where a baseline exists; missing evidence listed.
+      - [~] 4.6.6 A6a: every paper and study-1 value stated beside current results. `scripts/prior_compare.py` →
+        `results/prior_comparison.{md,csv}` (76 rows, Fri 08:41); rerun after each analyze.py; copy tables into report.
       - [ ] 4.6.5 Refresh at final report with complete A, B, PDC data.
 - [ ] 4.5 Final report: figures, raw eval summaries, manifest, config differences, deviations.
 

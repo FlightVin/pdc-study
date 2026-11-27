@@ -805,3 +805,13 @@ through completion in the checklist."
 Applies to the initial report and the final report. The section sits directly after "Results" and before
 "Historical comparison" (§17.3 presentation list gains this item). No new training runs are implied ("Use existing
 results").
+
+### A6a — 2026-11-27 08:41 EST recorded (owner, chat): addition to A6
+Owner's words: "In your report, please also state all values / scores from Stop Regressing and Study 1 in comparison to
+current results."
+Applied: `scripts/prior_compare.py` writes `results/prior_comparison.{md,csv}`: per game, every available paper value
+(Fig. C.1 plot estimates as ranges, labelled "est."; aggregate IQM estimates from Fig. 4 / C.2), every study-1 value for
+HL-Gauss, C51, MSE and HL-Gauss-base PDC with C51 levels (training return with seed range, and the evaluation read),
+study-2 values, and study-3 A and B values at 100k, 250k, 1.25M (study-1 horizon), 10M and the latest point, sticky on
+and off separately. The report's "Comparison with prior results" section states these values next to the current
+results.
