@@ -63,7 +63,8 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
       gaps.csv/md, curves_*.svg; 32 scores = check_evals.py count. Left: diagnostics panel, aggregates check at 100k) Analysis scripts (sticky_on primary and sticky_off sensitivity reported separately everywhere; A-vs-B at
       matched points ≤ 250k, emphasis 100k and 250k; Group B > 250k and its 10M endpoint as a separate extended section) (`scripts/`): coverage, learning curves (4 panels, both seeds), matched-step gaps
       (A c51−hl, B c51−hl, A gap − B gap, PDC − hl), HNS with audited table (Asterix human 8503.3).
-- [ ] 4.2 Historical recomputation: study-2 eval on these 4 games at 100k/500k (harness `results/pmt-final-*`,
+- [x] 4.2 (done Fri 03:09: `scripts/historical.py` → results/historical.{csv,md}, 88 rows; spot-checked vs stored eval
+      means: h7-ext c51 s1 Qbert 500k 4,762.5, final hl s1 Breakout 100k 12.7) Historical recomputation: study-2 eval on these 4 games at 100k/500k (harness `results/pmt-final-*`,
       `pmt-h7-ext-*`).
 - [~] 4.3 Diagnostics summaries (support, normalization). ACTIVE (Fri 02:09): `scripts/diag_summary.py` → results/diag_summary.{csv,md},
       17 rows (A seed 1). Left: PDC level-head columns when PDC runs exist; short reading for the report.
