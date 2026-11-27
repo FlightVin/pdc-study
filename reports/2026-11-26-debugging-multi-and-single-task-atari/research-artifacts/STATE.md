@@ -1,4 +1,4 @@
-updated 2026-11-27 11:08 EST. Stage: production. All 48 runs submitted 18:21–18:48 Thu (manifest.csv); 8 running (A seed 1, general); 40 pending. Amendments A1–A4 in project.md.
+updated 2026-11-27 12:08 EST. Stage: production. All 48 runs submitted 18:21–18:48 Thu (manifest.csv); 8 running (A seed 1, general); 40 pending. Amendments A1–A4 in project.md.
 
 ## Objective (project.md §3, amended by A4)
 Does C51 beat HL-Gauss in independent single-game agents under the multi-task (BRC + DrQ) procedure with the
@@ -20,7 +20,7 @@ at matched checkpoints ≤ 250k (emphasis 100k, 250k); Group B beyond 250k = ext
 ## Coverage (A4 units)
 | family | runs | steps done / target per run | evaluations done / required |
 |---|---:|---|---|
-| A main | 16 | seed 1: 147k–165k / 250k (11:08 Fri); seed 2: 0 | 94 / 320 (47 per condition) |
+| A main | 16 | seed 1: 155k–175k / 250k (12:08 Fri); seed 2: 0 | 98 / 320 (49 per condition) |
 | A PDC | 8 | 0 / 250k | 0 / 160 |
 | B main | 16 | 0 / 10M | 0 / 2,240 |
 | B PDC | 8 | 0 / 10M | 0 / 1,120 |

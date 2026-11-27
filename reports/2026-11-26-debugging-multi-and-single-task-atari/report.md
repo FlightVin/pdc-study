@@ -94,7 +94,7 @@ Agent step = one action after frame skip 4; frames = 4 × agent steps.
 
 ### Values side by side
 
-Each cell: HL-Gauss / C51, raw game score. Generated as `research-artifacts/results/prior_comparison_compact.md` (refreshed Fri 11:08 EST); the full table with PDC, MSE, seed lists, intervals and citations is `research-artifacts/results/prior_comparison.md`. Sources: paper = Fig. C.1, midpoint of a range read off the plot (est.), 200M frames; study 1 = `2026-11-17-pdc-atari/tables.md` (Step 2), clipped rewards; study 2 = `results/historical.md`, mean over all seeds of each design; study 3 = `results/scores.csv`, seed 1 only. Horizons are in agent steps (frames = 4 ×). "—" = not yet evaluated.
+Each cell: HL-Gauss / C51, raw game score. Generated as `research-artifacts/results/prior_comparison_compact.md` (refreshed Fri 12:08 EST); the full table with PDC, MSE, seed lists, intervals and citations is `research-artifacts/results/prior_comparison.md`. Sources: paper = Fig. C.1, midpoint of a range read off the plot (est.), 200M frames; study 1 = `2026-11-17-pdc-atari/tables.md` (Step 2), clipped rewards; study 2 = `results/historical.md`, mean over all seeds of each design; study 3 = `results/scores.csv`, seed 1 only. Horizons are in agent steps (frames = 4 ×). "—" = not yet evaluated.
 
 | source, horizon (agent steps), metric, sticky | Breakout | Qbert | Seaquest | Asterix |
 |---|---:|---:|---:|---:|
@@ -104,9 +104,9 @@ Each cell: HL-Gauss / C51, raw game score. Generated as `research-artifacts/resu
 | study 2, 100k, eval 10 ep, 0.25 | 19.2 / 27.9 | 807 / 641 | 384 / 568 | 764 / 1,180 |
 | study 2, 500k, eval 10 ep, 0.25 | 19.3 / 32.2 | 1,278 / 4,766 | 485 / 1,020 | 1,062 / 2,052 |
 | study 3 A, 100k, eval 10 ep, 0.25 | 9.2 / 12.6 | 675 / 732 | 168 / 284 | 590 / 1,020 |
-| study 3 A, 150k, eval 10 ep, 0.25 | 10.9 / 12.8 | 700 / 2,740 | 214 / — | 620 / 705 |
+| study 3 A, 150k, eval 10 ep, 0.25 | 10.9 / 12.8 | 700 / 2,740 | 214 / 312 | 620 / 705 |
 | study 3 A, 100k, eval 10 ep, 0 | 9.0 / 11.9 | 675 / 672 | 242 / 204 | 630 / 700 |
-| study 3 A, 150k, eval 10 ep, 0 | 16.0 / 13.5 | 678 / 2,050 | 128 / — | 500 / 300 |
+| study 3 A, 150k, eval 10 ep, 0 | 16.0 / 13.5 | 678 / 2,050 | 128 / 292 | 500 / 300 |
 
 ### What the values show so far
 
@@ -114,7 +114,7 @@ Each cell: HL-Gauss / C51, raw game score. Generated as `research-artifacts/resu
   and per game at 200M frames on Breakout, Qbert and Asterix (est. from Fig. C.1); Seaquest is a tie. Study 1, at 1.25M
   agent steps: HL-Gauss above C51 in training return on all four games (`tables.md`); the evaluation read reverses Qbert
   (C51 680.0 vs HL-Gauss 578.3, 5 episodes per seed).
-- **Study 3 Group A currently leans to C51** under sticky 0.25 (seed 1; 100k and 125k: C51 ahead on all four games).
+- **Study 3 Group A currently leans to C51** under sticky 0.25 (seed 1; 100k, 125k and 150k: C51 ahead on all four games).
   Under sticky 0 the sign is mixed. Study 2 at 500k (evaluation) also had C51 ahead on all four games.
 - **Agreement on early curves.** In the paper's Fig. C.1, C51 rises fastest early on Breakout, Qbert and Asterix; HL-Gauss
   passes it only after tens of millions of frames (est. iteration 40 on Breakout, 90–100 on Asterix). Group A's horizon

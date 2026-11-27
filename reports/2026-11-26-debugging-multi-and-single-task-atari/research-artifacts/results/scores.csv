@@ -59,6 +59,8 @@ A,c51,breakout,1,125000,sticky_off,17.30,0.5417
 A,c51,breakout,1,125000,sticky_on,14.60,0.4479
 A,c51,breakout,1,150000,sticky_off,13.50,0.4097
 A,c51,breakout,1,150000,sticky_on,12.80,0.3854
+A,c51,breakout,1,175000,sticky_off,14.90,0.4583
+A,c51,breakout,1,175000,sticky_on,13.70,0.4167
 A,c51,qbert,1,25000,sticky_off,700.00,0.0403
 A,c51,qbert,1,25000,sticky_on,807.50,0.0484
 A,c51,qbert,1,50000,sticky_off,3777.50,0.2719
@@ -81,6 +83,8 @@ A,c51,seaquest,1,100000,sticky_off,204.00,0.0032
 A,c51,seaquest,1,100000,sticky_on,284.00,0.0051
 A,c51,seaquest,1,125000,sticky_off,218.00,0.0036
 A,c51,seaquest,1,125000,sticky_on,388.00,0.0076
+A,c51,seaquest,1,150000,sticky_off,292.00,0.0053
+A,c51,seaquest,1,150000,sticky_on,312.00,0.0058
 A,c51,asterix,1,25000,sticky_off,1000.00,0.0953
 A,c51,asterix,1,25000,sticky_on,545.00,0.0404
 A,c51,asterix,1,50000,sticky_off,705.00,0.0597
