@@ -54,9 +54,9 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
 - [x] 3.5 ae-watch armed 18:49 (task bcf4guyhf). ae-watch armed; preemption recovery; checkpoint freshness checks each hour.
 - [ ] 3.6 Storage check each hour (du log job).
 - [ ] 3.7 Evaluation coverage per run and checkpoint, both conditions: table `eval_coverage.csv` (run × checkpoint ×
-      {sticky_on, sticky_off} → episodes done / 10), produced by script each review. Current: 0 / 3,840 evaluations (A4).
+      {sticky_on, sticky_off} → episodes done / 10), produced by script each review. Current (21:08): 4 / 3,840 evaluations (A hl/c51 Breakout s1 at 25k, both conditions, 10 episodes each). ACTIVE.
 - [ ] 3.8 Backfill queue: checkpoints with a missing condition and a milestone file → backfill job; without a file →
-      listed as unrecoverable with the reason. Current: empty (no runs).
+      listed as unrecoverable with the reason. Current (21:08): empty; no condition missing.
 
 ## 4. Analysis and reports (depends: 3 partial)
 - [ ] 4.1 Analysis scripts (sticky_on primary and sticky_off sensitivity reported separately everywhere; A-vs-B at
