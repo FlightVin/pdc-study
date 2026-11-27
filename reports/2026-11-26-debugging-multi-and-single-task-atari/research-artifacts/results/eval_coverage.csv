@@ -15,8 +15,8 @@ dms-a-hl-breakout-s1,A,hl,breakout,1,6,175000,sticky_on,10
 dms-a-hl-breakout-s1,A,hl,breakout,1,6,175000,sticky_off,10
 dms-a-hl-breakout-s1,A,hl,breakout,1,7,200000,sticky_on,10
 dms-a-hl-breakout-s1,A,hl,breakout,1,7,200000,sticky_off,10
-dms-a-hl-breakout-s1,A,hl,breakout,1,8,225000,sticky_on,0
-dms-a-hl-breakout-s1,A,hl,breakout,1,8,225000,sticky_off,0
+dms-a-hl-breakout-s1,A,hl,breakout,1,8,225000,sticky_on,10
+dms-a-hl-breakout-s1,A,hl,breakout,1,8,225000,sticky_off,10
 dms-a-hl-breakout-s1,A,hl,breakout,1,9,250000,sticky_on,0
 dms-a-hl-breakout-s1,A,hl,breakout,1,9,250000,sticky_off,0
 dms-a-c51-breakout-s1,A,c51,breakout,1,0,25000,sticky_on,10
@@ -35,8 +35,8 @@ dms-a-c51-breakout-s1,A,c51,breakout,1,6,175000,sticky_on,10
 dms-a-c51-breakout-s1,A,c51,breakout,1,6,175000,sticky_off,10
 dms-a-c51-breakout-s1,A,c51,breakout,1,7,200000,sticky_on,10
 dms-a-c51-breakout-s1,A,c51,breakout,1,7,200000,sticky_off,10
-dms-a-c51-breakout-s1,A,c51,breakout,1,8,225000,sticky_on,0
-dms-a-c51-breakout-s1,A,c51,breakout,1,8,225000,sticky_off,0
+dms-a-c51-breakout-s1,A,c51,breakout,1,8,225000,sticky_on,10
+dms-a-c51-breakout-s1,A,c51,breakout,1,8,225000,sticky_off,10
 dms-a-c51-breakout-s1,A,c51,breakout,1,9,250000,sticky_on,0
 dms-a-c51-breakout-s1,A,c51,breakout,1,9,250000,sticky_off,0
 dms-a-hl-qbert-s1,A,hl,qbert,1,0,25000,sticky_on,10
@@ -55,8 +55,8 @@ dms-a-hl-qbert-s1,A,hl,qbert,1,6,175000,sticky_on,10
 dms-a-hl-qbert-s1,A,hl,qbert,1,6,175000,sticky_off,10
 dms-a-hl-qbert-s1,A,hl,qbert,1,7,200000,sticky_on,10
 dms-a-hl-qbert-s1,A,hl,qbert,1,7,200000,sticky_off,10
-dms-a-hl-qbert-s1,A,hl,qbert,1,8,225000,sticky_on,0
-dms-a-hl-qbert-s1,A,hl,qbert,1,8,225000,sticky_off,0
+dms-a-hl-qbert-s1,A,hl,qbert,1,8,225000,sticky_on,10
+dms-a-hl-qbert-s1,A,hl,qbert,1,8,225000,sticky_off,10
 dms-a-hl-qbert-s1,A,hl,qbert,1,9,250000,sticky_on,0
 dms-a-hl-qbert-s1,A,hl,qbert,1,9,250000,sticky_off,0
 dms-a-c51-qbert-s1,A,c51,qbert,1,0,25000,sticky_on,10
@@ -75,8 +75,8 @@ dms-a-c51-qbert-s1,A,c51,qbert,1,6,175000,sticky_on,10
 dms-a-c51-qbert-s1,A,c51,qbert,1,6,175000,sticky_off,10
 dms-a-c51-qbert-s1,A,c51,qbert,1,7,200000,sticky_on,10
 dms-a-c51-qbert-s1,A,c51,qbert,1,7,200000,sticky_off,10
-dms-a-c51-qbert-s1,A,c51,qbert,1,8,225000,sticky_on,0
-dms-a-c51-qbert-s1,A,c51,qbert,1,8,225000,sticky_off,0
+dms-a-c51-qbert-s1,A,c51,qbert,1,8,225000,sticky_on,10
+dms-a-c51-qbert-s1,A,c51,qbert,1,8,225000,sticky_off,10
 dms-a-c51-qbert-s1,A,c51,qbert,1,9,250000,sticky_on,0
 dms-a-c51-qbert-s1,A,c51,qbert,1,9,250000,sticky_off,0
 dms-a-hl-seaquest-s1,A,hl,seaquest,1,0,25000,sticky_on,10
@@ -95,8 +95,8 @@ dms-a-hl-seaquest-s1,A,hl,seaquest,1,6,175000,sticky_on,10
 dms-a-hl-seaquest-s1,A,hl,seaquest,1,6,175000,sticky_off,10
 dms-a-hl-seaquest-s1,A,hl,seaquest,1,7,200000,sticky_on,10
 dms-a-hl-seaquest-s1,A,hl,seaquest,1,7,200000,sticky_off,10
-dms-a-hl-seaquest-s1,A,hl,seaquest,1,8,225000,sticky_on,0
-dms-a-hl-seaquest-s1,A,hl,seaquest,1,8,225000,sticky_off,0
+dms-a-hl-seaquest-s1,A,hl,seaquest,1,8,225000,sticky_on,10
+dms-a-hl-seaquest-s1,A,hl,seaquest,1,8,225000,sticky_off,10
 dms-a-hl-seaquest-s1,A,hl,seaquest,1,9,250000,sticky_on,0
 dms-a-hl-seaquest-s1,A,hl,seaquest,1,9,250000,sticky_off,0
 dms-a-c51-seaquest-s1,A,c51,seaquest,1,0,25000,sticky_on,10
@@ -135,8 +135,8 @@ dms-a-hl-asterix-s1,A,hl,asterix,1,6,175000,sticky_on,10
 dms-a-hl-asterix-s1,A,hl,asterix,1,6,175000,sticky_off,10
 dms-a-hl-asterix-s1,A,hl,asterix,1,7,200000,sticky_on,10
 dms-a-hl-asterix-s1,A,hl,asterix,1,7,200000,sticky_off,10
-dms-a-hl-asterix-s1,A,hl,asterix,1,8,225000,sticky_on,0
-dms-a-hl-asterix-s1,A,hl,asterix,1,8,225000,sticky_off,0
+dms-a-hl-asterix-s1,A,hl,asterix,1,8,225000,sticky_on,10
+dms-a-hl-asterix-s1,A,hl,asterix,1,8,225000,sticky_off,10
 dms-a-hl-asterix-s1,A,hl,asterix,1,9,250000,sticky_on,0
 dms-a-hl-asterix-s1,A,hl,asterix,1,9,250000,sticky_off,0
 dms-a-c51-asterix-s1,A,c51,asterix,1,0,25000,sticky_on,10
