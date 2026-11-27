@@ -109,6 +109,8 @@ A,c51,seaquest,1,150000,sticky_off,292.00,0.0053
 A,c51,seaquest,1,150000,sticky_on,312.00,0.0058
 A,c51,seaquest,1,175000,sticky_off,322.00,0.0060
 A,c51,seaquest,1,175000,sticky_on,360.00,0.0069
+A,c51,seaquest,1,200000,sticky_off,242.00,0.0041
+A,c51,seaquest,1,200000,sticky_on,366.00,0.0071
 A,c51,asterix,1,25000,sticky_off,1000.00,0.0953
 A,c51,asterix,1,25000,sticky_on,545.00,0.0404
 A,c51,asterix,1,50000,sticky_off,705.00,0.0597

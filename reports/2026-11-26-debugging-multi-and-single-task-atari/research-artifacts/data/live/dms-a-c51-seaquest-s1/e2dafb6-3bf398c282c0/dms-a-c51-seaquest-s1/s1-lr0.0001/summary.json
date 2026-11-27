@@ -1,28 +1,28 @@
 {
  "status": "running",
- "step": 175000,
+ "step": 200000,
  "steps_target": 250000,
- "wall": 70398.3,
+ "wall": 80397.0,
  "train_score": [
-  304.444
+  280.952
  ],
  "train_n": [
-  18
+  21
  ],
  "train_fallback": [
   false
  ],
  "train_hns": [
-  0.0056219
+  0.0050624
  ],
- "train_hns_iqm": 0.0056219,
- "sps_mean": 2.486,
+ "train_hns_iqm": 0.0050624,
+ "sps_mean": 2.488,
  "gpu": {
   "in_use": 1.079,
   "peak": 7.568,
   "limit": 45.31
  },
- "host_peak_gb": 3.219,
+ "host_peak_gb": 3.226,
  "games": [
   "Seaquest"
  ]

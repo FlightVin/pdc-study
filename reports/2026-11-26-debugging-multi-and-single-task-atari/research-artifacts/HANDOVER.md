@@ -31,9 +31,12 @@ All 48 submitted; see "Production" below and `manifest.csv`.
 3. `bash scripts/pull_results.sh` — copy distillates to `data/live/`.
 4. `/Users/vineethbhat/Desktop/Research/pdc-study/.venv-analysis/bin/python -I scripts/analyze.py data/live results ../figures`
    — coverage, scores, gaps, figures. Then `python3 -I scripts/diag_summary.py data/live results`.
-6. `python3 -I scripts/prior_compare.py ../../2026-11-17-pdc-atari/figures/numbers.json results` — A6 side-by-side table
-   (after analyze.py and historical.py).
-5. `python3 -I scripts/historical.py ../../../slurm-agentic-engineering/results results` — study-2 comparison.
+5. `python3 -I scripts/historical.py ../../../slurm-agentic-engineering/results results` — study-2 comparison (rarely changes).
+6. `python3 -I scripts/prior_compare.py ../../2026-11-17-pdc-atari/figures/numbers.json results` — A6 side-by-side
+   table (after analyze.py and historical.py).
+7. `python3 -I scripts/gap_table.py results` — gap trajectory per step.
+8. `python3 -I scripts/refresh_report.py ../report.md results "<Day HH:MM> EST"` — re-embeds the generated tables and
+   counts in report.md. Then reread the hand-written text.
 Storage check: `ssh babel 'srun --jobid=<running dms job> --overlap df -h /data/user_data/$USER'`.
 W&B (online, verified 2026-11-27 08:21 via the W&B API from a compute node; `config.json` `wandb_mode: online`):
 https://forge.coreweave.com/wandb/RL-experiments/pdc-study , group `dms`; run id = `config.json` `wandb_id`.
