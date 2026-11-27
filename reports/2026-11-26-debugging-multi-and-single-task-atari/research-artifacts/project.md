@@ -769,3 +769,39 @@ Total evaluations: 24 × 20 + 24 × 140 = 3,840 (each 10 episodes). Matched A-vs
 Status at 17:22: no run had started, so there is nothing to resume, no overshoot and nothing to backfill. Applied in
 `src/pdc_mta/config.py` (`DMS_EVAL_POINTS`, 70 points; a run keeps the points ≤ its `--steps`), the tests, the recipe
 generator `exp/make_dms.py` (`--steps 250000` / `--steps 10000000`) and the manifest `runs.csv`.
+
+### A5 — 2026-11-27 08:22 EST recorded (owner, chat): run order on `general`
+Owner's words (replying to my offer "I can give it priority over Group A seed 2 on the next free general GPUs"):
+"Please do this — seed 1 for group B and then seed 2 for group A and then seed 2 for group B."
+Applied 08:24–08:27 (D12): Group A seed 2 (8 jobs) and Group B seed 2 (8 jobs) moved from `preempt` to `general`
+(QOS `normal`, time limit 2 days). Start order is enforced with Slurm `after:` dependencies: each Group A seed-2 job
+starts only after all 8 Group B seed-1 jobs have started; each Group B seed-2 job only after all 8 Group A seed-2
+jobs have started. PDC stays on `preempt` (original instruction; A first). Supersedes the seed-2 rows of D9/A3.
+
+### A6 — 2026-11-27 08:22 EST recorded (owner, chat): section "Comparison with prior results"
+Owner's words:
+"Update `project.md`, `STATE.md`, and `CHECKLIST.md` to require a section titled “Comparison with prior results”
+immediately after the main results section.
+
+Compare the current A, B, and PDC results with:
+
+- *Stop Regressing: Training Value Functions via Classification for Scalable Deep RL* — https://arxiv.org/abs/2403.03950
+- `reports/2026-11-17-pdc-atari/report.md`, incorporating any relevant corrections in its addendum.
+
+Read the relevant paper sections and appendices before comparing. Focus on HL-Gauss versus C51, per-game
+performance, learning curves, and available representation or optimization diagnostics. Include PDC comparisons where
+corresponding baselines exist.
+
+Provide a compact comparison table covering network, games, training budget, reward processing, categorical support,
+update frequency, and evaluation conditions. Distinguish agent steps from emulator frames, training returns from
+evaluation scores, and sticky-on from sticky-off evaluation.
+
+Use matched games and training horizons where data permit. Identify agreements, reversals, and plausible
+explanations, while stating which differences prevent a causal conclusion. Cite the source figure, table, or artifact
+for each numerical comparison and label values estimated from plots.
+
+Use existing results for this analysis. Record missing evidence and uncertainty explicitly, and track this section
+through completion in the checklist."
+Applies to the initial report and the final report. The section sits directly after "Results" and before
+"Historical comparison" (§17.3 presentation list gains this item). No new training runs are implied ("Use existing
+results").

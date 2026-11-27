@@ -8,6 +8,11 @@ Targets (A4): Group A and A PDC 250k steps (10 evaluation points); Group B and B
 point evaluated with sticky 0.25 (primary) and sticky 0 (sensitivity), 10 episodes each (A2). A-vs-B comparison only
 at matched checkpoints ≤ 250k (emphasis 100k, 250k); Group B beyond 250k = extended training.
 
+## Owner amendments since A4
+- A5 (Fri 08:22): general order B seed 1 → A seed 2 → B seed 2 (D12, applied 08:27). PDC stays on preempt.
+- A6 (Fri 08:22): report needs "Comparison with prior results" after Results (paper 2403.03950 + study 1 report and
+  addendum); CHECKLIST 4.6.
+
 ## Deadlines
 - Initial report: Fri 2026-11-27 21:00 EST (`report.md` + dated snapshot). Not a stop point.
 - Completion: all 48 runs at their A4 targets, all evaluations valid, final audit.
@@ -45,7 +50,8 @@ Pending backfills: none (76/76 evaluations pass `scripts/check_evals.py`, 08:08)
 | B main | 14.5 h (one learner per GPU, D10) | 70 points × ≤ 330 s ≈ ≤ 6.4 h | ~15–21 h after start |
 | B PDC | unmeasured (measure on its first job) | ≤ 6.4 h | unknown |
 A seed 1 (2.50–2.79 steps/s) → ready ~Fri 20:00–22:00; c51-seaquest ~23:30. At the 21:00 deadline some 250k evaluations may be missing. B seed 1 then runs
-on general (~15–21 h → ~Sat evening). A seed 2, PDC and B seed 2 on preempt depend on queue starts (32 pending, 18:48).
+on general (~15–21 h → ~Sat evening). Order on general (A5/D12): B seed 1 (~Fri 21:00 → ~Sat 18:00) → A seed 2 (~27 h → ~Sun 21:00) → B seed 2
+(~21 h → ~Mon 18:00); estimates from bench speeds, before preemption-free general variance. PDC: preempt only (0 started).
 
 ## Decisions (DECISIONS.md)
 D11 no A6000 for Group A. D10 one learner per GPU for every family (4 Nature processes per GPU gave no aggregate gain). D1 code base; D2 Group B definition; D3 milestones; D4 diagnostics at every point; D6 one learner per process;

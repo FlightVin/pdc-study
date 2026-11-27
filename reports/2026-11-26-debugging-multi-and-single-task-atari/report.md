@@ -67,6 +67,14 @@ base's mean, projected onto 101 atoms; level k backs up level k−1. The nine lo
 [Per-game learning curves: `figures/curves_sticky_on.svg` (primary), `figures/curves_sticky_off.svg` (sensitivity);
 Group B extended: `figures/curves_b_extended_*.svg`. Matched-step gaps: `research-artifacts/results/gaps.md`.]
 
+## Comparison with prior results
+
+[Amendment A6. Compares study-3 Group A, Group B and PDC with Farebrother et al. 2024, *Stop Regressing*
+(arXiv 2403.03950), and with study 1 (`reports/2026-11-17-pdc-atari/report.md` and its addendum). Compact setup table
+(network, games, budget in agent steps and emulator frames, reward processing, support, update frequency, evaluation
+conditions); matched games and horizons; agreements, reversals, explanations and blockers to causal claims. Sources:
+`research-artifacts/results/prior_sources.md`.]
+
 ## Historical comparison
 
 `research-artifacts/results/historical.md` (study-2 evaluation records, recomputed on these four games; evaluation

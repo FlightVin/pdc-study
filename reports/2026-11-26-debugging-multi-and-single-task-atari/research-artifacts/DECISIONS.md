@@ -100,3 +100,11 @@ loss ≈ 1 min of training. The 8 Group B seed-1 jobs were held while it waits, 
 they are released when it starts. (3) Group B keeps A6000: its speed there is unmeasured, not shown slow.
 **Scope.** Scheduling only. Recipes (`exp/dms-*.sh`) still list A6000; the Slurm job records differ from the recipe in
 `Features` only. Results do not depend on the GPU model beyond floating-point nondeterminism.
+
+## D12 2026-11-27 08:27 — Run order on `general`: B seed 1, then A seed 2, then B seed 2 (owner A5)
+Reason: owner instruction A5. `preempt` started none of 32 jobs in 13.6 h (Thu 18:48 → Fri 08:24), so the seed-2 main
+runs had no realistic start there. Action (via `ae slurm`, by job ID): hold → update `Partition=general QOS=normal
+TimeLimit=2-00:00:00 Dependency=after:<8 ids>` → release, for A seed 2 (11289802–11289816, after all 8 B seed-1 jobs
+11289820–11289836) and B seed 2 (11289840–11289850, after all 8 A seed-2 jobs). `ae slurm update` refuses `Nice`, so
+start dependencies enforce the order. Effect: these jobs can no longer start on `preempt` (A3 option given up for them);
+PDC (16 jobs) stays on `preempt`. Time limit 2 days fits A (~27 h) and B (~21 h). Recipes unchanged.
