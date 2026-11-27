@@ -141,6 +141,28 @@ def main(s1_json, res_dir):
               "| study 1 | 4 | IQM HNS, training return, 5M frames | 0.133 | 0.061 | 0.103 | `report.md` §3 |")
     md += ["| study 3 | 4 | mean HNS gap per seed (no IQM) | see `results/gaps.md` | | | `results/gaps.md` |", ""]
     open(os.path.join(res_dir, "prior_comparison.md"), "w").write("\n".join(md) + "\n")
+    # Compact table for report.md (A6a): HL-Gauss / C51 per game; study 3 rows only where data exist.
+    cm = ["| source, horizon (agent steps), metric, sticky | " + " | ".join(GAMES) + " |", "|---|" + "---:|" * len(GAMES)]
+    keys = []
+    for r in out:
+        k = (r["source"], r["horizon_agent_steps"], r["metric"], r["sticky"])
+        if k not in keys:
+            keys.append(k)
+    for k in keys:
+        rows = {r["game"]: r for r in out if (r["source"], r["horizon_agent_steps"], r["metric"], r["sticky"]) == k}
+        if all(rows.get(g) is None or rows[g]["hl"] is None for g in GAMES):
+            continue
+        h = k[1]
+        lab = f"{h / 1e6:g}M" if h >= 1_000_000 else f"{h / 1e3:,.0f}k"
+        pre = "est. " if k[0] == "paper" else ""
+        cells = []
+        for g in GAMES:
+            r = rows.get(g)
+            cells.append("—" if not r or r["hl"] is None else
+                         f"{pre}{fmt(r['hl'], 1 if r['hl'] < 100 else 0)} / {pre if r['c51'] is not None else ''}"
+                         f"{fmt(r['c51'], 1 if (r['c51'] or 0) < 100 else 0)}")
+        cm.append(f"| {k[0]}, {lab}, {k[2]}, {k[3]:g} | " + " | ".join(cells) + " |")
+    open(os.path.join(res_dir, "prior_comparison_compact.md"), "w").write("\n".join(cm) + "\n")
     with open(os.path.join(res_dir, "prior_comparison.csv"), "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(out[0]))
         w.writeheader()

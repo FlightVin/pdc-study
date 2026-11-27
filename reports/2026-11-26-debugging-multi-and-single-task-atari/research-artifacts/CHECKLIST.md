@@ -58,9 +58,9 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
 - [x] 3.5 ae-watch armed 18:49 (task bcf4guyhf). ae-watch armed; preemption recovery; checkpoint freshness checks each hour.
 - [ ] 3.6 Storage check each hour (du log job).
 - [ ] 3.7 Evaluation coverage per run and checkpoint, both conditions: table `eval_coverage.csv` (run × checkpoint ×
-      {sticky_on, sticky_off} → episodes done / 10), produced by script each review. Current (Fri 10:08): 92 / 3,840 evaluations (A seed 1: 25k–125k all 8, 150k 6 of 8; `scripts/check_evals.py` 92/92 ok). ACTIVE.
+      {sticky_on, sticky_off} → episodes done / 10), produced by script each review. Current (Fri 11:08): 94 / 3,840 evaluations (A seed 1: 25k–125k all 8, 150k 7 of 8; `scripts/check_evals.py` 94/94 ok). ACTIVE.
 - [ ] 3.8 Backfill queue: checkpoints with a missing condition and a milestone file → backfill job; without a file →
-      listed as unrecoverable with the reason. Current (Fri 10:08): empty; no condition missing.
+      listed as unrecoverable with the reason. Current (Fri 11:08): empty; no condition missing.
 
 ## 4. Analysis and reports (depends: 3 partial)
 - [~] 4.1 (ACTIVE; Fri 01:10: `pull_results.sh` + `analyze.py` built and run on live data: coverage.md, scores.csv,
@@ -85,7 +85,7 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
       - [~] 4.6.4 (draft Fri 10:09, preliminary; refresh with A 250k, B, PDC) Matched games and horizons where data permit; agreements, reversals, plausible explanations, what blocks
         a causal conclusion; PDC where a baseline exists; missing evidence listed.
       - [~] 4.6.6 A6a: every paper and study-1 value stated beside current results. `scripts/prior_compare.py` →
-        `results/prior_comparison.{md,csv}` (76 rows, Fri 08:41); rerun after each analyze.py; copy tables into report.
+        `results/prior_comparison.{md,csv}` (76 rows, Fri 08:41); rerun after each analyze.py. Compact table `results/prior_comparison_compact.md` inserted into report.md "Values side by side" (Fri 11:08); refresh at each report.
       - [ ] 4.6.5 Refresh at final report with complete A, B, PDC data.
 - [ ] 4.5 Final report: figures, raw eval summaries, manifest, config differences, deviations.
 

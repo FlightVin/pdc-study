@@ -91,3 +91,5 @@ A,c51,asterix,1,100000,sticky_off,700.00,0.0591
 A,c51,asterix,1,100000,sticky_on,1020.00,0.0977
 A,c51,asterix,1,125000,sticky_off,760.00,0.0663
 A,c51,asterix,1,125000,sticky_on,650.00,0.0531
+A,c51,asterix,1,150000,sticky_off,300.00,0.0109
+A,c51,asterix,1,150000,sticky_on,705.00,0.0597

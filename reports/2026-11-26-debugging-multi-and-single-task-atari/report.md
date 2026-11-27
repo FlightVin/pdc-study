@@ -92,6 +92,22 @@ Agent step = one action after frame skip 4; frames = 4 × agent steps.
 | training sticky | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 |
 | reported metric | training curves (Fig. C.1); IQM HNS (Fig. 4) | training return over last 10 % (primary); eval read, 5 episodes, eps 0.001 | evaluation, 10 episodes, sticky 0.25, eps 0.001 | evaluation, 10 episodes, eps 0.001, sticky 0.25 **and** 0, reported separately | same as A |
 
+### Values side by side
+
+Each cell: HL-Gauss / C51, raw game score. Generated as `research-artifacts/results/prior_comparison_compact.md` (refreshed Fri 11:08 EST); the full table with PDC, MSE, seed lists, intervals and citations is `research-artifacts/results/prior_comparison.md`. Sources: paper = Fig. C.1, midpoint of a range read off the plot (est.), 200M frames; study 1 = `2026-11-17-pdc-atari/tables.md` (Step 2), clipped rewards; study 2 = `results/historical.md`, mean over all seeds of each design; study 3 = `results/scores.csv`, seed 1 only. Horizons are in agent steps (frames = 4 ×). "—" = not yet evaluated.
+
+| source, horizon (agent steps), metric, sticky | Breakout | Qbert | Seaquest | Asterix |
+|---|---:|---:|---:|---:|
+| paper, 50M, training curve (est.), 0.25 | est. 318 / est. 208 | est. 12,250 / est. 10,050 | est. 32,000 / est. 32,500 | est. 21,750 / est. 13,500 |
+| study 1, 1.25M, training return, last 10 %, 3 seeds, 0.25 | 54.5 / 17.0 | 1,447 / 896 | 1,650 / 268 | 1,618 / 765 |
+| study 1, 1.25M, eval read, 5 ep × 3 seeds, 0.25 | 63.2 / 19.5 | 578 / 680 | 1,241 / 251 | 1,967 / 1,017 |
+| study 2, 100k, eval 10 ep, 0.25 | 19.2 / 27.9 | 807 / 641 | 384 / 568 | 764 / 1,180 |
+| study 2, 500k, eval 10 ep, 0.25 | 19.3 / 32.2 | 1,278 / 4,766 | 485 / 1,020 | 1,062 / 2,052 |
+| study 3 A, 100k, eval 10 ep, 0.25 | 9.2 / 12.6 | 675 / 732 | 168 / 284 | 590 / 1,020 |
+| study 3 A, 150k, eval 10 ep, 0.25 | 10.9 / 12.8 | 700 / 2,740 | 214 / — | 620 / 705 |
+| study 3 A, 100k, eval 10 ep, 0 | 9.0 / 11.9 | 675 / 672 | 242 / 204 | 630 / 700 |
+| study 3 A, 150k, eval 10 ep, 0 | 16.0 / 13.5 | 678 / 2,050 | 128 / — | 500 / 300 |
+
 ### What the values show so far
 
 - **The prior sources favour HL-Gauss.** The paper: HL-Gauss above C51 in aggregate (IQM est. 1.55 vs 1.39, Fig. 4)
