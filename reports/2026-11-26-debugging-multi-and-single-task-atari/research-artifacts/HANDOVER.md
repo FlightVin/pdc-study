@@ -7,7 +7,9 @@ Read first: `project.md` (protocol), `original_prompt.md` (owner instructions), 
 - Hourly review = Claude Code session cron, schedule `7 * * * *`, newest prompt in `log/2026-11.md` (v2: entry "Amendment A4 applied; hourly review prompt v2").
   It is session-only: at every session start, run CronList; if no hourly review exists, create it again with that
   prompt. Keep exactly one.
-- Event monitoring: `slurm-agentic-engineering/bin/ae-watch` as a background task; re-arm after each event.
+- Event monitoring: `slurm-agentic-engineering/bin/ae-watch` as a background task; re-arm after each event. The default
+  limit is 15 h (`--max-hours`); use `--max-hours 48`. Current: armed Fri 09:51, `--suppress-done dms- --when-complete
+  dms-a-(hl|c51)-[a-z]+-s1:8:A-main-seed1-done --interval 120 --max-hours 48`.
 
 ## Code and configuration
 - Trainer: `src/pdc_mta` (`python -m pdc_mta.train`), study-3 flags `--games --net --eval-schedule dms`.
