@@ -7,6 +7,8 @@ A,hl,breakout,1,75000,sticky_off,13.40,0.4062
 A,hl,breakout,1,75000,sticky_on,8.00,0.2188
 A,hl,breakout,1,100000,sticky_off,9.00,0.2535
 A,hl,breakout,1,100000,sticky_on,9.20,0.2604
+A,hl,breakout,1,125000,sticky_off,6.40,0.1632
+A,hl,breakout,1,125000,sticky_on,7.80,0.2118
 A,hl,qbert,1,25000,sticky_off,612.50,0.0338
 A,hl,qbert,1,25000,sticky_on,467.50,0.0228
 A,hl,qbert,1,50000,sticky_off,792.50,0.0473
@@ -15,6 +17,8 @@ A,hl,qbert,1,75000,sticky_off,742.50,0.0435
 A,hl,qbert,1,75000,sticky_on,817.50,0.0492
 A,hl,qbert,1,100000,sticky_off,675.00,0.0385
 A,hl,qbert,1,100000,sticky_on,675.00,0.0385
+A,hl,qbert,1,125000,sticky_off,1352.50,0.0894
+A,hl,qbert,1,125000,sticky_on,1360.00,0.0900
 A,hl,seaquest,1,25000,sticky_off,90.00,0.0005
 A,hl,seaquest,1,25000,sticky_on,156.00,0.0021
 A,hl,seaquest,1,50000,sticky_off,320.00,0.0060
@@ -23,6 +27,8 @@ A,hl,seaquest,1,75000,sticky_off,194.00,0.0030
 A,hl,seaquest,1,75000,sticky_on,170.00,0.0024
 A,hl,seaquest,1,100000,sticky_off,242.00,0.0041
 A,hl,seaquest,1,100000,sticky_on,168.00,0.0024
+A,hl,seaquest,1,125000,sticky_off,226.00,0.0038
+A,hl,seaquest,1,125000,sticky_on,202.00,0.0032
 A,hl,asterix,1,25000,sticky_off,145.00,-0.0078
 A,hl,asterix,1,25000,sticky_on,380.00,0.0205
 A,hl,asterix,1,50000,sticky_off,700.00,0.0591
@@ -31,6 +37,8 @@ A,hl,asterix,1,75000,sticky_off,660.00,0.0543
 A,hl,asterix,1,75000,sticky_on,440.00,0.0277
 A,hl,asterix,1,100000,sticky_off,630.00,0.0506
 A,hl,asterix,1,100000,sticky_on,590.00,0.0458
+A,hl,asterix,1,125000,sticky_off,385.00,0.0211
+A,hl,asterix,1,125000,sticky_on,485.00,0.0332
 A,c51,breakout,1,25000,sticky_off,10.00,0.2882
 A,c51,breakout,1,25000,sticky_on,9.30,0.2639
 A,c51,breakout,1,50000,sticky_off,13.00,0.3924
@@ -49,6 +57,8 @@ A,c51,qbert,1,75000,sticky_off,660.00,0.0373
 A,c51,qbert,1,75000,sticky_on,767.50,0.0454
 A,c51,qbert,1,100000,sticky_off,672.50,0.0383
 A,c51,qbert,1,100000,sticky_on,732.50,0.0428
+A,c51,qbert,1,125000,sticky_off,607.50,0.0334
+A,c51,qbert,1,125000,sticky_on,1805.00,0.1235
 A,c51,seaquest,1,25000,sticky_off,292.00,0.0053
 A,c51,seaquest,1,25000,sticky_on,222.00,0.0037
 A,c51,seaquest,1,50000,sticky_off,236.00,0.0040

@@ -1,4 +1,4 @@
-updated 2026-11-27 07:08 EST. Stage: production. All 48 runs submitted 18:21–18:48 Thu (manifest.csv); 8 running (A seed 1, general); 40 pending. Amendments A1–A4 in project.md.
+updated 2026-11-27 08:08 EST. Stage: production. All 48 runs submitted 18:21–18:48 Thu (manifest.csv); 8 running (A seed 1, general); 40 pending. Amendments A1–A4 in project.md.
 
 ## Objective (project.md §3, amended by A4)
 Does C51 beat HL-Gauss in independent single-game agents under the multi-task (BRC + DrQ) procedure with the
@@ -15,11 +15,11 @@ at matched checkpoints ≤ 250k (emphasis 100k, 250k); Group B beyond 250k = ext
 ## Coverage (A4 units)
 | family | runs | steps done / target per run | evaluations done / required |
 |---|---:|---|---|
-| A main | 16 | seed 1: 110k–126k / 250k (07:08 Fri); seed 2: 0 | 66 / 320 (33 per condition) |
+| A main | 16 | seed 1: 119k–135k / 250k (08:08 Fri); seed 2: 0 | 76 / 320 (38 per condition) |
 | A PDC | 8 | 0 / 250k | 0 / 160 |
 | B main | 16 | 0 / 10M | 0 / 2,240 |
 | B PDC | 8 | 0 / 10M | 0 / 1,120 |
-Pending backfills: none (66/66 evaluations pass `scripts/check_evals.py`, 07:08). Unrecoverable checkpoints: none.
+Pending backfills: none (76/76 evaluations pass `scripts/check_evals.py`, 08:08). Unrecoverable checkpoints: none.
 
 ## Established
 - Code: production commits 84fc80c (Breakout A canaries + A PDC Breakout s1) and e2dafb6 (all others; adds the
@@ -28,7 +28,7 @@ Pending backfills: none (66/66 evaluations pass `scripts/check_evals.py`, 07:08)
 - Group A canaries (11289630/1): finite losses; updates 2,800 at step 3,000 = 2·(3,000−1,600); c51 2.71 steps/s;
   resolved evaluation points 25k…250k (10). Bench (L40S, K=1): Nature 191 steps/s; IMPALA 2.75; IMPALA PDC 2.07. vmap packing lowers
   throughput → one learner per process (D6).
-- Limits unchanged (8 general, 24 preempt GPUs). Storage 307 G / 500 G (62 %, Fri 05:09).
+- Limits unchanged (8 general, 24 preempt GPUs). Storage 308 G / 500 G (62 %, Fri 08:08).
 - RTX A6000 runs IMPALA at 1.43 steps/s (half of L40S); Group A excludes it (D11). Recovery resume verified on a
   production run (11289775, 20:27: step 9,154, updates 15,108).
 - Hourly review: session cron, minute 7 (HANDOVER "Monitoring").
