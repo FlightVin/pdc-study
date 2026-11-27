@@ -74,11 +74,11 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
       17 rows (A seed 1). Left: PDC level-head columns when PDC runs exist; short reading for the report.
 - [ ] 4.4 Initial report + snapshot `report-initial-2026-11-27.md` by Fri 21:00 EST.
 - [~] 4.6 A6 "Comparison with prior results" (after Results; in initial and final report). Subtasks:
-      - [ ] 4.6.1 Source notes `results/prior_sources.md`: paper setup (network, games, budget in agent steps vs frames,
+      - [x] 4.6.1 (Fri 08:35: `results/prior_sources.md`, verified section at end) Source notes `results/prior_sources.md`: paper setup (network, games, budget in agent steps vs frames,
         reward processing, support/bins/sigma, update frequency, evaluation incl. sticky), HL-Gauss vs C51 per-game and
         curve evidence, representation/optimization diagnostics; each value with figure/table/appendix id; plot reads
         labelled "estimated from plot".
-      - [ ] 4.6.2 Study-1 notes: `reports/2026-11-17-pdc-atari/report.md` + `addendum-2026-11-18.md` corrections; HL vs
+      - [x] 4.6.2 (Fri 08:35: in `results/prior_sources.md`; numbers checked against report/addendum) Study-1 notes: `reports/2026-11-17-pdc-atari/report.md` + `addendum-2026-11-18.md` corrections; HL vs
         C51 vs PDC per game, horizon, training return vs evaluation, sticky condition.
       - [ ] 4.6.3 Compact comparison table (network, games, budget, reward processing, support, update frequency,
         evaluation conditions) for paper / study 1 / study 2 / study 3 A / study 3 B.
