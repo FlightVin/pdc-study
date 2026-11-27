@@ -67,6 +67,8 @@ A,c51,seaquest,1,75000,sticky_off,384.00,0.0075
 A,c51,seaquest,1,75000,sticky_on,308.00,0.0057
 A,c51,seaquest,1,100000,sticky_off,204.00,0.0032
 A,c51,seaquest,1,100000,sticky_on,284.00,0.0051
+A,c51,seaquest,1,125000,sticky_off,218.00,0.0036
+A,c51,seaquest,1,125000,sticky_on,388.00,0.0076
 A,c51,asterix,1,25000,sticky_off,1000.00,0.0953
 A,c51,asterix,1,25000,sticky_on,545.00,0.0404
 A,c51,asterix,1,50000,sticky_off,705.00,0.0597
@@ -75,3 +77,5 @@ A,c51,asterix,1,75000,sticky_off,250.00,0.0048
 A,c51,asterix,1,75000,sticky_on,715.00,0.0609
 A,c51,asterix,1,100000,sticky_off,700.00,0.0591
 A,c51,asterix,1,100000,sticky_on,1020.00,0.0977
+A,c51,asterix,1,125000,sticky_off,760.00,0.0663
+A,c51,asterix,1,125000,sticky_on,650.00,0.0531
