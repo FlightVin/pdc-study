@@ -33,7 +33,7 @@ Updated 2026-11-28 12:08 EST. Stage: **PHASE 1 RUNNING (plain)**; layernorm gate
 ## Review schedule (session crons; restore from this text if missing — memory rule `ars-review-restore`)
 | review | task id | schedule | created | last run | next due | failures |
 |---|---|---|---|---|---|---|
-| ARX HOURLY REVIEW | 6b134ce6 | minute 17, hourly | 2026-11-28 09:35 | 11:30 (review 2) | 12:17 slot | gap G1 |
+| ARX HOURLY REVIEW | 6b134ce6 | minute 17, hourly | 2026-11-28 09:35 | 12:29 (review 3) | 13:17 slot | gap G1 |
 | ARX DEEP REVIEW | e44b5e0c | minute 47, every 2 h | 2026-11-28 09:35 | 11:17 (deep 1; audits A/B) | 13:47 slot | none |
 Prompt texts: `reviews/cron_prompts.md` (restore from there if missing; memory rule `ars-review-restore`).
 History: 2ecb792d / cb90a4a5 created 08:54–08:57 with pre-amendment scope (72 runs, seeds 1–3); deleted 09:35 and
