@@ -67,3 +67,7 @@ diagnostic), length, termination, frames, sticky, epsilon 0.001, kind (intermedi
 GPU index/name/utilization %/memory MB (nvidia-smi), per-process user/system CPU seconds and RSS MB, load average,
 host, job. Throughput: steps/s from liveness; updates/s from updates; evaluation seconds and steps in `.DONE` files;
 checkpoint seconds in events.jsonl; startup in the first liveness record.
+
+## Known defect (2026-11-28, deep review 2)
+`counters.wall_train_s` is unpopulated (always 0.0) in production commit 13f2ba3. It is a missing value, not a zero.
+Use liveness `time`/system records or sacct elapsed time for training wall time (D15).

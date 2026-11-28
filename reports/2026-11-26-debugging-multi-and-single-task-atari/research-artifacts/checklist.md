@@ -60,3 +60,5 @@ Live execution plan for study "ars" (project.md, original_prompt.md). Status: [x
 
 ## 7. Analysis, report, final audit (§16, §17)
 - [ ] 7.1 Figures/tables; report.md; contextual comparison; final four-pass audit; close reviews.
+      From deep review 2: training wall time from liveness/sacct, never `wall_train_s` (D15); C51 outside-support
+      mass and HL-Gauss out-of-interval rates reported separately with definitions; evaluation truncation counts.

@@ -77,3 +77,8 @@ Installed matplotlib 3.11.2 into the ars venv for `scripts/ars/analyze.py` (anal
 the training dependencies used by running jobs are unchanged (numpy 2.4.6, jax 0.10.2, flax 0.12.8, optax 0.2.9,
 opencv 5.1.0, ale-py 0.12.1, zstandard 0.25.0); running processes had already imported them. The analysis script ran on
 partial data (all figures and tables produced).
+
+## D15 2026-11-28 03:25 — Unpopulated `wall_train_s` counter (deep review 2, F1)
+`counters.wall_train_s` in model metadata and checkpoints is initialized to 0.0 and never incremented (train.py:104).
+Running jobs stay on the pinned commit (no restart for an informational field). Training wall time is taken from
+liveness/system records and sacct; analysis and report must not read `wall_train_s`. Disclosed in the report.

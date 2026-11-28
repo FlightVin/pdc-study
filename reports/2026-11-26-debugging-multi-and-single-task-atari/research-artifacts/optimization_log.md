@@ -91,3 +91,8 @@ tests failed with 6.5e-4 differences). Fix: separate cache directories per mode 
   AMD EPYC 9354 nodes 807–913 steps/s (attempt averages incl. warm-up). Candidate C8: add a CPU-feature constraint for
   any future (re)start (not applied to running jobs; requeueing to chase a faster node would cost queue time).
 - GPU memory per packed job 36.9 / 46 GB; evaluation workers ~0.4 core each and keep pace.
+
+## Production observations (deep review 2, 03:17)
+Per-run 666–898 steps/s unchanged; GPU 36.8–36.9 / 46 GB, 44–46 % utilization; checkpoint 1.3–1.7 s each.
+Rejected: migrating the two Breakout s1 runs off the slow babel-p5-32 (gain ~20 min < restart and requeue risk).
+Remaining items (future restarts only): C8 EPYC preference, dispatch floor, final-evaluation vectorization.
