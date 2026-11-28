@@ -1084,3 +1084,21 @@ You may use independent audit subagents to review algorithm correctness, experim
 Record findings and their resolution. Fix and revalidate discrepancies before treating affected results as valid. An auditor’s approval is not a substitute for evidence, and unresolved disagreements must remain visible.
 
 Keep the existing review cycles running. Correctness and faithful execution take priority over favorable results or premature completion claims.
+
+---
+
+# Owner instruction: maximum useful compute utilization (received 2026-11-28 after 12:35 EST)
+
+Recorded verbatim.
+
+Treat maximum useful compute utilization as an immediate execution priority. Having all eight general GPUs allocated is not sufficient while validated work waits and those GPUs have usable capacity.
+
+- Run the production-commit resume test on available capacity inside a general allocation now. Do not leave the entire LayerNorm phase blocked solely by the preempt queue.
+- Complete the proposed four-trainer benchmark promptly. Measure aggregate training throughput, slowdown per run, host/GPU memory peaks, and contention during probes, evaluation, and checkpointing. A short GPU-utilization sample alone does not establish spare compute or memory safety.
+- If validated packing improves expected Phase 1 completion time, checkpoint and repack immediately without requesting further approval. Do not defer useful general-capacity changes because preempt GPUs might become available.
+- Continue requesting and using available preempt capacity within my allocation. Rebalance eligible Phase 1 work as resources arrive.
+- Continuously fill usable capacity with authorized Phase 1 training, evaluations, or validation. Preserve the requirement to finish and report Phase 1 before starting Phase 2.
+
+Optimize completed useful work and Phase 1 completion time—not utilization percentages alone. Preserve learning semantics, required diagnostics, checkpoint integrity, and recovery gates. Benchmark contention can affect timing and reliability, so monitor it accordingly.
+
+Report the measurements, actions taken, resulting placement, and any remaining idle capacity with its concrete blocker in the next hourly review. This optimization work is already authorized; proceed now.

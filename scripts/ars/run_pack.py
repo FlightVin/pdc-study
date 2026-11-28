@@ -74,7 +74,10 @@ def main():
     # exhausted a 46 GB L40S at the first probe (canary 11309985, 10:41). Trainers: at most 25 % of the GPU each
     # (measured need about 8-9 GB: 7.06 GB replay + parameters, optimizer, workspace). Evaluation workers: the
     # on-demand "platform" allocator, which returns memory after each evaluation or probe.
-    env_train = dict(env, XLA_PYTHON_CLIENT_PREALLOCATE="false", XLA_PYTHON_CLIENT_MEM_FRACTION="0.25")
+    # ARS_TRAIN_MEM_FRACTION overrides the per-trainer cap for denser packing (decision D-X18); default 0.25.
+    frac = os.environ.get("ARS_TRAIN_MEM_FRACTION", "0.25")
+    assert 0.05 <= float(frac) <= 0.9, frac
+    env_train = dict(env, XLA_PYTHON_CLIENT_PREALLOCATE="false", XLA_PYTHON_CLIENT_MEM_FRACTION=frac)
     env_eval = dict(env, XLA_PYTHON_CLIENT_PREALLOCATE="false", XLA_PYTHON_CLIENT_ALLOCATOR="platform")
     trainers, workers, logs = {}, {}, []
     from atari_rescale.recovery import quarantine
