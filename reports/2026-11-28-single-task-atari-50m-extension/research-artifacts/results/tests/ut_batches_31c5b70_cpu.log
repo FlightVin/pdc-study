@@ -1,0 +1,23 @@
+== tests/ars/test_upper_tail.py :: control_trajectories
+4 passed, 69 deselected in 49.35s
+== tests/ars/test_upper_tail.py :: gate2 or gate3 or gate4 or gate5 or gate9 or gate10_controls or ut_summary or coverage_key or paired
+48 passed, 25 deselected in 84.34s (0:01:24)
+== tests/ars/test_upper_tail.py :: gate6 or gate7 or gate10_control_run or cli
+5 passed, 68 deselected in 49.09s
+== tests/ars/test_upper_tail.py :: gate8
+4 passed, 69 deselected in 127.46s (0:02:07)
+== tests/ars/test_upper_tail.py :: gate11 or cross_behavior
+4 passed, 69 deselected in 80.79s (0:01:20)
+== tests/ars/test_upper_tail.py :: gate12_interrupt or gate12_fused
+3 passed, 70 deselected in 131.39s (0:02:11)
+== tests/ars/test_upper_tail.py :: old_checkpoint
+2 passed, 71 deselected in 95.69s (0:01:35)
+== tests/ars/test_upper_tail.py :: does_not_change
+4 passed, 69 deselected in 57.10s
+== tests/ars/test_core.py tests/ars/test_plain_legacy.py :: 
+12 passed in 34.58s
+== tests/ars/test_extension.py :: 
+17 passed in 58.12s
+== tests/ars/test_fastpath.py :: 
+3 passed in 122.93s (0:02:02)
+ALLDONE

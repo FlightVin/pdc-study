@@ -51,3 +51,28 @@ commit a017c94 (finished 10:29:58).
 | reviews installed | CronList 6b134ce6 (hourly), e44b5e0c (deep); gap G1 disclosed | PASS |
 | run manifest without unresolved ambiguity | run_manifest.json (frozen commit a017c94) | PASS |
 | canary per run family | plain c51/hlgauss: arx-gen-breakout-s1 (11309985); pdc and layernorm: after Pass 3–4 | OPEN |
+
+## Upper-tail amendment pass (gates §12; code 1ee3331 → audit fixes 31c5b70)
+Evidence logs: results/tests/ut_batches_31c5b70_cpu.log (CPU standby 11309978, JAX_PLATFORMS=cpu,
+ARS_DETERMINISTIC=1; 11 batches, all passed, ended 17:09:32). The same code (31c5b70) differs from the batch run only
+by the linear-time coverage merge, whose coverage/old-checkpoint/no-effect/interrupt tests were rerun: 9 passed
+(17:15:00). GPU-kernel runs of these gates: NOT YET (no GPU standby has started); pinned full CPU suite: job 11313892.
+| gate | test(s) (tests/ars/test_upper_tail.py unless noted) | result (CPU) |
+|---|---|---|
+| 1 160 cells, seeds 1–2 | test_core::test_scope_matrix; run_manifest.json (160 runs, 31c5b70) | PASS |
+| 2 independent reference | test_gate2_* (point masses, symmetric/asymmetric, fractional boundary, endpoints, near-zero; ρ ∈ {0.5, 0.25, 1}) | PASS |
+| 3 hand-check | test_gate3_hand_check_direct_and_through_behavior_scores | PASS |
+| 4 β = 0, ρ = 1 (test-only) | test_gate4_* (c51, pdc) | PASS |
+| 5 targets/losses/grads/updates unchanged by behavior | test_gate5_* (c51, pdc; plain, layernorm) bitwise | PASS |
+| 6 ranking split | test_gate6_* (training = upper-tail argmax; bootstrap and evaluation = mean argmax) | PASS |
+| 7 warm-up, ε schedule, act RNG | test_gate7_* | PASS |
+| 8 ref vs fused, ties, PDC head indexing | test_gate8_* | PASS |
+| 9 PDC uses level 4; all 8 levels train | test_gate9_* | PASS |
+| 10 controls unchanged | test_gate10_*; test_control_trajectories_equal_pre_amendment_code (4 cases vs 908baec, ref and fused, bitwise: replay, counters, parameters, RNG states, normalizer, diagnostics); test_plain_legacy | PASS |
+| 11 evaluation does not mutate state | test_gate11_* | PASS |
+| 12 interrupt/resume, cross-behavior refusal, old checkpoints | test_gate12_* | PASS |
+| pairing | test_paired_initialization_every_upper_tail_cell (c51/pdc × plain/layernorm × seeds 1–2); manifest: all 64 upper-tail init digests equal their controls' | PASS |
+| coverage proxy | test_coverage_key_matches_direct_numpy; coverage cost (cov_cost.py, run between 17:09 and 17:15): 12.6 µs/step, 8 B/key, merge 0.06 s at 10M keys after the linear-time merge | PASS |
+Known CPU-only tolerance failures (pre-existing at HEAD before the amendment, pass on GPU): test_pdc
+`test_targets_common_action_level1_and_level_recursion[layernorm]` (1.5e-6 vs 1e-6) and
+`test_zero_aux_weight_reproduces_standalone_hlgauss[layernorm]` (2.66e-5 vs 1e-6).
