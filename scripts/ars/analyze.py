@@ -195,7 +195,9 @@ def main(root, out):
             o = [(d.get("hl_frac_above") or 0) + (d.get("hl_frac_below") or 0) for d in dg]
             row.update({"hl_out_frac_mean": float(np.mean(o)) if o else None, "hl_out_frac_max": max(o, default=None),
                         "hl_records_out_gt_0": sum(v > 0 for v in o),
-                        "hl_clip_count_max": max(((d.get("hl_clip_count") or 0) for d in dg), default=None)})
+                        "hl_scalar_clip_count_max": max(((d.get("hl_scalar_clip_count") or 0) for d in dg), default=None),
+                        "hl_label_nonfinite_total": sum((d.get("hl_label_nonfinite") or 0) for d in dg),
+                        "hl_enc_err_abs_max": max(((d.get("hl_enc_err_abs_mean") or 0) for d in dg), default=None)})
         sup.append(row)
     keys = []
     for row in sup:
