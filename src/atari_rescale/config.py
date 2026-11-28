@@ -3,22 +3,34 @@ import dataclasses
 import hashlib
 import json
 
-GAMES = ("Breakout", "Qbert", "Seaquest", "Asterix")
-METHODS = ("c51", "hlgauss")
-SEEDS = (1, 2)
+ORIGINAL_GAMES = ("Breakout", "Qbert", "Seaquest", "Asterix")          # the completed 10M study (milestone e072643)
+NEW_GAMES = ("Pong", "SpaceInvaders", "MsPacman", "Frostbite")            # added by the 50M extension (not preregistered)
+GAMES = ORIGINAL_GAMES + NEW_GAMES
+METHODS = ("c51", "hlgauss", "pdc")
+SEEDS = (1, 2)       # scope amendment 2026-11-28: seeds 1 and 2 only (seed 3 cancelled before any run started)
+ARCHS = ("plain", "layernorm")   # scope amendment §1, §5
 
-# Evaluation schedule (project.md §10), in training agent steps (env transitions).
-EVAL_POINTS = ([0, 250_000, 500_000] + [m * 1_000_000 for m in range(1, 9)]
-               + [8_000_000 + k * 250_000 for k in range(1, 9)])
-assert EVAL_POINTS[-1] == 10_000_000 and len(EVAL_POINTS) == 19
+# Evaluation schedule in training agent steps (env transitions).
+# Through 10M: the completed study's 19 points (project.md §10). After 10M (extension §7): every 1M from 11M through
+# 45M, then every 250K from 45.25M through 50M.
+EVAL_POINTS_10M = ([0, 250_000, 500_000] + [m * 1_000_000 for m in range(1, 9)]
+                   + [8_000_000 + k * 250_000 for k in range(1, 9)])
+assert EVAL_POINTS_10M[-1] == 10_000_000 and len(EVAL_POINTS_10M) == 19
+EVAL_POINTS = (EVAL_POINTS_10M + [m * 1_000_000 for m in range(11, 46)]
+               + [45_000_000 + k * 250_000 for k in range(1, 21)])
+assert EVAL_POINTS[-1] == 50_000_000 and len(EVAL_POINTS) == 19 + 35 + 20 and len(set(EVAL_POINTS)) == len(EVAL_POINTS)
+# 100-episode evaluations per sticky mode: 10M (milestone; seed list "final", as in the completed study) and 50M
+# (final model; a fresh disjoint seed list "final50m").
+FINAL_EVAL_POINTS = {10_000_000: "final", 50_000_000: "final50m"}
 
 
 @dataclasses.dataclass(frozen=True)
 class Config:
     game: str
-    method: str            # "c51" or "hlgauss"
+    method: str            # "c51", "hlgauss" or "pdc"
     seed: int
-    total_env_steps: int = 10_000_000     # training agent steps (transitions), warm-up included
+    arch: str = "plain"    # "plain" (validated network) or "layernorm" (4 LayerNorm modules in the trunk; amendment §5)
+    total_env_steps: int = 50_000_000     # training agent steps (transitions), warm-up included (extension §1)
     # Learning (§6)
     gamma: float = 0.99
     update_horizon: int = 1
@@ -38,6 +50,10 @@ class Config:
     v_min: float = -10.0
     v_max: float = 10.0
     hl_sigma_ratio: float = 0.75
+    # PDC (extension §4): HL-Gauss base head 0 + pdc_levels C51 level heads; loss = base + pdc_aux_weight * sum(levels).
+    # pdc_aux_weight is 1.0 in production; 0.0 is a TEST-ONLY configuration (§5 gate), never a production condition.
+    pdc_levels: int = 8
+    pdc_aux_weight: float = 1.0
     # Environment (§7)
     sticky_train: float = 0.25
     frame_skip: int = 4
@@ -64,10 +80,14 @@ class Config:
     def __post_init__(self):
         assert self.game in GAMES, self.game
         assert self.method in METHODS, self.method
+        assert self.pdc_levels >= 1
+        assert self.arch in ARCHS, self.arch
 
     @property
     def run_id(self) -> str:
-        return f"ars-{self.method}-{self.game.lower()}-s{self.seed}"
+        # Plain runs keep the completed study's run-id scheme (legacy paths unchanged); LayerNorm runs add "-ln".
+        arch = "" if self.arch == "plain" else "-ln"
+        return f"ars-{self.method}{arch}-{self.game.lower()}-s{self.seed}"
 
     @property
     def hl_sigma(self) -> float:
@@ -75,7 +95,24 @@ class Config:
 
     def to_dict(self) -> dict:
         d = dataclasses.asdict(self)
+        if self.method != "pdc":            # PDC keys exist only in PDC configurations
+            d.pop("pdc_levels"), d.pop("pdc_aux_weight")
+        if self.arch == "plain":            # plain hashes are unchanged by the architecture amendment
+            d.pop("arch")
         d["eval_points"] = EVAL_POINTS
+        d["final_eval_points"] = {str(k): v for k, v in FINAL_EVAL_POINTS.items()}
+        d["run_id"] = self.run_id
+        d["hl_sigma"] = self.hl_sigma
+        return d
+
+    def legacy_10m_dict(self) -> dict:
+        """The completed study's resolved configuration (code 52a714b) for this game/method/seed: the same fields with
+        the 10M horizon and its 19-point schedule. Its hash must equal the hash stored in that study's checkpoints;
+        migration.py uses this to prove every shared setting is unchanged."""
+        assert is_continuation(self)
+        d = dataclasses.asdict(dataclasses.replace(self, total_env_steps=10_000_000))
+        d.pop("pdc_levels"), d.pop("pdc_aux_weight"), d.pop("arch")
+        d["eval_points"] = EVAL_POINTS_10M
         d["run_id"] = self.run_id
         d["hl_sigma"] = self.hl_sigma
         return d
@@ -87,7 +124,18 @@ class Config:
 
 
 def production_configs():
-    return [Config(game=g, method=m, seed=s) for g in GAMES for m in METHODS for s in SEEDS]
+    """The 96 runs: 8 games x 3 methods x 2 architectures x seeds 1-2 (scope amendment §1)."""
+    return [Config(game=g, method=m, seed=s, arch=a) for g in GAMES for m in METHODS for a in ARCHS for s in SEEDS]
+
+
+def is_continuation(cfg) -> bool:
+    """The 16 completed 10M runs that continue to 50M (extension §1, §6)."""
+    return (cfg.method in ("c51", "hlgauss") and cfg.game in ORIGINAL_GAMES and cfg.seed in (1, 2)
+            and cfg.arch == "plain")
+
+
+def legacy_hash(d: dict) -> str:
+    return hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest()[:16]
 
 
 def seed_key(*parts) -> int:

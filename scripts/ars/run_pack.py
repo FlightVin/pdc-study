@@ -6,7 +6,8 @@ Each run is an independent process (own parameters, optimizer, replay, RNGs, cou
 - exits 0 when every trainer wrote TRAIN_DONE and every worker finished; 143 after a signal stop; 1 on any failure.
 No automatic retry: a failed child stops the job for inspection.
 
-Usage: python scripts/ars/run_pack.py --run-root R --label L --runs Breakout:c51:1,Breakout:hlgauss:1
+Usage: python scripts/ars/run_pack.py --run-root R --label L --runs Breakout:c51:plain:1,Pong:pdc:layernorm:2
+(run spec Game:method:arch:seed; the legacy 3-field form Game:method:seed means arch plain)
 """
 import argparse
 import json
@@ -54,15 +55,23 @@ def main():
     ap.add_argument("--test-env-steps", type=int, default=None, help="TESTS ONLY: stop trainers early")
     ap.add_argument("--test-override", default=None, help="TESTS ONLY: JSON config overrides")
     a = ap.parse_args()
-    runs = [r.split(":") for r in a.runs.split(",")]
+    runs = []
+    for r in a.runs.split(","):
+        f = r.split(":")
+        runs.append((f[0], f[1], "plain", f[2]) if len(f) == 3 else tuple(f))
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src"))
+    from atari_rescale.config import Config, SEEDS
+    for game, method, arch, seed in runs:      # refuse anything outside the production matrix (e.g. seed 3)
+        assert int(seed) in SEEDS, f"seed {seed} is not in the production matrix {SEEDS}"
+        Config(game=game, method=method, seed=int(seed), arch=arch)
     os.makedirs(os.path.join(a.run_root, "system"), exist_ok=True)
     os.makedirs(os.path.join(a.run_root, "logs"), exist_ok=True)
     sysf = open(os.path.join(a.run_root, "system", f"{a.label}.jsonl"), "a", buffering=1)
     env = dict(os.environ, ARS_GIT_COMMIT=a.git_commit)
     trainers, workers, logs = {}, {}, []
-    for game, method, seed in runs:
-        rid = f"ars-{method}-{game.lower()}-s{seed}"
-        common = ["--game", game, "--method", method, "--seed", seed, "--run-root", a.run_root] + \
+    for game, method, arch, seed in runs:
+        rid = Config(game=game, method=method, seed=int(seed), arch=arch).run_id
+        common = ["--game", game, "--method", method, "--seed", seed, "--arch", arch, "--run-root", a.run_root] + \
             (["--override", a.test_override] if a.test_override else [])
         lt = open(os.path.join(a.run_root, "logs", f"{rid}.train.log"), "a")
         le = open(os.path.join(a.run_root, "logs", f"{rid}.eval.log"), "a")

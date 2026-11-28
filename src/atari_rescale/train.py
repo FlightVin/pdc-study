@@ -6,8 +6,10 @@ Per episode (Dopamine run_experiment.py / rainbow_agent.py behavior):
   end_episode(r, t):  store (prev frame, action, r, terminal=t, episode_end=True); no train-check.
 train-check: if replay.add_count > min_replay_history: update when training_steps % 4 == 0; hard target copy when
 training_steps % 8000 == 0. training_steps += 1 (begin_episode and step only). Epsilon uses training_steps.
-The 10M horizon counts environment transitions (env_steps). The cutoff stores the last transition and runs its
-train-check, then stops without inventing a terminal or a completed normalization segment.
+The horizon counts environment transitions (env_steps). The cutoff stores the last transition and runs its
+train-check, then stops without inventing a terminal or a completed normalization segment. The work the uninterrupted
+loop would do next (select the next action, or begin the next episode) is recorded as `pending_after_horizon` and done
+first when a run continues to a longer horizon (extension §6; migration.py).
 
 Usage: python -m atari_rescale.train --game Breakout --method c51 --seed 1 --run-root /path [--env-steps N]
 """
@@ -25,7 +27,8 @@ import numpy as np
 
 from . import __version__
 from .checkpoint import CheckpointManager, atomic_write_bytes, atomic_write_json
-from .config import Config, EVAL_POINTS, seed_key
+from .config import Config, EVAL_POINTS, FINAL_EVAL_POINTS, seed_key
+from . import migration
 from .env import AtariEnv, rom_md5
 from .learner import Learner
 from .normalizer import RewardNormalizer
@@ -109,6 +112,8 @@ class Run:
         self.last_ckpt_time = time.time()
         self.last_ckpt_step = -1
         self.next_model_step = 0
+        self.pending_after_horizon = None   # None | "select" | "begin_episode" (work skipped at the horizon cutoff)
+        self._wall_mark = None              # wall_train_s accounting (informational; D15 fix)
         self._logs = {}
 
     # ------------------------------------------------------------ logging
@@ -209,7 +214,16 @@ class Run:
             "alpha": self.norm.alpha(), "config_hash": self.cfg.config_hash(), "git_commit": self.git_commit,
             "impl": self.impl, "time": time.time(), "job": os.environ.get("SLURM_JOB_ID")})
 
+    def _account_wall(self):
+        """Add the loop's wall time since the last mark to counters.wall_train_s (informational; never read by
+        learning). Fixes D15: the completed study initialized this counter and never incremented it."""
+        now = time.time()
+        if self._wall_mark is not None:
+            self.c["wall_train_s"] += now - self._wall_mark
+        self._wall_mark = now
+
     def write_checkpoint(self, reason):
+        self._account_wall()
         t0 = time.time()
         rp = self.replay
         _, chunk_s, chunk_bytes = self.ckpt.write_chunk(self.frames_for_chunk(), rp.capacity, self.last_chunk_add,
@@ -222,6 +236,7 @@ class Run:
             "env": self.env.get_state(), "norm": self.norm.state_dict(),
             "step_stats": self.step_stats.state_dict(), "frame_stats": self.frame_stats.state_dict(),
             "next_model_step": self.next_model_step, "log_offsets": self.log_offsets(),
+            "pending_after_horizon": self.pending_after_horizon, "horizon": self.cfg.total_env_steps,
             "config_hash": self.cfg.config_hash(), "git_commit": self.git_commit,
         }
         self.c["checkpoints"] += 1
@@ -243,7 +258,10 @@ class Run:
             return False
         env_steps, path, comp = gens[0]
         state, meta = self.ckpt.load_generation(path)
-        assert state["config_hash"] == self.cfg.config_hash(), "config changed since checkpoint"
+        mig = None
+        if state["config_hash"] != self.cfg.config_hash():
+            # Only the explicit, recorded horizon migration is accepted (raises otherwise; no global bypass).
+            mig = migration.check(self.cfg, self.dir, state, meta)
         self.ckpt.discard_chunks_after(int(meta["add_count"]))
         self.replay.load_meta_state(meta)
         buf = self.frames_buffer_for_restore()
@@ -260,12 +278,21 @@ class Run:
         self.step_stats.load_state_dict(state["step_stats"])
         self.frame_stats.load_state_dict(state["frame_stats"])
         self.next_model_step = state["next_model_step"]
+        self.pending_after_horizon = (mig["pending_after_horizon"] if mig is not None
+                                      else state.get("pending_after_horizon"))
         for name, off in state["log_offsets"].items():      # drop records from steps that will be redone
             p = os.path.join(self.mdir, name)
             if os.path.exists(p) and os.path.getsize(p) > off:
                 with open(p, "r+b") as fh:
                     fh.truncate(off)
         self.c["restarts"] += 1
+        if mig is not None:
+            self.c["restarts"] -= 1          # a horizon migration is a continuation, not a restart after interruption
+            self.log("events.jsonl", dict(mig, event="config_migration", time=time.time(),
+                                          job=os.environ.get("SLURM_JOB_ID"), host=socket.gethostname()))
+            if not os.path.exists(os.path.join(self.dir, "config.json")):
+                self.write_config_json(migrated_from=mig)
+            return True
         self.log("events.jsonl", {"event": "restart", "from_generation": os.path.basename(path), "impl": self.impl,
                                   "env_steps": env_steps, "restarts": self.c["restarts"],
                                   "job": os.environ.get("SLURM_JOB_ID"), "host": socket.gethostname(),
@@ -288,7 +315,10 @@ class Run:
         """Common per-game probe: built once by the C51 seed-1 run from its own replay at the first probe point,
         with a separate RNG; it never touches training state. Other runs of the game read the same file."""
         cfg = self.cfg
-        if not (cfg.method == "c51" and cfg.seed == 1 and self.c["env_steps"] == cfg.probe_every_env_steps):
+        # Only the PLAIN c51 seed-1 run builds the probe: with two architectures, a second eligible builder would
+        # race on the same file (scope amendment; decision D-X11).
+        if not (cfg.method == "c51" and cfg.seed == 1 and cfg.arch == "plain"
+                and self.c["env_steps"] == cfg.probe_every_env_steps):
             return
         root = os.path.join(os.path.dirname(self.dir), "probes")
         os.makedirs(root, exist_ok=True)
@@ -330,15 +360,23 @@ class Run:
         self._started = True
         c = self.c                      # bind after restore (restore replaces the counter dict)
         if not resumed and not started:
-            atomic_write_json(os.path.join(self.dir, "config.json"),
-                              {"config": cfg.to_dict(), "config_hash": cfg.config_hash(), "git_commit": self.git_commit,
-                               "impl": self.impl,
-                               "versions": versions(), "rom_md5": rom_md5(cfg.game),
-                               "action_meanings": self.env.action_meanings(), "num_actions": self.env.num_actions,
-                               "eval_points": EVAL_POINTS})
+            self.write_config_json()
             self.save_model(0)
             self.next_model_step = cfg.probe_every_env_steps
             self.begin_episode()
+        if self.pending_after_horizon is not None and c["env_steps"] < cfg.total_env_steps:
+            # Continuation past an earlier horizon: do exactly the work the uninterrupted loop did at that step.
+            kind, self.pending_after_horizon = self.pending_after_horizon, None
+            if kind == "select":
+                self.action = self.select_action()
+            elif kind == "begin_episode":
+                self.begin_episode()
+            else:
+                raise RuntimeError(f"unknown pending_after_horizon {kind!r}")
+            self.log("events.jsonl", {"event": "horizon_continuation", "work": kind, "env_steps": c["env_steps"],
+                                      "training_steps": c["training_steps"], "action": self.action,
+                                      "time": time.time()})
+        self._wall_mark = time.time()
         t_start, steps_start, last_live = time.time(), c["env_steps"], 0.0
         while c["env_steps"] < total and not self.stop_flag:
             prev_frame = self.stack[..., -1].copy()
@@ -368,15 +406,21 @@ class Run:
                                             "frames": self.env.frames, "time": time.time()})
                 if c["env_steps"] < cfg.total_env_steps:     # an early (test) stop still prepares the next step
                     self.begin_episode()
+                else:
+                    self.pending_after_horizon = "begin_episode"
             else:
                 self.push(obs)
                 self.replay.add(prev_frame, self.action, r, terminal=False)
-                self.train_and_act(select=c["env_steps"] < cfg.total_env_steps)
+                more = c["env_steps"] < cfg.total_env_steps
+                self.train_and_act(select=more)
+                if not more:
+                    self.pending_after_horizon = "select"
             self.end_of_step_bookkeeping()
             now = time.time()
             if now - last_live >= 30:
                 self.liveness(t_start, steps_start)
                 last_live = now
+        self._account_wall()
         if c["env_steps"] >= cfg.total_env_steps:
             if self.last_ckpt_step != c["env_steps"]:
                 self.write_checkpoint("final")
@@ -384,6 +428,17 @@ class Run:
         self.liveness(t_start, steps_start)
         self.flush_logs()
         return c
+
+    def write_config_json(self, migrated_from=None):
+        cfg = self.cfg
+        atomic_write_json(os.path.join(self.dir, "config.json"),
+                          {"config": cfg.to_dict(), "config_hash": cfg.config_hash(), "git_commit": self.git_commit,
+                           "impl": self.impl, "versions": versions(), "rom_md5": rom_md5(cfg.game),
+                           "action_meanings": self.env.action_meanings(), "num_actions": self.env.num_actions,
+                           "eval_points": EVAL_POINTS,
+                           "final_eval_points": {str(k): v for k, v in FINAL_EVAL_POINTS.items()},
+                           "param_counts": self.learner.param_counts(self.state["online"]),
+                           "migrated_from": migrated_from})
 
     def handle_signal(self, signum, frame):  # noqa: ARG002
         self.stop_flag = True
@@ -395,13 +450,14 @@ def main(argv=None):
     ap.add_argument("--game", required=True)
     ap.add_argument("--method", required=True)
     ap.add_argument("--seed", type=int, required=True)
+    ap.add_argument("--arch", default="plain", choices=("plain", "layernorm"))
     ap.add_argument("--run-root", required=True)
     ap.add_argument("--env-steps", type=int, default=None, help="stop early (tests); config horizon unchanged")
     ap.add_argument("--override", default="{}", help="JSON config overrides (tests only)")
     ap.add_argument("--git-commit", default=os.environ.get("ARS_GIT_COMMIT", "unknown"))
     ap.add_argument("--impl", default="ref", choices=("ref", "fused"))
     a = ap.parse_args(argv)
-    cfg = Config(game=a.game, method=a.method, seed=a.seed, **json.loads(a.override))
+    cfg = Config(game=a.game, method=a.method, seed=a.seed, arch=a.arch, **json.loads(a.override))
     if a.impl == "fused":
         from .fastpath import FusedRun
         run = FusedRun(cfg, a.run_root, a.git_commit)

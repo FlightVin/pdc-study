@@ -1,5 +1,7 @@
 # Source on a Babel compute node (study "ars"). Sets the ars data root, venv and JAX settings.
 export ARS=/data/user_data/$USER/pdc-study/ars
+# 50M extension data root (the completed 10M study under $ARS/runs is a read-only milestone).
+export ARX=/data/user_data/$USER/pdc-study/arx
 source $ARS/venv/bin/activate
 export PYTHONPATH=$(pwd)/src${PYTHONPATH:+:$PYTHONPATH}
 export XLA_PYTHON_CLIENT_PREALLOCATE=false

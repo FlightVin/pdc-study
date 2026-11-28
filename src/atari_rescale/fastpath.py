@@ -174,5 +174,9 @@ class FusedRun(Run):
         return np.zeros((self.cfg.replay_capacity, self.cfg.screen_size, self.cfg.screen_size), np.uint8)
 
     def frames_restored(self, buf):
+        # Free the initial zero buffer first: holding both (2 x 7 GB per run) during restore exhausted a 48 GB GPU
+        # when three packed runs restored at once (continuation validation, 2026-11-28).
+        self.dframes.delete()
+        self.dframes = None
         self.dframes = jax.device_put(buf)
         self.replay.pending_writes = []

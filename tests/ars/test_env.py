@@ -5,7 +5,7 @@ import pytest
 pytest.importorskip("ale_py")
 from atari_rescale.env import AtariEnv, rom_md5  # noqa: E402
 
-GAMES = ("Breakout", "Qbert", "Seaquest", "Asterix")
+from atari_rescale.config import GAMES  # noqa: E402  (all 8 extension games)
 
 
 @pytest.mark.parametrize("game", GAMES)

@@ -5,8 +5,13 @@ Reads saved models (<run>/models/model-<step>.msgpack + .json) and writes, never
   eval/eval-<step>-sticky<mode>.DONE    written after all episodes of that (step, mode)
   probe/probe-<step>.json               fixed-probe diagnostics under the model's normalizer scale
 Evaluation: epsilon 0.001, sticky 0.25 and 0, 27,000-step cap, independent ALE instances and RNGs per episode.
-Seeds are frozen functions of (game, mode, episode index): the same list for every method, training seed and
-checkpoint; the final (10M) evaluation uses a disjoint list of 100 seeds per mode.
+Seeds are frozen functions of (kind, game, mode, episode index): the same list for every method, training seed and
+checkpoint. 100-episode evaluations per mode use disjoint lists: kind "final" at 10M (the completed study's list) and
+kind "final50m" at 50M (the extension's final model). Intermediate points use kind "intermediate" (10 episodes).
+PDC acts on its base head everywhere above (its main score). In addition, at the final model (max(EVAL_POINTS) = 50M)
+each PDC level k acts greedily on its own mean as a DIAGNOSTIC readout (extension §7), cfg.eval_episodes (10) episodes
+per sticky mode, seed list kind "aux50m" shared across levels and runs:
+  eval/auxlevel<k>-<step>-sticky<mode>.jsonl (+ .DONE), records labelled kind "aux50m_diagnostic", head k.
 
 Usage: python -m atari_rescale.evaluate --game G --method M --seed S --run-root R [--follow]
 """
@@ -22,19 +27,33 @@ import numpy as np
 
 from . import targets as T
 from .checkpoint import atomic_write_bytes, atomic_write_json
-from .config import Config, EVAL_POINTS, seed_key
+from .config import Config, EVAL_POINTS, FINAL_EVAL_POINTS, seed_key
 from .env import AtariEnv
-from .learner import Learner
+from .learner import LN_LAYERS, Learner, ln_activation_stats
+from . import retention
+
+
+def to_py_dict(d):
+    """jnp values -> JSON values; non-finite -> None (never 0)."""
+    out = {}
+    for k, v in d.items():
+        a = np.asarray(v, np.float64)
+        f = lambda x: float(x) if np.isfinite(x) else None
+        out[k] = f(a) if a.ndim == 0 else [f(x) for x in a.ravel()]
+    return out
 
 INTERMEDIATE, FINAL = "intermediate", "final"
+AUX_SEEDS, AUX_KIND, AUX_STEP = "aux50m", "aux50m_diagnostic", max(EVAL_POINTS)
 
 
 def eval_seeds(game, mode, kind, n):
     return [seed_key("ars-eval", kind, game, f"{mode:.2f}", i) % (2 ** 31 - 1) for i in range(n)]
 
 
-def run_episodes(learner, params, cfg, mode, seeds):
-    """Lockstep episodes (independent envs); batched greedy forward pass. Returns per-episode records."""
+def run_episodes(learner, params, cfg, mode, seeds, q_fn=None):
+    """Lockstep episodes (independent envs); batched greedy forward pass. Returns per-episode records.
+    q_fn(params, states) -> [n, A] action values; default learner.q_values (the base head for PDC)."""
+    q_fn = learner.q_values if q_fn is None else q_fn
     envs = [AtariEnv(cfg.game, s, mode, cfg.frame_skip, cfg.screen_size) for s in seeds]
     rngs = [np.random.default_rng(seed_key("ars-eval-act", s)) for s in seeds]
     n = len(envs)
@@ -46,7 +65,7 @@ def run_episodes(learner, params, cfg, mode, seeds):
            for i in range(n)]
     na = envs[0].num_actions
     while live:
-        q = np.asarray(learner.q_values(params, stacks[live]))
+        q = np.asarray(q_fn(params, stacks[live]))
         nxt = []
         for j, i in enumerate(live):
             if rngs[i].random() <= cfg.epsilon_eval:
@@ -73,16 +92,31 @@ def probe_diagnostics(learner, cfg, online, target, alpha, probe):
     s, a, r_raw, s2, term = (probe[k] for k in ("state", "action", "reward", "next_state", "terminal"))
     logits, feats = learner.net.apply({"params": online}, s, return_features=True)
     out = {}
-    for k, h in feats.items():
+    for k in ("conv1", "conv2", "conv3", "fc"):                    # post-ReLU activations (both archs)
+        h = feats[k]
         h = np.asarray(h).reshape(h.shape[0], -1)
         out[f"act/{k}"] = {"mean": float(h.mean()), "std": float(h.std()), "zero_frac": float((h == 0).mean()),
                            "feature_spread": float(h.std(axis=0).mean())}
+    if cfg.arch == "layernorm":                                    # amendment §11 activation statistics
+        out.update(to_py_dict(ln_activation_stats(feats["ln"])))
+        for ln in LN_LAYERS:
+            for prm in ("gain", "bias"):
+                v = np.asarray(online[ln][prm])
+                out[f"ln/{ln}/{prm}_q"] = np.quantile(v, [0, 0.05, 0.5, 0.95, 1]).tolist()
+    elif cfg.arch != "plain":
+        raise ValueError(f"unknown arch {cfg.arch!r}")
     f = np.asarray(feats["fc"], np.float64)
     fc = f - f.mean(0)
     ev = np.clip(np.linalg.eigvalsh(fc.T @ fc / max(len(f) - 1, 1)), 0, None)[::-1]
     p = ev / ev.sum() if ev.sum() > 0 else ev
     erank = float(np.exp(-(p[p > 0] * np.log(p[p > 0])).sum())) if ev.sum() > 0 else None
     out["fc_cov"] = {"effective_rank": erank, "top_eigs": ev[:10].tolist(), "trace": float(ev.sum())}
+    pdc = cfg.method == "pdc"
+    if cfg.method not in ("c51", "hlgauss", "pdc"):
+        raise ValueError(f"unknown method {cfg.method!r}")
+    all_logits = logits
+    if pdc:
+        logits = logits[:, :, 0]                       # base head [B, A, N]; levels are reported below
     lg = np.asarray(logits)
     probs = jax.nn.softmax(logits, -1)
     q = np.asarray(jnp.sum(probs * learner.values, -1))
@@ -99,9 +133,21 @@ def probe_diagnostics(learner, cfg, online, target, alpha, probe):
         out["c51_mass_below"] = float((pn * (sh < cfg.v_min)).sum(-1).mean())
         out["c51_mass_above"] = float((pn * (sh > cfg.v_max)).sum(-1).mean())
         out["c51_proj_err_abs_mean"] = float(np.abs(np.asarray(jnp.sum(labels * learner.values, -1)) - st).mean())
-    else:
+    else:                                              # hlgauss, or the PDC base head (labels[:, 0] = H(y))
+        base_labels = labels[:, 0] if pdc else labels
         out["hl_frac_below"], out["hl_frac_above"] = float((st < cfg.v_min).mean()), float((st > cfg.v_max).mean())
-        out["hl_enc_err_abs_mean"] = float(np.abs(np.asarray(jnp.sum(labels * learner.values, -1)) - st).mean())
+        out["hl_enc_err_abs_mean"] = float(np.abs(np.asarray(jnp.sum(base_labels * learner.values, -1)) - st).mean())
+    if pdc:
+        qh = np.asarray(learner.head_means(jax.nn.softmax(all_logits, -1)))     # [B, A, H], own value vectors
+        greedy0 = qh[:, :, 0].argmax(-1)
+        for k in range(1, cfg.pdc_levels + 1):
+            diff = qh[:, :, k] - qh[:, :, 0]                                    # identical (s, a) inputs
+            out[f"pdc/level{k}/q_mean"] = float(qh[:, :, k].mean())
+            out[f"pdc/level{k}/minus_base_mean"] = float(diff.mean())
+            out[f"pdc/level{k}/minus_base_abs_mean"] = float(np.abs(diff).mean())
+            out[f"pdc/level{k}/greedy_agreement"] = float((qh[:, :, k].argmax(-1) == greedy0).mean())
+            out[f"pdc/level{k}/proj_change_abs_mean"] = float(np.abs(
+                np.asarray(jnp.sum(labels[:, k] * learner.support, -1)) - np.asarray(aux["pre_mean"][:, k - 1])).mean())
     return out
 
 
@@ -143,20 +189,44 @@ class Worker:
             if not os.path.exists(os.path.join(self.probe_dir, f"probe-{step:010d}.json")) and \
                     os.path.exists(self.probe_path):
                 work.append(("probe", step, None, path))
+            if self.cfg.method == "pdc" and step == AUX_STEP:
+                for k in range(1, self.cfg.pdc_levels + 1):
+                    for mode in self.cfg.eval_sticky_modes:
+                        if not os.path.exists(self._aux_file(k, step, mode) + ".DONE"):
+                            work.append((f"auxlevel{k}", step, mode, path))
         return work
 
     def _eval_file(self, step, mode):
         return os.path.join(self.eval_dir, f"eval-{step:010d}-sticky{mode:.2f}.jsonl")
 
+    def _aux_file(self, head, step, mode):
+        return os.path.join(self.eval_dir, f"auxlevel{head}-{step:010d}-sticky{mode:.2f}.jsonl")
+
     def do(self, kind, step, mode, path):
         online, target, meta = self.load(path)
         t0 = time.time()
-        if kind == "eval":
-            final = step == self.cfg.total_env_steps
-            n = self.cfg.final_eval_episodes if final else self.cfg.eval_episodes
-            seeds = eval_seeds(self.cfg.game, mode, FINAL if final else INTERMEDIATE, n)
+        if kind.startswith("auxlevel"):
+            # PDC diagnostic readout: level `head` acts greedily on its own mean (never the main score).
+            head = int(kind[len("auxlevel"):])
+            assert self.cfg.method == "pdc" and 1 <= head <= self.cfg.pdc_levels and step == AUX_STEP
+            n = self.cfg.eval_episodes
+            seeds = eval_seeds(self.cfg.game, mode, AUX_SEEDS, n)
+            q_fn = lambda p, x: self.learner.q_values_head(p, x, head=head)
+            recs = run_episodes(self.learner, online, self.cfg, mode, seeds, q_fn=q_fn)
+            lines = [json.dumps(dict(r, env_steps=step, sticky=mode, kind=AUX_KIND, head=head, seed_list=AUX_SEEDS,
+                                     epsilon=self.cfg.epsilon_eval, run_id=self.cfg.run_id,
+                                     config_hash=meta["config_hash"])) for r in recs]
+            f = self._aux_file(head, step, mode)
+            atomic_write_bytes(f, ("\n".join(lines) + "\n").encode())
+            atomic_write_json(f + ".DONE", {"episodes": n, "head": head, "kind": AUX_KIND,
+                                            "seconds": time.time() - t0, "steps": sum(r["length"] for r in recs),
+                                            "time": time.time(), "job": os.environ.get("SLURM_JOB_ID")})
+        elif kind == "eval":
+            kind = FINAL_EVAL_POINTS.get(step, INTERMEDIATE)
+            n = self.cfg.final_eval_episodes if kind != INTERMEDIATE else self.cfg.eval_episodes
+            seeds = eval_seeds(self.cfg.game, mode, kind, n)
             recs = run_episodes(self.learner, online, self.cfg, mode, seeds)
-            lines = [json.dumps(dict(r, env_steps=step, sticky=mode, kind=FINAL if final else INTERMEDIATE,
+            lines = [json.dumps(dict(r, env_steps=step, sticky=mode, kind=kind,
                                      epsilon=self.cfg.epsilon_eval, run_id=self.cfg.run_id,
                                      config_hash=meta["config_hash"])) for r in recs]
             f = self._eval_file(step, mode)
@@ -164,7 +234,7 @@ class Worker:
             atomic_write_json(f + ".DONE", {"episodes": n, "seconds": time.time() - t0,
                                             "steps": sum(r["length"] for r in recs), "time": time.time(),
                                             "job": os.environ.get("SLURM_JOB_ID")})
-        else:
+        elif kind == "probe":
             if self._probe is None:
                 with np.load(self.probe_path) as z:
                     self._probe = {k: z[k] for k in z.files}
@@ -172,12 +242,38 @@ class Worker:
             out.update(env_steps=step, seconds=time.time() - t0, probe_file=os.path.basename(self.probe_path),
                        probe_provenance=str(self._probe.get("provenance")))
             atomic_write_json(os.path.join(self.probe_dir, f"probe-{step:010d}.json"), out)
+        else:
+            raise ValueError(f"unknown work kind {kind!r}")
+
+    def retention_ready(self, step):
+        """True when everything that reads model `step` is written (probe; evaluations; PDC readouts)."""
+        if not os.path.exists(os.path.join(self.probe_dir, f"probe-{step:010d}.json")):
+            return False
+        if step in EVAL_POINTS and not all(os.path.exists(self._eval_file(step, m) + ".DONE")
+                                           for m in self.cfg.eval_sticky_modes):
+            return False
+        if self.cfg.method == "pdc" and step == AUX_STEP and not all(
+                os.path.exists(self._aux_file(k, step, m) + ".DONE")
+                for k in range(1, self.cfg.pdc_levels + 1) for m in self.cfg.eval_sticky_modes):
+            return False
+        return True
+
+    def apply_retention(self):
+        """Decision D-X3 (retention.py); only inside this run's own directory."""
+        for step, path in self.models():
+            if self.retention_ready(step):
+                retention.apply(path, step, log=self._log_retention)
+
+    def _log_retention(self, rec):
+        with open(os.path.join(self.eval_dir, "retention.jsonl"), "a") as fh:
+            fh.write(json.dumps(dict(rec, time=time.time())) + "\n")
 
     def loop(self, follow=True, poll=60):
         while True:
             work = self.pending()
             for w in work:
                 self.do(*w)
+            self.apply_retention()
             done = os.path.exists(os.path.join(self.dir, "TRAIN_DONE")) and os.path.exists(self.probe_path)
             if done and not self.pending():
                 atomic_write_json(os.path.join(self.dir, "EVAL_DONE"), {"time": time.time(),
@@ -194,12 +290,13 @@ def main(argv=None):
     ap.add_argument("--game", required=True)
     ap.add_argument("--method", required=True)
     ap.add_argument("--seed", type=int, required=True)
+    ap.add_argument("--arch", default="plain", choices=("plain", "layernorm"))
     ap.add_argument("--run-root", required=True)
     ap.add_argument("--probe-root", default=None)
     ap.add_argument("--override", default="{}")
     ap.add_argument("--follow", action="store_true")
     a = ap.parse_args(argv)
-    cfg = Config(game=a.game, method=a.method, seed=a.seed, **json.loads(a.override))
+    cfg = Config(game=a.game, method=a.method, seed=a.seed, arch=a.arch, **json.loads(a.override))
     Worker(cfg, a.run_root, a.probe_root or os.path.join(a.run_root, "probes")).loop(follow=a.follow)
 
 

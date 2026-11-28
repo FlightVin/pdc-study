@@ -16,11 +16,31 @@ def suffix_max(rs, g=0.99):
 
 
 def test_scope_matrix():
+    """Scope amendment §1: 8 games x {c51, hlgauss, pdc} x {plain, layernorm} x seeds 1-2 = 96 runs, 50M steps;
+    16 plain runs are continuations; no seed 3 anywhere (amendment §2, §9 checks 1-2)."""
+    from atari_rescale.config import GAMES, METHODS, SEEDS, ARCHS, FINAL_EVAL_POINTS, is_continuation
     cfgs = production_configs()
-    assert len(cfgs) == 16 and len({c.run_id for c in cfgs}) == 16
-    assert all(c.total_env_steps == 10_000_000 for c in cfgs)
-    assert EVAL_POINTS == [0, 250_000, 500_000] + [i * 10 ** 6 for i in range(1, 9)] + [
+    assert len(cfgs) == 96 and len({c.run_id for c in cfgs}) == 96
+    assert len({(c.game, c.method, c.arch, c.seed) for c in cfgs}) == 96
+    assert set(GAMES) == {"Breakout", "Qbert", "Seaquest", "Asterix", "Pong", "SpaceInvaders", "MsPacman", "Frostbite"}
+    assert METHODS == ("c51", "hlgauss", "pdc") and SEEDS == (1, 2) and ARCHS == ("plain", "layernorm")
+    assert all(c.seed in (1, 2) for c in cfgs)
+    assert sum(c.arch == "layernorm" for c in cfgs) == 48
+    for c in cfgs:          # plain run ids keep the legacy scheme; layernorm ids carry "-ln"; arch only hashed for LN
+        assert ("-ln-" in c.run_id) == (c.arch == "layernorm")
+        assert ("arch" in c.to_dict()) == (c.arch == "layernorm")
+    assert all(c.total_env_steps == 50_000_000 for c in cfgs)
+    assert sum(is_continuation(c) for c in cfgs) == 16
+    assert EVAL_POINTS[:19] == [0, 250_000, 500_000] + [i * 10 ** 6 for i in range(1, 9)] + [
         8_000_000 + 250_000 * k for k in range(1, 9)]
+    assert EVAL_POINTS[19:54] == [i * 10 ** 6 for i in range(11, 46)]
+    assert EVAL_POINTS[54:] == [45_000_000 + 250_000 * k for k in range(1, 21)]
+    assert FINAL_EVAL_POINTS == {10_000_000: "final", 50_000_000: "final50m"}
+    for c in cfgs:          # PDC keys appear only in PDC configurations; all other shared settings are identical
+        d = c.to_dict()
+        assert ("pdc_levels" in d) == (c.method == "pdc")
+        if c.method == "pdc":
+            assert d["pdc_levels"] == 8 and d["pdc_aux_weight"] == 1.0
 
 
 def test_normalizer_hand_computed():
