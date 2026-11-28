@@ -34,7 +34,7 @@ Updated 2026-11-28 13:13 EST. Stage: **PHASE 1 RUNNING (plain controls)**; upper
 ## Review schedule (session crons; restore from this text if missing — memory rule `ars-review-restore`)
 | review | task id | schedule | created | last run | next due | failures |
 |---|---|---|---|---|---|---|
-| ARX HOURLY REVIEW | 81ab3210 | minute 17, hourly | 2026-11-28 13:13 | 12:29 (review 3, previous id) | 13:32 | gap G1 |
+| ARX HOURLY REVIEW | 81ab3210 | minute 17, hourly | 2026-11-28 13:13 | 13:38 (review 4) | 14:17 slot | gap G1 |
 | ARX DEEP REVIEW | 19ce6bba | minute 47, every 2 h | 2026-11-28 13:13 | 11:17 (deep 1, previous id) | 14:53 | gap G2 (13:47 slot skipped by re-creation) |
 Prompt texts: `reviews/cron_prompts.md` (restore from there if missing; memory rule `ars-review-restore`).
 History: 2ecb792d / cb90a4a5 created 08:54–08:57 with pre-amendment scope (72 runs, seeds 1–3); deleted 09:35 and
