@@ -43,6 +43,8 @@ def test_schedule_counts(tmp_path, method):
     assert os.path.exists(tmp_path / cfg.run_id / "models" / "model-0000000000.msgpack")
 
 
+@pytest.mark.skipif("--xla_gpu_deterministic_ops=true" not in os.environ.get("XLA_FLAGS", ""),
+                    reason="bitwise comparison needs deterministic GPU kernels (XLA_FLAGS)")
 def test_interrupt_resume_matches_uninterrupted(tmp_path):
     cfg = Config(game="Qbert", method="hlgauss", seed=2, **OV)
     a = Run(cfg, str(tmp_path / "a"))

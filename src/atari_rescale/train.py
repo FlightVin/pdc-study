@@ -339,13 +339,13 @@ class Run:
                                             "return_clipped": self.ep["ret_clip"],
                                             "termination": "game_over" if game_over else "truncation",
                                             "frames": self.env.frames, "time": time.time()})
-                if c["env_steps"] < total:
+                if c["env_steps"] < cfg.total_env_steps:     # an early (test) stop still prepares the next step
                     self.begin_episode()
             else:
                 self.push(obs)
                 self.replay.add(prev_frame, self.action, r, terminal=False)
                 self.train_check()
-                if c["env_steps"] < total:
+                if c["env_steps"] < cfg.total_env_steps:
                     self.action = self.select_action()
             self.end_of_step_bookkeeping()
             now = time.time()
