@@ -1,0 +1,29 @@
+{
+ "status": "running",
+ "step": 225000,
+ "steps_target": 10000000,
+ "wall": 1546.86,
+ "train_score": [
+  9.55319
+ ],
+ "train_n": [
+  47
+ ],
+ "train_fallback": [
+  false
+ ],
+ "train_hns": [
+  0.27268
+ ],
+ "train_hns_iqm": 0.27268,
+ "sps_mean": 145.5,
+ "gpu": {
+  "in_use": 0.7988,
+  "peak": 1.314,
+  "limit": 45.31
+ },
+ "host_peak_gb": 2.079,
+ "games": [
+  "Breakout"
+ ]
+}

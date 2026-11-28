@@ -1,0 +1,29 @@
+{
+ "status": "running",
+ "step": 125000,
+ "steps_target": 10000000,
+ "wall": 743.509,
+ "train_score": [
+  759.722
+ ],
+ "train_n": [
+  18
+ ],
+ "train_fallback": [
+  false
+ ],
+ "train_hns": [
+  0.044829
+ ],
+ "train_hns_iqm": 0.044829,
+ "sps_mean": 168.1,
+ "gpu": {
+  "in_use": 0.7988,
+  "peak": 1.314,
+  "limit": 45.31
+ },
+ "host_peak_gb": 2.073,
+ "games": [
+  "Qbert"
+ ]
+}
