@@ -1,36 +1,33 @@
 # ARX state (ARS 50M extension)
 
-Updated 2026-11-28 10:47 EST. Stage: **PRODUCTION STARTING** (plain general canary relaunched after incident I-X1; PDC/LayerNorm not released).
+Updated 2026-11-28 11:11 EST. Stage: **PHASE 1 LAUNCH** (canary running; independent audits running).
 
-## Scope (original_prompt.md: extension + scope amendment; project.md §0)
+## Scope (original_prompt.md: extension, scope amendment, two phases, independent review; project.md §0)
 - 96 runs = 8 games × {c51, hlgauss, pdc} × {plain, layernorm} × seeds {1, 2}; 50M total agent steps each.
-- 16 plain c51/hlgauss runs on the original four games continue from the 10M milestone; 80 runs start fresh.
-- Seed 3 cancelled by the amendment before any seed-3 work existed (D-X5). No seed 4.
-- 10M milestone (commit e072643; `ars/runs`) is read-only and must stay byte-identical (stat manifest, D-X2).
+- Phase 1: original four games (48 runs; 16 are 10M→50M continuations) → audited interim report → phase 2: added
+  four games (48 runs), automatic after the interim report is pushed (D-X14).
+- Seed 3 cancelled before any seed-3 work existed (D-X5). 10M milestone read-only, byte-identity re-checked at audits.
 
 ## Established (evidence)
-- All 16 milestone checkpoints: exactly 10M steps, 1,248 target copies, updates match schedule, episode in progress,
-  unfinished normalization segment saved (read 08:57, standby 11309136).
-- Legacy hash reproduction: each continuation differs from the completed configuration only in horizon and
-  evaluation schedule (test_legacy_hash_reproduces_milestone).
-- Continuation is faithful: bitwise tests (ref/fused × mid-episode/episode-end) PASS; 100K-step continuation of 3
-  real milestone runs PASS (updates +25,000 each; migration + horizon_continuation events once; restarts 0).
-- New games verified (results/game_checks_2026-11-28.jsonl): ale-py 0.12.1 ROMs and MD5s, minimal action sets
-  (Pong 6, SpaceInvaders 6, MsPacman 9, Frostbite 18), raw integer rewards, life-loss segmentation (Pong: no lives,
-  segments end at game over).
-- 38 tests PASS (run between 08:57 and 09:22) (test_core, test_continuation, test_env for 8 games).
+- Continuation faithful (bitwise tests; 3 real runs × 100K steps); PDC and LayerNorm pass their gates (134 tests on
+  GPU at a017c94; validation.md). New games verified (results/game_checks_2026-11-28.jsonl).
+- Benchmark, 3 runs per L40S, fresh: 900–1,011 steps/s per run (plain); 727 (layernorm pdc, slowest).
+
+## Incidents (decisions.md)
+- I-X1 (10:41) GPU OOM at the first probe with 3 packed runs → per-process allocator policy (D-X13).
+- I-X2 (10:50) cancelled/preempted processes die without signal checkpoints (GraceTime=0, SIGKILL ~1 s after
+  SIGTERM); stale outputs beyond the restore point → recovery.quarantine before every restart (D-X15). Progress since
+  each run's last checkpoint was lost at the 10:50 phase reorganisation (≤ 250K steps per run).
 
 ## In progress
-- PDC + LayerNorm implementation and tests: subagent (network.py, learner.py, evaluate.py, tests/ars/test_pdc.py,
-  test_layernorm.py). Orchestrator reviews the diff and reruns the full suite before acceptance.
-- Pending orchestrator work: wire retention into the evaluation worker; recipes and manifest for 96 runs;
-  benchmarks per method × architecture; four-pass preflight (validation.md).
-
-## Decisions: decisions.md D-X1–D-X10.
-- Storage (10:04): 441 GB free of 500 GB after the owner-directed deletion (D-X10); retention rule D-X3 stays in force.
+- Canary arx-p1-plain-breakout-s1 (11310211, general, commit 2982291): watcher for first probes/evaluations.
+- Resume test arx-test-pack-resume (11310298, general): USR1 graceful path, then hard requeue.
+- Full suite at HEAD on GPU standby 11310302 (the CPU-standby run was OOM-killed at 11:09:57: not evidence).
+- Independent audits A (algorithm) and B (execution/recovery), read-only, no job control (D-X16).
 
 ## Blockers
-- Production submission needs a clean pinned commit; waits for the PDC/LayerNorm merge and full-suite pass.
+- Remaining phase-1 jobs wait for: canary checkpoint (probes + 11M evaluation), full suite, resume test (for the
+  preempt layernorm jobs), and audit findings that would affect validity.
 
 ## Review schedule (session crons; restore from this text if missing — memory rule `ars-review-restore`)
 | review | task id | schedule | created | last run | next due | failures |
@@ -44,5 +41,5 @@ G1 (gap): the first hourly firing, scheduled 09:22, did not run: session crons f
 and the session was mid-turn 08:54–09:35. Next hourly firing 10:30.
 
 ## Next actions
-1. Review and accept PDC/LayerNorm; full suite; commit; freeze configuration; manifest.
-2. Launch plain continuations + plain fresh c51/hlgauss first; PDC and LayerNorm after their gates.
+1. Canary passes → release 7 phase-1 plain jobs (general). Resume test passes → layernorm canary, then 7 more.
+2. Resolve audit findings; regenerate run_manifest.json for the phase layout; ETA from measured steady state.
