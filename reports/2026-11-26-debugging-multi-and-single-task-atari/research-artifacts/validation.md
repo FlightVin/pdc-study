@@ -55,7 +55,7 @@ optax 0.2.9, ale-py 0.12.1, opencv 5.1.0, zstandard 0.25.0), NVIDIA L40S (driver
 |---|---|---|
 | profiling and initial optimization sweep | optimization_log.md: profile, C1+C2 (2 versions), C4, C5, O1, cache incident | PASS |
 | reported speeds include required work | bench runs the production loop incl. per-update diagnostics; checkpoints measured on 11304346 (1.3–1.5 s per 250k); evaluation runs in a separate process | PASS |
-| adopted optimizations pass equivalence | `test_fastpath.py` (3), `test_inplace_stack_shift_equals_roll`; full suite 61 tests at 52a714b with deterministic kernels (separate cache) | PASS |
+| adopted optimizations pass equivalence | `test_fastpath.py` (3), `test_inplace_stack_shift_equals_roll`; 61 tests: 58 passed at a4a8012; the 3 bitwise tests that failed there (shared compilation cache) passed at 52a714b with the separate deterministic cache (code unchanged) | PASS |
 | resources, memory, storage, packing measured | packing 1/2/4 per GPU; 11304346: GPU memory 18.5 GB for 2 runs, trainer RSS ≈ 2.1 GB, checkpoint 68 MB per run at 250k | PASS |
 | review cycles installed and tested | CronList 1079a998, f19afc79; cron-fired hourly reviews 23:56 and 00:19 | PASS (deep review first firing pending) |
 | run manifest without unresolved ambiguity | run_manifest.json (16 runs, 160M steps, versions, ROM MD5, action meanings, frozen eval seeds) | PASS |
