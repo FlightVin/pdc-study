@@ -250,3 +250,16 @@ possible yet (no GPU standby has started all afternoon); the first upper-tail ca
 - Control move canary: 17:19:27 USR1 to 11310660 (arx-p1-plain-breakout-s1); all 3 trainers wrote signal checkpoints
   at their exact live steps (23,500,353 / 23,557,367 / 13,041,141); requeued job cancelled; resubmitted as 11313936 at
   114d790. The other 7 plain jobs move after this one's restart and first coverage records are verified.
+
+## D-X23 2026-11-28 (recorded 17:35) — Controls moved to the amendment code; incident I-X4 (general GPUs lost to the queue)
+Move canary verified at 17:27:48 (arx-p1-plain-breakout-s1, 11313936): code_segments.jsonl records 114d790 at each
+run's exact restore step; `diagnostics_started` events (behavior counters, coverage, first-reward events); first
+coverage records at 23.75M / 13.25M with the width-8 hashed label (key `proxy`) and the first window flagged
+incomplete; random-branch share 0.97 % (= ε 0.01); model metadata `behavior: mean` and the new commit. Then the other
+7 plain jobs were moved 17:28–17:32 (USR1 → all 21 trainers exit 143 with signal checkpoints → requeued jobs cancelled
+→ resubmitted at 9b988e0, documentation-only after 114d790; code = 31c5b70): new jobs 11314013/33/41/46/51/57/65.
+Incident I-X4: after the moves, other users' jobs took freed L40S GPUs; at 17:35 three moved jobs
+(arx-p1-plain-seaquest-s2, -asterix-s1, -asterix-s2) were PENDING (Resources; 279 general jobs pending). Their state is
+safe (signal checkpoints at their live steps); they resume when general GPUs free. Lesson: on a contended partition a
+job-by-job resubmission can lose the slot; future code moves of running jobs should be avoided unless needed for
+validity, or done by in-place requeue (same commit) only.
