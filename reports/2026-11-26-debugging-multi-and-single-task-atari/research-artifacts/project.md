@@ -815,3 +815,13 @@ HL-Gauss, C51, MSE and HL-Gauss-base PDC with C51 levels (training return with s
 study-2 values, and study-3 A and B values at 100k, 250k, 1.25M (study-1 horizon), 10M and the latest point, sticky on
 and off separately. The report's "Comparison with prior results" section states these values next to the current
 results.
+
+### A7 (2026-11-27 21:03 EST, owner): state the early-lead limitation in the report
+
+Owner's words: "Let's specifically state this in the report", quoting:
+
+> - Early leads don't settle the paper's claim. In the paper's own curves, C51 rises fastest early, and HL-Gauss passes it only after about 40 iterations on Breakout and 90–100 on Asterix.
+>   - So "C51 leads at 1M frames" doesn't contradict the paper.
+>   - It doesn't test the paper either. The paper's claim concerns late training, which Group A never reaches.
+
+Context: owner concern that Group A's HNS is far below the paper's. Applied in `report.md` "Comparison with prior results" → "What the values show so far" (replaces the earlier "Agreement on early curves" bullet; the study-1 contradiction is kept as its own bullet). Keep this text in every later report version.

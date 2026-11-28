@@ -1,0 +1,29 @@
+{
+ "status": "running",
+ "step": 25000,
+ "steps_target": 10000000,
+ "wall": 158.195,
+ "train_score": [
+  493.75
+ ],
+ "train_n": [
+  8
+ ],
+ "train_fallback": [
+  false
+ ],
+ "train_hns": [
+  0.034214
+ ],
+ "train_hns_iqm": 0.034214,
+ "sps_mean": 158.0,
+ "gpu": {
+  "in_use": 0.7988,
+  "peak": 1.226,
+  "limit": 45.31
+ },
+ "host_peak_gb": 1.748,
+ "games": [
+  "Asterix"
+ ]
+}

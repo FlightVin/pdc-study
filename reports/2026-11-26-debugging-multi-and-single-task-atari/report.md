@@ -181,10 +181,13 @@ Each cell: HL-Gauss / C51, raw game score. Generated as `research-artifacts/resu
   (C51 680.0 vs HL-Gauss 578.3, 5 episodes per seed).
 - **Study 3 leans to C51 in both groups so far** under sticky 0.25 (seed 1): Group A 37 of 38 points, Group B 18 of 20
   (Breakout, Qbert). Under sticky 0 the sign is mixed. Study 2 at 500k (evaluation) also had C51 ahead on all four games.
-- **Agreement on early curves.** In the paper's Fig. C.1, C51 rises fastest early on Breakout, Qbert and Asterix; HL-Gauss
-  passes it only after tens of millions of frames (est. iteration 40 on Breakout, 90–100 on Asterix). Group A's horizon
-  (1M frames) lies inside that early window, so a C51 lead there does not contradict the paper's curves. It does
-  contradict study 1, whose HL-Gauss lead appears at 5M frames with the same Nature-DQN network as Group B.
+- **Early leads don't settle the paper's claim.** In the paper's own curves (Fig. C.1, est.), C51 rises fastest early, and
+  HL-Gauss passes it only after about 40 iterations on Breakout and 90–100 on Asterix (one iteration = 1M frames).
+  Group A stops at 1M frames, which is iteration 1.
+  - So "C51 leads at 1M frames" doesn't contradict the paper.
+  - It doesn't test the paper either. The paper's claim concerns late training, which Group A never reaches.
+- **Study 1 is contradicted.** Study 1 found an HL-Gauss lead at 5M frames with the same Nature-DQN network as Group B,
+  in training return; Group A and the first Group B points lean to C51.
 - **No matched horizon with the paper.** Group B stops at 40M frames, before the paper's crossover points on Asterix and
   Seaquest; the paper's values at 40M frames can only be estimated from Fig. C.1 and are not yet read.
 - **Matched horizon with study 1.** Group B at 1.25M agent steps uses the study-1 network at the study-1 horizon. It is
