@@ -4,6 +4,7 @@
 
 This file is the completed 10M study's project.md (`../../2026-11-26-debugging-multi-and-single-task-atari/`,
 milestone commit e072643) with the owner's two extension instructions layered on top. Order of authority:
+0. Owner instructions after the amendment (two phases; independent review): `original_prompt.md`, last two parts.
 1. Scope amendment of 2026-11-28 (two seeds, LayerNorm architecture): `original_prompt.md`, second part.
 2. 50M extension of 2026-11-28 (eight games, PDC, 50M): `original_prompt.md`, first part, where not changed by (1).
 3. Sections 1–17 below, where not changed by (1) or (2).
@@ -19,6 +20,8 @@ milestone commit e072643) with the owner's two extension instructions layered on
 | runs | 8 × 3 × 2 × 2 = 96: 16 plain continuations of the 10M runs + 80 fresh runs |
 | run ids | plain: `ars-<method>-<game>-s<seed>` (legacy scheme kept); layernorm: `ars-<method>-ln-<game>-s<seed>` |
 | data root | `/data/user_data/vineethb/pdc-study/arx/runs/`; the 10M runs under `.../ars/runs/` are a read-only milestone |
+| execution order | phase 1: original four games (48 runs) → audited interim report (labelled as the four-game subset) → phase 2: added four games (48 runs), launched automatically after the interim report is pushed (D-X14) |
+| independent review | audit subagents (no job control) review algorithm, fidelity, recovery, diagnostics, analysis; findings and resolutions in `audits/`; every material claim cites code, configs, tests, logs, checkpoints or outputs (D-X16) |
 
 ### 0.2 What changed relative to §2–§17
 - §2–§3: study identity `arx` (ARS extension); new report directory
