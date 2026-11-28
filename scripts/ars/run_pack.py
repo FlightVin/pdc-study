@@ -68,6 +68,13 @@ def main():
     os.makedirs(os.path.join(a.run_root, "logs"), exist_ok=True)
     sysf = open(os.path.join(a.run_root, "system", f"{a.label}.jsonl"), "a", buffering=1)
     env = dict(os.environ, ARS_GIT_COMMIT=a.git_commit)
+    # GPU memory policy for packed processes (decision D-X13; allocator settings only, numerics unchanged).
+    # Without caps each JAX process may grow its cache to 75 % of the GPU; 3 trainers + 3 evaluation workers then
+    # exhausted a 46 GB L40S at the first probe (canary 11309985, 10:41). Trainers: at most 25 % of the GPU each
+    # (measured need about 8-9 GB: 7.06 GB replay + parameters, optimizer, workspace). Evaluation workers: the
+    # on-demand "platform" allocator, which returns memory after each evaluation or probe.
+    env_train = dict(env, XLA_PYTHON_CLIENT_PREALLOCATE="false", XLA_PYTHON_CLIENT_MEM_FRACTION="0.25")
+    env_eval = dict(env, XLA_PYTHON_CLIENT_PREALLOCATE="false", XLA_PYTHON_CLIENT_ALLOCATOR="platform")
     trainers, workers, logs = {}, {}, []
     for game, method, arch, seed in runs:
         rid = Config(game=game, method=method, seed=int(seed), arch=arch).run_id
@@ -78,9 +85,9 @@ def main():
         logs += [lt, le]
         trainers[rid] = subprocess.Popen([PY, "-m", "atari_rescale.train", *common, "--git-commit", a.git_commit,
                                           "--impl", a.impl] + (["--env-steps", str(a.test_env_steps)] if a.test_env_steps else []),
-                                         stdout=lt, stderr=subprocess.STDOUT, env=env)
+                                         stdout=lt, stderr=subprocess.STDOUT, env=env_train)
         workers[rid] = subprocess.Popen([PY, "-m", "atari_rescale.evaluate", *common, "--follow"],
-                                        stdout=le, stderr=subprocess.STDOUT, env=env)
+                                        stdout=le, stderr=subprocess.STDOUT, env=env_eval)
     stop = {"sig": None}
 
     def on_signal(signum, frame):  # noqa: ARG001

@@ -97,3 +97,16 @@ continuations + one fresh plain c51 run), checked for first training metrics bef
 (2) real interruption/resume test arx-test-pack-resume (11309984, preempt; plain pdc, layernorm c51, layernorm pdc);
 (3) PDC and LayerNorm production after the resume test and the benchmark (Pass 3–4), with one canary per family.
 Standby 11309136 cancelled 10:32 to free a general GPU; 11309137 runs the benchmark and is cancelled after it.
+
+## D-X13 2026-11-28 (recorded 10:45) — Packed GPU memory policy (incident I-X1)
+Incident I-X1: canary 11309985 (arx-gen-breakout-s1) FAILED at 10:41:09 after 494 s. The hlgauss-breakout-s1
+evaluation worker ran out of GPU memory computing the 10.25M probe (jax RESOURCE_EXHAUSTED in jit_relu); run_pack
+then stopped the job; all three trainers received SIGTERM and wrote signal checkpoints (c51-breakout-s1 at
+10,248,582; hlgauss-breakout-s1 at 10,262,435; c51-pong-s1 at 327,087), so no training state was lost. Cause: with
+preallocation off, each of the 6 JAX processes (3 trainers + 3 workers) may grow its cache to 75 % of the GPU. The
+benchmark (120K steps) never reached a probe, so it did not exercise this. Also a process error: the other 7 general
+jobs were released at 10:40 from a metrics check of a canary that had run only about 7 minutes and had not yet
+passed its first probe; 4 of them were still pending and were held (after 10:43:53), 3 had started (11310035/37/38).
+Fix (allocator settings only; numerics unchanged): trainers XLA_PYTHON_CLIENT_MEM_FRACTION=0.25; evaluation workers
+XLA_PYTHON_CLIENT_ALLOCATOR=platform (scripts/ars/run_pack.py). Canary rule tightened: release the remaining jobs only
+after the canary has passed its first probe and first evaluation point after (re)start and the job is still RUNNING.
