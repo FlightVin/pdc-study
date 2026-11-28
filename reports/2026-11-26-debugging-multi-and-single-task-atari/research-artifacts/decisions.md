@@ -39,3 +39,15 @@ One common probe per game (1,024 transitions) is sampled with RNG `seed_key('ars
 `ars-c51-<game>-s1` at 250k steps and frozen. Probe diagnostics are computed offline by the evaluation worker from
 models saved every 250k steps (online + target parameters and the normalizer scale), so they never touch training state
 and do not wait on other runs.
+
+## D8 2026-11-28 00:02 — Recovery on immediate cancellation
+A forced `scontrol requeue` on general cancels the job at once (no grace window), so no signal checkpoint is written;
+the run resumes from its latest verified generation (≤ 250k steps or 30 min old) with exact restored state and truncated
+logs. On preempt, USR1 → `$AE_PREEMPT_FLAG` → the launcher signals trainers, which checkpoint at the next step.
+
+## D9 2026-11-28 00:10 — GPU kernel determinism
+Measured (Breakout c51, 280k–300k, babel-p9-24): default kernels 793.7 steps/s; `--xla_gpu_deterministic_ops=true`
+679.1 steps/s (−14 %). Default kernels give run-to-run floating-point differences (2 uninterrupted runs: max parameter
+difference 6e-4 after ~400 updates), so no run is bitwise reproducible; saved state and its restore remain exact
+(verified bitwise under deterministic kernels in tests). Production uses default kernels; tests use the deterministic
+flag. Reports must not claim bitwise reproducibility.
