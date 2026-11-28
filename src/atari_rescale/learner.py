@@ -120,8 +120,11 @@ class Learner:
             y = aux["scalar_target"]
             below, above = y < cfg.v_min, y > cfg.v_max
             d["hl_frac_below"], d["hl_frac_above"] = jnp.mean(below), jnp.mean(above)
-            d["hl_excess_below_mean"] = jnp.sum(jnp.where(below, cfg.v_min - y, 0.0)) / jnp.maximum(below.sum(), 1)
-            d["hl_excess_above_mean"] = jnp.sum(jnp.where(above, y - cfg.v_max, 0.0)) / jnp.maximum(above.sum(), 1)
+            # Mean excess over the out-of-interval targets on each side; NaN (logged as null) when there are none.
+            d["hl_excess_below_mean"] = jnp.where(below.sum() > 0, jnp.sum(jnp.where(below, cfg.v_min - y, 0.0))
+                                                  / jnp.maximum(below.sum(), 1), jnp.nan)
+            d["hl_excess_above_mean"] = jnp.where(above.sum() > 0, jnp.sum(jnp.where(above, y - cfg.v_max, 0.0))
+                                                  / jnp.maximum(above.sum(), 1), jnp.nan)
             d["hl_count_below"], d["hl_count_above"] = below.sum(), above.sum()
             err = tgt_mean_after - y
             d["hl_enc_err_signed_mean"], d["hl_enc_err_abs_mean"] = jnp.mean(err), jnp.mean(jnp.abs(err))
