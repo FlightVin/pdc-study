@@ -1,6 +1,6 @@
 # ARX state (ARS 50M extension)
 
-Updated 2026-11-28 09:36 EST. Stage: **IMPLEMENTATION + VALIDATION** (no production job submitted yet).
+Updated 2026-11-28 10:05 EST. Stage: **IMPLEMENTATION + VALIDATION** (no production job submitted yet).
 
 ## Scope (original_prompt.md: extension + scope amendment; project.md §0)
 - 96 runs = 8 games × {c51, hlgauss, pdc} × {plain, layernorm} × seeds {1, 2}; 50M total agent steps each.
@@ -26,7 +26,8 @@ Updated 2026-11-28 09:36 EST. Stage: **IMPLEMENTATION + VALIDATION** (no product
 - Pending orchestrator work: wire retention into the evaluation worker; recipes and manifest for 96 runs;
   benchmarks per method × architecture; four-pass preflight (validation.md).
 
-## Decisions: decisions.md D-X1–D-X8.
+## Decisions: decisions.md D-X1–D-X10.
+- Storage (10:04): 441 GB free of 500 GB after the owner-directed deletion (D-X10); retention rule D-X3 stays in force.
 
 ## Blockers
 - Production submission needs a clean pinned commit; waits for the PDC/LayerNorm merge and full-suite pass.

@@ -59,3 +59,24 @@ continuation events logged once, restarts 0).
 `counters.wall_train_s` now accumulates the training loop's wall time (including checkpoint writes; `wall_ckpt_s`
 reports those separately). It is informational and never read by learning. For continuations it starts at 0 at 10M
 (the completed study never filled it).
+
+## D-X9 2026-11-28 (recorded 10:05) — Production job layout (scripts/ars/make_recipes_arx.py)
+32 jobs, 3 runs per GPU (one learner process + evaluation worker per run), so all 96 runs can run at once on the
+8 general + 24 preempt GPUs. General (8 jobs, non-preemptible, 48 h): per original game and seed, the plain c51 and
+hlgauss continuations plus plain c51 on the paired new game; these contain only validated run families and launch
+first. Preempt (24 jobs, 7-day wall, any GPU with ≥ 48 GB via `constraint=VRAM_48GB|VRAM_80GB|VRAM_96GB|VRAM_141GB`):
+8 plain jobs (hlgauss + pdc on a new game, pdc on its paired original game) and 16 LayerNorm jobs (c51, hlgauss, pdc
+of one game and seed). Pairs: Breakout–Pong, Qbert–SpaceInvaders, Seaquest–MsPacman, Asterix–Frostbite. The
+generator asserts that the layout covers the 96 cells exactly once and only seeds 1–2. Measured basis: 3 packed
+continuations ran at 658–687 steps/s per run on one L40S (D-X2 validation). PDC and LayerNorm throughput will be
+measured before their launch; the layout is revisited if packing 3 per GPU proves slower overall.
+
+## D-X10 2026-11-28 (recorded 10:05) — Owner-directed deletion of three directories
+Owner instruction (2026-11-28, after 09:58): keep retention rule D-X3, and delete (1) `pdc-study/study2/pmt/ckpt`,
+(2) `arnav/`, (3) `qis/` from `/data/user_data/vineethb`. Before deletion (09:58): each path verified as a
+directory owned by vineethb; only standbys 11309136/11309137 were running; full listings (size, path) saved to
+`/data/user_data/vineethb/pdc-study/deletion-records-20261128/` (study2 ckpt: 965 entries, 145.8 GB apparent;
+arnav: 165,416 entries, 135.2 GB; qis: 161,093 entries, 22.1 GB). Deleted with `rm -rf --` on the three literal
+paths (no globs). After (10:04): all three absent; `df` 60 GB used, 441 GB free (was 326 GB used). Untouched and
+verified: the rest of `study2` (p1d, pmt/{diag,qa,follow,...}, wandb, venv2-freeze.txt), `ars/runs` (still read-only),
+`arx`, `envs`, `.cache`, `robomimic`, venvs.
