@@ -61,6 +61,7 @@ def main():
         runs.append((f[0], f[1], "plain", f[2]) if len(f) == 3 else tuple(f))
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src"))
     from atari_rescale.config import Config, SEEDS
+    assert len(set(runs)) == len(runs), f"duplicate run in --runs: {runs}"     # audit B1
     for game, method, arch, seed in runs:      # refuse anything outside the production matrix (e.g. seed 3)
         assert int(seed) in SEEDS, f"seed {seed} is not in the production matrix {SEEDS}"
         Config(game=game, method=method, seed=int(seed), arch=arch)

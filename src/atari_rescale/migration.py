@@ -38,7 +38,7 @@ def legacy_pending(state, meta):
     return "select"
 
 
-def check(cfg, run_dir, state, meta):
+def check(cfg, run_dir, state, meta, gen_path=None):
     old = state["config_hash"]
     new = cfg.config_hash()
     if not is_continuation(cfg):
@@ -61,6 +61,12 @@ def check(cfg, run_dir, state, meta):
                              f"{cont.get('run_id')})")
     if cont.get("new_config_hash") != new:
         raise MigrationError(f"CONTINUATION.json new hash {cont.get('new_config_hash')} != current {new}")
+    if gen_path is not None and "source_complete_sha256" in cont:     # the exact milestone generation (audit B11)
+        import hashlib
+        with open(os.path.join(gen_path, "COMPLETE"), "rb") as fh:
+            got = hashlib.sha256(fh.read()).hexdigest()
+        if got != cont["source_complete_sha256"] or os.path.basename(gen_path) != cont.get("source_generation"):
+            raise MigrationError(f"restored generation {gen_path} is not the recorded 10M milestone generation")
     return {"old_config_hash": old, "new_config_hash": new, "old_horizon": LEGACY_HORIZON,
             "new_horizon": cfg.total_env_steps, "from_env_steps": env_steps,
             "pending_after_horizon": legacy_pending(state, meta),

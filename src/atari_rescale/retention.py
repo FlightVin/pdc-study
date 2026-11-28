@@ -31,6 +31,9 @@ def decide(step: int) -> str:
 
 def apply(path: str, step: int, log=None) -> str:
     """Apply the retention decision to one model file (idempotent). Returns the action taken."""
+    from .recovery import MILESTONE_MARK
+    if MILESTONE_MARK in os.path.realpath(path):
+        raise RuntimeError(f"refusing retention inside the 10M milestone tree: {path}")   # audit B14
     action = decide(step)
     meta_path = path + ".json"
     if action == "keep" or not os.path.exists(path):

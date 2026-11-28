@@ -268,7 +268,30 @@ class Worker:
         with open(os.path.join(self.eval_dir, "retention.jsonl"), "a") as fh:
             fh.write(json.dumps(dict(rec, time=time.time())) + "\n")
 
+    def expected_complete(self):
+        """Every expected probe, evaluation and PDC readout of this run exists (audit B9). Continuations start after the
+        completed study's 10M milestone, whose outputs live in the read-only milestone directory."""
+        cfg = self.cfg
+        start = 10_000_000 + cfg.probe_every_env_steps if os.path.exists(
+            os.path.join(self.dir, "CONTINUATION.json")) else 0
+        missing = []
+        for step in range(start, cfg.total_env_steps + 1, cfg.probe_every_env_steps):
+            if not os.path.exists(os.path.join(self.probe_dir, f"probe-{step:010d}.json")):
+                missing.append(("probe", step))
+        for step in (p for p in EVAL_POINTS if p >= start):
+            for m in cfg.eval_sticky_modes:
+                if not os.path.exists(self._eval_file(step, m) + ".DONE"):
+                    missing.append(("eval", step, m))
+        if cfg.method == "pdc":
+            for k in range(1, cfg.pdc_levels + 1):
+                for m in cfg.eval_sticky_modes:
+                    if not os.path.exists(self._aux_file(k, AUX_STEP, m) + ".DONE"):
+                        missing.append((f"auxlevel{k}", AUX_STEP, m))
+        return missing
+
     def loop(self, follow=True, poll=60):
+        from .locks import acquire
+        acquire(self.dir, "evaluator")       # exactly one evaluation worker per run directory (audit B1)
         while True:
             work = self.pending()
             for w in work:
@@ -276,9 +299,15 @@ class Worker:
             self.apply_retention()
             done = os.path.exists(os.path.join(self.dir, "TRAIN_DONE")) and os.path.exists(self.probe_path)
             if done and not self.pending():
-                atomic_write_json(os.path.join(self.dir, "EVAL_DONE"), {"time": time.time(),
-                                                                        "job": os.environ.get("SLURM_JOB_ID")})
-                return
+                missing = self.expected_complete()
+                if not missing:
+                    atomic_write_json(os.path.join(self.dir, "EVAL_DONE"), {"time": time.time(),
+                                                                            "job": os.environ.get("SLURM_JOB_ID")})
+                    return
+                # Training is done but expected outputs are missing (e.g. a model file absent): never claim completion;
+                # report and keep waiting so the stall is visible (audit B9).
+                with open(os.path.join(self.eval_dir, "missing.json"), "w") as fh:
+                    json.dump({"time": time.time(), "missing": missing[:200], "n": len(missing)}, fh)
             if not follow:
                 return
             if not work:

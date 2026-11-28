@@ -261,7 +261,7 @@ class Run:
         mig = None
         if state["config_hash"] != self.cfg.config_hash():
             # Only the explicit, recorded horizon migration is accepted (raises otherwise; no global bypass).
-            mig = migration.check(self.cfg, self.dir, state, meta)
+            mig = migration.check(self.cfg, self.dir, state, meta, gen_path=path)
         self.ckpt.discard_chunks_after(int(meta["add_count"]))
         self.replay.load_meta_state(meta)
         buf = self.frames_buffer_for_restore()
@@ -278,6 +278,7 @@ class Run:
         self.step_stats.load_state_dict(state["step_stats"])
         self.frame_stats.load_state_dict(state["frame_stats"])
         self.next_model_step = state["next_model_step"]
+        self.last_ckpt_step = int(state["counters"]["env_steps"])    # never rewrite the restored generation (audit B4)
         self.pending_after_horizon = (mig["pending_after_horizon"] if mig is not None
                                       else state.get("pending_after_horizon"))
         for name, off in state["log_offsets"].items():      # drop records from steps that will be redone
@@ -357,8 +358,10 @@ class Run:
         total = cfg.total_env_steps if max_env_steps is None else min(max_env_steps, cfg.total_env_steps)
         started = getattr(self, "_started", False)   # a second run() call in one process continues in place
         if not started:
-            from .recovery import quarantine
-            quarantine(self.dir)            # idempotent; run_pack already did this before starting any process
+            from .locks import acquire
+            acquire(self.dir, "trainer")     # exactly one trainer per run directory (audit B1)
+        # Outputs of a discarded lineage are quarantined by run_pack before any process of this run starts
+        # (recovery.py); doing it here again would race the evaluation worker (audit B2).
         resumed = False if started else self.restore()
         self._started = True
         c = self.c                      # bind after restore (restore replaces the counter dict)
@@ -424,6 +427,8 @@ class Run:
                 self.liveness(t_start, steps_start)
                 last_live = now
         self._account_wall()
+        if self.stop_flag and self.last_ckpt_step != c["env_steps"]:
+            self.write_checkpoint("signal")         # the signal arrived after this step's bookkeeping (audit B5)
         if c["env_steps"] >= cfg.total_env_steps:
             if self.last_ckpt_step != c["env_steps"]:
                 self.write_checkpoint("final")

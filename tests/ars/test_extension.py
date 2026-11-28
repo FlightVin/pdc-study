@@ -147,3 +147,91 @@ def test_quarantine_refuses_milestone_tree(tmp_path):
     d.mkdir(parents=True)
     with pytest.raises(RuntimeError, match="milestone"):
         quarantine(str(d))
+
+
+# ---------------------------------------------------------------- audit B fixes
+def test_writer_lock_refuses_second_process(tmp_path):
+    """B1: a second process cannot take the trainer (or evaluator) lock of a run directory."""
+    from atari_rescale.locks import acquire
+    acquire(str(tmp_path), "trainer")
+    code = ("import sys; sys.path.insert(0, %r); from atari_rescale.locks import acquire, DuplicateWriter\n"
+            "try:\n    acquire(%r, 'trainer'); print('ACQUIRED')\nexcept DuplicateWriter as e:\n    print('REFUSED')\n"
+            "acquire(%r, 'evaluator'); print('EVAL-OK')") % (os.path.join(REPO, "src"), str(tmp_path), str(tmp_path))
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout.split()
+    assert out == ["REFUSED", "EVAL-OK"], out
+
+
+def test_quarantine_keeps_eval_done_of_complete_run(tmp_path):
+    """B2: a run complete at its restore point keeps TRAIN_DONE and EVAL_DONE."""
+    from atari_rescale.recovery import quarantine
+    cfg = Config(game="Breakout", method="c51", seed=2, total_env_steps=1_200, **OV)
+    Run(cfg, str(tmp_path)).run()
+    rd = tmp_path / cfg.run_id
+    (rd / "EVAL_DONE").write_text("{}")
+    m = quarantine(str(rd))
+    assert m["files"] == [] and (rd / "TRAIN_DONE").exists() and (rd / "EVAL_DONE").exists()
+
+
+def test_quarantine_moves_dead_lineage_chunks(tmp_path):
+    """B3: with no verified generation, replay chunks and partial generations move aside too."""
+    from atari_rescale.recovery import quarantine
+    rd = tmp_path / "ars-c51-breakout-s2"
+    (rd / "ckpt" / "chunks").mkdir(parents=True)
+    (rd / "ckpt" / "chunks" / "frames-000000000000-000000001000.zst").write_bytes(b"x")
+    (rd / "ckpt" / "gen-0000001000").mkdir()                 # no COMPLETE -> unverified
+    (rd / "ckpt" / ".tmp-gen-0000002000-1").mkdir()
+    m = quarantine(str(rd))
+    assert m["restore_point"] is None
+    assert os.listdir(rd / "ckpt" / "chunks") == [] and sorted(os.listdir(rd / "ckpt")) == ["chunks"]
+    assert any(f.endswith(".zst") for f in m["files"])
+    man = json.load(open(rd / m["dest"] / "MANIFEST.json"))
+    assert man["complete"] is True
+
+
+def test_generation_rewrite_never_loses_a_verified_generation(tmp_path):
+    """B4: writing the same step twice replaces the generation by rename-aside; restore sets last_ckpt_step."""
+    from atari_rescale.checkpoint import CheckpointManager
+    ck = CheckpointManager(str(tmp_path))
+    meta = {"add_count": np.int64(5), "capacity": np.int64(10), "action": np.zeros(10)}
+    ck.write_generation(100, {"v": 1}, meta)
+    ck.write_generation(100, {"v": 2}, meta)
+    gens = ck.generations()
+    assert [g[0] for g in gens] == [100] and ck.load_generation(gens[0][1])[0]["v"] == 2
+    assert not [n for n in os.listdir(ck.dir) if n.startswith((".old-", ".tmp-"))]
+    cfg = Config(game="Breakout", method="hlgauss", seed=2, **OV)
+    r = Run(cfg, str(tmp_path / "runs"))
+    r.run(max_env_steps=900)
+    r.write_checkpoint("test")
+    r2 = Run(cfg, str(tmp_path / "runs"))
+    assert r2.restore() and r2.last_ckpt_step == 900
+
+
+def test_eval_done_requires_every_expected_output(tmp_path):
+    """B9: expected_complete lists missing probes/evaluations; EVAL_DONE is not written while any is missing."""
+    cfg = Config(game="Pong", method="pdc", seed=1, total_env_steps=500_000)
+    w = Worker(cfg, str(tmp_path), str(tmp_path / "probes"))
+    missing = w.expected_complete()
+    kinds = {m[0] for m in missing}
+    assert {"probe", "eval"} <= kinds and any(m[0].startswith("auxlevel") for m in missing)
+    assert ("probe", 250_000) in missing and ("eval", 500_000, 0.0) in missing
+
+
+def test_migration_rejects_other_generation(tmp_path):
+    """B11: the restored generation must be the recorded milestone generation (COMPLETE sha256 and name)."""
+    import hashlib
+    from atari_rescale import migration
+    from test_continuation import MILESTONE_HASHES
+    cfg = Config(game="Breakout", method="c51", seed=1)
+    state = {"config_hash": MILESTONE_HASHES[cfg.run_id], "counters": {"env_steps": 10_000_000}, "ep": {"step": 3}}
+    meta = {"add_count": 10, "capacity": 100, "episode_end": np.zeros(100, bool), "terminal": np.zeros(100, bool)}
+    gen = tmp_path / "ckpt" / "gen-0010000000"
+    gen.mkdir(parents=True)
+    (gen / "COMPLETE").write_text('{"x": 1}')
+    good = hashlib.sha256((gen / "COMPLETE").read_bytes()).hexdigest()
+    rec = {"run_id": cfg.run_id, "source_config_hash": state["config_hash"], "new_config_hash": cfg.config_hash(),
+           "source_generation": "gen-0010000000", "source_complete_sha256": good}
+    json.dump(rec, open(tmp_path / "CONTINUATION.json", "w"))
+    assert migration.check(cfg, str(tmp_path), state, meta, gen_path=str(gen))["from_env_steps"] == 10_000_000
+    json.dump(dict(rec, source_complete_sha256="0" * 64), open(tmp_path / "CONTINUATION.json", "w"))
+    with pytest.raises(migration.MigrationError, match="not the recorded"):
+        migration.check(cfg, str(tmp_path), state, meta, gen_path=str(gen))

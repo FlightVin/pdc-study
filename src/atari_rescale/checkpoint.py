@@ -129,9 +129,13 @@ class CheckpointManager:
         _fsync_write(os.path.join(tmp, "COMPLETE"), json.dumps(
             {"env_steps": env_steps, "sha256": sums, "time": time.time(),
              "add_count": int(replay_meta["add_count"]), "capacity": int(replay_meta["capacity"])}).encode())
-        if os.path.exists(final):
-            shutil.rmtree(final)
+        old = None
+        if os.path.exists(final):                 # same step written again: move the old one aside first (audit B4)
+            old = os.path.join(self.dir, f".old-{name}-{os.getpid()}")
+            os.replace(final, old)
         os.replace(tmp, final)
+        if old is not None:
+            shutil.rmtree(old, ignore_errors=True)
         return final
 
     def generations(self, verify=True):
@@ -165,7 +169,7 @@ class CheckpointManager:
         for _, path, _ in gens[self.keep:]:
             shutil.rmtree(path, ignore_errors=True)
         for name in os.listdir(self.dir):
-            if name.startswith(".tmp-"):
+            if name.startswith((".tmp-", ".old-")):
                 shutil.rmtree(os.path.join(self.dir, name), ignore_errors=True)
         if not keepers:
             return

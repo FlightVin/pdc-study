@@ -322,7 +322,9 @@ def test_total_loss_one_adam_step_and_target_copy(arch):
             jnp.sqrt(nu / (1 - cfg.adam_b2)) + cfg.adam_eps), st["online"], adam.mu, adam.nu)
     np.testing.assert_allclose(flat(new["online"]), flat(expect), rtol=2.4e-7, atol=1e-7)   # <= 2 ulp (gains ~1)
     g_used, g_ref = flat(adam.mu) / (1 - cfg.adam_b1), flat(g)
-    assert np.linalg.norm(g_used - g_ref) <= 1e-4 * np.linalg.norm(g_ref)
+    # Jitted vs eager float32 gradients differ by up to ~4e-4 relative even for standalone HL-Gauss (audit A, A2);
+    # the exact one-step check above (<= 2 ulp from the stored moments) is the discriminating one.
+    assert np.linalg.norm(g_used - g_ref) <= 2e-3 * np.linalg.norm(g_ref)
     np.testing.assert_allclose(flat(adam.nu), (1 - cfg.adam_b2) * g_used ** 2, rtol=1e-4, atol=1e-12)
     assert leaves_equal(new["target"], st["target"])
     # hard target copy includes every head

@@ -310,8 +310,14 @@ class Learner:
                 d[f"heavy/grad_zero_frac/{layer}"] = jnp.mean(g == 0)
                 d[f"heavy/grad_nonfinite_frac/{layer}"] = jnp.mean(~jnp.isfinite(g))
                 d[f"heavy/update_std/{layer}"] = jnp.std(u)
+            # For PDC these two legacy keys average all 9 heads (kept unchanged so a key never changes meaning inside a
+            # run); the base-head values are under heavy/pdc/base_* (audit A, finding A3; metrics.md).
             d["heavy/logit_std_mean"] = jnp.mean(jnp.std(all_logits, axis=-1))
             d["heavy/logit_range_mean"] = jnp.mean(jnp.max(all_logits, -1) - jnp.min(all_logits, -1))
+            if cfg.method == "pdc":
+                base_logits = all_logits[:, :, 0]
+                d["heavy/pdc/base_logit_std_mean"] = jnp.mean(jnp.std(base_logits, axis=-1))
+                d["heavy/pdc/base_logit_range_mean"] = jnp.mean(jnp.max(base_logits, -1) - jnp.min(base_logits, -1))
         if cfg.arch == "layernorm":
             # Affine parameters (amendment §11): distributions and gain/bias gradient and Adam-update norms.
             # Per-module totals are also in grad_l2/<ln>, param_l2/<ln>, update_l2/<ln> above.

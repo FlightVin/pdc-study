@@ -57,32 +57,44 @@ def quarantine(run_dir, now=None):
         for f in ("liveness.json", "TRAIN_DONE", "EVAL_DONE"):
             if os.path.exists(os.path.join(run_dir, f)):
                 moves.append(os.path.join(run_dir, f))
+        # Replay chunks, unverified generations and temporary directories of the dead lineage (audit B3): a later
+        # restore must never load frames from them.
+        ck = os.path.join(run_dir, "ckpt")
+        if os.path.isdir(ck):
+            moves += sorted(glob.glob(os.path.join(ck, "chunks", "*")))
+            moves += sorted(p for p in glob.glob(os.path.join(ck, "*")) + glob.glob(os.path.join(ck, ".*"))
+                            if os.path.basename(p) != "chunks")
     else:
         for sub in ("models", "eval", "probe"):
             for p in sorted(glob.glob(os.path.join(run_dir, sub, "*"))):
                 s = _step_of(os.path.basename(p))
                 if s is not None and s > e:
                     moves.append(p)
-        for f in ("TRAIN_DONE", "EVAL_DONE"):
-            p = os.path.join(run_dir, f)
-            if os.path.exists(p):
-                with open(p) as fh:
-                    d = json.load(fh)
-                done_at = int(d.get("counters", {}).get("env_steps", -1)) if f == "TRAIN_DONE" else None
-                if f == "EVAL_DONE" or done_at != e:
-                    moves.append(p)
+        # TRAIN_DONE stays only if it was written at the restore point; EVAL_DONE stays only together with it
+        # (a run complete at its restore point keeps both; audit B2).
+        td = os.path.join(run_dir, "TRAIN_DONE")
+        keep_done = False
+        if os.path.exists(td):
+            with open(td) as fh:
+                keep_done = int(json.load(fh).get("counters", {}).get("env_steps", -1)) == e
+            if not keep_done:
+                moves.append(td)
+        if os.path.exists(os.path.join(run_dir, "EVAL_DONE")) and not keep_done:
+            moves.append(os.path.join(run_dir, "EVAL_DONE"))
     if not moves:
         return {"files": [], "restore_point": e}
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(now or time.time()))
-    dest = os.path.join(run_dir, "discarded", f"{stamp}-from-{e if e is not None else 'scratch'}")
-    os.makedirs(dest, exist_ok=True)
+    dest = os.path.join(run_dir, "discarded", f"{stamp}-pid{os.getpid()}-from-{e if e is not None else 'scratch'}")
+    os.makedirs(dest, exist_ok=False)        # unique per call (audit B12)
+    with open(os.path.join(dest, "MANIFEST.json"), "w") as fh:     # planned moves first: a kill mid-move stays traceable
+        json.dump({"restore_point": e, "planned": [os.path.relpath(p, run_dir) for p in moves], "complete": False}, fh)
     rel = []
     for p in moves:
         r = os.path.relpath(p, run_dir)
         os.makedirs(os.path.dirname(os.path.join(dest, r)), exist_ok=True)
         shutil.move(p, os.path.join(dest, r))
         rel.append(r)
-    man = {"restore_point": e, "time": time.time(), "dest": os.path.relpath(dest, run_dir), "files": rel,
+    man = {"restore_point": e, "time": time.time(), "dest": os.path.relpath(dest, run_dir), "files": rel, "complete": True,
            "reason": "outputs written after the restore point by a process that ended without a checkpoint"}
     with open(os.path.join(dest, "MANIFEST.json"), "w") as fh:
         json.dump(man, fh, indent=1)
