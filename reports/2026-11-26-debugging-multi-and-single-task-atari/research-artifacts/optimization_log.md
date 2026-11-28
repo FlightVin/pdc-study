@@ -19,6 +19,16 @@ Synchronized phase breakdown (ref-profile, µs per call): env.step 378 (×8,000)
 of the 32×2 stacked states); replay.gather 663 (×2,000); replay.sample_indices 56; q_values 308 (×246 greedy calls);
 replay.add 3.7; normalizer.observe 1.6.
 
+### Reference steady state (11-27 23:28–00:03; warm-up 280k steps, measured 280k–300k, eps 0.01; babel-p9-24)
+| game | c51 steps/s | hlgauss steps/s |
+|---|---:|---:|
+| Breakout | 793.7 | 773.1 |
+| Qbert | 784.4 | 832.7 |
+| Seaquest | 792.1 | 782.7 |
+| Asterix | 828.2 | (pending) |
+Updates/s = steps/s ÷ 4 (193–208). At ~790 steps/s a 10M-step run takes ≈ 3.5 h of training (evaluation runs in a
+separate process). Same-node (babel-m5-16) reference repetition 1: 764.6 steps/s (Breakout c51).
+
 ## Bottleneck list (prioritized, 23:26)
 1. Learner update (1.23 ms) + host gather (0.66 ms) per 4 steps ≈ 0.47 ms/step.
 2. Environment step 0.38 ms/step (ALE 4 frames + grayscale + INTER_AREA resize).
