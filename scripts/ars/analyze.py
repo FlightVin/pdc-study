@@ -62,7 +62,7 @@ def auc(x, y, horizon=10_000_000):
     """Mean raw score over [0, horizon] by the trapezoid rule on evaluation points; None unless both ends exist."""
     if len(x) == 0 or x[0] != 0 or x[-1] != horizon:
         return None
-    return float(np.trapz(y, x) / horizon)
+    return float(np.trapezoid(y, x) / horizon)
 
 
 def main(root, out):
@@ -149,15 +149,62 @@ def main(root, out):
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-    md = ["| game | method | seed | sticky | n | final raw mean ± std | median | clipped mean | AUC 0–10M |",
-          "|---|---|---:|---:|---:|---|---:|---:|---:|"]
+    md = ["| game | method | seed | sticky | n | final raw mean ± std | median | clipped mean | truncated | AUC 0–10M |",
+          "|---|---|---:|---:|---:|---|---:|---:|---:|---:|"]
     fmt = lambda v, d=1: "—" if v is None else f"{v:,.{d}f}"  # noqa: E731
     for r in rows:
         md.append(f"| {r['game']} | {LABEL[r['method']]} | {r['seed']} | {r['sticky']} | {r['final_n']} | "
                   f"{fmt(r['final_raw_mean'])} ± {fmt(r['final_raw_std'])} | {fmt(r['final_raw_median'])} | "
-                  f"{fmt(r['final_clipped_mean'])} | {fmt(r['auc_mean_raw_0_10M'])} |")
+                  f"{fmt(r['final_clipped_mean'])} | {r['final_truncations']} | {fmt(r['auc_mean_raw_0_10M'])} |")
     open(os.path.join(tab_dir, "final_and_auc.md"), "w").write("\n".join(md) + "\n")
     summary["final"] = rows
+    gm = ["| game | sticky | C51 s1 / s2 | C51 mean | HL-Gauss s1 / s2 | HL-Gauss mean | AUC C51 (mean) | AUC HL-Gauss (mean) |",
+          "|---|---:|---|---:|---|---:|---:|---:|"]
+    for g in GAMES:
+        for mode in MODES:
+            cell = {}
+            for m in METHODS:
+                rr = [r for r in rows if r["game"] == g and r["method"] == m and r["sticky"] == mode]
+                f = [r["final_raw_mean"] for r in rr]
+                a = [r["auc_mean_raw_0_10M"] for r in rr]
+                cell[m] = (" / ".join(fmt(v) for v in f),
+                           fmt(float(np.mean(f))) if None not in f else "—",
+                           fmt(float(np.mean(a))) if None not in a else "—")
+            gm.append(f"| {g} | {mode} | {cell['c51'][0]} | {cell['c51'][1]} | {cell['hlgauss'][0]} | "
+                      f"{cell['hlgauss'][1]} | {cell['c51'][2]} | {cell['hlgauss'][2]} |")
+    open(os.path.join(tab_dir, "final_by_game.md"), "w").write("\n".join(gm) + "\n")
+
+    # 3b. Normalization and support summary per run (definitions differ between methods; see metrics.md).
+    sup = []
+    for rid, r in data.items():
+        dg, sc = r["diag"], [e for e in r["events"] if e.get("event") == "scale_change"]
+        row = {"run_id": rid, "diag_records": len(dg), "scale_changes": len(sc),
+               "scale_decreases": sum(e["new_d"] < e["old_d"] for e in sc),
+               "final_D": sc[-1]["new_d"] if sc else None,
+               "last_scale_change_step": sc[-1]["env_step"] if sc else None,
+               "q_pred_top_quantile_max": max((d["q_pred_q"][-1] for d in dg if "q_pred_q" in d), default=None),
+               "nonfinite_total": sum(sum(v for k, v in d.items() if k.startswith("nonfinite") and
+                                          isinstance(v, (int, float))) for d in dg)}
+        if r["method"] == "c51":
+            o = [d.get("c51_mass_above", 0) + d.get("c51_mass_below", 0) for d in dg]
+            row.update({"c51_out_mass_mean": float(np.mean(o)) if o else None,
+                        "c51_out_mass_max": max(o, default=None),
+                        "c51_records_out_gt_1e-3": sum(v > 1e-3 for v in o),
+                        "c51_proj_err_abs_max": max((d.get("c51_proj_err_abs_mean", 0) for d in dg), default=None)})
+        else:
+            o = [(d.get("hl_frac_above") or 0) + (d.get("hl_frac_below") or 0) for d in dg]
+            row.update({"hl_out_frac_mean": float(np.mean(o)) if o else None, "hl_out_frac_max": max(o, default=None),
+                        "hl_records_out_gt_0": sum(v > 0 for v in o),
+                        "hl_clip_count_max": max(((d.get("hl_clip_count") or 0) for d in dg), default=None)})
+        sup.append(row)
+    keys = []
+    for row in sup:
+        keys += [k for k in row if k not in keys]
+    with open(os.path.join(tab_dir, "support_and_scale.csv"), "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=keys)
+        w.writeheader()
+        w.writerows(sup)
+    summary["support_and_scale"] = sup
 
     # 4. Final per-episode distributions (box plots), when available.
     fig, axes = plt.subplots(2, 4, figsize=(15, 6))
@@ -172,7 +219,7 @@ def main(root, out):
                         vals.append([e["return_raw"] for e in eps])
                         labels.append(f"{LABEL[m]}\ns{s}")
             if vals:
-                ax.boxplot(vals, labels=labels)
+                ax.boxplot(vals, tick_labels=labels)
             ax.set_title(f"{g} @10M, sticky {mode}")
             ax.grid(alpha=0.3)
     fig.suptitle("Final evaluation: 100 episodes per run and mode (raw score)")
@@ -182,7 +229,7 @@ def main(root, out):
     plt.close(fig)
 
     # 5. Normalization and support diagnostics over training.
-    fig, axes = plt.subplots(4, 3, figsize=(15, 13))
+    fig, axes = plt.subplots(4, 4, figsize=(19, 13))
     for i, g in enumerate(GAMES):
         for m in METHODS:
             for s in (1, 2):
@@ -198,15 +245,17 @@ def main(root, out):
                     x = np.array([d["env_steps"] for d in dg]) / 1e6
                     if m == "c51":
                         y = [d.get("c51_mass_above", 0) + d.get("c51_mass_below", 0) for d in dg]
+                        axes[i, 1].plot(x, y, color=COLOR[m], ls=ls, lw=1)
                     else:
-                        y = [d.get("hl_frac_above", 0) + d.get("hl_frac_below", 0) for d in dg]
-                    axes[i, 1].plot(x, y, color=COLOR[m], ls=ls, lw=1)
-                    axes[i, 2].plot(x, [d.get("grad_l2/all") for d in dg], color=COLOR[m], ls=ls, lw=1)
+                        y = [(d.get("hl_frac_above") or 0) + (d.get("hl_frac_below") or 0) for d in dg]
+                        axes[i, 2].plot(x, y, color=COLOR[m], ls=ls, lw=1)
+                    axes[i, 3].plot(x, [d.get("grad_l2/all") for d in dg], color=COLOR[m], ls=ls, lw=1)
         axes[i, 0].set_title(f"{g}: normalizer denominator D")
         axes[i, 0].set_yscale("log")
-        axes[i, 1].set_title(f"{g}: outside support (C51 mass; HL-Gauss target fraction)")
-        axes[i, 2].set_title(f"{g}: global gradient L2 (training minibatch)")
-        axes[i, 2].set_yscale("log")
+        axes[i, 1].set_title(f"{g}: C51 target mass outside support")
+        axes[i, 2].set_title(f"{g}: HL-Gauss fraction of targets outside [-10,10]")
+        axes[i, 3].set_title(f"{g}: global gradient L2 (training minibatch)")
+        axes[i, 3].set_yscale("log")
         for ax in axes[i]:
             ax.grid(alpha=0.3)
             ax.set_xlabel("training agent steps (millions)")
@@ -244,7 +293,13 @@ def main(root, out):
     for rid, r in data.items():
         L = r["liveness"]
         ck = [e for e in r["events"] if e.get("event") == "checkpoint"]
+        sps = L.get("steps_per_s_attempt")
+        wall = L["env_steps"] / sps if sps and L.get("env_steps") else None
         comp.append({"run_id": rid, "env_steps": L.get("env_steps"), "frames": L.get("frames"),
+                     "updates": L.get("updates"), "episodes": L.get("episodes"),
+                     "train_wall_s_from_liveness": round(wall, 1) if wall else None,
+                     "frames_per_s": round(L["frames"] / wall, 1) if wall else None,
+                     "updates_per_s": round(L["updates"] / wall, 1) if wall else None,
                      "restarts": L.get("restarts"), "checkpoints": len(ck),
                      "checkpoint_seconds_total": round(sum(e["seconds"] for e in ck), 1),
                      "steps_per_s_attempt": L.get("steps_per_s_attempt"), "host": L.get("host")})
