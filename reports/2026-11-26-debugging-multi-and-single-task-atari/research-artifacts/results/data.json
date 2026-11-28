@@ -1933,7 +1933,9 @@
    "hl_out_frac_mean": 0.0,
    "hl_out_frac_max": 0,
    "hl_records_out_gt_0": 0,
-   "hl_clip_count_max": 0
+   "hl_scalar_clip_count_max": 0,
+   "hl_label_nonfinite_total": 0,
+   "hl_enc_err_abs_max": 1.8542632460594177e-06
   },
   {
    "run_id": "ars-hlgauss-breakout-s2",
@@ -1947,7 +1949,9 @@
    "hl_out_frac_mean": 0.0,
    "hl_out_frac_max": 0,
    "hl_records_out_gt_0": 0,
-   "hl_clip_count_max": 0
+   "hl_scalar_clip_count_max": 0,
+   "hl_label_nonfinite_total": 0,
+   "hl_enc_err_abs_max": 1.8558930605649948e-06
   },
   {
    "run_id": "ars-c51-qbert-s1",
@@ -1989,7 +1993,9 @@
    "hl_out_frac_mean": 0.0,
    "hl_out_frac_max": 0,
    "hl_records_out_gt_0": 0,
-   "hl_clip_count_max": 0
+   "hl_scalar_clip_count_max": 0,
+   "hl_label_nonfinite_total": 0,
+   "hl_enc_err_abs_max": 0.0064593590795993805
   },
   {
    "run_id": "ars-hlgauss-qbert-s2",
@@ -2003,7 +2009,9 @@
    "hl_out_frac_mean": 0.0,
    "hl_out_frac_max": 0,
    "hl_records_out_gt_0": 0,
-   "hl_clip_count_max": 0
+   "hl_scalar_clip_count_max": 0,
+   "hl_label_nonfinite_total": 0,
+   "hl_enc_err_abs_max": 0.007951784878969193
   },
   {
    "run_id": "ars-c51-seaquest-s1",
@@ -2045,7 +2053,9 @@
    "hl_out_frac_mean": 0.0,
    "hl_out_frac_max": 0,
    "hl_records_out_gt_0": 0,
-   "hl_clip_count_max": 0
+   "hl_scalar_clip_count_max": 0,
+   "hl_label_nonfinite_total": 0,
+   "hl_enc_err_abs_max": 1.871725544333458e-06
   },
   {
    "run_id": "ars-hlgauss-seaquest-s2",
@@ -2059,7 +2069,9 @@
    "hl_out_frac_mean": 0.0,
    "hl_out_frac_max": 0,
    "hl_records_out_gt_0": 0,
-   "hl_clip_count_max": 0
+   "hl_scalar_clip_count_max": 0,
+   "hl_label_nonfinite_total": 0,
+   "hl_enc_err_abs_max": 0.005572371184825897
   },
   {
    "run_id": "ars-c51-asterix-s1",
@@ -2101,7 +2113,9 @@
    "hl_out_frac_mean": 0.0,
    "hl_out_frac_max": 0,
    "hl_records_out_gt_0": 0,
-   "hl_clip_count_max": 0
+   "hl_scalar_clip_count_max": 0,
+   "hl_label_nonfinite_total": 0,
+   "hl_enc_err_abs_max": 4.684552550315857e-05
   },
   {
    "run_id": "ars-hlgauss-asterix-s2",
@@ -2115,7 +2129,9 @@
    "hl_out_frac_mean": 0.0,
    "hl_out_frac_max": 0,
    "hl_records_out_gt_0": 0,
-   "hl_clip_count_max": 0
+   "hl_scalar_clip_count_max": 0,
+   "hl_label_nonfinite_total": 0,
+   "hl_enc_err_abs_max": 0.001370258629322052
   }
  ],
  "compute": [

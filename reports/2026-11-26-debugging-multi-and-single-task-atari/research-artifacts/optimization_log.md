@@ -96,3 +96,8 @@ tests failed with 6.5e-4 differences). Fix: separate cache directories per mode 
 Per-run 666–898 steps/s unchanged; GPU 36.8–36.9 / 46 GB, 44–46 % utilization; checkpoint 1.3–1.7 s each.
 Rejected: migrating the two Breakout s1 runs off the slow babel-p5-32 (gain ~20 min < restart and requeue risk).
 Remaining items (future restarts only): C8 EPYC preference, dispatch floor, final-evaluation vectorization.
+
+## Final production summary (deep review 3, 05:17)
+Training wall 11,208–14,911 s per run (liveness); 2,681–3,567 frames/s; 167–223 updates/s; checkpoints 51–80 s total
+per run (<0.7 %); 0 restarts. Open candidates (C8 EPYC preference, dispatch floor, final-eval vectorization) cannot
+affect this completed study; recorded as open for future studies (diminishing returns for ars).
