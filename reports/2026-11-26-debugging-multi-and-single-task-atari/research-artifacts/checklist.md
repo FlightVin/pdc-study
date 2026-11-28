@@ -56,9 +56,9 @@ Live execution plan for study "ars" (project.md, original_prompt.md). Status: [x
 
 ## 6. Production
 - [x] 6.1a Freeze config (D12) and launch 8 two-run jobs (00:44; job ids in state.md).
-- [ ] 6.1b All 16 runs at 10M; all evaluations incl. final 100-episode sets; verify checkpoints.
+- [x] 6.1b All 16 runs at 10M; all evaluations incl. final 100-episode sets; checkpoints verified (05:12; state.md).
 
 ## 7. Analysis, report, final audit (§16, §17)
-- [ ] 7.1 Figures/tables; report.md; contextual comparison; final four-pass audit; close reviews.
+- [~] 7.1 Figures/tables (done 05:12, dc4f315); report.md; contextual comparison; final four-pass audit; close reviews.
       From deep review 2: training wall time from liveness/sacct, never `wall_train_s` (D15); C51 outside-support
       mass and HL-Gauss out-of-interval rates reported separately with definitions; evaluation truncation counts.

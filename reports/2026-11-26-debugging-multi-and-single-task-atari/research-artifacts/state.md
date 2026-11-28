@@ -1,6 +1,6 @@
 # ARS state
 
-Updated 2026-11-28 00:50 EST. Stage: **production** (launched 00:44 EST 2026-11-28).
+Updated 2026-11-28 05:15 EST. Stage: **analysis and report** (production complete 05:03 EST).
 
 ## Study identity and fixed scope
 - Study id `ars`: single-task Atari, C51 vs HL-Gauss, unclipped rewards with Study 2 dynamic normalization
@@ -18,14 +18,17 @@ Updated 2026-11-28 00:50 EST. Stage: **production** (launched 00:44 EST 2026-11-
 - Study 2 normalizer contract verified against its reports and code; it matches project.md §8 (segments end at life
   loss, game over, truncation; fallback = max(1, largest |per-step reward|); first segment replaces the fallback).
 
-## Progress (00:50)
+## Progress (05:15)
 - Preflight passes 1–4 PASS (validation.md, 00:46); configuration frozen (D12: code 52a714b; submit sha 13f2ba3).
-- Production: 8 jobs `ars-pack-<game>-s<seed>` (2 runs per L40S, D10; fused path, D11) submitted 00:44 on general:
-  11304857 breakout-s1, 11304858 breakout-s2, 11304859 qbert-s1, 11304869 qbert-s2, 11304870 seaquest-s1,
-  11304871 seaquest-s2, 11304872 asterix-s1, 11304874 asterix-s2 (state: `ae status`). ae-watch armed (task bimqztstu, re-armed 00:47 after a first-scan report of old cancelled dms jobs;
-  48 h, fires when all 8 complete; failures always reported).
-- Expected: ~830 steps/s per run → ~3.4 h training per run once started, plus final 100-episode evaluations.
-- Test work done: resume/packing test job 11304346 COMPLETED (forced requeue 00:02, resumed, exit 0 at 600k).
+- Production COMPLETE: 8 jobs (11304857/58/59/69/70/71/72/74) COMPLETED exit 0, 04:03–05:03; restarts 0.
+- Verified (05:12, standby 11307344, read-only script): 16/16 TRAIN_DONE + EVAL_DONE; exactly 10,000,000 steps;
+  updates/sampled/target copies match the schedule; 19 points × 2 modes with 10 episodes (100 `final` at 10M);
+  41 probes and 41 models per run; gen-10M sha256 verified; final seed lists identical per game/mode, disjoint from
+  intermediate lists.
+- Analysis: `scripts/ars/analyze.py` (commit 49cb199) → `../figures/*.png`, `results/tables/*`, `results/data.json`;
+  remote copy `ars/analysis/final-20261128`. Paper Fig. C.1 values at iteration 40 read by pixel script (approximate).
+- Open defect F1/D15 (`wall_train_s` unpopulated; informational). ae-watch finished (ARS-production-done).
+- Active: general standby 11307344 (analysis; cancel when the report is done).
 
 ## Review schedule (session cron; the harness has no durable scheduler, see decisions D3)
 | review | task id | schedule | created | last run | next due |
@@ -38,7 +41,6 @@ Prompt texts: CronList; restore rule in Claude memory `ars-review-restore`.
 None.
 
 ## Next actions
-1. Watch first metrics of each job as it starts (liveness, train_diag, events); hold pending jobs if a defect appears.
-2. Hourly/deep reviews per schedule; continue optimization work (dispatch floor, evaluation overlap) on a separate
-   standby without touching production.
-3. On completion: verify 16 × TRAIN_DONE/EVAL_DONE, final evaluations, checkpoints; analysis; report; final audit.
+1. Write report.md (main results, diagnostics, compute, contextual comparison with Stop Regressing at ~40M frames and
+   the 2026-11-17 report).
+2. Final handover; final four-pass audit; close both review crons with a recorded final status; cancel standby.
