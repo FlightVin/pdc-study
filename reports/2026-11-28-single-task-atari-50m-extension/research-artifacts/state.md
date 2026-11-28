@@ -1,6 +1,6 @@
 # ARX state (ARS 50M extension)
 
-Updated 2026-11-28 16:49 EST. Stage: **PHASE 1 RUNNING (plain controls)**; upper-tail release blocked on audit fixes (D-X21).
+Updated 2026-11-28 18:38 EST. Stage: **PHASE 1 RUNNING (plain controls)**; layernorm controls and upper-tail canary queued on preempt (D-X22).
 
 ## Scope (original_prompt.md: extension, scope amendment, two phases, independent review; project.md §0)
 - 160 runs = 96 mean-behavior controls (8 games × {c51, hlgauss, pdc} × {plain, layernorm} × seeds {1, 2}) + 64
@@ -21,12 +21,11 @@ Updated 2026-11-28 16:49 EST. Stage: **PHASE 1 RUNNING (plain controls)**; upper
   each run's last checkpoint was lost at the 10:50 phase reorganisation (≤ 250K steps per run).
 
 ## In progress
-- Phase-1 plain controls: 8 general jobs, 24 runs (code a0ba30d), healthy; ~22M (continuations) and ~11.5M (PDC) at 16:41.
-- Upper-tail amendment: code 1ee3331; audits UT-M (no major), UT-I (1 High: probe builder), UT-F (3 High: coverage
-  comparability, analysis plan, manifest) done; resolutions recorded; code fixes in progress (implementation
-  subagent); analysis_plan.md written pre-results.
-- Pinned CPU suite 11313568 pending; GPU standby 11311263 pending (preempt queue).
-- Phase-1 layernorm controls held (pinned 125de74; to be cancelled and resubmitted at the release commit).
+- Phase-1 plain controls: 8 general jobs, 24 runs, code 31c5b70 (submitted at 9b988e0/114d790, docs-only diffs) since
+  the move (D-X23); I-X4 resolved ~17:43. At 18:37: continuations 24.2M–26.5M, PDC 13.9M–16.0M; ~660 steps/s per run.
+- Upper-tail amendment: audits UT-M/UT-I/UT-F resolved; gates 1–12 pass on CPU; manifest 160. Canary 11313929 and
+  8 layernorm control jobs pending on preempt (Priority). Other 15 upper-tail jobs follow the canary's checks.
+- Pinned CPU suite 11313892 (31c5b70) pending; GPU standby 11311263 pending; CPU standby 11309978 renew before ~02:30.
 
 ## Forecast (80 + 80 runs; measured ~650 steps/s per run, 3 per GPU on general, 2 per GPU planned on preempt)
 | scenario | phase-1 training ends | interim report | phase 2 ends + final report |
@@ -41,7 +40,7 @@ Updated 2026-11-28 16:49 EST. Stage: **PHASE 1 RUNNING (plain controls)**; upper
 ## Review schedule (session crons; restore from this text if missing — memory rule `ars-review-restore`)
 | review | task id | schedule | created | last run | next due | failures |
 |---|---|---|---|---|---|---|
-| ARX HOURLY REVIEW | 81ab3210 | minute 17, hourly | 2026-11-28 13:13 | 17:35 (review 8) | 18:17 slot | gap G1 |
+| ARX HOURLY REVIEW | 81ab3210 | minute 17, hourly | 2026-11-28 13:13 | 18:38 (review 10) | 19:17 slot | gap G1 |
 | ARX DEEP REVIEW | 19ce6bba | minute 47, every 2 h | 2026-11-28 13:13 | 16:53 (deep 3) | 18:47 slot | gap G2 |
 Prompt texts: `reviews/cron_prompts.md` (restore from there if missing; memory rule `ars-review-restore`).
 History: 2ecb792d / cb90a4a5 created 08:54–08:57 with pre-amendment scope (72 runs, seeds 1–3); deleted 09:35 and
