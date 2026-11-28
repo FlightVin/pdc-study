@@ -1,6 +1,6 @@
 # ARS state
 
-Updated 2026-11-28 00:19 EST. Stage: **implementation and validation** (no production run started).
+Updated 2026-11-28 00:50 EST. Stage: **production** (launched 00:44 EST 2026-11-28).
 
 ## Study identity and fixed scope
 - Study id `ars`: single-task Atari, C51 vs HL-Gauss, unclipped rewards with Study 2 dynamic normalization
@@ -18,13 +18,14 @@ Updated 2026-11-28 00:19 EST. Stage: **implementation and validation** (no produ
 - Study 2 normalizer contract verified against its reports and code; it matches project.md §8 (segments end at life
   loss, game over, truncation; fallback = max(1, largest |per-step reward|); first segment replaces the fallback).
 
-## Progress (00:19)
-- Old Study 3: nothing queued or running. Remote study3 dir empty.
-- Code: `src/atari_rescale` complete (reference path + fused device path); `tests/ars` 60 tests pass
-  (deterministic kernels). Real-job forced requeue/resume verified (job 11304346).
-- Speed (L40S, eps 0.01): reference 773–833 steps/s (8 cells); fused +16 % on the same node; deterministic kernels −14 %
-  (not used in production, D9).
-- Open before launch: packing measurement, run_manifest.json, validation.md Pass 3/4 completion, recipe generation.
+## Progress (00:50)
+- Preflight passes 1–4 PASS (validation.md, 00:46); configuration frozen (D12: code 52a714b; submit sha 13f2ba3).
+- Production: 8 jobs `ars-pack-<game>-s<seed>` (2 runs per L40S, D10; fused path, D11) submitted 00:44 on general:
+  11304857 breakout-s1, 11304858 breakout-s2, 11304859 qbert-s1, 11304869 qbert-s2, 11304870 seaquest-s1,
+  11304871 seaquest-s2, 11304872 asterix-s1, 11304874 asterix-s2 (state: `ae status`). ae-watch armed (task bubzd3ijw,
+  48 h, fires when all 8 complete; failures always reported).
+- Expected: ~830 steps/s per run → ~3.4 h training per run once started, plus final 100-episode evaluations.
+- Test work done: resume/packing test job 11304346 COMPLETED (forced requeue 00:02, resumed, exit 0 at 600k).
 
 ## Review schedule (session cron; the harness has no durable scheduler, see decisions D3)
 | review | task id | schedule | created | last run | next due |
@@ -37,7 +38,7 @@ Prompt texts: CronList; restore rule in Claude memory `ars-review-restore`.
 None.
 
 ## Next actions
-1. On a standby: create venv under the ars root (jax[cuda], flax, optax, ale-py, opencv-headless, zstandard, mpmath,
-   pytest); record versions; run tests/ars; fix.
-2. Benchmark the reference path for both methods on 4 games; start optimization_log.md.
-3. Write validation.md passes 1–4; job recipes; forced interrupt/resume test on a real job.
+1. Watch first metrics of each job as it starts (liveness, train_diag, events); hold pending jobs if a defect appears.
+2. Hourly/deep reviews per schedule; continue optimization work (dispatch floor, evaluation overlap) on a separate
+   standby without touching production.
+3. On completion: verify 16 × TRAIN_DONE/EVAL_DONE, final evaluations, checkpoints; analysis; report; final audit.

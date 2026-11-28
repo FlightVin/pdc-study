@@ -65,3 +65,9 @@ idle). Production impl = `fused`, recorded in run_manifest.json, config.json, mo
 Code commit 52a714b (manifest `frozen_git_commit`); the submission commit adds only documentation. Configuration =
 `config.Config` defaults (hashes per run in run_manifest.json). Changes after this point: ordinary fixes and equivalent
 optimizations with recorded validation only (project.md §14).
+
+## D13 2026-11-28 00:50 — Canary policy for the production family
+All 8 jobs were submitted together. The canary role was filled by test job 11304346 (same launcher, production
+configuration, packed, real requeue), whose code differed from the frozen commit only by equivalence-tested changes
+(fused-path call split, O1, cache/env settings). The first production job's metrics were checked at 00:46 (57k steps,
+951 steps/s, no errors) before the remaining jobs started; pending jobs are held if any defect appears.
