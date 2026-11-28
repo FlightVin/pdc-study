@@ -61,7 +61,7 @@ class AtariEnv:
 
     def action_meanings(self):
         from ale_py import Action
-        return [Action(int(a)).name for a in self.actions]
+        return [a.name if hasattr(a, "name") else Action(int(a)).name for a in self.actions]
 
     def _obs(self) -> np.ndarray:
         np.maximum(self._buf[0], self._buf[1], out=self._buf[0])
