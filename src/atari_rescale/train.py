@@ -299,9 +299,10 @@ class Run:
             self.write_checkpoint("signal" if self.stop_flag else "schedule")
 
     def run(self, max_env_steps=None):
-        cfg, c = self.cfg, self.c
+        cfg = self.cfg
         total = cfg.total_env_steps if max_env_steps is None else min(max_env_steps, cfg.total_env_steps)
         resumed = self.restore()
+        c = self.c                      # bind after restore (restore replaces the counter dict)
         if not resumed:
             atomic_write_json(os.path.join(self.dir, "config.json"),
                               {"config": cfg.to_dict(), "config_hash": cfg.config_hash(), "git_commit": self.git_commit,
