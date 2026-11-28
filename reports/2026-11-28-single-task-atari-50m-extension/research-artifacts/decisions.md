@@ -1,0 +1,61 @@
+# ARX decisions (ARS 50M extension)
+
+Dated decisions with their reason. Times EST, from `date`. Decisions D1–D17 of the completed 10M study are in
+`../../2026-11-26-debugging-multi-and-single-task-atari/research-artifacts/decisions.md` and still apply unless
+changed here.
+
+## D-X1 2026-11-28 (recorded 09:35) — Identity, layout, run ids
+Study id `arx`. Report directory `reports/2026-11-28-single-task-atari-50m-extension/`. Data root
+`/data/user_data/vineethb/pdc-study/arx/runs/`. Plain runs keep the completed study's run ids
+(`ars-<method>-<game>-s<seed>`), so each continuation's identity is unchanged; LayerNorm runs are
+`ars-<method>-ln-<game>-s<seed>` (amendment §8). Harness expids will use the prefix `arx-`. Code stays in
+`src/atari_rescale/`.
+
+## D-X2 2026-11-28 (recorded 09:35) — Milestone protection and continuation seeding
+- Before seeding: stat manifest of all 3,532 milestone files (26.2 GB; path, size, mtime_ns, inode), digest
+  bfbf7b13…6be4, at `arx/milestone/ars-runs-stat-before.json`. The final audit re-checks it.
+- Seeding (`scripts/ars/seed_continuation.py`): copy the verified `gen-0010000000` into the extension directory (sha256
+  checked), hard-link the 4 live replay chunks (chunks are written once by atomic rename and never modified;
+  retention in the extension directory removes only its own links), copy metric logs and config.json
+  (`config-10m.json`), copy the common probe, write `CONTINUATION.json` (source path, generation, COMPLETE sha256,
+  old and new hashes, chunk inodes). Done for all 16 runs; a second pass verified each record.
+- After seeding (before 09:35): `chmod -R a-w` on `ars/runs` (0 writable entries afterwards; a test write was refused). The venv and JAX
+  caches under `ars/` stay writable; they are not milestone results.
+
+## D-X3 2026-11-28 (recorded 09:35) — Model-file retention (storage)
+Measured: 177 GB free of the 500 GB quota (`df` on standby 11309136, between 08:57 and 09:22). Keeping every 250K model for all runs to 50M needs about
+550 GB. Rule (`src/atari_rescale/retention.py`), applied by the evaluation worker only after a model's probe and all
+of its evaluations are written: keep the 10M and 50M models in full; rewrite other 1M multiples online-only; delete
+the remaining 250K models. Evaluations, probes, metrics and training checkpoints are never thinned. Projected peak
+use is about 120 GB plus checkpoints for 96 runs; disk headroom is a standing hourly-review item.
+
+## D-X4 2026-11-28 (recorded 09:35) — Restore memory fix (found by real-data validation)
+Three packed continuations restoring at once ran out of GPU memory: `FusedRun` held its initial 7 GB zero replay
+buffer while uploading the restored 7 GB buffer. Fix: delete the old device buffer before `device_put`
+(`fastpath.frames_restored`). Behavior-neutral (same array contents). The rerun passed (D-X2 validation).
+
+## D-X5 2026-11-28 (recorded 09:35) — Seed-3 cancellation (scope amendment §2)
+Reconciled at 09:32 (`date`): `squeue -u vineethb` showed only standbys 11309136 and 11309137; the harness ledger has 0
+extension rows and no extension recipes exist. No seed-3 job, process or artifact ever existed. Seed 3 was
+removed from `config.SEEDS` (the only matrix generator; recipes and the manifest derive from it). Cancelled job ids:
+none. Seed-3 compute consumed: 0 GPU-h.
+
+## D-X6 2026-11-28 (recorded 09:35) — Architecture condition in the configuration
+`Config.arch` ∈ {plain, layernorm}. Plain configurations omit `arch` from the hashed dictionary, so plain hashes,
+run ids and continuation records are unchanged. LayerNorm hashes include it, so a plain checkpoint can never pass
+the hash check of a LayerNorm run (and the parameter trees differ). `is_continuation` requires `arch == plain`.
+
+## D-X7 2026-11-28 (recorded 09:35) — Horizon migration design
+A checkpoint with a different hash loads only through `migration.check` (16 continuations, stored hash ==
+recomputed legacy 10M hash, exactly 10M steps, legacy schema, matching CONTINUATION.json). The 10M stop had stored
+the last transition and run its train-check but not selected the next action; all 16 milestone checkpoints have an
+episode in progress, so each continuation first selects that action with the restored online network and act RNG,
+exactly as the uninterrupted loop would. New checkpoints record `pending_after_horizon` and `horizon` explicitly.
+Validation: bitwise-equal continuation vs an uninterrupted run (ref and fused paths; mid-episode and
+episode-end cuts), and a 100K-step continuation of 3 real milestone runs (updates +25,000 each, migration and
+continuation events logged once, restarts 0).
+
+## D-X8 2026-11-28 (recorded 09:35) — wall_train_s fix (D15)
+`counters.wall_train_s` now accumulates the training loop's wall time (including checkpoint writes; `wall_ckpt_s`
+reports those separately). It is informational and never read by learning. For continuations it starts at 0 at 10M
+(the completed study never filled it).
