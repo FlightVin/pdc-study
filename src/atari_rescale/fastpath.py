@@ -38,7 +38,7 @@ class FusedRun(Run):
         self.dframes = jnp.zeros((cfg.replay_capacity, cfg.screen_size, cfg.screen_size), jnp.uint8)
         self._offs = jnp.arange(-(cfg.stack_size - 1), 2)
         self._zero_frame = np.zeros((cfg.screen_size, cfg.screen_size), np.uint8)
-        self._dev = jax.jit(self._device_step, donate_argnums=(0, 1),
+        self._dev = jax.jit(self._device_step, donate_argnums=(1,),
                             static_argnames=("do_update", "want_q", "diag", "heavy"))
 
     # ------------------------------------------------------------ device step
