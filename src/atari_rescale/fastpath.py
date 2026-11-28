@@ -17,7 +17,8 @@ import numpy as np
 from .replay import ReplayBuffer
 from .train import Run, epsilon_at, to_py
 
-MAX_WRITES = 4      # stack_size - 1 padding rows + 1 transition between two device calls
+SMALL_WRITES = 4    # bucket for steps with a device call (at most 4 rows since the previous call)
+BIG_WRITES = 64     # bucket for batched writes while no device call is needed (random actions, no update)
 
 
 class _DeviceRows:
@@ -40,6 +41,8 @@ class FusedRun(Run):
         self._zero_frame = np.zeros((cfg.screen_size, cfg.screen_size), np.uint8)
         self._dev = jax.jit(self._device_step, donate_argnums=(1,),
                             static_argnames=("do_update", "want_q", "diag", "heavy"))
+        self._dev_q = jax.jit(self._device_q, donate_argnums=(1,))
+        self._dev_w = jax.jit(self._device_w, donate_argnums=(0,))
 
     # ------------------------------------------------------------ device step
     def _device_step(self, state, dframes, wrows, wframes, idx, act, rew, term, alpha, stack, sync,
@@ -60,12 +63,22 @@ class FusedRun(Run):
             a = jnp.argmax(self.learner._q_values(state["online"], stack[None])[0]).astype(jnp.int32)
         return state, dframes, a, metrics
 
-    def _writes(self):
+    def _device_q(self, online, dframes, wrows, wframes, stack):
+        dframes = dframes.at[wrows].set(wframes, mode="drop")
+        return dframes, jnp.argmax(self.learner._q_values(online, stack[None])[0]).astype(jnp.int32)
+
+    @staticmethod
+    def _device_w(dframes, wrows, wframes):
+        return dframes.at[wrows].set(wframes, mode="drop")
+
+    def _writes(self, size=None):
         cap = self.cfg.replay_capacity
         pw = self.replay.pending_writes
-        assert len(pw) <= MAX_WRITES, len(pw)
-        rows = np.full(MAX_WRITES, cap, np.int32)
-        frames = np.zeros((MAX_WRITES, self.cfg.screen_size, self.cfg.screen_size), np.uint8)
+        if size is None:
+            size = SMALL_WRITES if len(pw) <= SMALL_WRITES else BIG_WRITES
+        assert len(pw) <= size, len(pw)
+        rows = np.full(size, cap, np.int32)
+        frames = np.zeros((size, self.cfg.screen_size, self.cfg.screen_size), np.uint8)
         for j, (row, fr) in enumerate(pw):
             rows[j] = row
             frames[j] = self._zero_frame if fr is None else fr
@@ -73,14 +86,12 @@ class FusedRun(Run):
         return rows, frames
 
     def flush_writes(self):
-        if not self.replay.pending_writes:
-            return
-        rows, frames = self._writes()
-        b = self.cfg.batch_size
-        self.state, self.dframes, _, _ = self._dev(
-            self.state, self.dframes, rows, frames, np.zeros(b, np.int32), np.zeros(b, np.int32),
-            np.zeros(b, np.float32), np.zeros(b, np.bool_), np.float32(1.0), self.stack, np.bool_(False),
-            do_update=False, want_q=False, diag=False, heavy=False)
+        while self.replay.pending_writes:
+            keep = self.replay.pending_writes[BIG_WRITES:]
+            self.replay.pending_writes = self.replay.pending_writes[:BIG_WRITES]
+            rows, frames = self._writes(BIG_WRITES)
+            self.dframes = self._dev_w(self.dframes, rows, frames)
+            self.replay.pending_writes = keep
 
     # ------------------------------------------------------------ agent
     def train_and_act(self, select=True):
@@ -113,10 +124,21 @@ class FusedRun(Run):
                 rand_action = int(self.act_rng.integers(0, self.env.num_actions))
             else:
                 want_q = True
-        rows, frames = self._writes()
-        self.state, self.dframes, a, m = self._dev(
-            self.state, self.dframes, rows, frames, idx, act, rew, term, alpha, self.stack, np.bool_(sync),
-            do_update=do_update, want_q=want_q, diag=diag, heavy=heavy)
+        a, m = None, None
+        if do_update or sync:
+            if len(self.replay.pending_writes) > SMALL_WRITES:
+                self.flush_writes()
+            rows, frames = self._writes(SMALL_WRITES)
+            self.state, self.dframes, a, m = self._dev(
+                self.state, self.dframes, rows, frames, idx, act, rew, term, alpha, self.stack, np.bool_(sync),
+                do_update=do_update, want_q=want_q, diag=diag, heavy=heavy)
+        elif want_q:
+            if len(self.replay.pending_writes) > SMALL_WRITES:
+                self.flush_writes()
+            rows, frames = self._writes(SMALL_WRITES)
+            self.dframes, a = self._dev_q(self.state["online"], self.dframes, rows, frames, self.stack)
+        elif len(self.replay.pending_writes) > BIG_WRITES - SMALL_WRITES:
+            self.flush_writes()                       # no device work needed this step: batch the frame uploads
         if do_update:
             c["updates"] += 1
             c["sampled_transitions"] += b
