@@ -66,6 +66,7 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 
 ## 5. Interim report (phase 1)
 - [ ] 5.1 analyze.py for 4 games × 3 methods × 2 archs × 2 seeds; interactions; 10M milestone comparison.
+  Take each run's behavior from run_manifest.json, never from config.json (pre-move controls lack the field; deep 4 D4-1).
 - [ ] 5.2 Interim report labelled "original-four-game subset; full study incomplete"; results, seed variability,
       normalization effects, PDC diagnostics, incidents, limitations.
 - [ ] 5.3 Audit of the interim report (four passes + independent auditor); push.
