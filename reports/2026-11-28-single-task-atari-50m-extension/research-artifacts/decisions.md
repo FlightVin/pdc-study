@@ -110,3 +110,39 @@ passed its first probe; 4 of them were still pending and were held (after 10:43:
 Fix (allocator settings only; numerics unchanged): trainers XLA_PYTHON_CLIENT_MEM_FRACTION=0.25; evaluation workers
 XLA_PYTHON_CLIENT_ALLOCATOR=platform (scripts/ars/run_pack.py). Canary rule tightened: release the remaining jobs only
 after the canary has passed its first probe and first evaluation point after (re)start and the job is still RUNNING.
+
+## D-X14 2026-11-28 (recorded 11:00) — Two sequential phases (owner instruction received before 10:50)
+Phase 1 = Breakout, Qbert, Seaquest, Asterix: 3 methods × 2 architectures × seeds 1–2 = 48 runs to 50M, then an
+audited interim report labelled as the original-four-game subset. Phase 2 = Pong, SpaceInvaders, MsPacman, Frostbite
+(48 runs), launched automatically once the interim report is pushed. Layout (scripts/ars/make_recipes_arx.py): per
+phase, 8 general jobs `arx-p<N>-plain-<game>-s<seed>` (plain c51, hlgauss, pdc; in phase 1 c51/hlgauss are the
+continuations) and 8 preempt jobs `arx-p<N>-ln-<game>-s<seed>` (layernorm c51, hlgauss, pdc); jobs never mix phases.
+The mixed-game layout D-X9 is superseded (its recipes are archived in exp/superseded-mixed-layout/).
+Pausing the already-started new-game runs (10:50:27): `ae slurm cancel` of the 4 running mixed jobs (11310076,
+11310035, 11310037, 11310038), the 4 held ones (11310040/45/47/61) and the pending resume test 11310079. Result (read
+10:50:39): only 7 of the 20 started runs had a checkpoint newer than their start point (I-X2 below); progress since
+each run's last verified checkpoint was lost (at most about 250K steps per run). Phase-2 runs keep their checkpoints:
+c51-pong-s1 at 327,087; c51-pong-s2 at 250,000; c51-spaceinvaders-s2 at 250,000. c51-spaceinvaders-s1 reached 221,036
+without a checkpoint; it restarts from scratch in phase 2 and its old outputs are quarantined (D-X15).
+
+## D-X15 2026-11-28 (recorded 11:00) — Incident I-X2: killed processes and stale outputs; quarantine on restart
+Finding: on Babel a job's processes are SIGKILLed about 1 s after SIGTERM (measured in the harness preamble notes) and
+the preempt partition has GraceTime=0 (`scontrol show partition preempt`, read between 10:50 and 10:52). A cancelled
+or preempted run therefore usually ends WITHOUT a signal checkpoint and restarts from its last scheduled generation
+(at most 250K steps or 30 min old), as D8 anticipated. Two consequences were unhandled: (a) outputs written after that
+generation (models, evaluations, probes, TRAIN_DONE/EVAL_DONE) would survive, and the evaluation worker skips steps
+whose output exists, so stale results could be credited to the restarted lineage; (b) a run killed before its first
+checkpoint restarted from scratch and appended to its old metric logs. The completed 10M study had 0 restarts and is
+unaffected. Fix: src/atari_rescale/recovery.py moves such outputs (never deletes) into <run>/discarded/<time>-from-<E>/
+with a manifest and appends to <run>/recovery.jsonl. run_pack calls it for each run before starting any process of
+that run; Run.run calls it again before restore (idempotent). It refuses to act inside ars/runs. Tests:
+test_quarantine_outputs_beyond_restore_point, test_quarantine_without_checkpoint_restarts_clean,
+test_quarantine_refuses_milestone_tree. Graceful pause procedure from now on: send USR1 to the batch shell (the
+preemption-notice path: signal checkpoints, exit 143, self-requeue), then cancel the requeued pending job. A plain
+`scancel` is not graceful on Babel.
+
+## D-X16 2026-11-28 (recorded 11:00) — Independent audits (owner instruction received between 10:50 and 10:52)
+Independent audit subagents review algorithm correctness, experimental fidelity, checkpoint/resume/recovery,
+diagnostics and analysis, with read access to the code, configurations, tests and artifacts. They never submit,
+cancel or modify jobs. Each finding and its resolution is recorded in audits/; disagreements stay visible. An
+auditor's approval is not evidence; every claim must still cite code, configs, tests, logs, checkpoints or outputs.

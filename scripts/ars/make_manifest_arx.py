@@ -15,7 +15,8 @@ import sys
 import jax
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
-from atari_rescale.config import EVAL_POINTS, FINAL_EVAL_POINTS, production_configs, is_continuation, seed_key  # noqa: E402
+from atari_rescale.config import (EVAL_POINTS, FINAL_EVAL_POINTS, ORIGINAL_GAMES, production_configs,  # noqa: E402
+                                  is_continuation, seed_key)
 from atari_rescale.env import AtariEnv, rom_md5  # noqa: E402
 from atari_rescale.evaluate import eval_seeds  # noqa: E402
 from atari_rescale.learner import Learner  # noqa: E402
@@ -45,6 +46,7 @@ def main(out, commit):
         lab, pool = label[(c.game, c.method, c.arch, c.seed)]
         rec = {"run_id": c.run_id, "game": c.game, "method": c.method, "arch": c.arch, "seed": c.seed,
                "kind": "continuation" if is_continuation(c) else "fresh", "expid": lab, "pool": pool,
+               "phase": 1 if c.game in ORIGINAL_GAMES else 2,
                "config_hash": c.config_hash(), "config": c.to_dict(), "param_counts": lr.param_counts(params),
                "remote_dir": f"{ROOT}/{c.run_id}", "probe_file": f"{ROOT}/probes/{c.game}.npz",
                "impl": "fused", "git_commit": commit, "status": "planned"}
@@ -63,6 +65,8 @@ def main(out, commit):
            "eval_points": EVAL_POINTS, "final_eval_points": {str(k): v for k, v in FINAL_EVAL_POINTS.items()},
            "games": games, "num_runs": len(runs),
            "remaining_training_agent_steps": total,
+           "phases": {"1": "original four games (48 runs), then an audited interim report",
+                      "2": "added four games (48 runs), launched after the interim report is pushed (D-X14)"},
            "cancelled_by_scope_amendment": {"seed": 3, "runs": [], "jobs": [], "gpu_hours": 0.0,
                                             "note": "no seed-3 work existed when the amendment arrived (D-X5)"},
            "runs": runs}

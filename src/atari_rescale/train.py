@@ -356,6 +356,9 @@ class Run:
         cfg = self.cfg
         total = cfg.total_env_steps if max_env_steps is None else min(max_env_steps, cfg.total_env_steps)
         started = getattr(self, "_started", False)   # a second run() call in one process continues in place
+        if not started:
+            from .recovery import quarantine
+            quarantine(self.dir)            # idempotent; run_pack already did this before starting any process
         resumed = False if started else self.restore()
         self._started = True
         c = self.c                      # bind after restore (restore replaces the counter dict)

@@ -76,8 +76,14 @@ def main():
     env_train = dict(env, XLA_PYTHON_CLIENT_PREALLOCATE="false", XLA_PYTHON_CLIENT_MEM_FRACTION="0.25")
     env_eval = dict(env, XLA_PYTHON_CLIENT_PREALLOCATE="false", XLA_PYTHON_CLIENT_ALLOCATOR="platform")
     trainers, workers, logs = {}, {}, []
+    from atari_rescale.recovery import quarantine
     for game, method, arch, seed in runs:
         rid = Config(game=game, method=method, seed=int(seed), arch=arch).run_id
+        # Before any process of this run starts: move outputs beyond the restore point aside (I-X2, D-X15).
+        q = quarantine(os.path.join(a.run_root, rid))
+        sysf.write(json.dumps({"time": time.time(), "event": "quarantine", "run": rid,
+                               "restore_point": q.get("restore_point"), "moved": len(q["files"]),
+                               "dest": q.get("dest")}) + "\n")
         common = ["--game", game, "--method", method, "--seed", seed, "--arch", arch, "--run-root", a.run_root] + \
             (["--override", a.test_override] if a.test_override else [])
         lt = open(os.path.join(a.run_root, "logs", f"{rid}.train.log"), "a")

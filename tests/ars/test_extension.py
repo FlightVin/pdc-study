@@ -94,3 +94,56 @@ def test_recipe_layout_and_run_pack_guard(tmp_path):
     r = subprocess.run([sys.executable, os.path.join(REPO, "scripts/ars/run_pack.py"), "--run-root", str(tmp_path),
                         "--label", "x", "--runs", "Pong:c51:plain:3"], capture_output=True, text=True)
     assert r.returncode != 0 and "not in the production matrix" in r.stderr
+
+
+def test_quarantine_outputs_beyond_restore_point(tmp_path):
+    """I-X2 / D-X15: after a kill without a signal checkpoint, outputs after the restore point are moved aside
+    (not deleted) before the restart; earlier outputs and the checkpointed metric logs stay."""
+    from atari_rescale.recovery import quarantine, restore_point
+    ov = dict(OV, ckpt_every_env_steps=1_000, probe_every_env_steps=500)
+    cfg = Config(game="Pong", method="hlgauss", seed=2, **ov)
+    Run(cfg, str(tmp_path)).run(max_env_steps=2_700)          # gens at 1000, 2000; killed (no checkpoint) at 2700
+    rd = tmp_path / cfg.run_id
+    assert restore_point(str(rd)) == 2_000
+    assert (rd / "models" / "model-0000002500.msgpack").exists()
+    for s in (1_500, 2_500):
+        (rd / "eval").mkdir(exist_ok=True)
+        (rd / "probe").mkdir(exist_ok=True)
+        (rd / "eval" / f"eval-{s:010d}-sticky0.25.jsonl.DONE").write_text("{}")
+        (rd / "probe" / f"probe-{s:010d}.json").write_text("{}")
+    m = quarantine(str(rd))
+    assert sorted(m["files"]) == sorted(["models/model-0000002500.msgpack", "models/model-0000002500.msgpack.json",
+                                         "eval/eval-0000002500-sticky0.25.jsonl.DONE", "probe/probe-0000002500.json"])
+    assert (rd / m["dest"] / "models" / "model-0000002500.msgpack").exists()       # moved, not deleted
+    assert (rd / "eval" / "eval-0000001500-sticky0.25.jsonl.DONE").exists()
+    assert quarantine(str(rd))["files"] == []                                        # idempotent
+    rec = [json.loads(l) for l in open(rd / "recovery.jsonl")]
+    assert len(rec) == 1 and rec[0]["restore_point"] == 2_000 and rec[0]["n_files"] == 4
+    c = Run(cfg, str(tmp_path)).run(max_env_steps=2_700)
+    assert c["restarts"] == 1 and (rd / "models" / "model-0000002500.msgpack").exists()
+    eps = [json.loads(l) for l in open(rd / "metrics" / "episodes.jsonl")]
+    assert [e["episode"] for e in eps] == list(range(1, len(eps) + 1))             # no duplicated records
+
+
+def test_quarantine_without_checkpoint_restarts_clean(tmp_path):
+    from atari_rescale.recovery import quarantine
+    cfg = Config(game="Breakout", method="c51", seed=2, **OV)  # short random episodes (Pong's exceed 900 steps)
+    Run(cfg, str(tmp_path)).run(max_env_steps=900)            # no checkpoint (ckpt_every is huge)
+    rd = tmp_path / cfg.run_id
+    n_before = sum(1 for _ in open(rd / "metrics" / "episodes.jsonl"))
+    assert n_before >= 1
+    m = quarantine(str(rd))
+    assert m["restore_point"] is None and "metrics/episodes.jsonl" in m["files"]
+    assert not (rd / "metrics" / "episodes.jsonl").exists()
+    c = Run(cfg, str(tmp_path)).run(max_env_steps=900)
+    assert c["restarts"] == 0
+    eps = [json.loads(l) for l in open(rd / "metrics" / "episodes.jsonl")]
+    assert [e["episode"] for e in eps] == list(range(1, len(eps) + 1)) and len(eps) == n_before
+
+
+def test_quarantine_refuses_milestone_tree(tmp_path):
+    from atari_rescale.recovery import quarantine
+    d = tmp_path / "pdc-study" / "ars" / "runs" / "ars-c51-breakout-s1"
+    d.mkdir(parents=True)
+    with pytest.raises(RuntimeError, match="milestone"):
+        quarantine(str(d))

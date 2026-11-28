@@ -1052,3 +1052,35 @@ This amendment authorizes the revised scope and its jobs.
 Start by stopping seed-3 work, reconciling the manifest, updating the project
 and reviews, and implementing the normalized variant while valid plain work
 continues.
+
+---
+
+# Owner instruction: two sequential phases (received 2026-11-28 before 10:50 EST; acted on from 10:50 EST)
+
+Recorded verbatim.
+
+Change execution to two sequential phases. The full 96-run scope remains unchanged.
+
+**Phase 1:** Complete Breakout, Qbert, Seaquest, and Asterix first: all three methods, both architectures, and seeds 1–2. This is 48 runs, each to 50M total training agent steps, with all required evaluations and diagnostics.
+
+Prioritize all available general and preemptible capacity for Phase 1. Hold pending jobs for Pong, SpaceInvaders, MsPacman, and Frostbite. If those games are already running, checkpoint and pause them safely, preserving their progress. Reorganize mixed-game packed jobs without losing valid state.
+
+After Phase 1, write and audit an **interim report** covering its results, seed-level variability, normalization effects, PDC diagnostics, incidents, and limitations. Clearly label it as the original-four-game subset; the full study remains incomplete.
+
+**Phase 2:** Once the interim report is saved and pushed, automatically resume or launch the other four games and complete the remaining 48 runs. No further approval is needed.
+
+Update the project, state, checklist, manifest, scheduling priorities, and ETA. Keep hourly and two-hourly reviews active throughout both phases. Preserve all other protocol requirements.
+
+---
+
+# Owner instruction: independent review and traceability (received 2026-11-28 between 10:50 and 10:51:57 EST)
+
+Recorded verbatim.
+
+Other experts will independently review this study’s implementation, execution, and conclusions. Make every material claim traceable to code, resolved configurations, tests, logs, checkpoints, or analysis outputs.
+
+You may use independent audit subagents to review algorithm correctness, experimental fidelity, checkpoint/resume behavior, diagnostics, and result analysis. Give them access to the actual artifacts and ask them to actively look for errors. Audit subagents must not independently submit, cancel, or modify production jobs.
+
+Record findings and their resolution. Fix and revalidate discrepancies before treating affected results as valid. An auditor’s approval is not a substitute for evidence, and unresolved disagreements must remain visible.
+
+Keep the existing review cycles running. Correctness and faithful execution take priority over favorable results or premature completion claims.
