@@ -1,6 +1,6 @@
 # ARX state (ARS 50M extension)
 
-Updated 2026-11-28 13:13 EST. Stage: **PHASE 1 RUNNING (plain controls)**; upper-tail amendment in implementation; layernorm controls held for the new code.
+Updated 2026-11-28 16:49 EST. Stage: **PHASE 1 RUNNING (plain controls)**; upper-tail release blocked on audit fixes (D-X21).
 
 ## Scope (original_prompt.md: extension, scope amendment, two phases, independent review; project.md §0)
 - 160 runs = 96 mean-behavior controls (8 games × {c51, hlgauss, pdc} × {plain, layernorm} × seeds {1, 2}) + 64
@@ -21,12 +21,19 @@ Updated 2026-11-28 13:13 EST. Stage: **PHASE 1 RUNNING (plain controls)**; upper
   each run's last checkpoint was lost at the 10:50 phase reorganisation (≤ 250K steps per run).
 
 ## In progress
-- Phase-1 plain controls: 8 general jobs, 24 runs, production code a0ba30d (since 12:04–12:08).
-- Upper-tail amendment: implementation + tests by a subagent (behavior_scores API, both training paths, counters,
-  coverage proxy, diagnostics, test_upper_tail.py); config/recipes/manifest/run_pack by the orchestrator; three
-  independent audits before release (math, implementation, fidelity).
-- Phase-1 layernorm controls (8 jobs) HELD until the new code (D-X19). GPU standby 11311263 requested (preempt).
-- D-X18: 4 trainers per GPU rejected (−14 % throughput); production-code resume test PASS in a general allocation.
+- Phase-1 plain controls: 8 general jobs, 24 runs (code a0ba30d), healthy; ~22M (continuations) and ~11.5M (PDC) at 16:41.
+- Upper-tail amendment: code 1ee3331; audits UT-M (no major), UT-I (1 High: probe builder), UT-F (3 High: coverage
+  comparability, analysis plan, manifest) done; resolutions recorded; code fixes in progress (implementation
+  subagent); analysis_plan.md written pre-results.
+- Pinned CPU suite 11313568 pending; GPU standby 11311263 pending (preempt queue).
+- Phase-1 layernorm controls held (pinned 125de74; to be cancelled and resubmitted at the release commit).
+
+## Forecast (80 + 80 runs; measured ~650 steps/s per run, 3 per GPU on general, 2 per GPU planned on preempt)
+| scenario | phase-1 training ends | interim report | phase 2 ends + final report |
+|---|---|---|---|
+| A: release tonight; preempt grants 24 GPUs within hours | Monday morning (upper-tail and layernorm runs ≈ 21–25 h after start) | Monday afternoon | Wednesday |
+| B: preempt grants about half | Monday night–Tuesday | Tuesday | Thursday–Friday |
+| C: preempt grants nothing (56 runs on 8 general GPUs after the plain controls end Sunday ~09:00; 24 slots → ~2.3 waves × ~21 h) | Tuesday night–Wednesday | Wednesday–Thursday | about one week later (phase 2 on general only) |
 
 ## Blockers
 - Layernorm (24 runs, preempt) waits for the preempt resume test; preempt queue start times unknown.

@@ -42,11 +42,29 @@ milestone commit e072643) with the owner's two extension instructions layered on
   CONTINUATION.json per run). Model-file retention D-X3 (evaluations, probes, checkpoints are kept in full).
 - §15: hourly and two-hourly reviews re-established 2026-11-28 (state.md "Review schedule"), active until the
   extension's final report and audit.
-- §16–§17: completion requires all 96 runs at 50M, all scheduled evaluations and diagnostics, verified artifacts, a
+- §16–§17: completion requires all 160 runs at 50M (upper-tail amendment), all scheduled evaluations and diagnostics, verified artifacts, a
   final four-pass audit, report and handover. Analysis: 3 methods × 2 architectures per game, both seeds and their
   mean, architecture interactions, matched training budgets, no pooling of raw scores across games, two-seed
   evidence stated as limited; contextual paper comparison after the main results; no new clipped-reward control.
 
+
+### 0.3 Upper-tail behavior amendment (dated 2026-11-28; received before 13:08; recorded 16:47)
+Text: original_prompt.md, last part. Summary of what it changes (the text governs):
+- Scope: + 64 fresh upper-tail runs (c51, pdc × 2 archs × seeds 1–2 × 8 games) → 160; phase 1 = 80, phase 2 = 80.
+- Intervention: only NON-RANDOM TRAINING actions change: ε-greedy on S (C51: S = U_0.5(Z); PDC: S = Q0 + U_0.5(Z4) −
+  μ(Z4), Z4 on C51 atoms); β = 1, ρ = 0.5, k = 4 fixed. Targets (mean-greedy bootstrap), losses, schedules,
+  evaluation (mean policy, same seed lists) unchanged. APIs: `Learner.behavior_scores` vs `Learner.q_values`.
+- Pairing of an upper-tail run with its control (same game, method, architecture, seed): SHARED — initial network
+  parameters (init key depends only on game and seed), training environment seed, the per-game probe, evaluation seed
+  lists and evaluation ε draws. NOT SHARED — act, replay and diagnostic RNG streams (keyed by run id), and hardware:
+  plain controls run 3 per GPU on general L40S; upper-tail runs 2 per GPU on preempt GPUs (any ≥ 48 GB type). Kernels
+  are non-deterministic in production (D9), so hardware affects speed, not the experiment definition.
+- Diagnostics (§11): behavior counters; upper-tail quantities on training batches (upper-tail runs) and probes (both
+  arms); coverage proxy (pre-registered P3.3, revised pre-results D-X20) with a history-independent per-window measure
+  for the plain arm (audit UT-F F1); first-reward events.
+- Analysis: analysis_plan.md (written before any comparative result).
+- Audits: UT-M (math), UT-I (implementation), UT-F (fidelity) with resolutions (audits/); external certification
+  requested at the end and PENDING until real external reviews are received.
 
 ## 1. Binding scope
 

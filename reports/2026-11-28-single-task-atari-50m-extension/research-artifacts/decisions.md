@@ -226,3 +226,13 @@ set (and trainer memory) grow nearly with the step count over 50M steps. The cho
 no upper-tail run and no control coverage data existed (the proxy code was not yet deployed). Code:
 stats.COVERAGE_LEVEL_WIDTH 32 → 8; test updated (boundaries at block sum 8 × 144). The proxy remains labelled a
 proxy; it does not by itself establish useful exploration.
+
+## D-X21 2026-11-28 (recorded 16:47) — Upper-tail audits UT-M/UT-I/UT-F: findings and resolutions; release blocked
+Reports: audits/2026-11-28-audit-UT-{M-math,I-implementation,F-fidelity}.md; resolutions:
+audits/2026-11-28-upper-tail-audits-resolution.md. Release of upper-tail runs and the layernorm controls stays
+blocked until the fixes are implemented and tested, the pinned suite passes, and the manifest (160) is regenerated.
+Corrections to D-X19 (audit UT-F F1): the running plain controls' cumulative coverage and first-reward measures start at
+their restart onto the amendment code and are NOT comparable with their upper-tail pairs in any window; the plain-arm
+coverage comparison uses only the history-independent per-window distinct count (analysis_plan.md §3). D-X19's "~3M
+missed steps" was stale: at 16:41 plain PDC controls were at ~11.5M and continuations at ~22M (+~2.5M per hour).
+Held layernorm jobs (pinned to 125de74) will be CANCELLED by job id and resubmitted at the release commit (F15).

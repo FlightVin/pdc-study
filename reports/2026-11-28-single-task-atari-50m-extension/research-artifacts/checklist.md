@@ -13,7 +13,7 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 - [~] 0.8 No `src/pdc_mta` dependency; no extra conditions.
 - [ ] 0.9 Evaluation schedule (74 points; 100 episodes at 10M fresh runs and 50M; PDC aux readouts at 50M).
 - [ ] 0.10 All diagnostics present; missing ≠ zero.
-- [~] 0.11 Hourly and two-hourly reviews active through both phases until the final audit (6b134ce6, e44b5e0c; G1).
+- [~] 0.11 Hourly and two-hourly reviews active through both phases until the final audit (81ab3210, 19ce6bba; gaps G1, G2).
 - [ ] 0.12 Two phases (D-X14): phase 1 (80 runs, original games) → audited interim report incl. the exploration
       comparison → phase 2 (80 runs). Phase 2 held until then.
 - [ ] 0.15 Upper-tail amendment: behavior only for training non-random actions; targets mean-greedy; evaluation
@@ -33,7 +33,7 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 - [x] 2.2 I-X2 killed processes leave stale outputs → recovery.quarantine before restart (D-X15); 3 tests PASS (CPU).
 - [x] 2.3 Full suite: 137 PASS at 2b8f7ff (=2982291 code) and 147 PASS at 246047c (GPU, deterministic; validation.md).
 - [x] 2.4 Real resume test (11310298, general, 7c6f5fb): USR1 graceful PASS (11:19–11:24); hard requeue PASS (11:43:43).
-- [~] 2.5 Resume test rerun at the production commit on preempt (11310676) — gate for layernorm.
+- [x] 2.5 Resume test at the production code: PASS inside general job 11310752 (D-X18); preempt job 11310676 cancelled.
 - [x] 2.6 I-X3 trainer OOM in chunk copy → block-wise copy (D-X17); 21 resume tests PASS.
 
 ## 3. Independent audits (D-X16)
@@ -45,11 +45,14 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 ## 3b. Upper-tail amendment (D-X19)
 - [x] 3b.1 Verbatim amendment; three-pass review before edits (audits/2026-11-28-upper-tail-amendment-three-pass-review.md).
 - [x] 3b.2 Phase-1 layernorm control jobs held 13:08 (never started) so they record the new diagnostics from step 0.
-- [x] 3b.3 Config (behavior fields; 160 cells; control hashes unchanged), run_pack/recipes/manifest generator (64 recipes).
+- [~] 3b.3 Config (behavior fields; 160 cells; control hashes unchanged) and run_pack/recipe/manifest generators done;
+      recipes NOT yet generated into exp/ (at release), manifest NOT yet regenerated (audit UT-F F3, F13).
 - [~] 3b.4 Implementation + tests (behavior_scores API; both training paths; counters; coverage proxy; diagnostics;
       gates §12) — subagent; orchestrator verifies; full suite on GPU (deterministic).
 - [ ] 3b.5 Benchmark behavior scoring overhead (c51-ut, pdc-ut) and packing for 2-run preempt jobs.
-- [ ] 3b.6 Three independent audits (math; implementation; experimental/analysis fidelity); resolve findings.
+- [x] 3b.6 Three independent audits done (UT-M, UT-I, UT-F); resolutions in audits/2026-11-28-upper-tail-audits-resolution.md.
+- [~] 3b.6a Fixes from the audits (implementation subagent); then full suite and saved logs.
+- [x] 3b.6b analysis_plan.md written before any comparative result (F2).
 - [ ] 3b.7 Commit; manifest (160 runs); move running plain controls to the new code (graceful); release layernorm
       controls and the 16 phase-1 upper-tail jobs (canary first).
 - [ ] 3b.8 External-review package; request external review; certification PENDING until received.
