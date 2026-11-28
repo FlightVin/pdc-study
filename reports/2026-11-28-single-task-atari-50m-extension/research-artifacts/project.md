@@ -4,7 +4,7 @@
 
 This file is the completed 10M study's project.md (`../../2026-11-26-debugging-multi-and-single-task-atari/`,
 milestone commit e072643) with the owner's two extension instructions layered on top. Order of authority:
-0. Owner instructions after the amendment (two phases; independent review): `original_prompt.md`, last two parts.
+0. Owner instructions after the scope amendment, in order: two phases; independent review; maximum useful utilization; upper-tail behavior amendment (`original_prompt.md`, last four parts). Later instructions govern where they conflict.
 1. Scope amendment of 2026-11-28 (two seeds, LayerNorm architecture): `original_prompt.md`, second part.
 2. 50M extension of 2026-11-28 (eight games, PDC, 50M): `original_prompt.md`, first part, where not changed by (1).
 3. Sections 1–17 below, where not changed by (1) or (2).
@@ -17,10 +17,11 @@ milestone commit e072643) with the owner's two extension instructions layered on
 | architectures | `plain` (validated network, unchanged); `layernorm` (4 LayerNorm modules, amendment §5) |
 | seeds | 1 and 2 only. Seed 3 was cancelled by the amendment before any seed-3 job existed (decision D-X5) |
 | horizon | 50,000,000 total training agent steps per run, warm-up included (not 50M additional) |
-| runs | 8 × 3 × 2 × 2 = 96: 16 plain continuations of the 10M runs + 80 fresh runs |
-| run ids | plain: `ars-<method>-<game>-s<seed>` (legacy scheme kept); layernorm: `ars-<method>-ln-<game>-s<seed>` |
+| runs | 160 = 96 mean-behavior controls (8 × 3 × 2 × 2; 16 are 10M→50M continuations) + 64 upper-tail runs (8 games × {c51, pdc} × 2 archs × seeds 1–2; all fresh) |
+| behavior | `mean` (controls: ε-greedy on the mean value) or `upper_tail` (ε-greedy on S: C51 S = U_0.5(Z); PDC S = Q0 + U_0.5(Z4) − μ(Z4)); β 1, ρ 0.5, level 4 fixed; targets mean-greedy and evaluation mean-based in every run (upper-tail amendment §3–§10) |
+| run ids | plain: `ars-<method>-<game>-s<seed>` (legacy scheme kept); layernorm: `ars-<method>-ln-<game>-s<seed>`; upper-tail: `ars-<method>[-ln]-ut-<game>-s<seed>` |
 | data root | `/data/user_data/vineethb/pdc-study/arx/runs/`; the 10M runs under `.../ars/runs/` are a read-only milestone |
-| execution order | phase 1: original four games (48 runs) → audited interim report (labelled as the four-game subset) → phase 2: added four games (48 runs), launched automatically after the interim report is pushed (D-X14) |
+| execution order | phase 1: original four games (80 runs since the upper-tail amendment) → audited interim report (labelled as the four-game subset) → phase 2: added four games (80 runs), launched automatically after the interim report is pushed (D-X14) |
 | independent review | audit subagents (no job control) review algorithm, fidelity, recovery, diagnostics, analysis; findings and resolutions in `audits/`; every material claim cites code, configs, tests, logs, checkpoints or outputs (D-X16) |
 
 ### 0.2 What changed relative to §2–§17

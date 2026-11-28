@@ -1102,3 +1102,525 @@ Treat maximum useful compute utilization as an immediate execution priority. Hav
 Optimize completed useful work and Phase 1 completion time—not utilization percentages alone. Preserve learning semantics, required diagnostics, checkpoint integrity, and recovery gates. Benchmark contention can affect timing and reliability, so monitor it accordingly.
 
 Report the measurements, actions taken, resulting placement, and any remaining idle capacity with its concrete blocker in the next hourly review. This optimization work is already authorized; proceed now.
+
+---
+
+# Amendment: upper-tail behavior policies for C51 and PDC (received 2026-11-28 before 13:08 EST)
+
+Recorded verbatim.
+
+Incorporate this exploration-versus-exploitation comparison into the main
+study. This amendment authorizes its implementation, validation, training,
+evaluation, and analysis.
+
+Before editing or submitting jobs, review this amendment in three deliberate
+passes:
+1. Reconcile its scope with the current project and live run manifest.
+2. Trace its mathematical definitions through training, targets, evaluation,
+   optimized paths, and checkpoints.
+3. Check validation coverage, diagnostics, scheduling, and audit requirements.
+
+Record concrete findings and resolutions. Do not substitute a statement
+that you have "thought carefully" for evidence.
+
+Then add this as a dated amendment to project.md and update state.md,
+checklist.md, decisions, run manifest, scheduling plans, and handover.
+Preserve earlier instructions and artifacts unless explicitly superseded here.
+
+## 1. Scope and run counts
+
+Keep all 96 existing production conditions:
+
+8 games × 3 methods × 2 architectures × 2 seeds.
+
+These are the existing mean-based epsilon-greedy behavior controls:
+- C51.
+- HL-Gauss.
+- PDC with an HL-Gauss base and eight C51 levels.
+
+Add upper-tail behavior conditions for:
+- C51.
+- PDC, using level k=4 for its behavior bonus.
+
+Include both plain and LayerNorm architectures and seeds 1 and 2.
+
+Additional runs:
+8 games × 2 methods × 2 architectures × 2 seeds = 64.
+
+Updated total: 160 production runs.
+
+| Condition | Total runs |
+|---|---:|
+| Existing mean-based C51 | 32 |
+| Existing mean-based HL-Gauss | 32 |
+| Existing mean-based PDC | 32 |
+| New upper-tail C51 | 32 |
+| New upper-tail PDC | 32 |
+| Total | 160 |
+
+Every run targets 50M total training agent steps, including warm-up.
+
+All 64 added runs start from fresh initialization. Do not convert an ongoing
+control into an exploration run or warm-start from its trained checkpoint,
+replay, optimizer, or normalizer.
+
+No additional standalone HL-Gauss exploration condition is authorized.
+No beta, tail-fraction, or PDC-depth sweep is authorized.
+Seeds remain 1 and 2 only.
+
+## 2. Preserve the two-phase execution order
+
+Phase 1:
+Breakout, Qbert, Seaquest, Asterix.
+
+Phase 2:
+Pong, SpaceInvaders, MsPacman, Frostbite.
+
+Each phase now contains:
+- 48 existing mean-based conditions.
+- 32 added upper-tail conditions.
+- 80 runs total.
+
+Continue valid ongoing Phase 1 work. Add the new Phase 1 conditions after
+their validation gates pass.
+
+Complete all Phase 1 training, required evaluations, diagnostics, and the
+audited interim report before beginning or resuming Phase 2. The interim
+report must now include the exploration comparison.
+
+Phase 2 begins automatically after the interim report is saved and pushed.
+No further approval is needed.
+
+Keep all Phase 2 training held in the meantime. Preserve any prior progress.
+
+## 3. Exact experimental intervention
+
+Change only the rule for selecting NON-RANDOM TRAINING actions.
+
+Keep:
+- The existing epsilon schedule and uniform-random action branch.
+- Networks, architecture conditions, initialization rules, and precision.
+- Reward processing and normalizer algorithm.
+- Replay, warm-up, batch size, optimizer, and update schedules.
+- Critic targets, losses, target synchronization, and terminal semantics.
+- Main evaluation policies and evaluation schedules.
+
+The new behavior may naturally change visited states, collected rewards,
+replay contents, normalizer history, and learned parameters. These are
+consequences of the intervention, not reasons to force trajectories or
+normalization scales to match.
+
+Do not add a bonus to rewards or TD targets.
+
+## 4. Fixed exploration parameters
+
+Use:
+- Bonus coefficient beta = 1.
+- Upper-tail probability fraction rho = 0.5.
+- PDC behavior level k = 4.
+
+These remain fixed throughout training. Do not anneal them, tune them per
+game, or change them in response to results.
+
+All eight PDC auxiliary levels continue training exactly as before.
+Selecting level 4 for behavior does not reduce PDC to four levels.
+
+## 5. Upper-half statistic
+
+For categorical probabilities p_j on ascending atoms z_j, define the upper
+half by PROBABILITY MASS, not by the number of atoms.
+
+For each atom, working from highest return downward:
+
+w_j = min(p_j, max(0, rho - sum_(l>j) p_l))
+
+Then:
+
+U_rho(Z) = sum_j w_j*z_j / rho
+mu(Z)    = sum_j p_j*z_j
+
+Use rho=0.5. Include a fractional amount of the boundary atom when needed.
+
+Do not:
+- Average the top 25 or 26 atom locations.
+- Average categories without probability weights.
+- Use the maximum atom.
+- Use a single quantile in place of the upper-half mean.
+- Apply this calculation to logits instead of probabilities.
+
+Compute the statistic from the existing FP32 online-network categorical
+probabilities. Define numerical tolerances for accumulated mass and
+nonnegativity checks. Do not conceal material errors through arbitrary
+clipping or fallback values.
+
+For PDC level 4, use C51 atom locations, not HL-Gauss bin centers.
+
+## 6. Training behavior policies
+
+Let Q_mean(s,a) denote the ordinary exploitation value:
+- C51: its categorical mean.
+- HL-Gauss: its histogram mean decoded using bin centers.
+- PDC: the HL-Gauss base mean Q_0(s,a).
+
+Existing controls retain:
+
+With probability epsilon_t:
+    choose uniformly among all legal actions.
+Otherwise:
+    choose argmax_a Q_mean_online(s,a).
+
+New upper-tail C51 uses:
+
+S_C51(s,a) = U_0.5(Z_online(s,a)).
+
+New upper-tail PDC uses:
+
+S_PDC(s,a) =
+    Q_0_online(s,a)
+    + U_0.5(Z_4_online(s,a))
+    - mu(Z_4_online(s,a)).
+
+For both new conditions:
+
+With probability epsilon_t:
+    choose uniformly among all legal actions.
+Otherwise:
+    choose argmax_a S(s,a).
+
+Important details:
+
+- Use the ONLINE network for behavior scores.
+- Score every legal action. Do not sample a limited candidate-action set.
+- Preserve the existing tie-breaking convention.
+- Preserve epsilon's existing counter semantics and schedule.
+- During the fully random warm-up, the upper-tail score does not affect actions.
+- Once epsilon reaches 0.01, approximately 99% of training decisions use
+  the upper-tail score and 1% use the random branch.
+- There is no additional explorer/exploiter coin flip.
+- The PDC score is not simply U_0.5(Z_4): retain its base mean and subtract
+  the level's own mean exactly as shown.
+- The score is an action-ranking quantity, not a predicted return target.
+  Do not clip or project it onto [-10,+10].
+- Use the same reward/value units already used by the critic. Do not apply
+  another reward-normalization factor to the bonus.
+
+The behavior remains potentially risk-seeking throughout training because
+beta does not decay. That is an intentional feature of this experiment,
+not evidence that the bonus estimates epistemic uncertainty.
+
+## 7. Critic targets remain unchanged
+
+Bootstrap selection must remain MEAN-GREEDY.
+
+For C51:
+
+a_star = argmax_a mu(Z_target(s_next,a)).
+
+Construct the ordinary distributional target using Z_target at this
+mean-selected action.
+
+For PDC:
+
+a_star = argmax_a Q_0_target(s_next,a).
+
+Use this same target-base-selected action in all nine head targets:
+- Base: existing HL-Gauss scalar TD target.
+- Level 1: sharp categorical projection of the base scalar TD target.
+- Level k>=2: categorical one-step backup of target level k−1.
+
+Retain stop-gradient through every target, the sum of nine batch-mean
+PDC losses, and one joint optimizer update per scheduled learner step.
+
+Never use the upper-tail behavior score:
+- To choose a bootstrap action.
+- As a value inside a target.
+- As a reward bonus.
+- To change level targets or loss weights.
+
+Keeping target construction unchanged does not imply identical numerical
+targets across runs: the behavior changes the data and learned networks.
+
+## 8. Separate behavior from value APIs
+
+Maintain explicit, separate functions for:
+1. Mean action values.
+2. Training behavior scores.
+
+Mean values remain the interface for bootstrap selection and main evaluation.
+Training behavior scores select mean-based or upper-tail behavior according
+to an explicit configuration field.
+
+Do not globally replace q_values with upper-tail scores.
+
+Inspect and update:
+- The ordinary training loop.
+- Every fused or optimized training/action-selection path.
+- Batched inference and GPU packing paths.
+- Checkpoint restoration and pending post-horizon action selection.
+- Configuration serialization and run identity.
+
+Preserve the existing order of learner updates, target copies, and action
+selection. Adding the score calculation must not introduce actor staleness,
+extra optimizer updates, or additional environment steps.
+
+Use a deterministic score computation without consuming training RNG draws.
+Preserve the epsilon branch's RNG behavior.
+
+## 9. Run identity, pairing, and recovery
+
+Add an explicit behavior-policy field, with distinct values for:
+- Existing mean-based epsilon-greedy controls.
+- New upper-half epsilon-greedy behavior.
+
+Record beta, rho, and PDC behavior level in applicable configurations.
+
+Every logical run must be uniquely identified by:
+game, method, architecture, training seed, and behavior condition.
+
+Preserve existing control IDs, paths, and checkpoint compatibility through
+explicit schema/version handling. Do not rename active runs unnecessarily.
+
+Match initial network parameter tensors between each new run and its
+corresponding control where reproducibly possible. Use the same
+initialization and RNG-stream definitions; do not assume equal seed numbers
+alone guarantee matching initialization.
+
+Each run remains independent: separate environment, replay, optimizer,
+target network, normalizer history, counters, and RNG state.
+
+Checkpoint loading must reject accidental cross-behavior restoration.
+An exploration run must not silently resume a control checkpoint.
+
+Preserve complete recovery and preemption guarantees, including the pending
+action-selection state and behavior configuration.
+
+## 10. Main evaluation
+
+Keep the existing evaluation schedule and episode budgets unchanged.
+
+Main evaluation ALWAYS uses ordinary expected-value action selection:
+- C51: categorical mean.
+- PDC: HL-Gauss base mean.
+
+Use evaluation epsilon=0.001 and sticky probabilities 0.25 and 0.
+
+Disable the upper-tail behavior score in main evaluation. Do not report
+upper-tail policy performance as the main result.
+
+Keep the existing frozen evaluation seed lists shared across comparable
+conditions, including the separate final-evaluation list.
+
+Retain the existing final PDC auxiliary-head evaluations as separately labeled
+diagnostics. They do not replace the primary base-acting evaluation.
+
+The question is whether collecting data with upper-tail behavior produces
+a better mean-based policy.
+
+Report training returns separately. Higher exploratory training returns
+alone do not answer this question.
+
+## 11. Diagnostics for behavior and learning
+
+Retain all existing diagnostics and their cadence.
+
+Add lightweight counters identifying:
+- Random-branch decisions.
+- Mean-selected and upper-tail-selected actions on diagnostic states.
+- Fraction of diagnostic states where the two rules select different actions.
+- Actual non-random decisions changed by the bonus, using a documented
+  deterministic sampling schedule if continuous measurement is expensive.
+
+On the existing fixed probes and diagnostic batches, record:
+- Ordinary mean values.
+- Upper-half means.
+- Upper-half premiums: U_0.5(Z)-mu(Z).
+- Resulting behavior scores.
+- Mean-value gaps between actions.
+- The mean-value sacrifice when the upper-tail rule chooses a different
+  action: max_a Q_mean(s,a) - Q_mean(s,a_upper).
+- For PDC, level-4 mean minus base mean.
+- Relevant support-boundary mass and projection errors.
+
+Compare bonus magnitudes with the C51 atom spacing, 0.4, and with action-value
+gaps. Small bonuses can still change actions when value gaps are small;
+do not dismiss them using atom spacing alone.
+
+Record these quantities for controls on fixed probes where possible,
+without changing their actions or RNG state.
+
+To assess discovery:
+- Preserve episode scores, best score so far, reward-event statistics,
+  and time of first observed reward events.
+- Specify one reproducible observation-based coverage proxy before reading
+  comparative results, with identical preprocessing and sampling across runs.
+- Label it explicitly as a proxy. Image diversity or raw state hashes do not
+  by themselves establish useful exploration.
+- Relate discovery/coverage measurements to subsequent mean-policy evaluation
+  improvement at matched training budgets.
+
+Do not claim that upper-tail mass or disagreement among PDC levels is a
+calibrated epistemic uncertainty estimate.
+
+## 12. Required validation gates
+
+Before releasing the added conditions:
+
+1. Verify the manifest contains exactly 160 production cells and only seeds
+   1 and 2.
+
+2. Test upper-tail integration against an independent reference:
+   - Point masses.
+   - Symmetric and asymmetric distributions.
+   - Fractional boundary-atom inclusion.
+   - Mass at support endpoints.
+   - Near-zero category probabilities.
+
+3. Include this hand-check:
+   Probabilities 0.25 at -2, 0.50 at 0, and 0.25 at 4 give:
+   - Mean = 0.5.
+   - Upper-half mean = 2.
+   - Upper-half premium = 1.5.
+   - C51 behavior score = 2.
+   - PDC behavior score = Q_0 + 1.5.
+
+4. In TEST-ONLY configurations:
+   - beta=0 recovers mean-based behavior.
+   - rho=1 produces zero centered bonus and recovers mean-based behavior.
+   These are not additional production conditions.
+
+5. On identical parameters, replay batches, normalization state, and RNGs,
+   verify that toggling behavior mode leaves critic targets, losses,
+   gradients, and optimizer updates unchanged.
+
+6. Construct a case where mean and upper-tail action rankings differ:
+   - Training behavior must select the prescribed action.
+   - Bootstrap selection must still use the mean.
+   - Main evaluation must still use the mean.
+
+7. Verify random warm-up and epsilon scheduling are unchanged.
+
+8. Verify ordinary and optimized action-selection paths agree, including
+   tie handling and PDC head indexing.
+
+9. Verify the PDC behavior score uses level 4 while all eight levels train.
+
+10. Verify existing controls retain their previous outputs and updates.
+
+11. Verify evaluation cannot mutate training state.
+
+12. Test forced interruption/resume of an added condition, including correct
+    restoration of behavior mode and RNG state.
+
+Maintain the validated reference implementation alongside optimized paths.
+Do not weaken a gate because the new score appears simple.
+
+## 13. Scheduling and resource use
+
+Continue valid existing Phase 1 work while implementing and validating this
+amendment.
+
+Use full available general and preemptible capacity within my user budget
+and scheduler rules. Preserve the existing instruction to optimize useful
+throughput and Phase 1 completion time.
+
+Profile the added behavior calculation and fuse it where equivalent.
+Do not change precision, learning semantics, diagnostic coverage, or required
+evaluations to obtain speed.
+
+Do not assume additional behavior scoring has zero overhead, particularly
+where existing PDC inference computes only the base.
+
+Keep packing, peak-memory, probe, checkpoint, and recovery measurements
+current. Avoid duplicate submissions and unsafe contention.
+
+Update completion estimates for 80 Phase 1 runs and 80 Phase 2 runs.
+Do not quietly leave the new conditions behind while declaring a phase
+complete.
+
+## 14. Reporting and interpretation
+
+The interim and final reports must include matched comparisons:
+
+- Upper-tail C51 versus mean-based C51.
+- Upper-tail PDC versus mean-based PDC.
+- Difference between those two behavior-policy effects.
+
+Show each comparison separately by game, architecture, training seed,
+sticky mode, and matched training budget.
+
+The main outcomes are:
+- Final mean-policy evaluation score.
+- Mean-policy evaluation learning-curve area.
+- Discovery followed by sustained improvement of the mean policy.
+
+Show individual seeds and report the limits of having only two training
+replicates. Evaluation episodes are not additional training seeds.
+
+Distinguish:
+- Better data collection.
+- Risk-seeking behavior.
+- Changes in approximation/projection error.
+- Effects associated with different normalization histories.
+
+Do not infer a mechanism from correlations alone.
+
+Keep these research questions as motivation, not permission for new runs:
+1. Does upper-tail-guided behavior discover experience that improves the
+   mean policy beyond simply preferring variable outcomes?
+2. Does PDC's finite distributional horizon produce a different exploration
+   benefit from C51's recursively distributional target, and how much of
+   that difference accompanies estimation or projection error?
+
+The PDC comparison uses k=4 only. Do not claim this identifies the best depth
+or establishes a monotonic effect of depth.
+
+## 15. Mandatory audits and external certification
+
+Other experts will review this work. Make every material implementation and
+result claim traceable to versioned code, configurations, tests, logs,
+checkpoints, or analysis outputs.
+
+Keep the hourly operational reviews and two-hourly deeper reviews running.
+Add this amendment's counts, behavior/target separation, diagnostics, and
+evaluation rules to their checklists.
+
+Use independent audit subagents to examine, at minimum:
+
+- Mathematical correctness: weighted upper-tail calculation, centering,
+  PDC level selection, and fixed beta/rho.
+- Implementation correctness: both training paths, unchanged targets and
+  evaluation, RNG behavior, checkpoint identity, and resume.
+- Experimental and analysis fidelity: matched controls, run coverage,
+  episode/seed accounting, diagnostic completeness, and supported claims.
+
+Auditors must inspect actual artifacts and attempt to find counterexamples.
+They must not independently submit, cancel, or modify production jobs.
+
+Record each finding, severity, affected versions/runs, evidence, corrective
+action, and verification. Preserve unresolved disagreements. Pause affected
+production work when validity is uncertain; continue unaffected work.
+
+Before declaring the amended study complete, prepare an external-review
+package containing:
+- The frozen protocol and amendment history.
+- Exact code commits and resolved configuration manifest.
+- Algorithm equations and API separation.
+- Test and equivalence evidence.
+- Resume/recovery evidence.
+- Run/evaluation coverage and incident records.
+- Reproducible analysis and representative raw artifacts.
+
+Request independent external expert review and written certification of
+the specific implementation and result versions. Each review should identify
+the reviewer, reviewed artifacts, checks performed, limitations, unresolved
+issues, and verdict: pass, qualified pass, or fail.
+
+Do not fabricate an external review, treat audit subagents as external human
+experts, or self-certify on their behalf. If external reviewers or their
+responses are unavailable, explicitly mark external certification as pending
+and provide the review package to me.
+
+Passing internal gates authorizes production; waiting for external review
+does not require idling otherwise valid work. However, never describe the
+study as externally certified until that certification has actually been
+received for the reported version.

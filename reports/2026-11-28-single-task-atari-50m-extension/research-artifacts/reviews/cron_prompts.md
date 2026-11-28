@@ -1,5 +1,7 @@
 # ARX review cron prompts (restore source)
 
+Updated 13:13 for the upper-tail amendment: current ids 81ab3210 (hourly, `17 * * * *`) and 19ce6bba (deep, `47 */2 * * *`). The texts below are the pre-amendment versions; the current texts add: 160 cells by method × architecture × behavior; phase 2 held; upper-tail behavior only for training non-random actions (targets mean-greedy, evaluation mean-based; β 1, ρ 0.5, PDC level 4 fixed); behavior counters and coverage proxy; restarts counted from system/*.jsonl and sacct; external certification pending until real external reviews arrive. When restoring, use these additions.
+
 Re-create with CronCreate if CronList lacks either task. Record the new id and the gap in state.md.
 
 ## ARX HOURLY REVIEW — cron `17 * * * *`

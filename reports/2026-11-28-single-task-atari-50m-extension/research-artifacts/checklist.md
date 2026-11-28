@@ -1,9 +1,9 @@
-# ARX checklist (ARS 50M extension + scope amendment + two phases + independent review)
+# ARX checklist (ARS 50M extension + scope amendment + two phases + independent review + upper-tail amendment)
 
 Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Every [x] names its evidence.
 
 ## 0. Owner obligations (NON-NEGOTIABLE; original_prompt.md)
-- [ ] 0.1 Exactly 96 production runs: 8 games × {c51, hlgauss, pdc} × {plain, layernorm} × seeds {1, 2}.
+- [ ] 0.1 Exactly 160 production runs: 96 mean-behavior controls + 64 upper-tail (c51, pdc × 2 archs × seeds 1–2).
 - [x] 0.2 No seed-3 or seed-4 work; seed 3 cancelled with nothing to stop (D-X5); run_pack refuses seeds ∉ {1,2}.
 - [ ] 0.3 50,000,000 total training agent steps per run, warm-up included (continuations: 10M → 50M).
 - [~] 0.4 10M milestone byte-identical (stat manifest; read-only tree, D-X2); re-verify at the audits.
@@ -14,7 +14,11 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 - [ ] 0.9 Evaluation schedule (74 points; 100 episodes at 10M fresh runs and 50M; PDC aux readouts at 50M).
 - [ ] 0.10 All diagnostics present; missing ≠ zero.
 - [~] 0.11 Hourly and two-hourly reviews active through both phases until the final audit (6b134ce6, e44b5e0c; G1).
-- [ ] 0.12 Two phases (D-X14): phase 1 (48 runs, original games) → audited interim report → phase 2 (48 runs).
+- [ ] 0.12 Two phases (D-X14): phase 1 (80 runs, original games) → audited interim report incl. the exploration
+      comparison → phase 2 (80 runs). Phase 2 held until then.
+- [ ] 0.15 Upper-tail amendment: behavior only for training non-random actions; targets mean-greedy; evaluation
+      mean-based; β 1, ρ 0.5, PDC level 4 fixed; gates §12 (1–12); three independent audits; external certification
+      requested and marked PENDING until real reviews arrive.
 - [~] 0.13 Independent audits (D-X16): findings and resolutions recorded; disagreements visible; claims traceable.
 - [ ] 0.14 Final four-pass audit; final report; handover.
 
@@ -38,12 +42,24 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 - [x] 3.3 Findings resolved (audits/2026-11-28-audit-{A,B}-resolution.md); B6 disagreement recorded.
 - [ ] 3.4 Later audits: diagnostics/analysis before the interim report; again before the final report.
 
-## 4. Phase 1 production (48 runs; original four games)
+## 3b. Upper-tail amendment (D-X19)
+- [x] 3b.1 Verbatim amendment; three-pass review before edits (audits/2026-11-28-upper-tail-amendment-three-pass-review.md).
+- [x] 3b.2 Phase-1 layernorm control jobs held 13:08 (never started) so they record the new diagnostics from step 0.
+- [x] 3b.3 Config (behavior fields; 160 cells; control hashes unchanged), run_pack/recipes/manifest generator (64 recipes).
+- [~] 3b.4 Implementation + tests (behavior_scores API; both training paths; counters; coverage proxy; diagnostics;
+      gates §12) — subagent; orchestrator verifies; full suite on GPU (deterministic).
+- [ ] 3b.5 Benchmark behavior scoring overhead (c51-ut, pdc-ut) and packing for 2-run preempt jobs.
+- [ ] 3b.6 Three independent audits (math; implementation; experimental/analysis fidelity); resolve findings.
+- [ ] 3b.7 Commit; manifest (160 runs); move running plain controls to the new code (graceful); release layernorm
+      controls and the 16 phase-1 upper-tail jobs (canary first).
+- [ ] 3b.8 External-review package; request external review; certification PENDING until received.
+
+## 4. Phase 1 production (80 runs; original four games)
 - [x] 4.1 Canary arx-p1-plain-breakout-s1 (11310660, a0ba30d): 11M checkpoint + evaluations PASS 12:03:50.
 - [x] 4.2 Other 7 phase-1 plain jobs submitted 12:04–12:08 (11310752/53/57/58/64/91/95).
 - [ ] 4.3 After 2.4: layernorm canary arx-p1-ln-breakout-s1 (preempt), then the other 7 layernorm jobs.
 - [x] 4.4 run_manifest.json regenerated at a0ba30d (35fd43c).
-- [ ] 4.5 All 48 at 50M; all evaluations, aux readouts, diagnostics; checkpoints verified.
+- [ ] 4.5 All 80 at 50M; all evaluations, aux readouts, diagnostics; checkpoints verified.
 
 ## 5. Interim report (phase 1)
 - [ ] 5.1 analyze.py for 4 games × 3 methods × 2 archs × 2 seeds; interactions; 10M milestone comparison.
@@ -51,10 +67,11 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       normalization effects, PDC diagnostics, incidents, limitations.
 - [ ] 5.3 Audit of the interim report (four passes + independent auditor); push.
 
-## 6. Phase 2 production (48 runs; added four games) — automatic after 5.3 is pushed
+## 6. Phase 2 production (80 runs; added four games) — automatic after 5.3 is pushed
 - [ ] 6.1 Launch arx-p2-* (plain on general, layernorm on preempt); restored runs: c51-pong-s1/s2, c51-spaceinvaders-s2
       from their checkpoints; c51-spaceinvaders-s1 from scratch (old outputs quarantined).
-- [ ] 6.2 All 48 at 50M; evaluations and diagnostics.
+- [ ] 6.2 All 80 at 50M; evaluations and diagnostics.
 
 ## 7. Final
-- [ ] 7.1 Final report (96 runs); final four-pass audit; independent audit; handover; close reviews.
+- [ ] 7.1 Final report (160 runs); final four-pass audit; independent audits; external-review package; handover;
+      close reviews.

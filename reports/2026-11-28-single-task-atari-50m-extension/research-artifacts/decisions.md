@@ -187,3 +187,22 @@ Remaining idle capacity: none on general (8/8 GPUs, 3 runs each, measured optimu
 idle for us only because the queue has not started our jobs (blocker: queue priority). Rebalancing rule: when
 general GPUs free (phase-1 plain completes, Sunday morning by estimate), any phase-1 layernorm job still pending on
 preempt is moved to general (`ae slurm hold/update Partition=general QOS=normal/release`).
+
+## D-X19 2026-11-28 (recorded 13:13) — Upper-tail behavior amendment: review, holds, layout, code version
+Three-pass review before any edit: audits/2026-11-28-upper-tail-amendment-three-pass-review.md (P1–P3).
+- 13:08: the 8 phase-1 layernorm control jobs (11311213, 11311234–40, 11311242; never started) were HELD so these
+  controls record the amendment's new diagnostics (coverage proxy, discovery measures, behavior probes) identically
+  from step 0; they are resubmitted at the new code once its gates pass.
+- Configuration: `behavior` ∈ {mean, upper_tail}, `ut_beta` 1.0, `ut_rho` 0.5, `pdc_behavior_level` 4, hashed only for
+  upper-tail runs, so all 96 control hashes and ids are unchanged. 160 production cells (test_scope_matrix).
+- Layout (make_recipes_arx.py): per phase, 8 general plain-control jobs (3 runs), 8 preempt layernorm-control jobs
+  (3 runs), 16 preempt upper-tail jobs `arx-p<N>-ut-<plain|ln>-<game>-s<seed>` (c51-ut + pdc-ut, 2 runs) = 24 preempt
+  GPUs, the full preempt allocation; 64 recipes, 160 runs. Rebalancing to general as general GPUs free (D-X18 rule).
+- Code version: after the implementation passes its gates and the three independent audits, the running plain
+  controls move to the new code by the graceful USR1 procedure (D-X15), so that all phase-1 runs share one version and
+  controls record behavior probes and the coverage proxy. Disclosed limitation: their coverage proxy starts at that
+  restart (plain continuations have no 0–10M history in any case; plain PDC controls miss their first ~3M steps);
+  comparisons of discovery use matched windows only.
+- Reviews re-created for the amendment: 81ab3210 (hourly), 19ce6bba (deep); old 6b134ce6 and e44b5e0c deleted (no
+  duplicates). The deep review's 13:47 slot is skipped by the re-creation (next 14:53): gap G2, disclosed.
+- External certification: will be requested with an external-review package; marked PENDING until real reviews arrive.
