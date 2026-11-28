@@ -80,3 +80,5 @@ arnav: 165,416 entries, 135.2 GB; qis: 161,093 entries, 22.1 GB). Deleted with `
 paths (no globs). After (10:04): all three absent; `df` 60 GB used, 441 GB free (was 326 GB used). Untouched and
 verified: the rest of `study2` (p1d, pmt/{diag,qa,follow,...}, wandb, venv2-freeze.txt), `ars/runs` (still read-only),
 `arx`, `envs`, `.cache`, `robomimic`, venvs.
+10:07: the deletion-record directory `pdc-study/deletion-records-20261128/` (3 listing files, 3.4 MB) was deleted on
+the owner's instruction; the entry counts and sizes above remain the record.
