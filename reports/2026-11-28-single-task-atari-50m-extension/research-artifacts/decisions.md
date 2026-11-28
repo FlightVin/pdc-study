@@ -82,3 +82,18 @@ verified: the rest of `study2` (p1d, pmt/{diag,qa,follow,...}, wandb, venv2-free
 `arx`, `envs`, `.cache`, `robomimic`, venvs.
 10:07: the deletion-record directory `pdc-study/deletion-records-20261128/` (3 listing files, 3.4 MB) was deleted on
 the owner's instruction; the entry counts and sizes above remain the record.
+
+## D-X11 2026-11-28 (recorded 10:33) — Probe builder restricted to the plain c51 seed-1 run
+The common per-game probe (completed study D7) was built by "the c51 seed-1 run" at 250K. With two architectures,
+both plain and LayerNorm c51 seed 1 qualified and could race on the same file (check-then-write), so workers could
+read different probes. Now only the plain c51 seed-1 run builds it (train.py); original-game probes are the
+completed study's files (copied, sha256-checked); new-game probes come from the plain c51 seed-1 runs, which are in
+the general jobs. Test: test_only_plain_c51_seed1_builds_probe.
+
+## D-X12 2026-11-28 (recorded 10:33) — Code freeze and release order
+Production code: commit a017c94 (134 tests PASS, deterministic kernels, standby 11309137, 10:29). Submission commit
+b2c7cec adds only run_manifest.json. Release order: (1) canary general job arx-gen-breakout-s1 (11309985; two
+continuations + one fresh plain c51 run), checked for first training metrics before the other 7 general jobs;
+(2) real interruption/resume test arx-test-pack-resume (11309984, preempt; plain pdc, layernorm c51, layernorm pdc);
+(3) PDC and LayerNorm production after the resume test and the benchmark (Pass 3–4), with one canary per family.
+Standby 11309136 cancelled 10:32 to free a general GPU; 11309137 runs the benchmark and is cancelled after it.
