@@ -50,6 +50,9 @@ def main():
     ap.add_argument("--label", required=True)
     ap.add_argument("--runs", required=True)
     ap.add_argument("--git-commit", default=os.environ.get("ARS_GIT_COMMIT", "unknown"))
+    ap.add_argument("--impl", default="fused", choices=("ref", "fused"))
+    ap.add_argument("--test-env-steps", type=int, default=None, help="TESTS ONLY: stop trainers early")
+    ap.add_argument("--test-override", default=None, help="TESTS ONLY: JSON config overrides")
     a = ap.parse_args()
     runs = [r.split(":") for r in a.runs.split(",")]
     os.makedirs(os.path.join(a.run_root, "system"), exist_ok=True)
@@ -59,11 +62,13 @@ def main():
     trainers, workers, logs = {}, {}, []
     for game, method, seed in runs:
         rid = f"ars-{method}-{game.lower()}-s{seed}"
-        common = ["--game", game, "--method", method, "--seed", seed, "--run-root", a.run_root]
+        common = ["--game", game, "--method", method, "--seed", seed, "--run-root", a.run_root] + \
+            (["--override", a.test_override] if a.test_override else [])
         lt = open(os.path.join(a.run_root, "logs", f"{rid}.train.log"), "a")
         le = open(os.path.join(a.run_root, "logs", f"{rid}.eval.log"), "a")
         logs += [lt, le]
-        trainers[rid] = subprocess.Popen([PY, "-m", "atari_rescale.train", *common, "--git-commit", a.git_commit],
+        trainers[rid] = subprocess.Popen([PY, "-m", "atari_rescale.train", *common, "--git-commit", a.git_commit,
+                                          "--impl", a.impl] + (["--env-steps", str(a.test_env_steps)] if a.test_env_steps else []),
                                          stdout=lt, stderr=subprocess.STDOUT, env=env)
         workers[rid] = subprocess.Popen([PY, "-m", "atari_rescale.evaluate", *common, "--follow"],
                                         stdout=le, stderr=subprocess.STDOUT, env=env)
@@ -102,6 +107,13 @@ def main():
             sysf.write(json.dumps({"time": time.time(), "event": "exit", "trainers": rc_t, "workers": rc_w,
                                    "signal": stop["sig"], "bad": bad}) + "\n")
             return 1 if bad else 143
+        if a.test_env_steps and len(rc_t) == len(trainers) and all(v == 0 for v in rc_t.values()):
+            for p in workers.values():          # TESTS ONLY: early-stopped trainers never write TRAIN_DONE
+                if p.poll() is None:
+                    p.send_signal(signal.SIGTERM)
+                    p.wait(timeout=600)
+            sysf.write(json.dumps({"time": time.time(), "event": "exit-test", "trainers": rc_t}) + "\n")
+            return 0
         if len(rc_t) == len(trainers) and len(rc_w) == len(workers):
             sysf.write(json.dumps({"time": time.time(), "event": "exit", "trainers": rc_t, "workers": rc_w}) + "\n")
             return 0
