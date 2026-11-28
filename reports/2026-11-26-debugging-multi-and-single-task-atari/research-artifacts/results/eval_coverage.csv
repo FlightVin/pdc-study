@@ -155,8 +155,8 @@ dms-a-c51-asterix-s1,A,c51,asterix,1,6,175000,sticky_on,10
 dms-a-c51-asterix-s1,A,c51,asterix,1,6,175000,sticky_off,10
 dms-a-c51-asterix-s1,A,c51,asterix,1,7,200000,sticky_on,10
 dms-a-c51-asterix-s1,A,c51,asterix,1,7,200000,sticky_off,10
-dms-a-c51-asterix-s1,A,c51,asterix,1,8,225000,sticky_on,0
-dms-a-c51-asterix-s1,A,c51,asterix,1,8,225000,sticky_off,0
+dms-a-c51-asterix-s1,A,c51,asterix,1,8,225000,sticky_on,10
+dms-a-c51-asterix-s1,A,c51,asterix,1,8,225000,sticky_off,10
 dms-a-c51-asterix-s1,A,c51,asterix,1,9,250000,sticky_on,0
 dms-a-c51-asterix-s1,A,c51,asterix,1,9,250000,sticky_off,0
 dms-a-pdc-breakout-s1,A,pdc_hl_c51,breakout,1,0,25000,sticky_on,0
