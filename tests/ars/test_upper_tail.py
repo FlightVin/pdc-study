@@ -22,7 +22,8 @@ from atari_rescale import checkpoint as C  # noqa: E402
 from atari_rescale import targets as T  # noqa: E402
 from atari_rescale.config import Config  # noqa: E402
 from atari_rescale.learner import Learner  # noqa: E402
-from atari_rescale.stats import CoverageProxy, coverage_key  # noqa: E402
+from atari_rescale import stats as ST  # noqa: E402
+from atari_rescale.stats import CoverageProxy, coverage_hash, coverage_key  # noqa: E402
 
 OV = dict(replay_capacity=6_000, min_replay_history=800, target_update_period=400, epsilon_decay_period=1_000,
           ckpt_every_env_steps=10 ** 9, probe_every_env_steps=1_000, diag_every_updates=50,
@@ -97,6 +98,13 @@ def batch(seed=0, a=4, b=32):
     return (r.integers(0, 256, (b, 84, 84, 4), dtype=np.uint8), r.integers(0, a, b).astype(np.int32),
             r.normal(0, 3, b).astype(np.float32), r.integers(0, 256, (b, 84, 84, 4), dtype=np.uint8),
             r.random(b) < 0.25)
+
+
+def cov_state(run):
+    """Complete coverage-proxy state as comparable Python values."""
+    d = run.coverage.state_dict()
+    return (d["cumulative"].tolist(), d["window"].tolist(), d["started_env_step"], d["window_start_env_step"],
+            d["carry_new"])
 
 
 def leaves(t):
@@ -390,7 +398,7 @@ def test_gate8_fused_matches_reference_upper_tail(tmp_path, method, game):
     np.testing.assert_array_equal(a.replay.frames[:n], np.asarray(b.dframes[:n]))
     np.testing.assert_allclose(flat(a.state["online"]), flat(b.state["online"]), rtol=0, atol=1e-5)
     np.testing.assert_allclose(flat(a.state["target"]), flat(b.state["target"]), rtol=0, atol=1e-5)
-    assert a.coverage.keys == b.coverage.keys and a.first_rewards.first == b.first_rewards.first
+    assert cov_state(a) == cov_state(b) and a.first_rewards.first == b.first_rewards.first
     ra = records(os.path.join(a.mdir, "train_diag.jsonl"))
     rb = records(os.path.join(b.mdir, "train_diag.jsonl"))
     assert len(ra) == len(rb) > 0 and all("ut/frac_changed" in x for x in ra)
@@ -475,6 +483,35 @@ def test_gate9_pdc_behavior_uses_level4_and_all_levels_train():
     for h in ("out",) + LEVELS:
         assert float(m[f"grad_l2/{h}"]) > 0 and float(m[f"update_l2/{h}"]) > 0, h
     assert "ut/level_minus_base_mean" in m and "pdc/level8/loss" in m
+    assert int(m["ut/mass_violation_count"]) == 0 and np.isfinite(np.asarray(m["ut/bonus_advantage_q"])).all()
+
+
+def test_ut_summary_bonus_gap_definitions_and_support_guard():
+    """Audit UT-F F12 definitions on a constructed case, and the ascending-support guard (audit UT-M2)."""
+    cfg, lr, st = make("c51")
+    prm = split_params(lr, st["online"])                      # a_S = 1, a_m = 0 on every state
+    s = states(2, 5)
+    parts = lr.ut_parts(lr.net.apply({"params": prm}, s), 1.0, 0.5, 4)
+    d = {k: np.asarray(v) for k, v in lr.ut_summary(parts, 0.5).items()}
+    # q = (1.2, 0.6, -5.2, -5.2); bonus = U - mu = (0, 2.6, 0, 0); a_2 = action 1 (second-best mean)
+    np.testing.assert_allclose(d["ut/sacrifice_q"], 0.6, atol=1e-5)               # 1.2 - 0.6
+    np.testing.assert_allclose(d["ut/bonus_advantage_q"], 2.6, atol=1e-5)         # 2.6 - 0
+    np.testing.assert_allclose(d["ut/bonus_over_top2_gap_q"], 0.0, atol=1e-5)     # a_S = a_2: (2.6 - 2.6) / 0.6
+    assert float(d["ut/frac_changed"]) == 1.0 and int(d["ut/mass_violation_count"]) == 0
+    # all actions tied: no positive top1 - top2 gap -> NaN, never 0
+    tie = const_params(lr, st["online"], {"out": np.stack([table({20: 1, 33: 1})] * 4)})
+    d2 = lr.ut_summary(lr.ut_parts(lr.net.apply({"params": tie}, s), 1.0, 0.5, 4), 0.5)
+    assert np.isnan(np.asarray(d2["ut/bonus_over_top2_gap_q"])).all() and int(d2["ut/n_positive_top2_gap"]) == 0
+    np.testing.assert_array_equal(np.asarray(d2["ut/bonus_advantage_q"]), 0.0)
+    # descending atoms are refused
+    import atari_rescale.learner as LM
+    orig = LM.T.c51_support
+    try:
+        LM.T.c51_support = lambda n, lo, hi: jnp.linspace(hi, lo, n)
+        with pytest.raises(AssertionError):
+            Learner(Config(game="Breakout", method="c51", seed=1), 4)
+    finally:
+        LM.T.c51_support = orig
 
 
 # ---------------------------------------------------------------- gate 10
@@ -502,19 +539,36 @@ def test_gate10_controls_behavior_scores_are_q_values_bitwise(method, arch):
             lr.ut_parts(lr.net.apply({"params": prm}, s), 1.0, 0.5, 4)
 
 
-def test_gate10_control_run_counters_keys_and_paired_init(tmp_path):
+@pytest.mark.parametrize("method", ["c51", "pdc"])
+@pytest.mark.parametrize("arch", ["plain", "layernorm"])
+def test_paired_initialization_every_upper_tail_cell(tmp_path, method, arch):
+    """Each upper-tail run's initial online/target parameters and Adam state equal its control's bitwise (review
+    P2.8; audit UT-F F16), for every method x architecture with an upper-tail variant."""
+    pytest.importorskip("ale_py")
+    from atari_rescale.train import Run
+    for seed in (1, 2):
+        ctl = Run(Config(game="Seaquest", method=method, seed=seed, arch=arch, **OV), str(tmp_path / "c"))
+        ut = Run(Config(game="Seaquest", method=method, seed=seed, arch=arch, behavior="upper_tail", **OV),
+                 str(tmp_path / "u"))
+        assert jax.tree_util.tree_structure(ctl.state) == jax.tree_util.tree_structure(ut.state)
+        for x, y in zip(leaves(ctl.state), leaves(ut.state)):
+            np.testing.assert_array_equal(x, y)
+
+
+def test_gate10_control_run_counters_keys_and_metadata(tmp_path):
     pytest.importorskip("ale_py")
     from atari_rescale.train import Run
     ctl = Run(Config(game="Pong", method="pdc", seed=2, arch="layernorm", **OV), str(tmp_path))
-    ut = Run(Config(game="Pong", method="pdc", seed=2, arch="layernorm", behavior="upper_tail", **OV), str(tmp_path))
-    for x, y in zip(leaves(ctl.state), leaves(ut.state)):       # matched initial tensors (review P2.8)
-        np.testing.assert_array_equal(x, y)
     c = ctl.run(max_env_steps=1_100)
     assert c["greedy_changed_by_bonus"] is None and c["random_actions"] + c["greedy_actions"] == c["training_steps"]
     recs = records(os.path.join(ctl.mdir, "train_diag.jsonl"))
     assert recs and not any(k.startswith("ut/") for r in recs for k in r)
     cfgj = json.load(open(os.path.join(ctl.dir, "config.json")))
     assert "behavior" not in cfgj["config"] and "ut_rho" not in cfgj["config"]
+    # audit UT-I-4: behavior recorded outside the hashed dict; the hash is unchanged
+    assert cfgj["behavior"] == "mean" and "ut_rho" not in cfgj and cfgj["config_hash"] == ctl.cfg.config_hash()
+    meta = json.load(open(os.path.join(ctl.model_dir, "model-0000001000.msgpack.json")))
+    assert meta["behavior"] == "mean" and "ut_beta" not in meta and meta["config_hash"] == cfgj["config_hash"]
 
 
 # ---------------------------------------------------------------- gate 11
@@ -541,7 +595,7 @@ def test_gate11_evaluation_and_probe_do_not_mutate_state(tmp_path):
         state_before, c_before = jax.device_get(run.state), dict(run.c)
         norm_before = json.dumps(run.norm.state_dict(), default=str, sort_keys=True)
         rng_before = run.act_rng.bit_generator.state
-        cov_before = set(run.coverage.keys)
+        cov_before = cov_state(run)
         w = Worker(cfg, str(tmp_path), str(probes))
         for wk in w.pending():
             if (wk[0] == "eval" and wk[1] == 0 and wk[2] == 0.0) or (wk[0] == "probe" and wk[1] == 1_000):
@@ -551,13 +605,15 @@ def test_gate11_evaluation_and_probe_do_not_mutate_state(tmp_path):
             np.testing.assert_array_equal(x, y)
         assert dict(run.c) == c_before and run.act_rng.bit_generator.state == rng_before
         assert json.dumps(run.norm.state_dict(), default=str, sort_keys=True) == norm_before
-        assert run.coverage.keys == cov_before
+        assert cov_state(run) == cov_before
         p = json.load(open(tmp_path / cfg.run_id / "probe" / "probe-0000001000.json"))
         roles[method, beh] = p.get("ut/role")
         if method == "hlgauss":
             assert not any(k.startswith("ut/") for k in p)
             continue
         assert len(p["ut/U_q"]) == 7 and p["ut/mass_err_max"] <= 1e-5 and p["ut/w_min"] >= 0
+        assert p["ut/mass_violation_count"] == 0 and len(p["ut/bonus_advantage_q"]) == 7
+        assert len(p["ut/bonus_over_top2_gap_q"]) == 7 and len(p["ut/sacrifice_q"]) == 7
         assert sum(p["ut/mean_action_counts"]) == sum(p["ut/upper_tail_action_counts"]) == 16
         assert p["ut/params"]["rho"] == 0.5 and p["ut/params"]["beta"] == 1.0
         assert (p["ut/params"]["pdc_behavior_level"] == 4) == (method == "pdc")
@@ -593,12 +649,17 @@ def test_gate12_interrupt_resume_bitwise_upper_tail(tmp_path, method):
     np.testing.assert_array_equal(a.replay.action, b2.replay.action)
     assert a.act_rng.bit_generator.state == b2.act_rng.bit_generator.state
     assert a.replay_rng.bit_generator.state == b2.replay_rng.bit_generator.state
-    assert a.coverage.keys == b2.coverage.keys and a.coverage.new_window == b2.coverage.new_window
+    assert cov_state(a) == cov_state(b2)
     assert a.first_rewards.first == b2.first_rewards.first
     assert a.norm.denominator() == b2.norm.denominator() and a.env.frames == b2.env.frames
     for name in ("episodes.jsonl", "train_diag.jsonl", "reward_stats.jsonl", "coverage.jsonl"):
         ra, rb = records(os.path.join(a.mdir, name)), records(os.path.join(b2.mdir, name))
         assert ra == rb and (name != "coverage.jsonl" or len(ra) == 2), name
+    # the window interrupted at 1,300 (1,000-2,000) reports the same history-independent count (audit UT-F F1)
+    rec = records(os.path.join(b2.mdir, "coverage.jsonl"))
+    assert [r["env_steps"] for r in rec] == [1_000, 2_000] and all(r["window_complete"] for r in rec)
+    assert rec[1]["distinct_cells_in_window"] == records(os.path.join(a.mdir, "coverage.jsonl"))[1][
+        "distinct_cells_in_window"] > 0
 
 
 def test_gate12_fused_resume_upper_tail(tmp_path):
@@ -617,7 +678,25 @@ def test_gate12_fused_resume_upper_tail(tmp_path):
     for k in ("env_steps", "training_steps", "updates", "target_copies", "episodes") + NEW_COUNTERS:
         assert ca[k] == cb[k], k
     np.testing.assert_allclose(flat(a.state["online"]), flat(b2.state["online"]), rtol=0, atol=1e-5)
-    assert a.coverage.keys == b2.coverage.keys
+    assert cov_state(a) == cov_state(b2) and a.first_rewards.first == b2.first_rewards.first
+    # audit UT-I-7: the same RNG, replay and log checks as the reference gate
+    assert a.act_rng.bit_generator.state == b2.act_rng.bit_generator.state
+    assert a.replay_rng.bit_generator.state == b2.replay_rng.bit_generator.state
+    n = a.replay.add_count
+    assert n == b2.replay.add_count
+    for k in ("action", "reward", "terminal", "episode_end", "padding"):
+        np.testing.assert_array_equal(getattr(a.replay, k)[:n], getattr(b2.replay, k)[:n])
+    a.flush_writes()
+    b2.flush_writes()
+    np.testing.assert_array_equal(np.asarray(a.dframes[:n]), np.asarray(b2.dframes[:n]))
+    for name in ("episodes.jsonl", "reward_stats.jsonl", "coverage.jsonl"):
+        assert records(os.path.join(a.mdir, name)) == records(os.path.join(b2.mdir, name)), name
+    ra, rb = records(os.path.join(a.mdir, "train_diag.jsonl")), records(os.path.join(b2.mdir, "train_diag.jsonl"))
+    assert [r["updates"] for r in ra] == [r["updates"] for r in rb] and len(ra) > 0
+    for x, y in zip(ra, rb):
+        assert set(x) == set(y)
+        for k in ("loss", "ut/U_q", "ut/score_q", "ut/frac_changed"):
+            np.testing.assert_allclose(np.asarray(x[k], float), np.asarray(y[k], float), rtol=1e-3, atol=1e-5)
 
 
 @pytest.mark.parametrize("src_beh,dst_beh", [("mean", "upper_tail"), ("upper_tail", "mean")])
@@ -636,11 +715,14 @@ def test_gate12_cross_behavior_restore_refused(tmp_path, src_beh, dst_beh):
         Run(dst, str(tmp_path)).restore()
 
 
+@DET
 @pytest.mark.parametrize("behavior", ["upper_tail", "mean"])
 def test_gate12_old_checkpoint_without_new_keys_restores(tmp_path, behavior):
     pytest.importorskip("ale_py")
     from atari_rescale.train import Run
     cfg = Config(game="Breakout", method="c51", seed=1, behavior=behavior, **OV)
+    ref = Run(cfg, str(tmp_path / "ref"))                         # uninterrupted run with full coverage history
+    ref.run(max_env_steps=3_100)
     a = Run(cfg, str(tmp_path))
     a.run(max_env_steps=1_300)
     a.write_checkpoint("test")
@@ -655,7 +737,7 @@ def test_gate12_old_checkpoint_without_new_keys_restores(tmp_path, behavior):
     comp["sha256"]["state.pkl"] = C._sha256(os.path.join(path, "state.pkl"))
     C._fsync_write(os.path.join(path, "COMPLETE"), json.dumps(comp).encode())
     b = Run(cfg, str(tmp_path))
-    cb = b.run(max_env_steps=2_400)
+    cb = b.run(max_env_steps=3_100)
     assert cb["restarts"] == 1 and cb["counters_started_env_step"] == 1_300
     assert b.coverage.started_env_step == 1_300 and b.first_rewards.started_env_step == 1_300
     selects = cb["training_steps"] - st["counters"]["training_steps"]
@@ -665,10 +747,17 @@ def test_gate12_old_checkpoint_without_new_keys_restores(tmp_path, behavior):
     started = [e for e in ev if e["event"] == "diagnostics_started"]
     assert len(started) == 1 and set(started[0]["parts"]) == {"behavior_counters", "coverage", "first_reward_events"}
     cov = records(os.path.join(b.mdir, "coverage.jsonl"))
-    assert [r["env_steps"] for r in cov] == [2_000]     # the pre-restore record had no offset: discarded lineage
-    last = cov[-1]
-    assert last["env_steps"] == 2_000 and last["coverage_started_env_step"] == 1_300
-    assert last["counters_started_env_step"] == 1_300 and last["distinct_cells"] == len(b.coverage.keys) > 0
+    assert [r["env_steps"] for r in cov] == [2_000, 3_000]   # the pre-restore record had no offset: discarded lineage
+    first = cov[0]
+    assert first["coverage_started_env_step"] == 1_300 and first["counters_started_env_step"] == 1_300
+    assert first["window_start_env_step"] == 1_300 and first["window_complete"] is False    # partial window
+    # fresh history: the cumulative counts differ, but a complete window after the restart has the same
+    # history-independent count as the uninterrupted run (audit UT-F F1)
+    rcov = {r["env_steps"]: r for r in records(os.path.join(ref.mdir, "coverage.jsonl"))}
+    assert cov[1]["window_complete"] and rcov[3_000]["window_complete"]
+    assert cov[1]["distinct_cells_in_window"] == rcov[3_000]["distinct_cells_in_window"] > 0
+    assert cov[1]["distinct_cells"] <= rcov[3_000]["distinct_cells"]
+    assert cb["env_steps"] == ref.c["env_steps"] and np.array_equal(b.replay.action, ref.replay.action)
 
 
 # ---------------------------------------------------------------- coverage proxy (review P3.3)
@@ -695,16 +784,40 @@ def test_coverage_key_matches_direct_numpy():
         assert len(k) == 49 and k == direct_key(f) and max(k) <= 31
     assert max(coverage_key(np.full((84, 84), 255, np.uint8))) == 31
     assert coverage_key(edge)[0] == 1 and coverage_key(edge)[7] == 0
+    # hashed coverage structure (audit UT-I-3; decision D-X20): blake2b-64 of the exact 49-byte key
+    import hashlib as _h
+    k0 = coverage_key(frames[0])
+    assert coverage_hash(k0) == int.from_bytes(_h.blake2b(k0, digest_size=8).digest(), "little")
+    assert ST.COVERAGE_LABEL == "coverage proxy: 7x7 grid of 12x12 blocks, floor(mean/8), blake2b-64 hash"
+    assert (ST.COVERAGE_GRID, ST.COVERAGE_BLOCK, ST.COVERAGE_LEVEL_WIDTH) == (7, 12, 8)
+    distinct = {direct_key(f) for f in frames}
     cp = CoverageProxy(5)
     for f in frames + frames[:10]:
         cp.add(f)
-    assert len(cp.keys) == len({direct_key(f) for f in frames}) and cp.new_window == len(cp.keys)
+    assert len(cp.window) == len(distinct)
     st = cp.state_dict()
-    assert st["keys"].dtype == np.uint8 and st["keys"].shape == (len(cp.keys), 49)
+    assert st["cumulative"].dtype == np.uint64 and st["window"].dtype == np.uint64 and len(st["window"]) == len(distinct)
     cp2 = CoverageProxy()
     cp2.load_state_dict(pickle.loads(pickle.dumps(st)))
-    assert cp2.keys == cp.keys and cp2.started_env_step == 5 and cp2.take_window() == (len(cp.keys), len(cp.keys))
-    assert cp2.take_window() == (len(cp.keys), 0)
+    assert cp2.window == cp.window and cp2.started_env_step == 5
+    r1 = cp2.take_window(1_005, 1_000)
+    assert r1 == {"distinct_cells": len(distinct), "new_cells_window": len(distinct),
+                  "distinct_cells_in_window": len(distinct), "window_start_env_step": 5, "window_complete": True}
+    for f in frames[:10] + [np.full((84, 84), 100, np.uint8)]:       # 10 old keys + 1 new key
+        cp2.add(f)
+    r2 = cp2.take_window(2_005, 1_000)
+    n_old = len({direct_key(f) for f in frames[:10]})
+    assert r2["distinct_cells_in_window"] == n_old + 1 and r2["new_cells_window"] == 1
+    assert r2["distinct_cells"] == len(distinct) + 1 and r2["window_complete"]
+    assert np.all(np.diff(cp2.cumulative.astype(np.float64)) > 0)          # sorted unique
+    # older checkpoint format ([n, 49] uint8 keys) restores by hashing the keys; its window is incomplete
+    old = {"keys": np.frombuffer(b"".join(sorted(distinct)), np.uint8).reshape(-1, 49), "new_window": 3,
+           "started_env_step": 0}
+    cp3 = CoverageProxy()
+    cp3.load_state_dict(old, restored_env_step=700)
+    assert sorted(cp3.cumulative.tolist()) == sorted(coverage_hash(k) for k in distinct)
+    r3 = cp3.take_window(1_000, 1_000)
+    assert r3["new_cells_window"] == 3 and r3["window_complete"] is False and r3["window_start_env_step"] == 700
     # per-step cost (vectorized numpy): printed for the optimization log; loose bound only
     t0 = time.perf_counter()
     for i in range(20_000):
@@ -715,14 +828,19 @@ def test_coverage_key_matches_direct_numpy():
 
 
 @DET
-def test_coverage_proxy_does_not_change_training(tmp_path, monkeypatch):
-    """Disabling the coverage/first-reward bookkeeping leaves actions, counters and parameters unchanged."""
+@pytest.mark.parametrize("behavior,impl,method", [("upper_tail", "ref", "c51"), ("mean", "ref", "c51"),
+                                                  ("mean", "fused", "pdc"), ("upper_tail", "fused", "pdc")])
+def test_coverage_proxy_does_not_change_training(tmp_path, behavior, impl, method):
+    """Disabling the coverage/first-reward bookkeeping leaves actions, counters and parameters unchanged (controls
+    and upper-tail runs; reference and fused paths; audit UT-I-6)."""
     pytest.importorskip("ale_py")
     from atari_rescale import train as TR
-    cfg = Config(game="Breakout", method="c51", seed=1, behavior="upper_tail", **OV)
-    a = TR.Run(cfg, str(tmp_path / "a"))
+    from atari_rescale.fastpath import FusedRun
+    R = TR.Run if impl == "ref" else FusedRun
+    cfg = Config(game="Breakout", method=method, seed=2, behavior=behavior, **OV)
+    a = R(cfg, str(tmp_path / "a"))
     ca = a.run(max_env_steps=1_200)
-    b = TR.Run(cfg, str(tmp_path / "b"))
+    b = R(cfg, str(tmp_path / "b"))
     b.coverage.add = lambda obs: None
     b.first_rewards.add = lambda r, s: None
     cb = b.run(max_env_steps=1_200)
@@ -730,7 +848,7 @@ def test_coverage_proxy_does_not_change_training(tmp_path, monkeypatch):
     assert {k: v for k, v in ca.items() if k not in skip} == {k: v for k, v in cb.items() if k not in skip}
     np.testing.assert_array_equal(a.replay.action, b.replay.action)
     np.testing.assert_allclose(flat(a.state["online"]), flat(b.state["online"]), rtol=0, atol=0)
-    assert len(a.coverage.keys) > 0 and "0.0" in a.first_rewards.first
+    assert len(a.coverage.all_hashes()) > 0 and "0.0" in a.first_rewards.first
 
 
 # ---------------------------------------------------------------- launcher flag (run_pack passes --behavior)
@@ -750,8 +868,41 @@ def test_cli_behavior_flag_train_and_evaluate(tmp_path):
     assert (cj["config"]["ut_beta"], cj["config"]["ut_rho"], cj["config"]["pdc_behavior_level"]) == (1.0, 0.5, 4)
     meta = json.load(open(tmp_path / rid / "models" / "model-0000000000.msgpack.json"))
     assert meta["config_hash"] == cj["config_hash"]
+    fields = {"behavior": "upper_tail", "ut_beta": 1.0, "ut_rho": 0.5, "pdc_behavior_level": 4}
+    assert all(meta[k] == v and cj[k] == v for k, v in fields.items())
     out = subprocess.run([sys.executable, "-m", "atari_rescale.evaluate"] + common, capture_output=True, text=True,
                          env=env)
     assert out.returncode == 0, out.stderr[-2000:]
     ev = [json.loads(l) for l in open(tmp_path / rid / "eval" / "eval-0000000000-sticky0.00.jsonl")]
     assert len(ev) == 1 and ev[0]["run_id"] == rid and ev[0]["config_hash"] == cj["config_hash"]
+
+
+# ---------------------------------------------------------------- control regression against 908baec (audit UT-I-6)
+FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures", "control_regression_908baec.json")
+
+
+def _control_regression_module():
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "fixtures"))
+    try:
+        import control_regression
+    finally:
+        sys.path.pop(0)
+    return control_regression
+
+
+@DET
+@pytest.mark.parametrize("case", ["c51-plain-Breakout-s2-ref", "c51-plain-Breakout-s2-fused",
+                                  "pdc-layernorm-Seaquest-s1-ref", "pdc-layernorm-Seaquest-s1-fused"])
+def test_control_trajectories_equal_pre_amendment_code(tmp_path, case):
+    """Mean-behavior controls at the current code reproduce the pre-amendment code (908baec) bitwise over 1,500 steps:
+    replay actions and flags, pre-amendment counters, online/target/Adam parameters, RNG states, normalizer and the
+    training-diagnostic records. The fixture was produced by tests/ars/fixtures/control_regression.py at 908baec."""
+    pytest.importorskip("ale_py")
+    cr = _control_regression_module()
+    ref = json.load(open(FIXTURE)).get(cr.env_key())
+    if ref is None:
+        pytest.skip(f"no 908baec reference for {cr.env_key()} (digests are backend/version specific)")
+    got = cr.run_case(case, str(tmp_path))
+    exp = ref["cases"][case]
+    assert ref["source_commit"] == "908baec"
+    assert got == exp, {k: (got[k], exp[k]) for k in exp if got.get(k) != exp[k]}

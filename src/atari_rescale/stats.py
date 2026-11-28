@@ -1,4 +1,6 @@
 """Streaming reward statistics (project.md §11 "Continuous counters"). Deterministic reservoir for quantiles."""
+import hashlib
+
 import numpy as np
 
 
@@ -101,37 +103,91 @@ def coverage_key(obs):
     return (sums // _COVERAGE_DIV).astype(np.uint8).tobytes()
 
 
+COVERAGE_HASH = "blake2b-64"
+COVERAGE_LABEL = (f"coverage proxy: {COVERAGE_GRID}x{COVERAGE_GRID} grid of {COVERAGE_BLOCK}x{COVERAGE_BLOCK} blocks, "
+                  f"floor(mean/{COVERAGE_LEVEL_WIDTH}), {COVERAGE_HASH} hash")
+
+
+def coverage_hash(key):
+    """64-bit identifier of a 49-byte coverage key: hashlib.blake2b(key, digest_size=8), read as a little-endian
+    uint64 (audit UT-I-3, decision D-X20). Collision probability for n keys is about n^2 / 2^65 (2.7e-6 at 10M)."""
+    return int.from_bytes(hashlib.blake2b(key, digest_size=8).digest(), "little")
+
+
 class CoverageProxy:
-    """COVERAGE PROXY (not a measure of useful exploration): the set of distinct coverage keys over all training
-    observations returned by env.step, and the number of new keys in the current bookkeeping window. Never touches
-    learning, RNG or actions."""
+    """COVERAGE PROXY (not a measure of useful exploration) over all training observations returned by env.step.
+    Never touches learning, RNG or actions.
+
+    State: `cumulative` = sorted unique uint64 hashes of all keys seen before the current window; `window` = Python set
+    of ALL hashes seen in the current window (audit UT-F F1), whether or not they were seen before. At each bookkeeping
+    point take_window() reports
+      distinct_cells_in_window = |window|                      (history-independent),
+      new_cells_window         = |window - cumulative|         (history-dependent; + carry from an old checkpoint),
+      distinct_cells           = |cumulative U window|         (cumulative),
+    then merges the window into `cumulative` (np.union1d) and starts the next window. Memory: 8 bytes per cumulative
+    key plus the window set (at most 250K hashes)."""
 
     def __init__(self, started_env_step=0):
-        self.keys = set()
-        self.new_window = 0
+        self.cumulative = np.zeros(0, np.uint64)
+        self.window = set()
         self.started_env_step = int(started_env_step)
+        self.window_start_env_step = int(started_env_step)
+        self.carry_new = 0          # new keys counted by an old-format checkpoint in the current window
 
     def add(self, obs):
-        k = coverage_key(obs)
-        if k not in self.keys:
-            self.keys.add(k)
-            self.new_window += 1
+        self.window.add(coverage_hash(coverage_key(obs)))
 
-    def take_window(self):
-        """(distinct keys so far, new keys in this window); starts the next window."""
-        out = (len(self.keys), self.new_window)
-        self.new_window = 0
-        return out
+    def _window_array(self):
+        return np.sort(np.fromiter(self.window, np.uint64, count=len(self.window)))
+
+    def take_window(self, env_steps, window_len):
+        """Record for the window ending at env_steps; merges the window and starts the next one. The window is complete
+        when it covers all of (env_steps - window_len, env_steps] with hashes (not after a fresh-history restore)."""
+        w = self._window_array()
+        # Both arrays are sorted and unique: find the window hashes absent from `cumulative` by binary search and insert
+        # them in place (O(m log n + n)); same result as setdiff1d/union1d, without re-sorting n keys every window.
+        c = self.cumulative
+        if c.size:
+            pos = np.searchsorted(c, w)
+            present = c[np.minimum(pos, c.size - 1)] == w
+            fresh, fpos = w[~present], pos[~present]
+        else:
+            fresh, fpos = w, np.zeros(w.size, np.int64)
+        new = int(fresh.size) + self.carry_new
+        self.cumulative = np.insert(c, fpos, fresh) if fresh.size else c
+        rec = {"distinct_cells": int(self.cumulative.size), "new_cells_window": new,
+               "distinct_cells_in_window": int(w.size), "window_start_env_step": self.window_start_env_step,
+               "window_complete": self.carry_new == 0 and self.window_start_env_step == int(env_steps) - window_len}
+        self.window = set()
+        self.carry_new = 0
+        self.window_start_env_step = int(env_steps)
+        return rec
 
     def state_dict(self):
-        arr = np.frombuffer(b"".join(sorted(self.keys)), np.uint8).reshape(-1, COVERAGE_KEY_BYTES)
-        return {"keys": arr.copy(), "new_window": self.new_window, "started_env_step": self.started_env_step}
+        return {"format": COVERAGE_HASH, "cumulative": self.cumulative.copy(), "window": self._window_array(),
+                "started_env_step": self.started_env_step, "window_start_env_step": self.window_start_env_step,
+                "carry_new": self.carry_new}
 
-    def load_state_dict(self, d):
+    def load_state_dict(self, d, restored_env_step=None):
+        if d.get("format") == COVERAGE_HASH:
+            self.cumulative = np.asarray(d["cumulative"], np.uint64)
+            self.window = set(np.asarray(d["window"], np.uint64).tolist())
+            self.started_env_step = int(d["started_env_step"])
+            self.window_start_env_step = int(d["window_start_env_step"])
+            self.carry_new = int(d["carry_new"])
+            return
+        # Older format ([n, 49] uint8 keys, a new-key window counter): hash the keys. The window's set of hashes is
+        # unknown, so the current window is marked incomplete; its new-key count carries over.
         arr = np.asarray(d["keys"], np.uint8).reshape(-1, COVERAGE_KEY_BYTES)
-        self.keys = {row.tobytes() for row in arr}
-        self.new_window = int(d["new_window"])
+        self.cumulative = np.unique(np.array([coverage_hash(r.tobytes()) for r in arr], np.uint64))
+        self.window = set()
         self.started_env_step = int(d["started_env_step"])
+        self.window_start_env_step = int(restored_env_step if restored_env_step is not None else self.started_env_step)
+        self.carry_new = int(d["new_window"])
+
+    def all_hashes(self):
+        """Sorted unique hashes seen so far (cumulative U window); for tests and analysis."""
+        return np.union1d(self.cumulative, self._window_array())
 
 
 class FirstRewardEvents:

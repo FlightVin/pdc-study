@@ -33,12 +33,22 @@ from .env import AtariEnv, rom_md5
 from .learner import Learner
 from .normalizer import RewardNormalizer
 from .replay import ReplayBuffer
-from .stats import CoverageProxy, FirstRewardEvents, RewardStats
+from .stats import COVERAGE_LABEL, CoverageProxy, FirstRewardEvents, RewardStats
 
 LOGS = ("train_diag.jsonl", "episodes.jsonl", "events.jsonl", "reward_stats.jsonl", "system.jsonl", "coverage.jsonl")
 # Behavior counters (upper-tail amendment §11). Missing in checkpoints written before the amendment: restore starts
 # them at 0 and records counters_started_env_step (the window they cover).
 BEHAVIOR_COUNTERS = ("random_actions", "greedy_actions", "greedy_changed_by_bonus")
+
+
+def behavior_fields(cfg):
+    """Behavior identity recorded OUTSIDE the hashed config dict (audit UT-I-4): control hashes stay unchanged."""
+    d = {"behavior": cfg.behavior}
+    if cfg.behavior == "upper_tail":
+        d.update(ut_beta=cfg.ut_beta, ut_rho=cfg.ut_rho)
+        if cfg.method == "pdc":
+            d["pdc_behavior_level"] = cfg.pdc_behavior_level
+    return d
 
 
 def epsilon_at(training_steps, cfg):
@@ -236,7 +246,8 @@ class Run:
         atomic_write_json(path + ".json", {
             "env_steps": step, "counters": dict(self.c), "denominator": self.norm.denominator(),
             "alpha": self.norm.alpha(), "config_hash": self.cfg.config_hash(), "git_commit": self.git_commit,
-            "impl": self.impl, "time": time.time(), "job": os.environ.get("SLURM_JOB_ID")})
+            "impl": self.impl, "time": time.time(), "job": os.environ.get("SLURM_JOB_ID"),
+            **behavior_fields(self.cfg)})
 
     def _account_wall(self):
         """Add the loop's wall time since the last mark to counters.wall_train_s (informational; never read by
@@ -304,7 +315,7 @@ class Run:
             self.c["counters_started_env_step"] = restored_step
             init_diag.append("behavior_counters")
         if state.get("coverage") is not None:
-            self.coverage.load_state_dict(state["coverage"])
+            self.coverage.load_state_dict(state["coverage"], restored_env_step=restored_step)
         else:
             self.coverage = CoverageProxy(restored_step)
             init_diag.append("coverage")
@@ -369,7 +380,8 @@ class Run:
         cfg = self.cfg
         # Only the PLAIN c51 seed-1 run builds the probe: with two architectures, a second eligible builder would
         # race on the same file (scope amendment; decision D-X11).
-        if not (cfg.method == "c51" and cfg.seed == 1 and cfg.arch == "plain"
+        # Upper-tail runs never build it: the probe must come from the mean-behavior control's replay (audit UT-I-1).
+        if not (cfg.method == "c51" and cfg.seed == 1 and cfg.arch == "plain" and cfg.behavior == "mean"
                 and self.c["env_steps"] == cfg.probe_every_env_steps):
             return
         root = os.path.join(os.path.dirname(self.dir), "probes")
@@ -399,10 +411,9 @@ class Run:
             if self.next_model_step % cfg.probe_every_env_steps == 0:
                 self.log("reward_stats.jsonl", {"env_steps": c["env_steps"], "agent_step": self.step_stats.summary(),
                                                 "frame": self.frame_stats.summary(), "frames": self.env.frames})
-                distinct, new = self.coverage.take_window()
+                cov = self.coverage.take_window(c["env_steps"], cfg.probe_every_env_steps)
                 self.log("coverage.jsonl", {
-                    "env_steps": c["env_steps"], "proxy": "coverage proxy: 7x7 grid of 12x12 block means, floor/32",
-                    "distinct_cells": distinct, "new_cells_window": new,
+                    "env_steps": c["env_steps"], "proxy": COVERAGE_LABEL, **cov,
                     "coverage_started_env_step": self.coverage.started_env_step,
                     "first_reward_events": dict(self.first_rewards.first),
                     "first_reward_events_started_env_step": self.first_rewards.started_env_step,
@@ -514,7 +525,7 @@ class Run:
                            "eval_points": EVAL_POINTS,
                            "final_eval_points": {str(k): v for k, v in FINAL_EVAL_POINTS.items()},
                            "param_counts": self.learner.param_counts(self.state["online"]),
-                           "migrated_from": migrated_from})
+                           "migrated_from": migrated_from, **behavior_fields(cfg)})
 
     def handle_signal(self, signum, frame):  # noqa: ARG002
         self.stop_flag = True

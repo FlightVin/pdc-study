@@ -1,0 +1,132 @@
+{
+ "cpu|jax 0.10.2|jaxlib 0.10.2": {
+  "cases": {
+   "c51-plain-Breakout-s2-fused": {
+    "act_rng": "595f4397fc27bfebbb0728fd97c8d3e1eab824906345b467b8397c0d0377cbc8",
+    "add_count": 1524,
+    "config_hash": "89010c061eded532",
+    "counters": {
+     "env_steps": 1500,
+     "episodes": 7,
+     "first_target_copy_training_step": 800,
+     "first_update_env_step": 792,
+     "first_update_training_step": 792,
+     "sampled_transitions": 5696,
+     "segments_ended": 36,
+     "target_copies": 2,
+     "training_steps": 1501,
+     "updates": 178
+    },
+    "denominator": 1.675729049060283,
+    "online": "4d3f15f9b3ba509c79ace0806d6bae52b4de6a15209b274079cfe05016b42adc",
+    "opt": "6906d1be88afc7e10980fdedec63b3d81a125084539200e49f0465292fae431b",
+    "replay": {
+     "action": "72fe666311bfbc3dfbe131c6de07d7e75a15f7bd472b152d5fa00b339ea463cb",
+     "episode_end": "6ca057b9337029479e9950db5d49580baad46fcb0011ffc1470fa64b1570a4cf",
+     "reward": "4aed1e8b9d1c9d082380dfc83422ee49a75567f9fec545d7af405ecac0ab88a1",
+     "terminal": "6ca057b9337029479e9950db5d49580baad46fcb0011ffc1470fa64b1570a4cf"
+    },
+    "replay_rng": "d24d7aded9baca3747d638eaa2b75ec8c9d0f34f2eb7e9d420794e741c3be4ed",
+    "run_id": "ars-c51-breakout-s2",
+    "target": "fb208276475d31e786b233fd92edcdd9cb3680e9af278b6a5ed06a4797c3079b",
+    "train_diag": "2b7aaf55543bac413432fbbe72613028719259cb61d3041de6ae17edd2ac1bf3",
+    "train_diag_records": 3
+   },
+   "c51-plain-Breakout-s2-ref": {
+    "act_rng": "595f4397fc27bfebbb0728fd97c8d3e1eab824906345b467b8397c0d0377cbc8",
+    "add_count": 1524,
+    "config_hash": "89010c061eded532",
+    "counters": {
+     "env_steps": 1500,
+     "episodes": 7,
+     "first_target_copy_training_step": 800,
+     "first_update_env_step": 792,
+     "first_update_training_step": 792,
+     "sampled_transitions": 5696,
+     "segments_ended": 36,
+     "target_copies": 2,
+     "training_steps": 1501,
+     "updates": 178
+    },
+    "denominator": 1.675729049060283,
+    "online": "4d3f15f9b3ba509c79ace0806d6bae52b4de6a15209b274079cfe05016b42adc",
+    "opt": "6906d1be88afc7e10980fdedec63b3d81a125084539200e49f0465292fae431b",
+    "replay": {
+     "action": "72fe666311bfbc3dfbe131c6de07d7e75a15f7bd472b152d5fa00b339ea463cb",
+     "episode_end": "6ca057b9337029479e9950db5d49580baad46fcb0011ffc1470fa64b1570a4cf",
+     "reward": "4aed1e8b9d1c9d082380dfc83422ee49a75567f9fec545d7af405ecac0ab88a1",
+     "terminal": "6ca057b9337029479e9950db5d49580baad46fcb0011ffc1470fa64b1570a4cf"
+    },
+    "replay_rng": "d24d7aded9baca3747d638eaa2b75ec8c9d0f34f2eb7e9d420794e741c3be4ed",
+    "run_id": "ars-c51-breakout-s2",
+    "target": "fb208276475d31e786b233fd92edcdd9cb3680e9af278b6a5ed06a4797c3079b",
+    "train_diag": "2b7aaf55543bac413432fbbe72613028719259cb61d3041de6ae17edd2ac1bf3",
+    "train_diag_records": 3
+   },
+   "pdc-layernorm-Seaquest-s1-fused": {
+    "act_rng": "72df95b6065b02ca61a889f25ec5068879d664c1e074b2c5806b7015278539c7",
+    "add_count": 1509,
+    "config_hash": "0854b99f62dafa77",
+    "counters": {
+     "env_steps": 1500,
+     "episodes": 2,
+     "first_target_copy_training_step": 800,
+     "first_update_env_step": 796,
+     "first_update_training_step": 796,
+     "sampled_transitions": 5664,
+     "segments_ended": 9,
+     "target_copies": 2,
+     "training_steps": 1501,
+     "updates": 177
+    },
+    "denominator": 49.4077801606274,
+    "online": "5f4ecb7a1aef72c97eb4b865d09758338f7fefb3aa53eb5f6c50f6422403c4d7",
+    "opt": "f71f5d8759596415e28a34a7857842ede4074983cbd77cec0d52df97ff197274",
+    "replay": {
+     "action": "7598f04f960e5716b9b1ed8b921360da92487fe1af15f601e698870bdd08e542",
+     "episode_end": "11ee7b0a08ce0231b1539cecc28c892c8e821ad901ee7c6f954358268b0ecc22",
+     "reward": "c06bdbcb6409d1f03fab450cc8eeb3039b746137ba9cc91684a0ec4e549afabd",
+     "terminal": "11ee7b0a08ce0231b1539cecc28c892c8e821ad901ee7c6f954358268b0ecc22"
+    },
+    "replay_rng": "f0adf2392f139fab898135a66f6dbcc269e7180843bf3960f56860f1dfe71adb",
+    "run_id": "ars-pdc-ln-seaquest-s1",
+    "target": "9a2ea5e53250417404e699e153643fbba08313528cfdbf825eab4d8612eebf7f",
+    "train_diag": "d5299e44c1e1d0193f75a310b7a429b8cdc5c81ab57e4b30a9e592692e405073",
+    "train_diag_records": 3
+   },
+   "pdc-layernorm-Seaquest-s1-ref": {
+    "act_rng": "72df95b6065b02ca61a889f25ec5068879d664c1e074b2c5806b7015278539c7",
+    "add_count": 1509,
+    "config_hash": "0854b99f62dafa77",
+    "counters": {
+     "env_steps": 1500,
+     "episodes": 2,
+     "first_target_copy_training_step": 800,
+     "first_update_env_step": 796,
+     "first_update_training_step": 796,
+     "sampled_transitions": 5664,
+     "segments_ended": 9,
+     "target_copies": 2,
+     "training_steps": 1501,
+     "updates": 177
+    },
+    "denominator": 49.4077801606274,
+    "online": "5f4ecb7a1aef72c97eb4b865d09758338f7fefb3aa53eb5f6c50f6422403c4d7",
+    "opt": "f71f5d8759596415e28a34a7857842ede4074983cbd77cec0d52df97ff197274",
+    "replay": {
+     "action": "7598f04f960e5716b9b1ed8b921360da92487fe1af15f601e698870bdd08e542",
+     "episode_end": "11ee7b0a08ce0231b1539cecc28c892c8e821ad901ee7c6f954358268b0ecc22",
+     "reward": "c06bdbcb6409d1f03fab450cc8eeb3039b746137ba9cc91684a0ec4e549afabd",
+     "terminal": "11ee7b0a08ce0231b1539cecc28c892c8e821ad901ee7c6f954358268b0ecc22"
+    },
+    "replay_rng": "f0adf2392f139fab898135a66f6dbcc269e7180843bf3960f56860f1dfe71adb",
+    "run_id": "ars-pdc-ln-seaquest-s1",
+    "target": "9a2ea5e53250417404e699e153643fbba08313528cfdbf825eab4d8612eebf7f",
+    "train_diag": "d5299e44c1e1d0193f75a310b7a429b8cdc5c81ab57e4b30a9e592692e405073",
+    "train_diag_records": 3
+   }
+  },
+  "source_commit": "908baec",
+  "steps": 1500
+ }
+}

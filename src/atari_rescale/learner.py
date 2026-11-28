@@ -29,6 +29,7 @@ PARAM_LAYERS = ("conv1", "conv2", "conv3", "fc", "out")
 TRUNK_LAYERS = ("conv1", "conv2", "conv3", "fc")
 LN_LAYERS = tuple(LN_NAMES.values())          # ("ln1", "ln2", "ln3", "ln_fc"), arch "layernorm" only
 LN_VAR_NEAR_ZERO = 1e-6                       # threshold for the near-zero input-variance frequency
+UT_MASS_TOL = 1e-5                            # tolerance on |sum w - rho| and |sum p - 1| (review P2.3; audit UT-M1)
 
 
 def is_head(name):
@@ -80,6 +81,8 @@ class Learner:
         elif cfg.method in ("hlgauss", "pdc"):         # PDC: decoding vector of the base head (head 0) only
             self.values = T.hl_centers(cfg.num_atoms, cfg.v_min, cfg.v_max)
         self.support = T.c51_support(cfg.num_atoms, cfg.v_min, cfg.v_max)
+        # upper_tail_mean needs ascending atoms; descending atoms would silently give the lower tail (audit UT-M2).
+        assert bool(jnp.all(jnp.diff(self.support) > 0)), "C51 support must be strictly increasing"
         if cfg.method == "pdc":
             # Per-head decoding vectors [H, N]: row 0 = HL-Gauss bin centers (base), rows 1..L = C51 atoms (levels).
             self.head_values = jnp.stack([self.values] + [self.support] * cfg.pdc_levels)
@@ -174,7 +177,17 @@ class Learner:
         return jnp.argmax(s, axis=-1).astype(jnp.int32), jnp.argmax(q, axis=-1).astype(jnp.int32)
 
     def ut_summary(self, parts, rho):
-        """Upper-tail diagnostics (amendment §11) over (batch, action) from ut_parts. Undefined values are NaN."""
+        """Upper-tail diagnostics (amendment §11) over (batch, action) from ut_parts. Undefined values are NaN.
+
+        Per state, with a_S = argmax S, a_m = argmax Q_mean, a_2 = second-best mean action, bonus b = S - Q_mean
+        (C51 at beta = 1: U - mu; PDC: beta * (U_k - mu_k)):
+          sacrifice (= mean-value gap at the choice) = Q_mean(a_m) - Q_mean(a_S)       (0 when the actions agree)
+          bonus_advantage = b(a_S) - b(a_m)                                          (0 when the actions agree)
+          bonus_over_top2_gap = (b(a_S) - b(a_2)) / (Q_mean(a_m) - Q_mean(a_2)), only for states with a positive
+                                top1 - top2 gap (NaN otherwise; quantiles NaN when no such state).
+        Mass checks: mass_violation_count = rows (state, action) with |sum w - rho| > UT_MASS_TOL or
+        |sum p - 1| > UT_MASS_TOL. w >= 0 and w <= p hold by construction (min/max form on softmax probabilities),
+        so ut/w_min can only reveal non-finite values, not a negative weight."""
         cfg = self.cfg
         qs = jnp.array([0.0, 0.05, 0.25, 0.5, 0.75, 0.95, 1.0])
         s, q, u, mu, probs = parts["score"], parts["q"], parts["U"], parts["mu"], parts["probs"]
@@ -183,23 +196,40 @@ class Learner:
         d = {"ut/q_mean_q": jnp.quantile(q, qs), "ut/mu_q": jnp.quantile(mu, qs), "ut/U_q": jnp.quantile(u, qs),
              "ut/premium_q": jnp.quantile(prem, qs), "ut/score_q": jnp.quantile(s, qs),
              "ut/premium_over_spacing_q": jnp.quantile(prem / spacing, qs), "ut/atom_spacing": jnp.float32(spacing)}
-        qsorted = jnp.sort(q, axis=-1)
-        d["ut/mean_gap_q"] = jnp.quantile(qsorted[:, -1] - qsorted[:, -2], qs)      # top1 - top2 of Q_mean
+        order = jnp.argsort(q, axis=-1)                                           # ascending mean values
+        qsorted = jnp.take_along_axis(q, order, axis=-1)
+        top2_gap = qsorted[:, -1] - qsorted[:, -2]
+        d["ut/mean_gap_q"] = jnp.quantile(top2_gap, qs)                           # top1 - top2 of Q_mean
         d["ut/premium_range_q"] = jnp.quantile(jnp.max(prem, -1) - jnp.min(prem, -1), qs)
         a_s, a_m = jnp.argmax(s, axis=-1), jnp.argmax(q, axis=-1)
+        a_2 = order[:, -2]
+        at = lambda x, a: jnp.take_along_axis(x, a[:, None], axis=1)[:, 0]
         changed = a_s != a_m
         n_changed = jnp.sum(changed)
-        sac = jnp.max(q, axis=-1) - jnp.take_along_axis(q, a_s[:, None], axis=1)[:, 0]   # mean-value sacrifice
+        sac = jnp.max(q, axis=-1) - at(q, a_s)                                    # mean-value sacrifice
+        bonus = s - q
+        badv = at(bonus, a_s) - at(bonus, a_m)
         d["ut/frac_changed"] = jnp.mean(changed)
         d["ut/n_changed"] = n_changed
         d["ut/sacrifice_mean"] = jnp.mean(sac)
+        d["ut/sacrifice_q"] = jnp.quantile(sac, qs)
         d["ut/sacrifice_changed_mean"] = jnp.where(
             n_changed > 0, jnp.sum(jnp.where(changed, sac, 0.0)) / jnp.maximum(n_changed, 1), jnp.nan)
         d["ut/sacrifice_changed_max"] = jnp.where(n_changed > 0, jnp.max(jnp.where(changed, sac, -jnp.inf)), jnp.nan)
+        d["ut/bonus_advantage_q"] = jnp.quantile(badv, qs)
+        d["ut/bonus_advantage_changed_mean"] = jnp.where(
+            n_changed > 0, jnp.sum(jnp.where(changed, badv, 0.0)) / jnp.maximum(n_changed, 1), jnp.nan)
+        pos = top2_gap > 0
+        ratio = (at(bonus, a_s) - at(bonus, a_2)) / jnp.where(pos, top2_gap, 1.0)
+        d["ut/bonus_over_top2_gap_q"] = jnp.nanquantile(jnp.where(pos, ratio, jnp.nan), qs)
+        d["ut/n_positive_top2_gap"] = jnp.sum(pos)
         w = T.upper_tail_weights(probs, rho)
-        d["ut/mass_err_max"] = jnp.max(jnp.abs(parts["wsum"] - rho))               # |sum w - rho|
-        d["ut/w_min"] = jnp.min(w)
-        d["ut/prob_sum_err_max"] = jnp.max(jnp.abs(jnp.sum(probs, -1) - 1.0))
+        werr = jnp.abs(parts["wsum"] - rho)
+        perr = jnp.abs(jnp.sum(probs, -1) - 1.0)
+        d["ut/mass_err_max"] = jnp.max(werr)                                      # |sum w - rho|
+        d["ut/w_min"] = jnp.min(w)                                                # >= 0 by construction
+        d["ut/prob_sum_err_max"] = jnp.max(perr)
+        d["ut/mass_violation_count"] = jnp.sum((werr > UT_MASS_TOL) | (perr > UT_MASS_TOL))
         d["ut/mass_first_mean"], d["ut/mass_last_mean"] = jnp.mean(probs[..., 0]), jnp.mean(probs[..., -1])
         d["ut/nonfinite_score"] = jnp.sum(~jnp.isfinite(s))
         if cfg.method == "pdc":

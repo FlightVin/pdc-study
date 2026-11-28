@@ -166,10 +166,13 @@ class FusedRun(Run):
                 c["first_target_copy_training_step"] = ts_at_check
         if select:
             if want_q:
-                self.action = int(a)
                 c["greedy_actions"] += 1
                 if self.cfg.behavior == "upper_tail":
-                    c["greedy_changed_by_bonus"] += int(bool(chg))
+                    a_h, chg_h = jax.device_get((a, chg))         # one device-to-host read (audit UT-I-8)
+                    self.action = int(a_h)
+                    c["greedy_changed_by_bonus"] += int(bool(chg_h))
+                else:
+                    self.action = int(a)
             else:
                 self.action = rand_action
                 c["random_actions"] += 1

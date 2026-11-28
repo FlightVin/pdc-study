@@ -33,7 +33,7 @@ class Config:
     seed: int
     arch: str = "plain"    # "plain" (validated network) or "layernorm" (4 LayerNorm modules in the trunk; amendment §5)
     # Training behavior policy (upper-tail amendment §3-§6): "mean" = epsilon-greedy on the mean (controls);
-    # "upper_tail" = epsilon-greedy on S (C51: mu + beta*(U_rho - mu); PDC: Q0 + beta*(U_rho(Z_k) - mu(Z_k))).
+    # "upper_tail" = epsilon-greedy on S (C51: U_rho (beta = 1); PDC: Q0 + beta*(U_rho(Z_k) - mu(Z_k))).
     # beta, rho, k are fixed (1, 0.5, 4); other values are TEST-ONLY. Never used for targets or evaluation.
     behavior: str = "mean"
     ut_beta: float = 1.0

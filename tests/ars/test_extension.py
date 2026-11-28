@@ -61,10 +61,12 @@ def test_retention_applied_only_after_probe_and_evals(tmp_path):
     assert [(r["env_steps"], r["action"]) for r in log] == [(1_250_000, "delete"), (1_000_000, "online_only")]
 
 
-@pytest.mark.parametrize("method,arch,builds", [("c51", "plain", True), ("c51", "layernorm", False),
-                                                ("hlgauss", "plain", False)])
-def test_only_plain_c51_seed1_builds_probe(tmp_path, method, arch, builds):
-    cfg = Config(game="Pong", method=method, seed=1, arch=arch, **OV)
+@pytest.mark.parametrize("method,arch,behavior,builds", [("c51", "plain", "mean", True),
+                                                         ("c51", "layernorm", "mean", False),
+                                                         ("hlgauss", "plain", "mean", False),
+                                                         ("c51", "plain", "upper_tail", False)])   # audit UT-I-1
+def test_only_plain_c51_seed1_builds_probe(tmp_path, method, arch, behavior, builds):
+    cfg = Config(game="Pong", method=method, seed=1, arch=arch, behavior=behavior, **OV)
     Run(cfg, str(tmp_path)).run(max_env_steps=1_100)
     assert os.path.exists(tmp_path / "probes" / "Pong.npz") == builds
 
