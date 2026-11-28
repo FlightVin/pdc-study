@@ -28,7 +28,7 @@ Updated 2026-11-27 23:10 EST. Stage: **implementation and validation** (no produ
 ## Review schedule (session cron; the harness has no durable scheduler, see decisions D3)
 | review | task id | schedule | created | last run | next due |
 |---|---|---|---|---|---|
-| ARS HOURLY REVIEW | 1079a998 | minute 17, hourly | 2026-11-27 22:56 | 23:26 (manual; I1 late) | 00:17 |
+| ARS HOURLY REVIEW | 1079a998 | minute 17, hourly | 2026-11-27 22:56 | 23:56 (cron) | 00:17 |
 | ARS DEEP REVIEW | f19afc79 | minute 47, every 2 h | 2026-11-27 22:56 | none yet | 00:47 (first) |
 Prompt texts: CronList; restore rule in Claude memory `ars-review-restore`.
 
