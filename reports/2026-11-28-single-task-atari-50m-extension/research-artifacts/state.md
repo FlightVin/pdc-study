@@ -1,6 +1,6 @@
 # ARX state (ARS 50M extension)
 
-Updated 2026-11-28 11:11 EST. Stage: **PHASE 1 LAUNCH** (canary running; independent audits running).
+Updated 2026-11-28 12:08 EST. Stage: **PHASE 1 RUNNING (plain)**; layernorm gated on the preempt resume test.
 
 ## Scope (original_prompt.md: extension, scope amendment, two phases, independent review; project.md §0)
 - 96 runs = 8 games × {c51, hlgauss, pdc} × {plain, layernorm} × seeds {1, 2}; 50M total agent steps each.
@@ -20,14 +20,15 @@ Updated 2026-11-28 11:11 EST. Stage: **PHASE 1 LAUNCH** (canary running; indepen
   each run's last checkpoint was lost at the 10:50 phase reorganisation (≤ 250K steps per run).
 
 ## In progress
-- Canary arx-p1-plain-breakout-s1 (11310211, general, commit 2982291): watcher for first probes/evaluations.
-- Resume test arx-test-pack-resume (11310298, general): USR1 graceful path, then hard requeue.
-- Full suite at HEAD on GPU standby 11310302 (the CPU-standby run was OOM-killed at 11:09:57: not evidence).
-- Independent audits A (algorithm) and B (execution/recovery), read-only, no job control (D-X16).
+- Phase-1 plain jobs at production code a0ba30d (submission commits a0ba30d/35fd43c): canary 11310660 passed its 11M
+  checkpoint + evaluations (12:03:50); 7 more submitted 12:04–12:08 (5 running, 3 waiting for general GPUs).
+- Resume-test rerun at the production commit on preempt (11310676, pending): gate for the layernorm canary.
+- Incidents I-X1 (eval OOM at probe), I-X2 (stale outputs after kills), I-X3 (trainer OOM in chunk copy): fixed and
+  revalidated (D-X13, D-X15, D-X17). Audits A and B resolved (audits/*-resolution.md); 147 tests PASS at 246047c.
+- ae-watch armed for job events.
 
 ## Blockers
-- Remaining phase-1 jobs wait for: canary checkpoint (probes + 11M evaluation), full suite, resume test (for the
-  preempt layernorm jobs), and audit findings that would affect validity.
+- Layernorm (24 runs, preempt) waits for the preempt resume test; preempt queue start times unknown.
 
 ## Review schedule (session crons; restore from this text if missing — memory rule `ars-review-restore`)
 | review | task id | schedule | created | last run | next due | failures |

@@ -27,20 +27,22 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 ## 2. Incidents and fixes
 - [x] 2.1 I-X1 GPU OOM at the first probe (3 packed runs) → per-process allocator policy (D-X13).
 - [x] 2.2 I-X2 killed processes leave stale outputs → recovery.quarantine before restart (D-X15); 3 tests PASS (CPU).
-- [~] 2.3 Full suite at 2982291 (CPU standby; changes since a017c94 are launch/recovery logic only).
-- [ ] 2.4 Real resume test on general (arx-test-pack-resume): USR1 graceful path, then hard requeue path.
+- [x] 2.3 Full suite: 137 PASS at 2b8f7ff (=2982291 code) and 147 PASS at 246047c (GPU, deterministic; validation.md).
+- [x] 2.4 Real resume test (11310298, general, 7c6f5fb): USR1 graceful PASS (11:19–11:24); hard requeue PASS (11:43:43).
+- [~] 2.5 Resume test rerun at the production commit on preempt (11310676) — gate for layernorm.
+- [x] 2.6 I-X3 trainer OOM in chunk copy → block-wise copy (D-X17); 21 resume tests PASS.
 
 ## 3. Independent audits (D-X16)
-- [~] 3.1 Audit A — algorithm correctness (plain unchanged vs e072643; PDC; LayerNorm; diagnostics; test adequacy).
-- [~] 3.2 Audit B — execution: continuation, restart/quarantine, evaluation bookkeeping, probe, layout, duplicate writers.
-- [ ] 3.3 Resolve every finding (fix + revalidate, or record the disagreement); pause affected work if needed.
+- [x] 3.1 Audit A — algorithm correctness (plain unchanged vs e072643; PDC; LayerNorm; diagnostics; test adequacy).
+- [x] 3.2 Audit B — execution: continuation, restart/quarantine, evaluation bookkeeping, probe, layout, duplicate writers.
+- [x] 3.3 Findings resolved (audits/2026-11-28-audit-{A,B}-resolution.md); B6 disagreement recorded.
 - [ ] 3.4 Later audits: diagnostics/analysis before the interim report; again before the final report.
 
 ## 4. Phase 1 production (48 runs; original four games)
-- [~] 4.1 Canary arx-p1-plain-breakout-s1 (general): passes first probe + first evaluation + still RUNNING.
-- [ ] 4.2 Release the other 7 phase-1 plain jobs (general).
+- [x] 4.1 Canary arx-p1-plain-breakout-s1 (11310660, a0ba30d): 11M checkpoint + evaluations PASS 12:03:50.
+- [x] 4.2 Other 7 phase-1 plain jobs submitted 12:04–12:08 (11310752/53/57/58/64/91/95).
 - [ ] 4.3 After 2.4: layernorm canary arx-p1-ln-breakout-s1 (preempt), then the other 7 layernorm jobs.
-- [ ] 4.4 Regenerate run_manifest.json for the phase layout (expid, phase per run).
+- [x] 4.4 run_manifest.json regenerated at a0ba30d (35fd43c).
 - [ ] 4.5 All 48 at 50M; all evaluations, aux readouts, diagnostics; checkpoints verified.
 
 ## 5. Interim report (phase 1)
