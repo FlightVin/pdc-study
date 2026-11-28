@@ -1,4 +1,4 @@
-"""Write run_manifest.json for the 50M extension (96 runs; run on a compute node after the configuration is frozen).
+"""Write run_manifest.json for the 50M extension (160 runs: 96 controls + 64 upper-tail; run on a compute node).
 
 Records, per run: identity (game, method, architecture, seed), continuation or fresh, job label, resolved
 configuration and hash, parameter counts, remote paths, and for continuations the CONTINUATION.json lineage to the
@@ -44,8 +44,13 @@ def main(out, commit):
         lr = Learner(c, games[c.game]["num_actions"])
         params = lr.init(jax.random.PRNGKey(seed_key("ars-init", c.game, c.seed) % (2 ** 31)))["online"]
         lab, pool = label[c.run_id]
+        import hashlib, numpy as _np
+        digest = hashlib.sha256(b"".join(_np.asarray(x).tobytes() for x in jax.tree_util.tree_leaves(params))).hexdigest()
+        paired = None
+        if c.behavior == "upper_tail":
+            paired = c.run_id.replace("-ut-", "-")
         rec = {"run_id": c.run_id, "game": c.game, "method": c.method, "arch": c.arch, "seed": c.seed,
-               "behavior": c.behavior,
+               "behavior": c.behavior, "init_param_sha256": digest, "paired_control": paired,
                "kind": "continuation" if is_continuation(c) else "fresh", "expid": lab, "pool": pool,
                "phase": 1 if c.game in ORIGINAL_GAMES else 2,
                "config_hash": c.config_hash(), "config": c.to_dict(), "param_counts": lr.param_counts(params),
@@ -66,8 +71,8 @@ def main(out, commit):
            "eval_points": EVAL_POINTS, "final_eval_points": {str(k): v for k, v in FINAL_EVAL_POINTS.items()},
            "games": games, "num_runs": len(runs),
            "remaining_training_agent_steps": total,
-           "phases": {"1": "original four games (48 runs), then an audited interim report",
-                      "2": "added four games (48 runs), launched after the interim report is pushed (D-X14)"},
+           "phases": {"1": "original four games (80 runs), then an audited interim report",
+                      "2": "added four games (80 runs), launched after the interim report is pushed (D-X14)"},
            "cancelled_by_scope_amendment": {"seed": 3, "runs": [], "jobs": [], "gpu_hours": 0.0,
                                             "note": "no seed-3 work existed when the amendment arrived (D-X5)"},
            "runs": runs}
