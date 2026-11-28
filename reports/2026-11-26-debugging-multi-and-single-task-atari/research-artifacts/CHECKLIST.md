@@ -60,9 +60,9 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
 - [x] 3.5 ae-watch armed 18:49 (task bcf4guyhf). ae-watch armed; preemption recovery; checkpoint freshness checks each hour.
 - [ ] 3.6 Storage check each hour (du log job).
 - [ ] 3.7 Evaluation coverage per run and checkpoint, both conditions: table `eval_coverage.csv` (run × checkpoint ×
-      {sticky_on, sticky_off} → episodes done / 10), produced by script each review. Current (Fri 20:08): 210 / 3,840 evaluations (A seed 1: 4 runs complete at 250k, 4 at 225k; B seed 1: 4 runs to 125k–225k; `scripts/check_evals.py` 210/210 ok). ACTIVE.
+      {sticky_on, sticky_off} → episodes done / 10), produced by script each review. Current (Fri 21:08): 438 / 3,840 evaluations (A seed 1: 7 runs complete at 250k, c51-seaquest at 225k; B seed 1: 7 runs, 6 to 950k; `scripts/check_evals.py` 438/438 ok, D13 cap rule). ACTIVE.
 - [ ] 3.8 Backfill queue: checkpoints with a missing condition and a milestone file → backfill job; without a file →
-      listed as unrecoverable with the reason. Current (Fri 20:08): empty; no condition missing.
+      listed as unrecoverable with the reason. Current (Fri 21:08): empty; no condition missing.
 
 ## 4. Analysis and reports (depends: 3 partial)
 - [~] 4.1 (ACTIVE; Fri 01:10: `pull_results.sh` + `analyze.py` built and run on live data: coverage.md, scores.csv,

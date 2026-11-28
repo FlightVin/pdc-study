@@ -1,4 +1,4 @@
-updated 2026-11-27 20:33 EST. Stage: production. All 48 runs submitted 18:21–18:48 Thu (manifest.csv); 8 running (A seed 1, general); 40 pending. Amendments A1–A4 in project.md.
+updated 2026-11-27 21:08 EST. Stage: production. All 48 runs submitted 18:21–18:48 Thu (manifest.csv); 8 running (A seed 1, general); 40 pending. Amendments A1–A4 in project.md.
 
 ## Objective (project.md §3, amended by A4)
 Does C51 beat HL-Gauss in independent single-game agents under the multi-task (BRC + DrQ) procedure with the
@@ -20,11 +20,11 @@ at matched checkpoints ≤ 250k (emphasis 100k, 250k); Group B beyond 250k = ext
 ## Coverage (A4 units)
 | family | runs | steps done / target per run | evaluations done / required |
 |---|---:|---|---|
-| A main | 16 | seed 1: 4 done at 250k, 4 at 227k–249k (20:08 Fri); seed 2: 0 | 154 / 320 (77 per condition) |
+| A main | 16 | seed 1: 7 done at 250k, c51-seaquest 236k (21:08 Fri); seed 2: 0 | 158 / 320 (79 per condition) |
 | A PDC | 8 | 0 / 250k | 0 / 160 |
-| B main | 16 | seed 1: 4 running, 128k–237k (20:08, ~190 steps/s); seed 2: 0 | 56 / 2,240 |
+| B main | 16 | seed 1: 7 running, 166k–834k (21:08, 162–195 steps/s), 1 pending; seed 2: 0 | 280 / 2,240 |
 | B PDC | 8 | 0 / 10M | 0 / 1,120 |
-Backfills: none (210/210 pass `scripts/check_evals.py`, 20:08). Unrecoverable checkpoints: none.
+Backfills: none (438/438 pass `scripts/check_evals.py`, 21:08; D13: episodes truncated at the 27,000-step cap are valid). Unrecoverable checkpoints: none.
 
 ## Established
 - Code: production commits 84fc80c (Breakout A canaries, A PDC Breakout s1) and e2dafb6 (all others). Tests:
@@ -32,9 +32,9 @@ Backfills: none (210/210 pass `scripts/check_evals.py`, 20:08). Unrecoverable ch
 - Bench (L40S, one learner): Nature 191 steps/s; IMPALA 2.75; IMPALA PDC 2.07. Production A: 2.48–2.80 steps/s.
 - RTX A6000 runs IMPALA at half speed; Group A excludes it (D11). Checkpoint resume verified (11289775).
 - Limits: 8 general, 24 preempt GPUs. Storage 310 G / 500 G (62 %, Fri 17:08).
-- Preliminary, A seed 1 only (`results/gap_trajectory.md`, 20:08): C51 > HL-Gauss at 35/36 points sticky on,
-  25/36 sticky off (25k–225k). Qbert gap +3,182.5 at 175k → +15.0 at 225k (sticky on). Not a conclusion: one seed; sticky-off sign flips between points.
-- B seed 1 first points (100k, C51 − HL): Breakout +5.4 / +20.0, Qbert +347.5 / +225.0 (on / off): same sign as A.
+- Preliminary, A seed 1 only (`results/gap_trajectory.md`, 21:08): C51 > HL-Gauss at 38/39 points sticky on,
+  26/39 sticky off (25k–225k). Qbert gap +3,182.5 at 175k → +15.0 at 225k (sticky on). Not a conclusion: one seed; sticky-off sign flips between points.
+- B seed 1, matched ≤ 250k (Breakout, Qbert, Seaquest; 21:08): C51 > HL-Gauss at 27/30 points sticky on, 21/30 off: same sign as A.
 - Diagnostics: targets inside the support for both critics (HL clip 0); saturation does not explain the C51 lead.
 - Study 2 at 500k: C51 ahead on all 4 games (`results/historical.md`). Prior sources favour HL-Gauss (report §Comparison).
 - Analysis pipeline: HANDOVER "Analysis" (pull → analyze → diag → prior_compare → gap_table → refresh_report).

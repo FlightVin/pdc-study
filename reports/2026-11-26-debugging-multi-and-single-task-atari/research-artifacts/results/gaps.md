@@ -43,13 +43,13 @@ HNS gap = difference of human-normalized scores. A-vs-B only at steps ≤ 250k (
 | Breakout | 2 | — | — | — | — | — |
 | Qbert | 1 | +1737.5 (+0.131) | +127.5 (+0.010) | +1610.0 (+0.121) | — | — |
 | Qbert | 2 | — | — | — | — | — |
-| Seaquest | 1 | — | — | — | — | — |
+| Seaquest | 1 | — | +392.0 (+0.009) | — | — | — |
 | Seaquest | 2 | — | — | — | — | — |
 | Asterix | 1 | +505.0 (+0.061) | — | — | — | — |
 | Asterix | 2 | — | — | — | — | — |
-| mean HNS gap, seed 1 | | +0.082 (n=3) | +0.161 (n=2) | -0.068 (n=2) | — | — |
+| mean HNS gap, seed 1 | | +0.082 (n=3) | +0.110 (n=3) | -0.068 (n=2) | — | — |
 | mean HNS gap, seed 2 | | — | — | — | — | — |
-| mean HNS gap, all pairs | | +0.082 (n=3) | +0.161 (n=2) | -0.068 (n=2) | — | — |
+| mean HNS gap, all pairs | | +0.082 (n=3) | +0.110 (n=3) | -0.068 (n=2) | — | — |
 
 ## 250,000 steps, sticky_off
 
@@ -59,13 +59,13 @@ HNS gap = difference of human-normalized scores. A-vs-B only at steps ≤ 250k (
 | Breakout | 2 | — | — | — | — | — |
 | Qbert | 1 | +957.5 (+0.072) | -25.0 (-0.002) | +982.5 (+0.074) | — | — |
 | Qbert | 2 | — | — | — | — | — |
-| Seaquest | 1 | — | — | — | — | — |
+| Seaquest | 1 | — | +234.0 (+0.006) | — | — | — |
 | Seaquest | 2 | — | — | — | — | — |
 | Asterix | 1 | -105.0 (-0.013) | — | — | — | — |
 | Asterix | 2 | — | — | — | — | — |
-| mean HNS gap, seed 1 | | +0.011 (n=3) | +0.152 (n=2) | -0.130 (n=2) | — | — |
+| mean HNS gap, seed 1 | | +0.011 (n=3) | +0.103 (n=3) | -0.130 (n=2) | — | — |
 | mean HNS gap, seed 2 | | — | — | — | — | — |
-| mean HNS gap, all pairs | | +0.011 (n=3) | +0.152 (n=2) | -0.130 (n=2) | — | — |
+| mean HNS gap, all pairs | | +0.011 (n=3) | +0.103 (n=3) | -0.130 (n=2) | — | — |
 
 ## 500,000 steps, sticky_on (Group B extended training)
 

@@ -28,7 +28,7 @@ All 48 submitted; see "Production" below and `manifest.csv`.
 ## Analysis (laptop; from `research-artifacts/`)
 1. `ssh babel python3 - < scripts/progress.py` — per-run step, steps/s, evaluation counts.
 2. `ssh babel python3 - < scripts/check_evals.py` — A2 audit of every (run, point, condition).
-3. `bash scripts/pull_results.sh` — copy distillates to `data/live/`.
+3. `bash scripts/pull_results.sh` — copy distillates to `data/live/`. A `tar: file changed as we read it` warning can leave the pull stale: check that analyze.py's "evaluations complete" equals the check_evals count, and rerun the pull if not.
 4. `/Users/vineethbhat/Desktop/Research/pdc-study/.venv-analysis/bin/python -I scripts/analyze.py data/live results ../figures`
    — coverage, scores, gaps, figures. Then `python3 -I scripts/diag_summary.py data/live results`.
 5. `python3 -I scripts/historical.py ../../../slurm-agentic-engineering/results results` — study-2 comparison (rarely changes).

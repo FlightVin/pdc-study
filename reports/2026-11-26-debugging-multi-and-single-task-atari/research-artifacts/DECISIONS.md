@@ -108,3 +108,9 @@ TimeLimit=2-00:00:00 Dependency=after:<8 ids>` → release, for A seed 2 (112898
 11289820–11289836) and B seed 2 (11289840–11289850, after all 8 A seed-2 jobs). `ae slurm update` refuses `Nice`, so
 start dependencies enforce the order. Effect: these jobs can no longer start on `preempt` (A3 option given up for them);
 PDC (16 jobs) stays on `preempt`. Time limit 2 days fits A (~27 h) and B (~21 h). Recipes unchanged.
+
+## D13 2026-11-27 21:15 — Evaluation episodes that reach the 27,000-step cap are valid
+
+**Evidence.** `check_evals.py` flagged dms-b-c51-breakout-s1, 425k, sticky_off: episode 5 ended by `truncation` at length 27,000 (score 7.0); the other 9 ended by game over. The protocol caps episodes at 27,000 agent steps (project.md §7) and treats the limit as a truncation; study 2 used the same `eval_max_steps` 27,000.
+**Decision.** An evaluation episode that ends by truncation at exactly 27,000 steps counts as one of the ten episodes, with its score as recorded. `check_evals.py` now accepts it, still fails any other non-game-over ending, and reports `cap_truncations=N` per point. The check before this change was stricter than the protocol; the change does not weaken any other test.
+**Effect.** 438/438 points ok at 21:08; 1 point with 1 cap truncation. Reported in the report's Deviations table.

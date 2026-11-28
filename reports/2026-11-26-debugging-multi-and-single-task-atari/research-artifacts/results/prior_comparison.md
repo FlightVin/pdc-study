@@ -20,12 +20,12 @@ C51 − HL uses the same row's numbers (paper: midpoints of the estimated ranges
 | study 3 A | IMPALA (study-2 net) | 250k / 1M | eval, 10 ep (s1) | 0 | 11.1 | 10.3 | — | not run | -0.8 | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 100k / 0.4M | eval, 10 ep (s1) | 0.25 | 9.6 | 15.0 | — | not run | 5.4 | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 250k / 1M | eval, 10 ep (s1) | 0.25 | 8.8 | 17.8 | — | not run | 9.0 | `results/scores.csv` |
-| study 3 B | Nature-DQN (study-1 net) | 450k (latest) / 1.8M | eval, 10 ep (s1) | 0.25 | 10.3 | — | — | not run | — | `results/scores.csv` |
+| study 3 B | Nature-DQN (study-1 net) | 800k (latest) / 3.2M | eval, 10 ep (s1) | 0.25 | 9.4 | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 1.25M / 5M | eval, 10 ep (no data yet) | 0.25 | — | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 10M / 40M | eval, 10 ep (no data yet) | 0.25 | — | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 100k / 0.4M | eval, 10 ep (s1) | 0 | 11.0 | 31.0 | — | not run | 20.0 | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 250k / 1M | eval, 10 ep (s1) | 0 | 8.7 | 17.5 | — | not run | 8.8 | `results/scores.csv` |
-| study 3 B | Nature-DQN (study-1 net) | 450k (latest) / 1.8M | eval, 10 ep (s1) | 0 | 9.4 | — | — | not run | — | `results/scores.csv` |
+| study 3 B | Nature-DQN (study-1 net) | 800k (latest) / 3.2M | eval, 10 ep (s1) | 0 | 9.9 | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 1.25M / 5M | eval, 10 ep (no data yet) | 0 | — | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 10M / 40M | eval, 10 ep (no data yet) | 0 | — | — | — | not run | — | `results/scores.csv` |
 
@@ -44,12 +44,12 @@ C51 − HL uses the same row's numbers (paper: midpoints of the estimated ranges
 | study 3 A | IMPALA (study-2 net) | 250k / 1M | eval, 10 ep (s1) | 0 | 625.0 | 1,582.5 | — | not run | 957.5 | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 100k / 0.4M | eval, 10 ep (s1) | 0.25 | 517.5 | 865.0 | — | not run | 347.5 | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 250k / 1M | eval, 10 ep (s1) | 0.25 | 600.0 | 727.5 | — | not run | 127.5 | `results/scores.csv` |
-| study 3 B | Nature-DQN (study-1 net) | 400k (latest) / 1.6M | eval, 10 ep (s1) | 0.25 | 617.5 | — | — | not run | — | `results/scores.csv` |
+| study 3 B | Nature-DQN (study-1 net) | 800k (latest) / 3.2M | eval, 10 ep (s1) | 0.25 | 685.0 | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 1.25M / 5M | eval, 10 ep (no data yet) | 0.25 | — | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 10M / 40M | eval, 10 ep (no data yet) | 0.25 | — | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 100k / 0.4M | eval, 10 ep (s1) | 0 | 500.0 | 725.0 | — | not run | 225.0 | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 250k / 1M | eval, 10 ep (s1) | 0 | 650.0 | 625.0 | — | not run | -25.0 | `results/scores.csv` |
-| study 3 B | Nature-DQN (study-1 net) | 400k (latest) / 1.6M | eval, 10 ep (s1) | 0 | 600.0 | — | — | not run | — | `results/scores.csv` |
+| study 3 B | Nature-DQN (study-1 net) | 800k (latest) / 3.2M | eval, 10 ep (s1) | 0 | 675.0 | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 1.25M / 5M | eval, 10 ep (no data yet) | 0 | — | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 10M / 40M | eval, 10 ep (no data yet) | 0 | — | — | — | not run | — | `results/scores.csv` |
 
@@ -66,14 +66,14 @@ C51 − HL uses the same row's numbers (paper: midpoints of the estimated ranges
 | study 3 A | IMPALA (study-2 net) | 250k / 1M | eval, 10 ep (s1) | 0.25 | 198.0 | — | — | not run | — | `results/scores.csv` |
 | study 3 A | IMPALA (study-2 net) | 100k / 0.4M | eval, 10 ep (s1) | 0 | 242.0 | 204.0 | — | not run | -38.0 | `results/scores.csv` |
 | study 3 A | IMPALA (study-2 net) | 250k / 1M | eval, 10 ep (s1) | 0 | 160.0 | — | — | not run | — | `results/scores.csv` |
-| study 3 B | Nature-DQN (study-1 net) | 100k / 0.4M | eval, 10 ep (s1) | 0.25 | 290.0 | — | — | not run | — | `results/scores.csv` |
-| study 3 B | Nature-DQN (study-1 net) | 150k (latest) / 0.6M | eval, 10 ep (s1) | 0.25 | 228.0 | — | — | not run | — | `results/scores.csv` |
-| study 3 B | Nature-DQN (study-1 net) | 250k / 1M | eval, 10 ep (no data yet) | 0.25 | — | — | — | not run | — | `results/scores.csv` |
+| study 3 B | Nature-DQN (study-1 net) | 100k / 0.4M | eval, 10 ep (s1) | 0.25 | 290.0 | 480.0 | — | not run | 190.0 | `results/scores.csv` |
+| study 3 B | Nature-DQN (study-1 net) | 250k / 1M | eval, 10 ep (s1) | 0.25 | 274.0 | 666.0 | — | not run | 392.0 | `results/scores.csv` |
+| study 3 B | Nature-DQN (study-1 net) | 450k (latest) / 1.8M | eval, 10 ep (s1) | 0.25 | 282.0 | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 1.25M / 5M | eval, 10 ep (no data yet) | 0.25 | — | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 10M / 40M | eval, 10 ep (no data yet) | 0.25 | — | — | — | not run | — | `results/scores.csv` |
-| study 3 B | Nature-DQN (study-1 net) | 100k / 0.4M | eval, 10 ep (s1) | 0 | 384.0 | — | — | not run | — | `results/scores.csv` |
-| study 3 B | Nature-DQN (study-1 net) | 150k (latest) / 0.6M | eval, 10 ep (s1) | 0 | 200.0 | — | — | not run | — | `results/scores.csv` |
-| study 3 B | Nature-DQN (study-1 net) | 250k / 1M | eval, 10 ep (no data yet) | 0 | — | — | — | not run | — | `results/scores.csv` |
+| study 3 B | Nature-DQN (study-1 net) | 100k / 0.4M | eval, 10 ep (s1) | 0 | 384.0 | 306.0 | — | not run | -78.0 | `results/scores.csv` |
+| study 3 B | Nature-DQN (study-1 net) | 250k / 1M | eval, 10 ep (s1) | 0 | 272.0 | 506.0 | — | not run | 234.0 | `results/scores.csv` |
+| study 3 B | Nature-DQN (study-1 net) | 450k (latest) / 1.8M | eval, 10 ep (s1) | 0 | 310.0 | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 1.25M / 5M | eval, 10 ep (no data yet) | 0 | — | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 10M / 40M | eval, 10 ep (no data yet) | 0 | — | — | — | not run | — | `results/scores.csv` |
 
@@ -87,14 +87,16 @@ C51 − HL uses the same row's numbers (paper: midpoints of the estimated ranges
 | study 2 (multi-task) | IMPALA + task emb. | 100k / 0.4M per game | eval, 10 ep (HL s1,s2,s3,s4,s5; C51 s1,s2,s3; PDC s1,s2,s3,s4) | 0.25 | 764.0 | 1,180.0 | 1,208.8 | not run | 465.0 (common s1,2,3) | `results/historical.md` |
 | study 2 (multi-task) | IMPALA + task emb. | 500k / 2M per game | eval, 10 ep (HL s1,s2; C51 s1,s2; PDC s1,s3) | 0.25 | 1,062.5 | 2,052.5 | 2,015.0 | not run | 990.0 (common s1,2) | `results/historical.md` |
 | study 3 A | IMPALA (study-2 net) | 100k / 0.4M | eval, 10 ep (s1) | 0.25 | 590.0 | 1,020.0 | — | not run | 430.0 | `results/scores.csv` |
-| study 3 A | IMPALA (study-2 net) | 250k / 1M | eval, 10 ep (s1) | 0.25 | 595.0 | — | — | not run | — | `results/scores.csv` |
+| study 3 A | IMPALA (study-2 net) | 250k / 1M | eval, 10 ep (s1) | 0.25 | 595.0 | 1,100.0 | — | not run | 505.0 | `results/scores.csv` |
 | study 3 A | IMPALA (study-2 net) | 100k / 0.4M | eval, 10 ep (s1) | 0 | 630.0 | 700.0 | — | not run | 70.0 | `results/scores.csv` |
-| study 3 A | IMPALA (study-2 net) | 250k / 1M | eval, 10 ep (s1) | 0 | 770.0 | — | — | not run | — | `results/scores.csv` |
-| study 3 B | Nature-DQN (study-1 net) | 100k / 0.4M | eval, 10 ep (no data yet) | 0.25 | — | — | — | not run | — | `results/scores.csv` |
+| study 3 A | IMPALA (study-2 net) | 250k / 1M | eval, 10 ep (s1) | 0 | 770.0 | 665.0 | — | not run | -105.0 | `results/scores.csv` |
+| study 3 B | Nature-DQN (study-1 net) | 100k / 0.4M | eval, 10 ep (s1) | 0.25 | 905.0 | — | — | not run | — | `results/scores.csv` |
+| study 3 B | Nature-DQN (study-1 net) | 150k (latest) / 0.6M | eval, 10 ep (s1) | 0.25 | 840.0 | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 250k / 1M | eval, 10 ep (no data yet) | 0.25 | — | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 1.25M / 5M | eval, 10 ep (no data yet) | 0.25 | — | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 10M / 40M | eval, 10 ep (no data yet) | 0.25 | — | — | — | not run | — | `results/scores.csv` |
-| study 3 B | Nature-DQN (study-1 net) | 100k / 0.4M | eval, 10 ep (no data yet) | 0 | — | — | — | not run | — | `results/scores.csv` |
+| study 3 B | Nature-DQN (study-1 net) | 100k / 0.4M | eval, 10 ep (s1) | 0 | 805.0 | — | — | not run | — | `results/scores.csv` |
+| study 3 B | Nature-DQN (study-1 net) | 150k (latest) / 0.6M | eval, 10 ep (s1) | 0 | 750.0 | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 250k / 1M | eval, 10 ep (no data yet) | 0 | — | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 1.25M / 5M | eval, 10 ep (no data yet) | 0 | — | — | — | not run | — | `results/scores.csv` |
 | study 3 B | Nature-DQN (study-1 net) | 10M / 40M | eval, 10 ep (no data yet) | 0 | — | — | — | not run | — | `results/scores.csv` |
