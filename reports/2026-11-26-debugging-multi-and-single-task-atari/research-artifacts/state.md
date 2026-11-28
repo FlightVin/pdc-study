@@ -1,6 +1,6 @@
 # ARS state
 
-Updated 2026-11-27 23:10 EST. Stage: **implementation and validation** (no production run started).
+Updated 2026-11-28 00:19 EST. Stage: **implementation and validation** (no production run started).
 
 ## Study identity and fixed scope
 - Study id `ars`: single-task Atari, C51 vs HL-Gauss, unclipped rewards with Study 2 dynamic normalization
@@ -18,22 +18,23 @@ Updated 2026-11-27 23:10 EST. Stage: **implementation and validation** (no produ
 - Study 2 normalizer contract verified against its reports and code; it matches project.md §8 (segments end at life
   loss, game over, truncation; fallback = max(1, largest |per-step reward|); first segment replaces the fallback).
 
-## Progress
-- Old Study 3: no job queued or running (squeue 22:52, 22:58, 23:05). Old remote study3 data deleted earlier.
-- Code written (not yet run): config, env, network, targets, normalizer, replay, learner (+diagnostics), stats,
-  checkpoint, train loop, evaluation/probe worker; tests in `tests/ars/`.
-- Compute: limits measured 22:5x via sacctmgr: general 8 GPU / 128 CPU / 10 jobs per user; preempt 24 GPU / 256 CPU /
-  24 jobs; preempt had 898 pending jobs. Standbys requested: 1 CPU (11303836), 2 general L40S (11303948/49), pending.
+## Progress (00:19)
+- Old Study 3: nothing queued or running. Remote study3 dir empty.
+- Code: `src/atari_rescale` complete (reference path + fused device path); `tests/ars` 60 tests pass
+  (deterministic kernels). Real-job forced requeue/resume verified (job 11304346).
+- Speed (L40S, eps 0.01): reference 773–833 steps/s (8 cells); fused +16 % on the same node; deterministic kernels −14 %
+  (not used in production, D9).
+- Open before launch: packing measurement, run_manifest.json, validation.md Pass 3/4 completion, recipe generation.
 
 ## Review schedule (session cron; the harness has no durable scheduler, see decisions D3)
 | review | task id | schedule | created | last run | next due |
 |---|---|---|---|---|---|
-| ARS HOURLY REVIEW | 1079a998 | minute 17, hourly | 2026-11-27 22:56 | 23:56 (cron) | 00:17 |
+| ARS HOURLY REVIEW | 1079a998 | minute 17, hourly | 2026-11-27 22:56 | 00:19 (cron) | 01:17 |
 | ARS DEEP REVIEW | f19afc79 | minute 47, every 2 h | 2026-11-27 22:56 | none yet | 00:47 (first) |
 Prompt texts: CronList; restore rule in Claude memory `ars-review-restore`.
 
 ## Blockers
-None. Waiting for a standby to create the environment and run tests.
+None.
 
 ## Next actions
 1. On a standby: create venv under the ars root (jax[cuda], flax, optax, ale-py, opencv-headless, zstandard, mpmath,
