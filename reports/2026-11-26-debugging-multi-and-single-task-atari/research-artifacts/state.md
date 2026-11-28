@@ -30,7 +30,7 @@ Updated 2026-11-28 00:50 EST. Stage: **production** (launched 00:44 EST 2026-11-
 ## Review schedule (session cron; the harness has no durable scheduler, see decisions D3)
 | review | task id | schedule | created | last run | next due |
 |---|---|---|---|---|---|
-| ARS HOURLY REVIEW | 1079a998 | minute 17, hourly | 2026-11-27 22:56 | 02:19 (cron) | 03:17 |
+| ARS HOURLY REVIEW | 1079a998 | minute 17, hourly | 2026-11-27 22:56 | 03:20 (cron) | 04:19 |
 | ARS DEEP REVIEW | f19afc79 | minute 47, every 2 h | 2026-11-27 22:56 | 03:17 (deep 2; traced c51-breakout-s2) | 05:17 per CronList (next trace: hlgauss-qbert-s1 incl. final eval) |
 Prompt texts: CronList; restore rule in Claude memory `ars-review-restore`.
 
