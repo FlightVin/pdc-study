@@ -82,3 +82,7 @@ partial data (all figures and tables produced).
 `counters.wall_train_s` in model metadata and checkpoints is initialized to 0.0 and never incremented (train.py:104).
 Running jobs stay on the pinned commit (no restart for an informational field). Training wall time is taken from
 liveness/system records and sacct; analysis and report must not read `wall_train_s`. Disclosed in the report.
+
+## D16 2026-11-28 05:25 — Analysis key defect F2 (deep review 3)
+`analyze.py` read `hl_clip_count`; the emitted key is `hl_scalar_clip_count`. Only one support-table column was
+affected; fixed, rerun, re-verified (true count 0 in all 19,960 HL-Gauss records). Disclosed in deep review 3 and the report.
