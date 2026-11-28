@@ -22,7 +22,7 @@ Updated 2026-11-28 00:50 EST. Stage: **production** (launched 00:44 EST 2026-11-
 - Preflight passes 1–4 PASS (validation.md, 00:46); configuration frozen (D12: code 52a714b; submit sha 13f2ba3).
 - Production: 8 jobs `ars-pack-<game>-s<seed>` (2 runs per L40S, D10; fused path, D11) submitted 00:44 on general:
   11304857 breakout-s1, 11304858 breakout-s2, 11304859 qbert-s1, 11304869 qbert-s2, 11304870 seaquest-s1,
-  11304871 seaquest-s2, 11304872 asterix-s1, 11304874 asterix-s2 (state: `ae status`). ae-watch armed (task bubzd3ijw,
+  11304871 seaquest-s2, 11304872 asterix-s1, 11304874 asterix-s2 (state: `ae status`). ae-watch armed (task bimqztstu, re-armed 00:47 after a first-scan report of old cancelled dms jobs;
   48 h, fires when all 8 complete; failures always reported).
 - Expected: ~830 steps/s per run → ~3.4 h training per run once started, plus final 100-episode evaluations.
 - Test work done: resume/packing test job 11304346 COMPLETED (forced requeue 00:02, resumed, exit 0 at 600k).
