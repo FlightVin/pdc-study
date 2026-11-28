@@ -1,6 +1,6 @@
 # ARS state
 
-Updated 2026-11-28 05:15 EST. Stage: **analysis and report** (production complete 05:03 EST).
+Updated 2026-11-28 05:25 EST. Stage: **COMPLETE** (final audit 05:23; reviews closed 05:24, D17).
 
 ## Study identity and fixed scope
 - Study id `ars`: single-task Atari, C51 vs HL-Gauss, unclipped rewards with Study 2 dynamic normalization
@@ -28,19 +28,16 @@ Updated 2026-11-28 05:15 EST. Stage: **analysis and report** (production complet
 - Analysis: `scripts/ars/analyze.py` (commit 49cb199) → `../figures/*.png`, `results/tables/*`, `results/data.json`;
   remote copy `ars/analysis/final-20261128`. Paper Fig. C.1 values at iteration 40 read by pixel script (approximate).
 - Open defect F1/D15 (`wall_train_s` unpopulated; informational). ae-watch finished (ARS-production-done).
-- Active: general standby 11307344 (analysis; cancel when the report is done).
+- report.md written (75d1af2 + audit corrections); final four-pass audit 41/41 verified; standby 11307344 cancelled 05:24.
 
-## Review schedule (session cron; the harness has no durable scheduler, see decisions D3)
-| review | task id | schedule | created | last run | next due |
+## Review schedule — CLOSED 2026-11-28 05:24 (D17)
+| review | task id | schedule | created | last run | final status |
 |---|---|---|---|---|---|
-| ARS HOURLY REVIEW | 1079a998 | minute 17, hourly | 2026-11-27 22:56 | 05:19 (cron) | 06:19 |
-| ARS DEEP REVIEW | f19afc79 | minute 47, every 2 h | 2026-11-27 22:56 | 05:17 (deep 3; traced hlgauss-qbert-s1 incl. final eval) | 07:17 per CronList (next trace: c51-seaquest-s1) |
-Prompt texts: CronList; restore rule in Claude memory `ars-review-restore`.
+| ARS HOURLY REVIEW | 1079a998 | minute 17, hourly | 2026-11-27 22:56 | 05:19 (review 8) | deleted 05:24 at study completion |
+| ARS DEEP REVIEW | f19afc79 | minute 47, every 2 h | 2026-11-27 22:56 | 05:17 (deep 3; traced hlgauss-qbert-s1) | deleted 05:24 at study completion |
 
 ## Blockers
 None.
 
 ## Next actions
-1. Write report.md (main results, diagnostics, compute, contextual comparison with Stop Regressing at ~40M frames and
-   the 2026-11-17 report).
-2. Final handover; final four-pass audit; close both review crons with a recorded final status; cancel standby.
+None authorized. Follow-ups for the owner: report.md §7. Final handover: handovers/2026-11-28-0525-final-handover.md.

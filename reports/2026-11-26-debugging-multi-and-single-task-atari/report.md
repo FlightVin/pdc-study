@@ -1,7 +1,7 @@
 # Single-task Atari: C51 and HL-Gauss with dynamically rescaled raw rewards (study "ars")
 
-**Status: runs and evaluations complete; final audit pending.** All 16 runs reached 10M training agent steps, and
-every scheduled evaluation is done. The final four-pass audit will be in `research-artifacts/audits/`. This report covers results only from this study's 16 production
+**Status: complete.** All 16 runs reached 10M training agent steps, and every scheduled evaluation is done. The final
+four-pass audit (`research-artifacts/audits/2026-11-28-final-four-pass-audit.md`) verified all 41 requirements. This report covers results only from this study's 16 production
 runs (2026-11-28).
 
 **Purpose.** We ask how C51 and HL-Gauss compare when game rewards keep their magnitudes and are rescaled during
@@ -94,12 +94,12 @@ not held-out evaluations.*
 |---|---:|---|---|---:|---:|
 | Breakout | 0.25 | 48.2 [60.0 / 36.5] | 30.5 [34.7 / 26.4] | 28.4 | 27.7 |
 | Breakout | 0 | 42.0 [61.7 / 22.2] | 46.0 [37.8 / 54.2] | 34.3 | 32.6 |
-| Qbert | 0.25 | 3,061 [2,590 / 3,533] | 4,632 [4,904 / 4,360] | 1,458 | 2,067 |
-| Qbert | 0 | 2,936 [1,267 / 4,605] | 4,892 [5,098 / 4,687] | 1,569 | 2,075 |
+| Qbert | 0.25 | 3,061 [2,590 / 3,533] | 4,632 [4,904 / 4,360] | 1,457 | 2,067 |
+| Qbert | 0 | 2,936 [1,266 / 4,605] | 4,892 [5,098 / 4,687] | 1,569 | 2,075 |
 | Seaquest | 0.25 | 2,168 [1,868 / 2,469] | 4,396 [3,590 / 5,203] | 1,303 | 2,600 |
 | Seaquest | 0 | 2,342 [2,365 / 2,319] | 5,037 [4,800 / 5,274] | 1,318 | 2,650 |
-| Asterix | 0.25 | 6,603 [7,153 / 6,052] | 3,640 [3,971 / 3,310] | 4,084 | 3,085 |
-| Asterix | 0 | 8,971 [9,707 / 8,234] | 2,462 [2,666 / 2,259] | 5,001 | 3,365 |
+| Asterix | 0.25 | 6,602 [7,153 / 6,052] | 3,640 [3,971 / 3,310] | 4,084 | 3,085 |
+| Asterix | 0 | 8,970 [9,707 / 8,234] | 2,462 [2,666 / 2,258] | 5,001 | 3,365 |
 
 - **Truncations.** Episodes hit the 27,000-step cap only for C51 on Breakout. In the final sets: seed 1, 1 of 100 in
   each mode; seed 2, 12 of 100 (sticky 0.25) and 9 of 100 (sticky 0). These episodes count with their score at the
@@ -184,7 +184,7 @@ path, the in-place frame stack and the packing measurements.
 - **The methods differ under this reward processing, and the direction depends on the game.** HL-Gauss is ahead on
   Qbert and Seaquest, C51 on Asterix, and neither consistently on Breakout. With two seeds, each per-game direction
   rests on two paired models. The per-seed values agree in direction on Qbert, Seaquest and Asterix in every mode,
-  but the margins vary widely. Example: C51 Qbert sticky 0 gives 1,267 for seed 1 and 4,605 for seed 2.
+  but the margins vary widely. Example: C51 Qbert sticky 0 gives 1,266 for seed 1 and 4,605 for seed 2.
 - **Support errors and scale changes do not track the ranking.** C51's outside-support mass is largest on Seaquest,
   where it trails. But C51 has comparable errors on Asterix, where it leads. HL-Gauss never left its interval in any
   game. The evidence does not tie the method difference to support errors.

@@ -3,20 +3,20 @@
 Live execution plan for study "ars" (project.md, original_prompt.md). Status: [x] done, [~] active, [!] blocked,
 [ ] pending. Every [x] names its evidence.
 
-## 0. Owner obligations (NON-NEGOTIABLE; audit every hourly review)
-- [ ] 0.1 Exactly 16 production runs: {Breakout, Qbert, Seaquest, Asterix} × {C51, HL-Gauss} × seeds {1, 2}.
-- [ ] 0.2 Exactly 10,000,000 training agent steps per run, warm-up included; evaluation steps excluded.
-- [ ] 0.3 Unclipped rewards with Study 2 dynamic normalization in every run; no clipped-reward baseline.
-- [ ] 0.4 Stop Regressing single-task recipe otherwise (project.md §6, §7, §9); no PDC, IMPALA, BRC, DrQ, multi-task,
+## 0. Owner obligations (NON-NEGOTIABLE; all verified in audits/2026-11-28-final-four-pass-audit.md)
+- [x] 0.1 Exactly 16 production runs: {Breakout, Qbert, Seaquest, Asterix} × {C51, HL-Gauss} × seeds {1, 2}.
+- [x] 0.2 Exactly 10,000,000 training agent steps per run, warm-up included; evaluation steps excluded.
+- [x] 0.3 Unclipped rewards with Study 2 dynamic normalization in every run; no clipped-reward baseline.
+- [x] 0.4 Stop Regressing single-task recipe otherwise (project.md §6, §7, §9); no PDC, IMPALA, BRC, DrQ, multi-task,
       extra heads, extra seeds or other conditions.
-- [ ] 0.5 Train sticky 0.25; evaluate sticky 0.25 and 0 on the project schedule (§10).
-- [ ] 0.6 Fresh package `src/atari_rescale/`; no import/copy/adaptation/execution of `src/pdc_mta`.
-- [ ] 0.7 Use the full general + preempt allocation within scheduler rules; packing only where measured beneficial.
-- [ ] 0.8 Extensive optimization with optimization_log.md; no change to the experiment for speed.
+- [x] 0.5 Train sticky 0.25; evaluate sticky 0.25 and 0 on the project schedule (§10).
+- [x] 0.6 Fresh package `src/atari_rescale/`; no import/copy/adaptation/execution of `src/pdc_mta`.
+- [x] 0.7 Use the full general + preempt allocation within scheduler rules; packing only where measured beneficial.
+- [x] 0.8 Extensive optimization with optimization_log.md; no change to the experiment for speed.
 - [x] 0.9 Four preflight passes documented with evidence before production launch (validation.md).
-- [~] 0.10 Hourly and two-hourly reviews running; task IDs, last run, next due in state.md.
-- [ ] 0.11 No silent degradation; regression policy (§15) applied to every discrepancy.
-- [ ] 0.12 Final report with contextual comparison (Stop Regressing; 2026-11-17 report); final four-pass audit.
+- [x] 0.10 Hourly and two-hourly reviews ran 2026-11-27 23:26 – 2026-11-28 05:19; closed at completion 05:24 (D17).
+- [x] 0.11 No silent degradation; regression policy (§15) applied to every discrepancy.
+- [x] 0.12 Final report with contextual comparison (Stop Regressing; 2026-11-17 report); final four-pass audit.
 
 ## 1. Startup (§2)
 - [x] 1.1 Old Study 3 stopped: `squeue -u vineethb` shows no `ae-dms-*` job (Fri 22:5x and 23:0x checks; only CPU
@@ -51,7 +51,7 @@ Live execution plan for study "ars" (project.md, original_prompt.md). Status: [x
 - [x] 4.1–4.4 Four preflight passes PASS (validation.md, 00:46); deep-review first firing pending.
 
 ## 5. Optimization (§12) → optimization_log.md
-- [~] 5.1 Reference benchmark (8 cells), profile, C1+C2 adopted, C4 rejected, C5 2/GPU, O1 adopted (optimization_log.md).
+- [x] 5.1 Reference benchmark (8 cells), profile, C1+C2 adopted, C4 rejected, C5 2/GPU, O1 adopted (optimization_log.md).
       Continue during production: dispatch floor, evaluation overlap, affinity.
 
 ## 6. Production
@@ -59,6 +59,7 @@ Live execution plan for study "ars" (project.md, original_prompt.md). Status: [x
 - [x] 6.1b All 16 runs at 10M; all evaluations incl. final 100-episode sets; checkpoints verified (05:12; state.md).
 
 ## 7. Analysis, report, final audit (§16, §17)
-- [~] 7.1 Figures/tables (done 05:12, dc4f315); report.md; contextual comparison; final four-pass audit; close reviews.
+- [x] 7.1 Figures/tables (dc4f315); report.md (75d1af2); contextual comparison; final four-pass audit 41/41 (05:23);
+      reviews closed 05:24 (D17).
       From deep review 2: training wall time from liveness/sacct, never `wall_train_s` (D15); C51 outside-support
       mass and HL-Gauss out-of-interval rates reported separately with definitions; evaluation truncation counts.
