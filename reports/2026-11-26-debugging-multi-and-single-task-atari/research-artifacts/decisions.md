@@ -71,3 +71,9 @@ All 8 jobs were submitted together. The canary role was filled by test job 11304
 configuration, packed, real requeue), whose code differed from the frozen commit only by equivalence-tested changes
 (fused-path call split, O1, cache/env settings). The first production job's metrics were checked at 00:46 (57k steps,
 951 steps/s, no errors) before the remaining jobs started; pending jobs are held if any defect appears.
+
+## D14 2026-11-28 01:21 — Analysis dependency
+Installed matplotlib 3.11.2 into the ars venv for `scripts/ars/analyze.py` (analysis only). Verified after install that
+the training dependencies used by running jobs are unchanged (numpy 2.4.6, jax 0.10.2, flax 0.12.8, optax 0.2.9,
+opencv 5.1.0, ale-py 0.12.1, zstandard 0.25.0); running processes had already imported them. The analysis script ran on
+partial data (all figures and tables produced).
