@@ -97,14 +97,20 @@ class AtariEnv:
 
     # Exact mid-episode checkpointing (emulator state including the sticky-action RNG).
     def get_state(self) -> dict:
+        import pickle
         st = self.ale.cloneState(include_rng=True)
-        return {"ale": self.ale.encodeState(st) if hasattr(self.ale, "encodeState") else st.serialize(),
+        return {"ale": pickle.dumps(st),
                 "buf": self._buf.copy(), "lives": self.lives, "frames": self.frames}
 
-    def set_state(self, d: dict):
-        from ale_py import ALEState
-        raw = d["ale"]
-        st = self.ale.decodeState(raw) if hasattr(self.ale, "decodeState") else ALEState(raw)
-        self.ale.restoreState(st)
+    def set_state(self, d: dict, warm_steps: int = 8):
+        """Restore an exact emulator state. ale_py 0.12.1 leaves some emulator state uninitialized until the first
+        frames after reset (observed for Qbert: restoring into a just-reset emulator diverges; restoring after any
+        stepping is exact). So step the fresh emulator first; restoreState then overwrites everything it carries.
+        Exactness is tested for all four games in tests/ars/test_env.py."""
+        import pickle
+        self.ale.reset_game()
+        for _ in range(warm_steps):
+            self.ale.act(self.actions[0])
+        self.ale.restoreState(pickle.loads(d["ale"]))
         self._buf[...] = d["buf"]
         self.lives, self.frames = int(d["lives"]), int(d["frames"])
