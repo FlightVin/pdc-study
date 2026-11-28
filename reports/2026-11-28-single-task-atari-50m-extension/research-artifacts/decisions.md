@@ -159,3 +159,31 @@ pdc-breakout-s1 stopped through the normal SIGTERM path. Fix (checkpoint.write_c
 6.57 GiB). Checkpoint/resume/continuation/quarantine tests: 21 passed (11:49:21). Hard-requeue real test (job
 11310298, pre-fix commit 7c6f5fb) PASSED at 11:43:43: restore from the 500K generations after a kill without a
 checkpoint, contiguous episode records, strictly increasing diagnostic update counts.
+
+## D-X18 2026-11-28 (recorded 13:05) — Four trainers per GPU measured and rejected; layernorm released to preempt
+Owner instruction (about 12:40): maximize useful compute; run the production-commit resume test inside a general
+allocation; benchmark a 4th trainer; repack only if Phase 1 finishes sooner.
+Benchmark (BENCHMARK, not production; inside general job 11310752 on babel-u5-24; monitor every 2 s, liveness every
+30 s; data `arx-validation/bench4/monitor.jsonl`): 4th process = run_pack with one layernorm PDC run (production code
+9f964b6, trainer cap 0.18), covering its step-0 evaluations and probe, 250K checkpoint, signal stop, restarts.
+| window | production runs (steps/s each) | 4th trainer | total per GPU | GPU util mean / max | GPU mem max | host RSS max |
+|---|---|---|---|---|---|---|
+| baseline, 3 runs (225 s) | 751 / 763 / 681 | — | 2,195 | 73 % / 77 % | 30,821 MiB | 11.6 GiB |
+| steady, 4 runs (216 s, after last restart) | 472 / 471 / 467 | 480 | 1,890 | 90 % / 95 % | 41,036 MiB | 15.2 GiB |
+| all 4-run segments (853 s) | 477 / 479 / 475 | 429 | 1,860 | 87 % / 98 % | 41,062 MiB | 18.8 GiB |
+Result: a 4th trainer cuts each production run by about 37 % and total throughput per GPU by 14 %; GPU memory rises
+to 41 of 46 GB. The apparent headroom (about 25 % GPU utilization, 15 GB memory, idle CPU) is not usable: training
+is bound by per-step GPU interleaving across processes, not by free memory or cores. Repacking would delay Phase 1,
+so the 3-per-GPU layout stays (make_recipes_arx.py DENSE_P1 = False; the dense variant is kept for reference).
+Resume test at the production code inside the general allocation (same benchmark run): SIGTERM to run_pack →
+signal checkpoint at 259,864, trainer exit 143; relaunch restored 259,864; SIGKILL of the whole process group at
+300,133 (no checkpoint) → relaunch restored 259,864 again and finished at 420,000; episodes contiguous (1,257),
+diagnostic update counts strictly increasing, locks reacquired after the kill. PASS. This, with the layernorm c51/pdc
+runs of the earlier real-job resume test (11310298), serves as the layernorm family canary evidence (production
+configuration and code paths: training, probes, evaluations, checkpoints, restores). The preempt resume-test job
+11310676 was cancelled while pending (no longer the gate; it would have taken a preempt GPU from production).
+Placement: phase-1 plain (24 runs) on the 8 general GPUs; phase-1 layernorm (24 runs) submitted as 8 preempt jobs.
+Remaining idle capacity: none on general (8/8 GPUs, 3 runs each, measured optimum among 2–4 per GPU); preempt GPUs
+idle for us only because the queue has not started our jobs (blocker: queue priority). Rebalancing rule: when
+general GPUs free (phase-1 plain completes, Sunday morning by estimate), any phase-1 layernorm job still pending on
+preempt is moved to general (`ae slurm hold/update Partition=general QOS=normal/release`).

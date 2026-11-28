@@ -26,11 +26,12 @@ HEADER = {
 TEMPLATE = """#!/usr/bin/env bash
 {header}
 # HYPOTHESIS: production runs {rids} (study "arx": ARS 50M extension + scope amendment; project.md §0). 50M total
-# agent steps each, dynamically rescaled raw rewards, evaluated with sticky 0.25 and 0. Three independent learner
-# processes and their evaluation workers share one GPU (decisions D-X9, D-X14). Continuations restore their verified
+# agent steps each, dynamically rescaled raw rewards, evaluated with sticky 0.25 and 0. {n} independent learner
+# processes and their evaluation workers share one GPU (decisions D-X9, D-X14, D-X18). Continuations restore their verified
 # checkpoint through the explicit 10M->50M migration (CONTINUATION.json).
 phase train "{done}" "
     source scripts/ars/env.sh
+    export ARS_TRAIN_MEM_FRACTION={frac}
     nvidia-smi --query-gpu=name,memory.total,memory.used --format=csv,noheader
     rc=0
     python scripts/ars/run_pack.py --run-root \\$ARX/runs --label {label} --runs {spec} \\
@@ -46,9 +47,22 @@ def phase_of(game):
     return 1 if game in ORIGINAL_GAMES else 2
 
 
+DENSE_TRAIN_FRACTION = "0.20"   # per-trainer GPU memory cap with 4 trainers per GPU (set from the D-X18 benchmark)
+DENSE_P1 = False    # decision D-X18 (benchmark: 4 per GPU lowers throughput 14 %; not used): phase-1 general jobs carry 4 runs (adds layernorm pdc); preempt jobs carry 2
+
+
 def jobs():
     out = []
-    for phase, games in ((1, ORIGINAL_GAMES), (2, NEW_GAMES)):
+    if DENSE_P1:
+        for g in ORIGINAL_GAMES:
+            for s in SEEDS:
+                out.append(("general", f"arx-p1d-gen-{g.lower()}-s{s}",
+                            [(g, m, "plain", s) for m in ("c51", "hlgauss", "pdc")] + [(g, "pdc", "layernorm", s)]))
+        for g in ORIGINAL_GAMES:
+            for s in SEEDS:
+                out.append(("preempt", f"arx-p1d-ln2-{g.lower()}-s{s}",
+                            [(g, m, "layernorm", s) for m in ("c51", "hlgauss")]))
+    for phase, games in (((2, NEW_GAMES),) if DENSE_P1 else ((1, ORIGINAL_GAMES), (2, NEW_GAMES))):
         for g in games:
             for s in SEEDS:
                 out.append(("general", f"arx-p{phase}-plain-{g.lower()}-s{s}",
@@ -67,6 +81,7 @@ def check(js):
     assert sum(p == "general" for p, _, _ in js) == 16 and sum(p == "preempt" for p, _, _ in js) == 16
     for _, label, runs in js:                    # a job never mixes phases
         assert {phase_of(g) for g, _, _, _ in runs} == {int(label[5])}
+    assert len({lab for _, lab, _ in js}) == len(js)
 
 
 def main():
@@ -75,7 +90,10 @@ def main():
     for pool, label, runs in js:
         rids = [Config(game=g, method=m, seed=s, arch=a).run_id for g, m, a, s in runs]
         done = " -a ".join(f"-f /data/user_data/\\$USER/pdc-study/arx/runs/{r}/EVAL_DONE" for r in rids)
+        n = len(runs)
+        frac = {2: "0.25", 3: "0.25", 4: DENSE_TRAIN_FRACTION}[n]
         txt = TEMPLATE.format(header=HEADER[pool].format(exclude=EXCLUDE), rids=", ".join(rids), label=label,
+                              n=n, frac=frac,
                               spec=",".join(f"{g}:{m}:{a}:{s}" for g, m, a, s in runs), done=f"test {done}")
         for d in sys.argv[1:]:
             os.makedirs(d, exist_ok=True)
