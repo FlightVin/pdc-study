@@ -1,0 +1,387 @@
+"""Training loop for one run (Dopamine step order; project.md §6–§13; source_audit.md §5).
+
+Per episode (Dopamine run_experiment.py / rainbow_agent.py behavior):
+  begin_episode(obs): zero stack, push obs, train-check, select action.
+  step(r, obs):       push obs, store (prev frame, action, r, terminal=False), train-check, select action.
+  end_episode(r, t):  store (prev frame, action, r, terminal=t, episode_end=True); no train-check.
+train-check: if replay.add_count > min_replay_history: update when training_steps % 4 == 0; hard target copy when
+training_steps % 8000 == 0. training_steps += 1 (begin_episode and step only). Epsilon uses training_steps.
+The 10M horizon counts environment transitions (env_steps). The cutoff stores the last transition and runs its
+train-check, then stops without inventing a terminal or a completed normalization segment.
+
+Usage: python -m atari_rescale.train --game Breakout --method c51 --seed 1 --run-root /path [--env-steps N]
+"""
+import argparse
+import json
+import os
+import resource
+import signal
+import socket
+import sys
+import time
+
+import jax
+import numpy as np
+
+from . import __version__
+from .checkpoint import CheckpointManager, atomic_write_bytes, atomic_write_json
+from .config import Config, EVAL_POINTS, seed_key
+from .env import AtariEnv, rom_md5
+from .learner import Learner
+from .normalizer import RewardNormalizer
+from .replay import ReplayBuffer
+from .stats import RewardStats
+
+LOGS = ("train_diag.jsonl", "episodes.jsonl", "events.jsonl", "reward_stats.jsonl", "system.jsonl")
+
+
+def epsilon_at(training_steps, cfg):
+    steps_left = cfg.epsilon_decay_period + cfg.min_replay_history - training_steps
+    bonus = (1.0 - cfg.epsilon_train) * steps_left / cfg.epsilon_decay_period
+    return cfg.epsilon_train + min(max(bonus, 0.0), 1.0 - cfg.epsilon_train)
+
+
+def to_py(x):
+    if isinstance(x, dict):
+        return {k: to_py(v) for k, v in x.items()}
+    a = np.asarray(x)
+    if a.ndim == 0:
+        v = a.item()
+        return None if isinstance(v, float) and not np.isfinite(v) else v
+    return [None if (isinstance(v, float) and not np.isfinite(v)) else v for v in a.tolist()]
+
+
+def versions():
+    import flax
+    import optax
+    import cv2
+    import ale_py
+    out = {"atari_rescale": __version__, "python": sys.version.split()[0], "numpy": np.__version__,
+           "jax": jax.__version__, "jaxlib": jax.lib.__version__ if hasattr(jax.lib, "__version__") else None,
+           "flax": flax.__version__, "optax": optax.__version__, "opencv": cv2.__version__,
+           "ale_py": ale_py.__version__}
+    try:
+        import zstandard
+        out["zstandard"] = zstandard.__version__
+    except ImportError:
+        out["zstandard"] = None
+    return out
+
+
+class Run:
+    def __init__(self, cfg: Config, run_root: str, git_commit: str = "unknown"):
+        self.cfg = cfg
+        self.dir = os.path.join(run_root, cfg.run_id)
+        self.mdir = os.path.join(self.dir, "metrics")
+        self.model_dir = os.path.join(self.dir, "models")
+        for d in (self.dir, self.mdir, self.model_dir):
+            os.makedirs(d, exist_ok=True)
+        self.git_commit = git_commit
+        self.ckpt = CheckpointManager(self.dir, keep=cfg.ckpt_generations)
+        self.stop_flag = False
+        self.stop_reason = None
+
+        # Independent RNG streams per purpose.
+        self.env = AtariEnv(cfg.game, seed_key("ars-train-env", cfg.game, cfg.seed) % (2 ** 31 - 1), cfg.sticky_train,
+                            cfg.frame_skip, cfg.screen_size)
+        self.act_rng = np.random.default_rng(seed_key("ars-act", cfg.run_id))
+        self.replay_rng = np.random.default_rng(seed_key("ars-replay", cfg.run_id))
+        self.learner = Learner(cfg, self.env.num_actions)
+        # Same initial tensors for C51 and HL-Gauss at a given game/seed (key excludes the method).
+        init_key = jax.random.PRNGKey(seed_key("ars-init", cfg.game, cfg.seed) % (2 ** 31))
+        self.state = self.learner.init(init_key)
+        self.replay = ReplayBuffer(cfg.replay_capacity, cfg.stack_size, cfg.screen_size)
+        self.norm = RewardNormalizer(cfg.norm_numerator, cfg.norm_gamma, cfg.norm_floor)
+        self.step_stats = RewardStats(seed_key("ars-diag-step", cfg.run_id))
+        self.frame_stats = RewardStats(seed_key("ars-diag-frame", cfg.run_id))
+        self.env.frame_stats = self.frame_stats
+
+        # Counters.
+        self.c = {"env_steps": 0, "training_steps": 0, "updates": 0, "target_copies": 0, "sampled_transitions": 0,
+                  "episodes": 0, "segments_ended": 0, "first_update_training_step": None,
+                  "first_target_copy_training_step": None, "first_update_env_step": None, "checkpoints": 0,
+                  "restarts": 0, "wall_train_s": 0.0, "wall_ckpt_s": 0.0}
+        self.ep = {"step": 0, "ret_raw": 0.0, "ret_clip": 0.0}
+        self.stack = np.zeros((cfg.screen_size, cfg.screen_size, cfg.stack_size), np.uint8)
+        self.action = 0
+        self.last_chunk_add = 0
+        self.last_ckpt_time = time.time()
+        self.last_ckpt_step = -1
+        self.next_model_step = 0
+        self._logs = {}
+
+    # ------------------------------------------------------------ logging
+    def log(self, name, rec):
+        fh = self._logs.get(name)
+        if fh is None:
+            fh = self._logs[name] = open(os.path.join(self.mdir, name), "a", buffering=1 << 16)
+        fh.write(json.dumps(rec, default=float) + "\n")
+
+    def flush_logs(self):
+        for fh in self._logs.values():
+            fh.flush()
+            os.fsync(fh.fileno())
+
+    def log_offsets(self):
+        self.flush_logs()
+        return {n: os.path.getsize(os.path.join(self.mdir, n)) if os.path.exists(os.path.join(self.mdir, n)) else 0
+                for n in LOGS}
+
+    # ------------------------------------------------------------ agent pieces
+    def push(self, obs):
+        self.stack = np.roll(self.stack, -1, axis=-1)
+        self.stack[..., -1] = obs
+
+    def select_action(self):
+        eps = epsilon_at(self.c["training_steps"], self.cfg)
+        if self.act_rng.random() <= eps:
+            return int(self.act_rng.integers(0, self.env.num_actions))
+        q = self.learner.q_values(self.state["online"], self.stack[None])
+        return int(np.argmax(np.asarray(q)[0]))
+
+    def train_check(self):
+        cfg, c = self.cfg, self.c
+        if self.replay.add_count > cfg.min_replay_history:
+            if c["training_steps"] % cfg.update_period == 0:
+                idx = self.replay.sample_indices(self.replay_rng, cfg.batch_size)
+                s, a, r, s2, t = self.replay.gather(idx)
+                alpha = np.float32(self.norm.alpha())
+                n = c["updates"] + 1
+                diag = n % cfg.diag_every_updates == 0
+                heavy = n % cfg.diag_heavy_every_updates == 0
+                self.state, m = self.learner.train_step(self.state, (s, a, r, s2, t), alpha, diag=diag, heavy=heavy)
+                c["updates"] = n
+                c["sampled_transitions"] += cfg.batch_size
+                if c["first_update_training_step"] is None:
+                    c["first_update_training_step"] = c["training_steps"]
+                    c["first_update_env_step"] = c["env_steps"]
+                if diag:
+                    rec = {k: v for k, v in to_py(jax.device_get(m)).items()}
+                    rec.update(updates=n, env_steps=c["env_steps"], training_steps=c["training_steps"],
+                               denominator=self.norm.denominator())
+                    self.log("train_diag.jsonl", rec)
+            if c["training_steps"] % cfg.target_update_period == 0:
+                self.state = self.learner.sync_target(self.state)
+                c["target_copies"] += 1
+                if c["first_target_copy_training_step"] is None:
+                    c["first_target_copy_training_step"] = c["training_steps"]
+        c["training_steps"] += 1
+
+    def begin_episode(self):
+        obs = self.env.reset()
+        self.stack.fill(0)
+        self.push(obs)
+        self.ep = {"step": 0, "ret_raw": 0.0, "ret_clip": 0.0}
+        self.train_check()
+        self.action = self.select_action()
+
+    # ------------------------------------------------------------ models / checkpoints
+    def save_model(self, step):
+        """Lightweight model for evaluation and probes: online + target params and the current normalizer scale."""
+        import flax.serialization as fs
+        blob = fs.msgpack_serialize({"online": jax.device_get(self.state["online"]),
+                                     "target": jax.device_get(self.state["target"])})
+        path = os.path.join(self.model_dir, f"model-{step:010d}.msgpack")
+        atomic_write_bytes(path, blob)
+        atomic_write_json(path + ".json", {
+            "env_steps": step, "counters": dict(self.c), "denominator": self.norm.denominator(),
+            "alpha": self.norm.alpha(), "config_hash": self.cfg.config_hash(), "git_commit": self.git_commit,
+            "time": time.time(), "job": os.environ.get("SLURM_JOB_ID")})
+
+    def write_checkpoint(self, reason):
+        t0 = time.time()
+        rp = self.replay
+        _, chunk_s, chunk_bytes = self.ckpt.write_chunk(rp.frames, rp.capacity, self.last_chunk_add, rp.add_count)
+        self.last_chunk_add = rp.add_count
+        state = {
+            "learner": jax.device_get(self.state), "counters": dict(self.c), "ep": dict(self.ep),
+            "stack": self.stack.copy(), "action": self.action,
+            "act_rng": self.act_rng.bit_generator.state, "replay_rng": self.replay_rng.bit_generator.state,
+            "env": self.env.get_state(), "norm": self.norm.state_dict(),
+            "step_stats": self.step_stats.state_dict(), "frame_stats": self.frame_stats.state_dict(),
+            "next_model_step": self.next_model_step, "log_offsets": self.log_offsets(),
+            "config_hash": self.cfg.config_hash(), "git_commit": self.git_commit,
+        }
+        self.c["checkpoints"] += 1
+        state["counters"]["checkpoints"] = self.c["checkpoints"]
+        path = self.ckpt.write_generation(self.c["env_steps"], state, rp.meta_state())
+        self.ckpt.prune()
+        dt = time.time() - t0
+        self.c["wall_ckpt_s"] += dt
+        self.last_ckpt_time = time.time()
+        self.last_ckpt_step = self.c["env_steps"]
+        self.log("events.jsonl", {"event": "checkpoint", "reason": reason, "env_steps": self.c["env_steps"],
+                                  "path": os.path.basename(path), "seconds": dt, "chunk_seconds": chunk_s,
+                                  "chunk_bytes": chunk_bytes, "time": time.time()})
+        self.flush_logs()
+
+    def restore(self):
+        gens = self.ckpt.generations(verify=True)
+        if not gens:
+            return False
+        env_steps, path, comp = gens[0]
+        state, meta = self.ckpt.load_generation(path)
+        assert state["config_hash"] == self.cfg.config_hash(), "config changed since checkpoint"
+        self.ckpt.discard_chunks_after(int(meta["add_count"]))
+        self.replay.load_meta_state(meta)
+        self.ckpt.load_frames(self.replay.frames, self.replay.capacity, self.replay.add_count, self.cfg.screen_size)
+        self.last_chunk_add = self.replay.add_count
+        self.state = jax.device_put(state["learner"])
+        self.c = dict(state["counters"])
+        self.ep, self.stack, self.action = dict(state["ep"]), state["stack"], state["action"]
+        self.act_rng.bit_generator.state = state["act_rng"]
+        self.replay_rng.bit_generator.state = state["replay_rng"]
+        self.env.set_state(state["env"])
+        self.norm.load_state_dict(state["norm"])
+        self.step_stats.load_state_dict(state["step_stats"])
+        self.frame_stats.load_state_dict(state["frame_stats"])
+        self.next_model_step = state["next_model_step"]
+        for name, off in state["log_offsets"].items():      # drop records from steps that will be redone
+            p = os.path.join(self.mdir, name)
+            if os.path.exists(p) and os.path.getsize(p) > off:
+                with open(p, "r+b") as fh:
+                    fh.truncate(off)
+        self.c["restarts"] += 1
+        self.log("events.jsonl", {"event": "restart", "from_generation": os.path.basename(path),
+                                  "env_steps": env_steps, "restarts": self.c["restarts"],
+                                  "job": os.environ.get("SLURM_JOB_ID"), "host": socket.gethostname(),
+                                  "time": time.time()})
+        return True
+
+    # ------------------------------------------------------------ main loop
+    def liveness(self, t_start, steps_start):
+        dt = time.time() - t_start
+        rec = {"time": time.time(), "env_steps": self.c["env_steps"], "updates": self.c["updates"],
+               "episodes": self.c["episodes"], "frames": self.env.frames, "denominator": self.norm.denominator(),
+               "steps_per_s_attempt": (self.c["env_steps"] - steps_start) / max(dt, 1e-9),
+               "job": os.environ.get("SLURM_JOB_ID"), "host": socket.gethostname(), "pid": os.getpid(),
+               "restarts": self.c["restarts"], "checkpoints": self.c["checkpoints"],
+               "max_rss_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0,
+               "cpu_user_s": resource.getrusage(resource.RUSAGE_SELF).ru_utime}
+        atomic_write_json(os.path.join(self.dir, "liveness.json"), rec)
+
+    def maybe_build_probe(self):
+        """Common per-game probe: built once by the C51 seed-1 run from its own replay at the first probe point,
+        with a separate RNG; it never touches training state. Other runs of the game read the same file."""
+        cfg = self.cfg
+        if not (cfg.method == "c51" and cfg.seed == 1 and self.c["env_steps"] == cfg.probe_every_env_steps):
+            return
+        root = os.path.join(os.path.dirname(self.dir), "probes")
+        os.makedirs(root, exist_ok=True)
+        path = os.path.join(root, f"{cfg.game}.npz")
+        if os.path.exists(path):
+            return
+        rng = np.random.default_rng(seed_key("ars-probe", cfg.game))
+        idx = self.replay.sample_indices(rng, 1024)
+        s, a, r, s2, t = self.replay.gather(idx)
+        import io
+        bio = io.BytesIO()
+        np.savez_compressed(bio, state=s, action=a, reward=r, next_state=s2, terminal=t, indices=idx,
+                            provenance=json.dumps({"run_id": cfg.run_id, "env_steps": self.c["env_steps"],
+                                                   "add_count": self.replay.add_count,
+                                                   "rng": "seed_key('ars-probe', game)", "n": 1024,
+                                                   "config_hash": cfg.config_hash(), "git_commit": self.git_commit}))
+        atomic_write_bytes(path, bio.getvalue())
+        self.log("events.jsonl", {"event": "probe_built", "path": path, "env_steps": self.c["env_steps"],
+                                  "time": time.time()})
+
+    def end_of_step_bookkeeping(self):
+        cfg, c = self.cfg, self.c
+        self.maybe_build_probe()
+        if c["env_steps"] >= self.next_model_step and self.next_model_step <= cfg.total_env_steps:
+            self.save_model(self.next_model_step)
+            if self.next_model_step % cfg.probe_every_env_steps == 0:
+                self.log("reward_stats.jsonl", {"env_steps": c["env_steps"], "agent_step": self.step_stats.summary(),
+                                                "frame": self.frame_stats.summary(), "frames": self.env.frames})
+            self.next_model_step += cfg.probe_every_env_steps
+        if (c["env_steps"] % cfg.ckpt_every_env_steps == 0 or time.time() - self.last_ckpt_time > cfg.ckpt_every_seconds
+                or self.stop_flag):
+            self.write_checkpoint("signal" if self.stop_flag else "schedule")
+
+    def run(self, max_env_steps=None):
+        cfg, c = self.cfg, self.c
+        total = cfg.total_env_steps if max_env_steps is None else min(max_env_steps, cfg.total_env_steps)
+        resumed = self.restore()
+        if not resumed:
+            atomic_write_json(os.path.join(self.dir, "config.json"),
+                              {"config": cfg.to_dict(), "config_hash": cfg.config_hash(), "git_commit": self.git_commit,
+                               "versions": versions(), "rom_md5": rom_md5(cfg.game),
+                               "action_meanings": self.env.action_meanings(), "num_actions": self.env.num_actions,
+                               "eval_points": EVAL_POINTS})
+            self.save_model(0)
+            self.next_model_step = cfg.probe_every_env_steps
+            self.begin_episode()
+        t_start, steps_start, last_live = time.time(), c["env_steps"], 0.0
+        while c["env_steps"] < total and not self.stop_flag:
+            prev_frame = self.stack[..., -1].copy()
+            obs, r, game_over, life_lost = self.env.step(self.action)
+            c["env_steps"] += 1
+            self.ep["step"] += 1
+            self.ep["ret_raw"] += r
+            self.ep["ret_clip"] += float(np.clip(r, -1.0, 1.0))
+            self.step_stats.add(r)
+            cap = self.ep["step"] >= cfg.max_episode_steps
+            seg_end = game_over or life_lost or cap
+            cause = "game_over" if game_over else ("truncation" if cap else "life_loss")
+            old_d = self.norm.denominator()
+            new_d = self.norm.observe(r, seg_end, cause, c["env_steps"])
+            if seg_end:
+                c["segments_ended"] += 1
+            if new_d != old_d:
+                self.log("events.jsonl", dict(self.norm.events[-1], event="scale_change",
+                                              updates=c["updates"], time=time.time()))
+            if game_over or cap:
+                self.replay.add(prev_frame, self.action, r, terminal=game_over, episode_end=True)
+                c["episodes"] += 1
+                self.log("episodes.jsonl", {"env_steps": c["env_steps"], "episode": c["episodes"],
+                                            "length": self.ep["step"], "return_raw": self.ep["ret_raw"],
+                                            "return_clipped": self.ep["ret_clip"],
+                                            "termination": "game_over" if game_over else "truncation",
+                                            "frames": self.env.frames, "time": time.time()})
+                if c["env_steps"] < total:
+                    self.begin_episode()
+            else:
+                self.push(obs)
+                self.replay.add(prev_frame, self.action, r, terminal=False)
+                self.train_check()
+                if c["env_steps"] < total:
+                    self.action = self.select_action()
+            self.end_of_step_bookkeeping()
+            now = time.time()
+            if now - last_live >= 30:
+                self.liveness(t_start, steps_start)
+                last_live = now
+        if c["env_steps"] >= cfg.total_env_steps:
+            if self.last_ckpt_step != c["env_steps"]:
+                self.write_checkpoint("final")
+            atomic_write_json(os.path.join(self.dir, "TRAIN_DONE"), {"counters": c, "time": time.time()})
+        self.liveness(t_start, steps_start)
+        self.flush_logs()
+        return c
+
+    def handle_signal(self, signum, frame):  # noqa: ARG002
+        self.stop_flag = True
+        self.stop_reason = signal.Signals(signum).name
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--game", required=True)
+    ap.add_argument("--method", required=True)
+    ap.add_argument("--seed", type=int, required=True)
+    ap.add_argument("--run-root", required=True)
+    ap.add_argument("--env-steps", type=int, default=None, help="stop early (tests); config horizon unchanged")
+    ap.add_argument("--override", default="{}", help="JSON config overrides (tests only)")
+    ap.add_argument("--git-commit", default=os.environ.get("ARS_GIT_COMMIT", "unknown"))
+    a = ap.parse_args(argv)
+    cfg = Config(game=a.game, method=a.method, seed=a.seed, **json.loads(a.override))
+    run = Run(cfg, a.run_root, a.git_commit)
+    for s in (signal.SIGTERM, signal.SIGUSR1, signal.SIGINT):
+        signal.signal(s, run.handle_signal)
+    c = run.run(a.env_steps)
+    print(json.dumps({"run_id": cfg.run_id, "counters": c, "stop": run.stop_reason}, default=float))
+    return 143 if run.stop_flag and c["env_steps"] < cfg.total_env_steps else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,41 @@
+# ARS decisions
+
+Dated decisions with their reason. Times EST.
+
+## D1 2026-11-27 22:55 — Study identity and namespace
+`ars` (atari reward-scaling). Expids `ars-<method>-<game>-s<seed>`, remote root `/data/user_data/vineethb/pdc-study/ars/`,
+package `src/atari_rescale/`. Old Study 3 artifacts moved to `research-artifacts/stopped-study3/` (git mv) because the
+required lowercase files (state.md, checklist.md, decisions.md) collide with the old uppercase files on macOS.
+No old cleanup script exists; old deletions used literal `dms-` paths, which cannot match `ars`.
+
+## D2 2026-11-27 22:57 — Old-study cleanup scope
+Verified: no `ae-dms-*` job in squeue; remote `study3/` emptied 22:0x–22:11 on the owner's instruction. Not deleted
+(outside the owner's stated scope "logs, state, checklist, results, remote checkpoints"): old pinned code checkouts and
+generated job scripts under `~/ae-pdc/code|jobs/dms-*`, two dev worktrees, online W&B runs. They cannot affect `ars`.
+
+## D3 2026-11-27 22:58 — Review scheduling mechanism
+The harness (`slurm-agentic-engineering`) has no scheduler of its own; `docs/OPERATOR.md` names Claude Code scheduled
+check-ins as the mechanism. Used CronCreate (hourly at :17, two-hourly at :47). Limitation, disclosed: these jobs live
+only in this Claude session (auto-expire after 30 days). Mitigation: Claude memory rule `ars-review-restore` re-creates
+both at every session start from the prompt text in state.md; a gap is an incident.
+
+## D4 2026-11-27 23:00 — Explicit project settings over reference defaults
+Adam lr 2.5e-4, eps 3.125e-4 (project.md §6) although Dopamine JAX C51 binds the regression defaults. Replay sampling
+i.i.d. uniform over valid indices (project.md §6 "Uniform") although Dopamine JAX C51 samples stratified over equal
+priorities. Both recorded in source_audit.md; neither is a scientific condition change requested by the owner.
+
+## D5 2026-11-27 23:00 — HL-Gauss target handling
+No author training caller exists in the paper or Dopamine 485ea99. Selected: the published Fig. A.1 transform without a
+scalar clamp, computed in log space (exact same quantity; finite limit where Fig. A.1 is 0/0). Labelled a
+reconstruction choice (project.md §9).
+
+## D6 2026-11-27 23:00 — Normalizer order and resume
+Scale statistics update after each env step and before that step's train-check, so every update uses the scale of
+exactly the stored data (Study 2: same contract, one step later in its loop). Pending segment rewards are checkpointed
+(project.md §8), unlike Study 2, which dropped them on resume.
+
+## D7 2026-11-27 23:05 — Fixed probe
+One common probe per game (1,024 transitions) is sampled with RNG `seed_key('ars-probe', game)` from the replay of
+`ars-c51-<game>-s1` at 250k steps and frozen. Probe diagnostics are computed offline by the evaluation worker from
+models saved every 250k steps (online + target parameters and the normalizer scale), so they never touch training state
+and do not wait on other runs.
