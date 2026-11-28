@@ -85,3 +85,9 @@ tests failed with 6.5e-4 differences). Fix: separate cache directories per mode 
 - C6 Diagnostic overhead (diag every 1,000 updates; heavy every 10,000): to be measured with diag disabled in a
   benchmark only.
 - C7 Checkpoint cost (zstd chunk + generation write) and evaluation worker cost: to be measured.
+
+## Production observations (deep review 1, 01:18)
+- CPU model dominates speed: both Breakout s1 runs on babel-p5-32 (Xeon Silver 4314 @ 2.4 GHz) 639–642 steps/s; runs on
+  AMD EPYC 9354 nodes 807–913 steps/s (attempt averages incl. warm-up). Candidate C8: add a CPU-feature constraint for
+  any future (re)start (not applied to running jobs; requeueing to chase a faster node would cost queue time).
+- GPU memory per packed job 36.9 / 46 GB; evaluation workers ~0.4 core each and keep pace.

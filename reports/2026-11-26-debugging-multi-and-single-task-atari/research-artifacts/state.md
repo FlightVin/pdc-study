@@ -31,7 +31,7 @@ Updated 2026-11-28 00:50 EST. Stage: **production** (launched 00:44 EST 2026-11-
 | review | task id | schedule | created | last run | next due |
 |---|---|---|---|---|---|
 | ARS HOURLY REVIEW | 1079a998 | minute 17, hourly | 2026-11-27 22:56 | 00:19 (cron) | 01:17 |
-| ARS DEEP REVIEW | f19afc79 | minute 47, every 2 h | 2026-11-27 22:56 | none yet | 00:47 (first) |
+| ARS DEEP REVIEW | f19afc79 | minute 47, every 2 h | 2026-11-27 22:56 | 01:18 (deep 1; traced hlgauss-seaquest-s1) | 02:47 (next trace: c51-breakout-s2) |
 Prompt texts: CronList; restore rule in Claude memory `ars-review-restore`.
 
 ## Blockers
