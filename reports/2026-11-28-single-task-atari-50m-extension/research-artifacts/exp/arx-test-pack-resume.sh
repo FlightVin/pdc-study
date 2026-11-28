@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#EXP gpus=1 cpus=12 time=06:00:00 part=general gtype=L40S mem=96G exclude=babel-p9-28,babel-u9-20,babel-v9-28,babel-s5-32,babel-x5-24,babel-x5-28,babel-n9-28,babel-x5-32,babel-m5-32,babel-o9-28
+#EXP gpus=1 cpus=8 time=06:00:00 part=preempt mem=80G constraint=VRAM_48GB|VRAM_80GB|VRAM_96GB|VRAM_141GB exclude=babel-p9-28,babel-u9-20,babel-v9-28,babel-s5-32,babel-x5-24,babel-x5-28,babel-n9-28,babel-x5-32,babel-m5-32,babel-o9-28
 # HYPOTHESIS: TEST (not production; study "arx" preflight Pass 3). Three packed runs covering the new run families
 # (Breakout pdc plain, c51 layernorm, pdc layernorm; seed 1) with the production configuration and the production
 # memory policy, stopped at 600k steps, in a separate test root that holds a copy of the common Breakout probe (so
