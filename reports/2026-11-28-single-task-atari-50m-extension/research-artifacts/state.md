@@ -1,6 +1,6 @@
 # ARX state (ARS 50M extension)
 
-Updated 2026-11-28 10:05 EST. Stage: **IMPLEMENTATION + VALIDATION** (no production job submitted yet).
+Updated 2026-11-28 10:47 EST. Stage: **PRODUCTION STARTING** (plain general canary relaunched after incident I-X1; PDC/LayerNorm not released).
 
 ## Scope (original_prompt.md: extension + scope amendment; project.md §0)
 - 96 runs = 8 games × {c51, hlgauss, pdc} × {plain, layernorm} × seeds {1, 2}; 50M total agent steps each.
@@ -35,7 +35,7 @@ Updated 2026-11-28 10:05 EST. Stage: **IMPLEMENTATION + VALIDATION** (no product
 ## Review schedule (session crons; restore from this text if missing — memory rule `ars-review-restore`)
 | review | task id | schedule | created | last run | next due | failures |
 |---|---|---|---|---|---|---|
-| ARX HOURLY REVIEW | 6b134ce6 | minute 17, hourly | 2026-11-28 09:35 | — | 10:30 (reported by CronCreate) | see gap G1 |
+| ARX HOURLY REVIEW | 6b134ce6 | minute 17, hourly | 2026-11-28 09:35 | 10:46 (review 1; I-X1 disclosed) | 11:17 slot | gap G1 |
 | ARX DEEP REVIEW | e44b5e0c | minute 47, every 2 h | 2026-11-28 09:35 | — | 11:17 (reported by CronCreate) | none |
 Prompt texts: `reviews/cron_prompts.md` (restore from there if missing; memory rule `ars-review-restore`).
 History: 2ecb792d / cb90a4a5 created 08:54–08:57 with pre-amendment scope (72 runs, seeds 1–3); deleted 09:35 and
