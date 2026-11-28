@@ -1,7 +1,7 @@
 # Study 3: C51 vs HL-Gauss in single-game Atari agents, with two networks
 
 **Initial report, Fri 2026-11-27 20:33 EST (data cut-off 20:33 EST). The study continues; this is not the final report.**
-This file is updated after the initial report; sections marked with a later "data as of" time use newer data (latest Fri 21:08 EST).
+**Stopped by the owner at Fri 21:13 EST (A8): all 41 remaining jobs are held; no run is training.** This file is updated after the initial report; sections marked with a later "data as of" time use newer data (latest Fri 21:08 EST).
 Dated snapshot: `report-initial-2026-11-27.md`. Every number that is not a protocol value comes from a file named next
 to it.
 

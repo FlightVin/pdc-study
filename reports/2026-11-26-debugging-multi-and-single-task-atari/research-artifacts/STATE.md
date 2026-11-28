@@ -1,4 +1,4 @@
-updated 2026-11-27 21:08 EST. Stage: production. All 48 runs submitted 18:21–18:48 Thu (manifest.csv); 8 running (A seed 1, general); 40 pending. Amendments A1–A4 in project.md.
+updated 2026-11-27 21:16 EST. Stage: STOPPED by owner (A8, 21:13); all 41 jobs held, none running. Await owner instructions before releasing or submitting any job. All 48 runs submitted 18:21–18:48 Thu (manifest.csv); 8 running (A seed 1, general); 40 pending. Amendments A1–A4 in project.md.
 
 ## Objective (project.md §3, amended by A4)
 Does C51 beat HL-Gauss in independent single-game agents under the multi-task (BRC + DrQ) procedure with the
@@ -49,10 +49,9 @@ D1 code base; D2 Group B definition; D3 milestones; D4 diagnostics every point; 
 policy; D9 pool plan after A4; D10 one learner per GPU; D11 no A6000 for Group A; D12 general order (A5).
 
 ## Blockers
-None. Open risk: preempt starvation delays PDC.
+Owner stop (A8, 21:13): no job may be released or submitted until the owner instructs. `project.md` renamed `project-incorrect.md`.
 
 ## Next actions
-1. Each review: progress, check_evals, analysis pipeline, storage; verify each new evaluation point.
-2. When ae-watch fires (all 8 A seed-1 runs done, ~22:20): harvest them; re-arm for B seed 1 (`dms-b-(hl|c51)-[a-z]+-s1:8`).
-3. B seed 1: verified at start (config 10M, dms schedule, evaluations every 25k). Verify 70 points at completion (~Sat 11:00–14:00).
-4. Keep report.md current each review (pipeline + `refresh_report.py`); final report after all 48 runs + audit.
+1. Await owner instructions. Do not release, requeue or submit any job (A8).
+2. Hourly reviews continue: verify 0 running and all 41 held; storage; no new evaluations expected.
+3. Allowed without new jobs: analysis of existing data, report upkeep, `ae harvest` of the 7 finished A seed-1 runs.

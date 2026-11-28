@@ -25,6 +25,9 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
       08:24–08:27 (D12): 16 seed-2 jobs moved to general with `after:` start dependencies. Verify at each start event.
 - [~] 0.11 A6 (2026-11-27 08:22, owner): report section "Comparison with prior results" right after Results; compare A, B,
       PDC with Farebrother et al. 2024 (arXiv 2403.03950, sections + appendices) and study 1 report + addendum. See 4.6.
+- [~] 0.13 A8 (2026-11-27 21:13, owner, NON-NEGOTIABLE): stop all studies; `project.md` → `project-incorrect.md`; start no job
+      without owner instruction; keep hourly reviews. Applied 21:16: 33 held + 8 requeue-held = 41 held, 0 running; ae-watch stopped.
+      Open until the owner gives further instructions.
 - [x] 0.12 A7 (2026-11-27 21:03, owner): report states that early C51 leads neither contradict nor test the paper's
       late-training claim (verbatim text in project.md A7). Applied in report.md 21:05; keep in the final report (4.5).
 - [ ] 0.6 Storage < 95 % of 500 G; may delete older study-2 PDC checkpoints only for that [O compute].

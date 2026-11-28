@@ -825,3 +825,9 @@ Owner's words: "Let's specifically state this in the report", quoting:
 >   - It doesn't test the paper either. The paper's claim concerns late training, which Group A never reaches.
 
 Context: owner concern that Group A's HNS is far below the paper's. Applied in `report.md` "Comparison with prior results" → "What the values show so far" (replaces the earlier "Agreement on early curves" bullet; the study-1 contradiction is kept as its own bullet). Keep this text in every later report version.
+
+### A8 (2026-11-27 21:13 EST, owner): stop all studies; mark this file incorrect
+
+Owner's words: "Please stop al studies for this project and mark project.md as project-incorrect.md. Await my further instructions to start further jobs but keep your hourly reviews running."
+
+Applied 21:13–21:16: all 41 project jobs held (33 pending jobs `ae slurm hold`; 8 running jobs `ae slurm requeuehold`, so they stop now, keep their checkpoints, and start again only on release). ae-watch stopped. This file renamed from `project.md` (git mv). No job may be released or submitted until the owner instructs. Hourly reviews continue.
