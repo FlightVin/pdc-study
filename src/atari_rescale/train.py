@@ -301,9 +301,11 @@ class Run:
     def run(self, max_env_steps=None):
         cfg = self.cfg
         total = cfg.total_env_steps if max_env_steps is None else min(max_env_steps, cfg.total_env_steps)
-        resumed = self.restore()
+        started = getattr(self, "_started", False)   # a second run() call in one process continues in place
+        resumed = False if started else self.restore()
+        self._started = True
         c = self.c                      # bind after restore (restore replaces the counter dict)
-        if not resumed:
+        if not resumed and not started:
             atomic_write_json(os.path.join(self.dir, "config.json"),
                               {"config": cfg.to_dict(), "config_hash": cfg.config_hash(), "git_commit": self.git_commit,
                                "versions": versions(), "rom_md5": rom_md5(cfg.game),
