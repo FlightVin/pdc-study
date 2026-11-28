@@ -77,6 +77,7 @@ class Run:
         for d in (self.dir, self.mdir, self.model_dir):
             os.makedirs(d, exist_ok=True)
         self.git_commit = git_commit
+        self.impl = "ref"
         self.ckpt = CheckpointManager(self.dir, keep=cfg.ckpt_generations)
         self.stop_flag = False
         self.stop_reason = None
@@ -167,13 +168,32 @@ class Run:
                     c["first_target_copy_training_step"] = c["training_steps"]
         c["training_steps"] += 1
 
+    # Frame-storage hooks (host replay here; fastpath.FusedRun keeps frames on the device).
+    def gather_host(self, idx):
+        return self.replay.gather(idx)
+
+    def frames_for_chunk(self):
+        return self.replay.frames
+
+    def frames_buffer_for_restore(self):
+        return self.replay.frames
+
+    def frames_restored(self, buf):
+        pass
+
+    def train_and_act(self, select=True):
+        """Dopamine order: train-check (update / target copy), then select the next action. Overridden by the
+        fused device path (fastpath.py), which performs the same decisions in one device call."""
+        self.train_check()
+        if select:
+            self.action = self.select_action()
+
     def begin_episode(self):
         obs = self.env.reset()
         self.stack.fill(0)
         self.push(obs)
         self.ep = {"step": 0, "ret_raw": 0.0, "ret_clip": 0.0}
-        self.train_check()
-        self.action = self.select_action()
+        self.train_and_act(select=True)
 
     # ------------------------------------------------------------ models / checkpoints
     def save_model(self, step):
@@ -186,12 +206,13 @@ class Run:
         atomic_write_json(path + ".json", {
             "env_steps": step, "counters": dict(self.c), "denominator": self.norm.denominator(),
             "alpha": self.norm.alpha(), "config_hash": self.cfg.config_hash(), "git_commit": self.git_commit,
-            "time": time.time(), "job": os.environ.get("SLURM_JOB_ID")})
+            "impl": self.impl, "time": time.time(), "job": os.environ.get("SLURM_JOB_ID")})
 
     def write_checkpoint(self, reason):
         t0 = time.time()
         rp = self.replay
-        _, chunk_s, chunk_bytes = self.ckpt.write_chunk(rp.frames, rp.capacity, self.last_chunk_add, rp.add_count)
+        _, chunk_s, chunk_bytes = self.ckpt.write_chunk(self.frames_for_chunk(), rp.capacity, self.last_chunk_add,
+                                                        rp.add_count)
         self.last_chunk_add = rp.add_count
         state = {
             "learner": jax.device_get(self.state), "counters": dict(self.c), "ep": dict(self.ep),
@@ -224,7 +245,9 @@ class Run:
         assert state["config_hash"] == self.cfg.config_hash(), "config changed since checkpoint"
         self.ckpt.discard_chunks_after(int(meta["add_count"]))
         self.replay.load_meta_state(meta)
-        self.ckpt.load_frames(self.replay.frames, self.replay.capacity, self.replay.add_count, self.cfg.screen_size)
+        buf = self.frames_buffer_for_restore()
+        self.ckpt.load_frames(buf, self.replay.capacity, self.replay.add_count, self.cfg.screen_size)
+        self.frames_restored(buf)
         self.last_chunk_add = self.replay.add_count
         self.state = jax.device_put(state["learner"])
         self.c = dict(state["counters"])
@@ -242,7 +265,7 @@ class Run:
                 with open(p, "r+b") as fh:
                     fh.truncate(off)
         self.c["restarts"] += 1
-        self.log("events.jsonl", {"event": "restart", "from_generation": os.path.basename(path),
+        self.log("events.jsonl", {"event": "restart", "from_generation": os.path.basename(path), "impl": self.impl,
                                   "env_steps": env_steps, "restarts": self.c["restarts"],
                                   "job": os.environ.get("SLURM_JOB_ID"), "host": socket.gethostname(),
                                   "time": time.time()})
@@ -273,7 +296,7 @@ class Run:
             return
         rng = np.random.default_rng(seed_key("ars-probe", cfg.game))
         idx = self.replay.sample_indices(rng, 1024)
-        s, a, r, s2, t = self.replay.gather(idx)
+        s, a, r, s2, t = self.gather_host(idx)
         import io
         bio = io.BytesIO()
         np.savez_compressed(bio, state=s, action=a, reward=r, next_state=s2, terminal=t, indices=idx,
@@ -308,6 +331,7 @@ class Run:
         if not resumed and not started:
             atomic_write_json(os.path.join(self.dir, "config.json"),
                               {"config": cfg.to_dict(), "config_hash": cfg.config_hash(), "git_commit": self.git_commit,
+                               "impl": self.impl,
                                "versions": versions(), "rom_md5": rom_md5(cfg.game),
                                "action_meanings": self.env.action_meanings(), "num_actions": self.env.num_actions,
                                "eval_points": EVAL_POINTS})
@@ -346,9 +370,7 @@ class Run:
             else:
                 self.push(obs)
                 self.replay.add(prev_frame, self.action, r, terminal=False)
-                self.train_check()
-                if c["env_steps"] < cfg.total_env_steps:
-                    self.action = self.select_action()
+                self.train_and_act(select=c["env_steps"] < cfg.total_env_steps)
             self.end_of_step_bookkeeping()
             now = time.time()
             if now - last_live >= 30:
@@ -376,9 +398,14 @@ def main(argv=None):
     ap.add_argument("--env-steps", type=int, default=None, help="stop early (tests); config horizon unchanged")
     ap.add_argument("--override", default="{}", help="JSON config overrides (tests only)")
     ap.add_argument("--git-commit", default=os.environ.get("ARS_GIT_COMMIT", "unknown"))
+    ap.add_argument("--impl", default="ref", choices=("ref", "fused"))
     a = ap.parse_args(argv)
     cfg = Config(game=a.game, method=a.method, seed=a.seed, **json.loads(a.override))
-    run = Run(cfg, a.run_root, a.git_commit)
+    if a.impl == "fused":
+        from .fastpath import FusedRun
+        run = FusedRun(cfg, a.run_root, a.git_commit)
+    else:
+        run = Run(cfg, a.run_root, a.git_commit)
     for s in (signal.SIGTERM, signal.SIGUSR1, signal.SIGINT):
         signal.signal(s, run.handle_signal)
     c = run.run(a.env_steps)

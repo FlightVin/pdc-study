@@ -178,8 +178,12 @@ class Worker:
             work = self.pending()
             for w in work:
                 self.do(*w)
-            done = os.path.exists(os.path.join(self.dir, "TRAIN_DONE"))
-            if not follow or (done and not self.pending()):
+            done = os.path.exists(os.path.join(self.dir, "TRAIN_DONE")) and os.path.exists(self.probe_path)
+            if done and not self.pending():
+                atomic_write_json(os.path.join(self.dir, "EVAL_DONE"), {"time": time.time(),
+                                                                        "job": os.environ.get("SLURM_JOB_ID")})
+                return
+            if not follow:
                 return
             if not work:
                 time.sleep(poll)

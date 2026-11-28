@@ -19,9 +19,14 @@ import numpy as np
 
 
 class ReplayBuffer:
-    def __init__(self, capacity=1_000_000, stack_size=4, screen=84, frames=None):
+    def __init__(self, capacity=1_000_000, stack_size=4, screen=84, frames=None, store_frames=True):
         self.capacity, self.k = int(capacity), int(stack_size)
-        self.frames = frames if frames is not None else np.zeros((self.capacity, screen, screen), np.uint8)
+        self.store_frames = store_frames
+        self.pending_writes = []        # (row, frame or None) when frames live elsewhere (device replay)
+        if store_frames:
+            self.frames = frames if frames is not None else np.zeros((self.capacity, screen, screen), np.uint8)
+        else:
+            self.frames = None
         self.action = np.zeros(self.capacity, np.int32)
         self.reward = np.zeros(self.capacity, np.float32)
         self.terminal = np.zeros(self.capacity, np.bool_)
@@ -39,7 +44,9 @@ class ReplayBuffer:
 
     def _write(self, frame, action, reward, terminal, episode_end, padding):
         c = self.cursor
-        if frame is None:
+        if not self.store_frames:
+            self.pending_writes.append((c, frame))
+        elif frame is None:
             self.frames[c].fill(0)
         else:
             self.frames[c] = frame

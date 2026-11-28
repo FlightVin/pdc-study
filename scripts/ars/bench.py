@@ -26,9 +26,17 @@ def main():
     ap.add_argument("--measure", type=int, default=20_000)
     ap.add_argument("--profile", action="store_true")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--impl", default="ref", choices=("ref", "fused"))
+    ap.add_argument("--no-diag", action="store_true", help="benchmark only: disable per-1k-update diagnostics")
     a = ap.parse_args()
-    cfg = Config(game=a.game, method=a.method, seed=a.seed, ckpt_every_env_steps=10 ** 9, ckpt_every_seconds=10 ** 9)
-    run = Run(cfg, tempfile.mkdtemp(prefix="ars-bench-"))
+    extra = dict(diag_every_updates=10 ** 9, diag_heavy_every_updates=10 ** 9) if a.no_diag else {}
+    cfg = Config(game=a.game, method=a.method, seed=a.seed, ckpt_every_env_steps=10 ** 9, ckpt_every_seconds=10 ** 9,
+                 **extra)
+    if a.impl == "fused":
+        from atari_rescale.fastpath import FusedRun
+        run = FusedRun(cfg, tempfile.mkdtemp(prefix="ars-bench-"))
+    else:
+        run = Run(cfg, tempfile.mkdtemp(prefix="ars-bench-"))
     t0 = time.time()
     run.run(max_env_steps=a.warm)
     jax.block_until_ready(run.state["online"])
@@ -61,7 +69,7 @@ def main():
     jax.block_until_ready(run.state["online"])
     dt = time.time() - t1
     steps = run.c["env_steps"] - s0
-    out = {"tag": a.tag, "game": a.game, "method": a.method, "steps": steps, "seconds": dt,
+    out = {"tag": a.tag, "impl": a.impl, "no_diag": a.no_diag, "game": a.game, "method": a.method, "steps": steps, "seconds": dt,
            "steps_per_s": steps / dt, "updates_per_s": (run.c["updates"] - u0) / dt,
            "frames_per_s": None, "warm_seconds": t_warm, "profile": a.profile,
            "device": str(jax.devices()[0].device_kind), "host": os.uname().nodename,

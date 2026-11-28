@@ -1,0 +1,119 @@
+"""Launch the runs of one Slurm job (one or more independent runs sharing a GPU) plus their evaluation workers.
+
+Each run is an independent process (own parameters, optimizer, replay, RNGs, counters, normalizer). The launcher:
+- forwards SIGTERM/SIGUSR1 to trainers (they checkpoint and exit 143) and stops evaluation workers;
+- samples GPU/CPU/memory every 60 s to <run-root>/system/<job-label>.jsonl;
+- exits 0 when every trainer wrote TRAIN_DONE and every worker finished; 143 after a signal stop; 1 on any failure.
+No automatic retry: a failed child stops the job for inspection.
+
+Usage: python scripts/ars/run_pack.py --run-root R --label L --runs Breakout:c51:1,Breakout:hlgauss:1
+"""
+import argparse
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+
+PY = sys.executable
+
+
+def gpu_sample():
+    try:
+        out = subprocess.run(["nvidia-smi", "--query-gpu=index,name,utilization.gpu,memory.used,memory.total",
+                              "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=20).stdout
+        return [dict(zip(("index", "name", "util", "mem_used_mb", "mem_total_mb"), [x.strip() for x in l.split(",")]))
+                for l in out.strip().splitlines()]
+    except Exception as e:  # noqa: BLE001 - diagnostics only
+        return {"error": str(e)}
+
+
+def proc_sample(pids):
+    out = {}
+    for name, pid in pids.items():
+        try:
+            with open(f"/proc/{pid}/stat") as fh:
+                f = fh.read().split()
+            with open(f"/proc/{pid}/status") as fh:
+                rss = [l for l in fh if l.startswith("VmRSS")][0].split()[1]
+            out[name] = {"utime_s": int(f[13]) / os.sysconf("SC_CLK_TCK"), "stime_s": int(f[14]) / os.sysconf("SC_CLK_TCK"),
+                         "rss_mb": int(rss) / 1024}
+        except Exception:  # noqa: BLE001
+            out[name] = None
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--run-root", required=True)
+    ap.add_argument("--label", required=True)
+    ap.add_argument("--runs", required=True)
+    ap.add_argument("--git-commit", default=os.environ.get("ARS_GIT_COMMIT", "unknown"))
+    a = ap.parse_args()
+    runs = [r.split(":") for r in a.runs.split(",")]
+    os.makedirs(os.path.join(a.run_root, "system"), exist_ok=True)
+    os.makedirs(os.path.join(a.run_root, "logs"), exist_ok=True)
+    sysf = open(os.path.join(a.run_root, "system", f"{a.label}.jsonl"), "a", buffering=1)
+    env = dict(os.environ, ARS_GIT_COMMIT=a.git_commit)
+    trainers, workers, logs = {}, {}, []
+    for game, method, seed in runs:
+        rid = f"ars-{method}-{game.lower()}-s{seed}"
+        common = ["--game", game, "--method", method, "--seed", seed, "--run-root", a.run_root]
+        lt = open(os.path.join(a.run_root, "logs", f"{rid}.train.log"), "a")
+        le = open(os.path.join(a.run_root, "logs", f"{rid}.eval.log"), "a")
+        logs += [lt, le]
+        trainers[rid] = subprocess.Popen([PY, "-m", "atari_rescale.train", *common, "--git-commit", a.git_commit],
+                                         stdout=lt, stderr=subprocess.STDOUT, env=env)
+        workers[rid] = subprocess.Popen([PY, "-m", "atari_rescale.evaluate", *common, "--follow"],
+                                        stdout=le, stderr=subprocess.STDOUT, env=env)
+    stop = {"sig": None}
+
+    def on_signal(signum, frame):  # noqa: ARG001
+        stop["sig"] = signum
+        for p in trainers.values():
+            if p.poll() is None:
+                p.send_signal(signal.SIGTERM)
+
+    signal.signal(signal.SIGTERM, on_signal)
+    signal.signal(signal.SIGUSR1, on_signal)
+    flag = os.environ.get("AE_PREEMPT_FLAG")
+    last = 0.0
+    rc_t, rc_w = {}, {}
+    while True:
+        if flag and os.path.exists(flag) and stop["sig"] is None:
+            on_signal(signal.SIGUSR1, None)
+        for rid, p in trainers.items():
+            if rid not in rc_t and p.poll() is not None:
+                rc_t[rid] = p.returncode
+        for rid, p in workers.items():
+            if rid not in rc_w and p.poll() is not None:
+                rc_w[rid] = p.returncode
+        bad = {k: v for k, v in rc_t.items() if v not in (0, 143)} | {k: v for k, v in rc_w.items() if v != 0}
+        if bad or (stop["sig"] is not None and len(rc_t) == len(trainers)):
+            for p in list(trainers.values()) + list(workers.values()):
+                if p.poll() is None:
+                    p.send_signal(signal.SIGTERM)
+            for p in list(trainers.values()) + list(workers.values()):
+                try:
+                    p.wait(timeout=600)
+                except subprocess.TimeoutExpired:
+                    p.kill()
+            sysf.write(json.dumps({"time": time.time(), "event": "exit", "trainers": rc_t, "workers": rc_w,
+                                   "signal": stop["sig"], "bad": bad}) + "\n")
+            return 1 if bad else 143
+        if len(rc_t) == len(trainers) and len(rc_w) == len(workers):
+            sysf.write(json.dumps({"time": time.time(), "event": "exit", "trainers": rc_t, "workers": rc_w}) + "\n")
+            return 0
+        now = time.time()
+        if now - last >= 60:
+            pids = {f"train:{k}": p.pid for k, p in trainers.items()} | {f"eval:{k}": p.pid for k, p in workers.items()}
+            sysf.write(json.dumps({"time": now, "job": os.environ.get("SLURM_JOB_ID"), "host": os.uname().nodename,
+                                   "gpu": gpu_sample(), "procs": proc_sample(pids),
+                                   "load": os.getloadavg()}) + "\n")
+            last = now
+        time.sleep(5)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
