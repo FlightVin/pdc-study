@@ -51,3 +51,17 @@ Measured (Breakout c51, 280k–300k, babel-p9-24): default kernels 793.7 steps/s
 difference 6e-4 after ~400 updates), so no run is bitwise reproducible; saved state and its restore remain exact
 (verified bitwise under deterministic kernels in tests). Production uses default kernels; tests use the deterministic
 flag. Reports must not claim bitwise reproducibility.
+
+## D10 2026-11-28 00:43 — Packing and pool
+Two independent learners (c51 and hlgauss of one game/seed) plus their evaluation workers per GPU; 8 jobs on the 8
+general L40S GPUs (non-preemptible, 2-day wall). Measured: 1/GPU 854, 2/GPU 828–839, 4/GPU 629–665 steps/s per run.
+The preempt pool is not needed: 16 runs fit the general allocation at near-solo speed, and preempt had 898 pending jobs.
+
+## D11 2026-11-28 00:44 — Adopt the fused device path for production
+Equivalent to the reference path (test_fastpath.py) and equal or faster (same node: +16 % under contention, equal when
+idle). Production impl = `fused`, recorded in run_manifest.json, config.json, model metadata and restart events.
+
+## D12 2026-11-28 00:45 — Frozen production configuration
+Code commit 52a714b (manifest `frozen_git_commit`); the submission commit adds only documentation. Configuration =
+`config.Config` defaults (hashes per run in run_manifest.json). Changes after this point: ordinary fixes and equivalent
+optimizations with recorded validation only (project.md §14).

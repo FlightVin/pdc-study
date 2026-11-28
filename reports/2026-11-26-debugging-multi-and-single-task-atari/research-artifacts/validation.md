@@ -41,21 +41,25 @@ optax 0.2.9, ale-py 0.12.1, opencv 5.1.0, zstandard 0.25.0), NVIDIA L40S (driver
 ## Pass 3 — Measurement, evaluation and recovery
 | check | evidence | status |
 |---|---|---|
-| metrics emitted with units/denominators | metric dictionary (metrics.md) | OPEN |
+| metrics emitted with units/denominators | metrics.md; emitted files checked on test job 11304346 (events, episodes, liveness, system, train_diag) | PASS |
 | evaluations in both sticky modes, no mutation of training state | `test_eval_and_probe_do_not_touch_training_state` (model digests unchanged, both modes, eps 0.001, cap) | PASS |
 | frozen evaluation seeds; disjoint final list; final checkpoint rule | `test_seed_lists_frozen_and_disjoint`; final model = 10M (no selection) | PASS |
 | fixed probe does not mutate training state | same test (probe built with separate RNG; computed from saved models) | PASS |
 | exact emulator restore | `test_restore_into_fresh_instance_is_exact` (4 games × 2 sticky modes) | PASS |
 | interrupt/resume preserves state and counters (unit) | `test_interrupt_resume_matches_uninterrupted` (bitwise), `test_fused_resume` | PASS |
-| forced interruption on a real job | job 11304346 (`ars-test-pack-resume`): requeue after the 250k checkpoint | OPEN |
+| forced interruption on a real job | job 11304346: `ae slurm requeue` 00:02:20 after both 250k checkpoints; resumed 00:15 on babel-p5-28 from gen-250000 (restart events, restarts=1); episodes strictly increasing, no duplicates; updates consistent with schedule | PASS |
 | traceability to code/config/checkpoint/job | `config.json` (commit, config hash, versions, ROM MD5), model `.json` (job, commit, impl), events.jsonl (restart lineage) | PASS (code) |
 
 ## Pass 4 — Performance and launch readiness
 | check | evidence | status |
 |---|---|---|
-| profiling and initial optimization sweep | optimization_log.md | OPEN |
-| reported speeds include required work | bench runs the production loop incl. diagnostics; checkpoint/eval measured separately | OPEN |
-| adopted optimizations pass equivalence | `test_fastpath.py` | PASS (fused path) |
-| resources, memory, storage, packing measured | test job 11304346 (2 runs/GPU) | OPEN |
-| review cycles installed and tested | CronList 1079a998, f19afc79; first manual hourly review 23:26 | OPEN (first cron firing) |
-| run manifest without unresolved ambiguity | run_manifest.json | OPEN |
+| profiling and initial optimization sweep | optimization_log.md: profile, C1+C2 (2 versions), C4, C5, O1, cache incident | PASS |
+| reported speeds include required work | bench runs the production loop incl. per-update diagnostics; checkpoints measured on 11304346 (1.3–1.5 s per 250k); evaluation runs in a separate process | PASS |
+| adopted optimizations pass equivalence | `test_fastpath.py` (3), `test_inplace_stack_shift_equals_roll`; full suite 61 tests at 52a714b with deterministic kernels (separate cache) | PASS |
+| resources, memory, storage, packing measured | packing 1/2/4 per GPU; 11304346: GPU memory 18.5 GB for 2 runs, trainer RSS ≈ 2.1 GB, checkpoint 68 MB per run at 250k | PASS |
+| review cycles installed and tested | CronList 1079a998, f19afc79; cron-fired hourly reviews 23:56 and 00:19 | PASS (deep review first firing pending) |
+| run manifest without unresolved ambiguity | run_manifest.json (16 runs, 160M steps, versions, ROM MD5, action meanings, frozen eval seeds) | PASS |
+
+## Preflight conclusion (2026-11-28 00:46)
+All four passes PASS except the first cron-fired deep review, which is scheduled (00:47–01:17). Production configuration
+frozen (D12). Launch authorized by original_prompt.md after these gates.
