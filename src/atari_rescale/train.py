@@ -130,7 +130,8 @@ class Run:
 
     # ------------------------------------------------------------ agent pieces
     def push(self, obs):
-        self.stack = np.roll(self.stack, -1, axis=-1)
+        # In-place shift (same result as np.roll(-1) then overwrite; O1 in optimization_log.md).
+        self.stack[..., :-1] = self.stack[..., 1:]
         self.stack[..., -1] = obs
 
     def select_action(self):

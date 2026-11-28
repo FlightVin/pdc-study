@@ -62,7 +62,7 @@ def run_episodes(learner, params, cfg, mode, seeds):
                 ri["termination"] = "game_over" if go else "truncation"
                 ri["frames"] = envs[i].frames
             else:
-                stacks[i] = np.roll(stacks[i], -1, axis=-1)
+                stacks[i, ..., :-1] = stacks[i, ..., 1:]
                 stacks[i, ..., -1] = obs
                 nxt.append(i)
         live = nxt

@@ -120,3 +120,15 @@ def test_epsilon_schedule_endpoints():
     assert epsilon_at(0, cfg) == 1.0 and epsilon_at(20_000, cfg) == 1.0
     assert np.isclose(epsilon_at(20_000 + 125_000, cfg), 0.01 + 0.99 * 0.5)
     assert np.isclose(epsilon_at(270_000, cfg), 0.01) and epsilon_at(10 ** 7, cfg) == 0.01
+
+
+def test_inplace_stack_shift_equals_roll():
+    rng = np.random.default_rng(0)
+    st = rng.integers(0, 255, (84, 84, 4), dtype=np.uint8)
+    obs = rng.integers(0, 255, (84, 84), dtype=np.uint8)
+    ref = np.roll(st, -1, axis=-1)
+    ref[..., -1] = obs
+    got = st.copy()
+    got[..., :-1] = got[..., 1:]
+    got[..., -1] = obs
+    np.testing.assert_array_equal(ref, got)
