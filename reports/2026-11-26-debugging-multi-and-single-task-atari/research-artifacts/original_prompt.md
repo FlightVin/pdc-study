@@ -1,103 +1,157 @@
-# Instructions for the autonomous research agent
+# Execute the new single-task Atari reward-rescaling study
 
-You own the execution of this study from implementation through completed training, evaluation, analysis, and the final audited report. Work autonomously within the authorization below. Assume that the harness is certified and so you may skip the self tests.
+Read project.md fully and execute it autonomously through validated training,
+evaluation, analysis, and the final report.
 
-The study directory is `reports/2026-11-26-debugging-multi-and-single-task-atari/`. Its `research-artifacts/project.md` defines the experiments.
+This is a fresh study replacing the stopped Study 3. The project specification
+and this prompt supersede the earlier study's plans.
 
-Deliver an initial report by Friday, November 27, 2026, at 21:00 America/New_York (EST, UTC−5). Continue training and reporting afterward until the prescribed experiments and final audit are complete. The initial reporting deadline does not shorten the training budget.
+## Fixed decisions
 
-## Start and establish continuity
+- Four games: Breakout, Qbert, Seaquest, Asterix.
+- Two methods: C51 and HL-Gauss.
+- Two training seeds per game/method: 1 and 2.
+- Exactly 16 production runs.
+- Exactly 10 million training agent steps per run, including warm-up.
+- Unclipped rewards with Study 2's dynamic normalization for every run.
+- Follow the Stop Regressing single-task classification recipe otherwise,
+  subject to the explicit settings and documented reconstruction choices
+  in project.md.
+- No clipped-reward baseline reruns.
+- No PDC, multi-task training, IMPALA, BRC, DrQ, extra heads, or scope expansion.
+- Train with sticky probability 0.25. Evaluate with sticky probabilities
+  0.25 and 0, using the project schedule.
+- Use the full available compute allocation under my user budget, across
+  general and preemptible resources, within scheduler rules.
 
-1. Follow the repository's `CLAUDE.md` and harness `agent.md`. Read this study's `project.md` completely.
-2. Read the reports, addendum, implementation specifications, and handovers identified in the project introduction. Locate the actual code, configurations, results, and checkpoints used in both previous studies.
-3. Reuse the tested implementations where appropriate. Verify their behavior against the specifications before adapting them.
-4. Restore the harness's persistent hourly review immediately. Verify that it will continue across context resets and session restarts. Record its mechanism, next execution time, and evidence that it is active.
-5. Populate STATE, CHECKLIST, DECISIONS, and HANDOVER in this study's `research-artifacts/`. Cover implementation, validation, every run, evaluations, reporting, recovery, and final audit.
-6. Record the source commits, experiment configuration, compute limits, and launch plan before production runs begin.
+## Start from fresh code and state
 
-Historical prompts provide context. Their old deadlines, resource allocations, deletion permissions, and scope-reduction rules do not transfer to this study. Apply the current instructions.
+I previously instructed cancellation of the old Study 3 jobs and cleanup
+of its logs, state, checklist, results, and remote checkpoints.
 
-## Required experiments
+Verify that this cleanup and cancellation are complete within the old
+study's exact scope. Do not repeat broad deletion commands or affect other
+studies. Create a distinct namespace for the new jobs and artifacts.
 
-Train independent single-game agents on Breakout, Qbert, Seaquest, and Asterix.
+Write the implementation from scratch in a new package.
 
-- Group A uses the network and BRC+DrQ training procedure from the multi-task study.
-- Group B uses the earlier single-task DQN network with Group A's training procedure, reward processing, and categorical support.
-- Each group contains HL-Gauss and C51, with seeds 1 and 2 for every game.
-- Each group has 16 runs. The required main comparison has 32 runs.
-- Train every run to 1,250,000 agent steps, equivalent to 5,000,000 emulator frames at frame skip four.
-- Use the multi-task study's unclipped, dynamically rescaled rewards, 101 C51 atoms or HL-Gauss bins, and support spanning [-10, 10].
-- Follow the precise configuration and evaluation schedule in `project.md`.
+Do not import, copy, adapt, execute, or depend on src/pdc_mta or its training
+code, wrappers, replay, normalizer, configurations, or checkpoints.
 
-Use preemptible GPUs for PDC with an HL-Gauss base and eight C51 level heads. Prioritize the Group A network, then extend to the Group B network as capacity becomes available. Use the same four games, seeds, training budget, and matched baseline settings. The base head acts.
+You may read prior reports and research artifacts, inspect upstream Dopamine
+as a behavioral reference, use standard dependencies, and use the existing
+compute harness without changing its compute-management semantics.
 
-## Compute authorization
+Keep code and dated research artifacts in pdc-study. Follow the existing
+dated report/research-artifacts layout.
 
-You are authorized to use all available compute within my current user allocation on `general` and `preempt` for this study.
+## Begin work and proceed without routine permission requests
 
-- Use all eight available `general` GPUs for the main experiments while they remain runnable.
-- Use the available `preempt` GPU allocation for the PDC experiments.
-- The previous study recorded limits of eight general GPUs and 24 preemptible GPUs. Verify the current account and QOS limits and account for existing allocations before submitting jobs.
-- Count running and standby allocations against the applicable limits. Respect current CPU, memory, storage, and scheduler limits.
-- Use the project's existing authorized account and QOSes.
-- Benchmark learner packing and choose it from measured throughput and memory use. A run count is not a GPU count.
-- Keep available GPUs productively occupied while authorized work is runnable. Release allocations when their work is complete.
-- After the main experiments finish, general GPUs may help finish PDC, evaluations, or audits.
-- Deleting older checkpoints from previous PDC runs to ensure that the total data storage in compute nodes under the user's scope remains under 95% their budget.
+This prompt authorizes preparation, test jobs, performance benchmarks,
+production submission, evaluation, preemption recovery, analysis, and reporting
+for the specified study.
 
-You may submit, monitor, cancel, requeue, and resubmit this study's jobs, recover from preemption, exclude a demonstrably faulty node, and repair implementation or infrastructure failures. Protect other studies and other users' jobs and data.
+It lifts the previous launch hold for this new study after the project
+validation gates pass. It does not authorize restarting the old study.
 
-You may modify this study's code and artifacts, create its compute-side working directories, use the existing project environment, install necessary dependencies within the project, and commit and push this study's work to the existing repository. Preserve prior results and checkpoints.
+Do not stop after producing a plan. Work through implementation and validation,
+then launch the valid production matrix and continue to completion.
 
-## Autonomous execution
+Resolve routine engineering decisions yourself. Ask only when an unresolved
+material choice would change the experiment or contradict my instructions.
+State the exact issue, evidence, and recommended resolution. Continue
+independent authorized work while waiting.
 
-Proceed through all authorized work without asking whether to continue. Resolve routine implementation and scheduling decisions, document them, and keep working.
+Do not claim exact reproduction where the available sources establish only
+a reconstruction. Audit the Study 2 normalization contract and the paper's
+HL-Gauss target handling before affected production launches.
 
-Use canaries and targeted checks before launching each run family. Diagnose unexpected results before drawing conclusions. Repair recoverable failures and resume from validated checkpoints.
+## Optimize extensively
 
-Pack learners or improve scheduling to increase throughput. Preserve the declared algorithm, numerical settings, training budget, and evaluation protocol.
+I want substantial, persistent optimization effort.
 
-Maintain durable recovery state. A context reset, session restart, preemption, or temporary logging failure must not cause the project to lose its run inventory, deadlines, monitoring, or next actions. Use offline logging if needed and reconcile it later.
+Profile the complete system and test many relevant improvements. Small-batch
+training may be dominated by environment, dispatch, transfer, replay, or
+synchronization overhead. Investigate those bottlenecks rather than assuming
+the GPU kernel is the limiting factor.
 
-Ask for input only when a required credential needs human action, a genuine resource or permission limit blocks progress, or a proposed change requires altering the scientific scope. Continue independent work while that issue is pending.
+Keep an optimization log with hypotheses, representative benchmarks, repeated
+measurements, correctness evidence, rejected approaches, and adopted changes.
 
-## Non-negotiable instruction fidelity
+Optimize end-to-end work, including diagnostics, evaluation, checkpointing,
+and recovery. Use general and preemptible capacity efficiently, including
+packing independent runs where measured beneficial.
 
-Compliance with my stated instructions is non-negotiable. Silent degradation is prohibited.
+Do not change the experiment to obtain speed. Preserve batch size, replay
+exposure, update order and frequency, targets, reward processing, architecture,
+precision, and evaluation coverage.
 
-This includes silently reducing games, seeds, training steps, evaluation episodes, evaluation frequency, PDC levels, validation, reporting, or monitoring. It also includes replacing experiments, changing configurations to obtain a preferred result, abandoning recoverable runs, or treating the initial reporting deadline as completion.
+Continue useful optimization alongside validated production work. Do not
+delay all training indefinitely for speculative tuning, and do not deploy
+unvalidated optimizations into production.
 
-A missed requirement must be reported explicitly with its evidence, affected runs, scientific impact, and recovery action. Disclosure does not itself authorize a change. Restore the required behavior where possible. If a material change is necessary, request approval while continuing unaffected work.
+## Perform four explicit preflight passes
 
-Never describe queued, proposed, partial, or failed work as completed. Never claim a check passed without evidence. Mark anything that cannot be verified as unverified.
+Before full production launch, complete and document:
 
-## Hourly review and report
+1. Scope and instruction fidelity.
+2. Algorithm and implementation correctness.
+3. Measurement, evaluation, and interruption recovery.
+4. Performance and launch readiness.
 
-Every hour, and after a restart or material failure, inspect actual scheduler state, logs, configurations, checkpoints, and evaluation files.
+Use the detailed checks in project.md. Record evidence, not just checked boxes.
 
-Update the study's hourly log, STATE, CHECKLIST, HANDOVER, and current report. Commit and push substantive updates. If publication fails, preserve them locally and retry.
+## Start durable review cycles immediately
 
-Each hourly report must include:
+Set up and verify:
 
-1. Coverage by group, game, critic, and seed, including completed steps and evaluations.
-2. GPU allocations, utilization, packing, queued work, and reasons for available compute remaining idle.
-3. Measured throughput and forecasts for the initial report and completion.
-4. Failures, preemptions, recovery actions, and checkpoint freshness.
-5. New results at matched training steps, with preliminary interpretations clearly qualified.
-6. An instruction-fidelity audit against `original_prompt.md`, `project.md`, and subsequent user amendments.
-7. Any deviation or suspected regression, its evidence, impact, owner, and next corrective action.
-8. The next hour's concrete work.
+- Hourly operational and instruction-fidelity reviews.
+- Two-hourly deeper scientific and engineering reviews.
 
-The instruction-fidelity audit must inspect evidence. A repeated statement that everything is compliant is insufficient.
+The deeper review must step back, reread the instructions, inspect actual
+configurations and artifacts, trace the learning pipeline, and look for
+regressions. It must not be a renamed heartbeat.
 
-## Deliverables and completion
+Use the existing harness's durable scheduling mechanism. Record task IDs,
+last execution, next due time, and failures. Avoid duplicate review tasks.
 
-Keep `reports/2026-11-26-debugging-multi-and-single-task-atari/report.md` current from the first verified results.
+Maintain accurate state.md, checklist.md, decisions, reviews, and handovers.
+Every handover must state the study identity, fixed scope, source assumptions,
+run progress, active jobs, review schedules, incidents, blockers, and next
+concrete actions.
 
-By Friday at 21:00 EST, publish the initial report with learning curves, matched-step comparisons, coverage, limitations, deviations, and a forecast. Preserve that dated snapshot and continue the experiments.
+## Instruction fidelity is non-negotiable
 
-Complete all 32 main runs and the scheduled PDC comparisons to their prescribed horizon. Publish the final report with reproducible figures, raw evaluation summaries, run manifest, configuration differences, audit, and handover.
+**Silent degradation is not allowed.**
 
-If a hard resource limit prevents completion, report the exact unfinished work and blocker. An incomplete study remains explicitly incomplete.
+Do not silently reduce the run count, training horizon, evaluations,
+diagnostics, validation, recovery guarantees, optimization effort, or review
+coverage. Do not substitute easier algorithms or revive obsolete assumptions.
 
-Begin with a short status update after establishing the project state and hourly monitoring, then execute.
+**Audit these obligations in every hourly review.**
+
+When a discrepancy appears, disclose it, identify affected work, preserve
+evidence, pause invalid work where necessary, and fix it with validation.
+Continue unaffected work. Never conceal a failed run or retain only favorable
+results after a bug.
+
+## Finish with evidence
+
+Complete all 16 runs and required evaluations. Write the report around the
+actual observations and their limits.
+
+After the main results, compare with Stop Regressing and the earlier
+2026-11-17 single-task report. Clearly identify differences in reward
+processing, implementation, budget, and evaluation. Do not claim a controlled
+reward-processing effect without a new matched baseline.
+
+Deliver reproducible figures and tables, configurations, manifests,
+diagnostics, optimization evidence, verified final checkpoints, and a final
+handover.
+
+Run the final four-pass audit. Close review schedules only when the work is
+complete or I instruct you to stop.
+
+Start now by reading project.md, verifying the old study is stopped,
+establishing the new study namespace, starting the review cycles, and
+performing the source audit and fresh implementation.
