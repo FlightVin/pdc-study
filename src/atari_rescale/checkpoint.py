@@ -53,6 +53,9 @@ def atomic_write_json(path, obj):
     atomic_write_bytes(path, json.dumps(obj, indent=1, default=float).encode())
 
 
+CHUNK_COPY_BLOCK = 16_384      # frames per device->host copy when writing a replay chunk (about 115 MB)
+
+
 class CheckpointManager:
     def __init__(self, run_dir, keep=2, zstd_level=3, threads=4):
         self.dir = os.path.join(run_dir, "ckpt")
@@ -67,11 +70,17 @@ class CheckpointManager:
             return None, 0.0, 0
         t0 = time.time()
         pos = np.arange(a, b) % capacity
-        if pos[0] < pos[-1] and pos[-1] - pos[0] == b - a - 1:
-            arr = frames[pos[0]:pos[-1] + 1]
-        else:
-            arr = frames[pos]
-        raw = np.ascontiguousarray(arr).tobytes()
+        # Copy in blocks (incident I-X3): reading 250K frames from the GPU replay as one array needed a 1.65 GiB device
+        # temporary, which failed under the per-trainer memory cap after allocator fragmentation. Same bytes.
+        frame_shape = np.asarray(frames[pos[0]:pos[0] + 1]).shape[1:]        # host array or device-row view
+        arr = np.empty((b - a,) + tuple(frame_shape), np.uint8)
+        for s in range(0, b - a, CHUNK_COPY_BLOCK):
+            blk = pos[s:s + CHUNK_COPY_BLOCK]
+            if blk[0] < blk[-1] and blk[-1] - blk[0] == len(blk) - 1:
+                arr[s:s + len(blk)] = frames[blk[0]:blk[-1] + 1]
+            else:
+                arr[s:s + len(blk)] = frames[blk]
+        raw = arr.tobytes()
         comp = zstandard.ZstdCompressor(level=self.level, threads=self.threads).compress(raw)
         path = os.path.join(self.chunk_dir, f"frames-{a:012d}-{b:012d}.zst")
         atomic_write_bytes(path, comp)

@@ -146,3 +146,16 @@ Independent audit subagents review algorithm correctness, experimental fidelity,
 diagnostics and analysis, with read access to the code, configurations, tests and artifacts. They never submit,
 cancel or modify jobs. Each finding and its resolution is recorded in audits/; disagreements stay visible. An
 auditor's approval is not evidence; every claim must still cite code, configs, tests, logs, checkpoints or outputs.
+
+## D-X17 2026-11-28 (recorded 11:49) — Incident I-X3: trainer OOM copying a replay chunk; block-wise copy
+Canary 11310211 (arx-p1-plain-breakout-s1, commit 2982291) FAILED at 11:33:02: both continuation trainers raised
+RESOURCE_EXHAUSTED allocating 1.65 GiB (`jit_broadcast_in_dim`) while copying a 250K-frame replay chunk (250,000 ×
+84 × 84 bytes = 1.64 GiB) from the GPU for their 11M checkpoint, under the 25 % per-trainer cap (D-X13; 11.11 GiB).
+Earlier checkpoints (10.5M, 10.75M) had succeeded; the training step's workspace and allocator fragmentation
+consumed the remaining margin. The continuations restart from gen-0010750000 (progress 10.75M→about 11.0M lost);
+pdc-breakout-s1 stopped through the normal SIGTERM path. Fix (checkpoint.write_chunk): copy the chunk in blocks of
+16,384 frames (about 115 MB); the written bytes are identical. Measured under the production cap (GPU standby
+11310302, 6 repetitions each): peak 8.21 GiB with the old one-array copy vs 6.68 GiB with blocks (replay alone
+6.57 GiB). Checkpoint/resume/continuation/quarantine tests: 21 passed (11:49:21). Hard-requeue real test (job
+11310298, pre-fix commit 7c6f5fb) PASSED at 11:43:43: restore from the 500K generations after a kill without a
+checkpoint, contiguous episode records, strictly increasing diagnostic update counts.
