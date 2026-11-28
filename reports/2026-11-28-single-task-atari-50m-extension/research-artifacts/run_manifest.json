@@ -6,7 +6,7 @@
   "root": "/data/user_data/vineethb/pdc-study/ars/runs (read-only)"
  },
  "project": "reports/2026-11-28-single-task-atari-50m-extension/research-artifacts/project.md",
- "frozen_git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+ "frozen_git_commit": "a0ba30d",
  "impl": "fused",
  "versions": {
   "atari_rescale": "0.1.0",
@@ -3926,6 +3926,10 @@
  },
  "num_runs": 96,
  "remaining_training_agent_steps": 4640000000,
+ "phases": {
+  "1": "original four games (48 runs), then an audited interim report",
+  "2": "added four games (48 runs), launched after the interim report is pushed (D-X14)"
+ },
  "cancelled_by_scope_amendment": {
   "seed": 3,
   "runs": [],
@@ -3941,8 +3945,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "continuation",
-   "expid": "arx-gen-breakout-s1",
+   "expid": "arx-p1-plain-breakout-s1",
    "pool": "general",
+   "phase": 1,
    "config_hash": "8103d9aa60c242c4",
    "config": {
     "game": "Breakout",
@@ -4080,7 +4085,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-breakout-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Breakout.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned",
    "continuation": {
     "run_id": "ars-c51-breakout-s1",
@@ -4111,8 +4116,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "continuation",
-   "expid": "arx-gen-breakout-s2",
+   "expid": "arx-p1-plain-breakout-s2",
    "pool": "general",
+   "phase": 1,
    "config_hash": "84024e57272cacdc",
    "config": {
     "game": "Breakout",
@@ -4250,7 +4256,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-breakout-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Breakout.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned",
    "continuation": {
     "run_id": "ars-c51-breakout-s2",
@@ -4281,8 +4287,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-breakout-s1",
+   "expid": "arx-p1-ln-breakout-s1",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "1a2f8fc27465430c",
    "config": {
     "game": "Breakout",
@@ -4421,7 +4428,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-ln-breakout-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Breakout.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -4431,8 +4438,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-breakout-s2",
+   "expid": "arx-p1-ln-breakout-s2",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "e393f32f7bbe835c",
    "config": {
     "game": "Breakout",
@@ -4571,7 +4579,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-ln-breakout-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Breakout.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -4581,8 +4589,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "continuation",
-   "expid": "arx-gen-breakout-s1",
+   "expid": "arx-p1-plain-breakout-s1",
    "pool": "general",
+   "phase": 1,
    "config_hash": "0fc4c33b2fab8bef",
    "config": {
     "game": "Breakout",
@@ -4720,7 +4729,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-breakout-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Breakout.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned",
    "continuation": {
     "run_id": "ars-hlgauss-breakout-s1",
@@ -4751,8 +4760,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "continuation",
-   "expid": "arx-gen-breakout-s2",
+   "expid": "arx-p1-plain-breakout-s2",
    "pool": "general",
+   "phase": 1,
    "config_hash": "0ee97cbb9cde93fe",
    "config": {
     "game": "Breakout",
@@ -4890,7 +4900,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-breakout-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Breakout.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned",
    "continuation": {
     "run_id": "ars-hlgauss-breakout-s2",
@@ -4921,8 +4931,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-breakout-s1",
+   "expid": "arx-p1-ln-breakout-s1",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "200bb73a96bbe4e0",
    "config": {
     "game": "Breakout",
@@ -5061,7 +5072,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-ln-breakout-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Breakout.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -5071,8 +5082,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-breakout-s2",
+   "expid": "arx-p1-ln-breakout-s2",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "f6daa92ec3d1ff52",
    "config": {
     "game": "Breakout",
@@ -5211,7 +5223,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-ln-breakout-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Breakout.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -5221,8 +5233,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-pre-pong-s1",
-   "pool": "preempt",
+   "expid": "arx-p1-plain-breakout-s1",
+   "pool": "general",
+   "phase": 1,
    "config_hash": "a8d1a6576a675fd6",
    "config": {
     "game": "Breakout",
@@ -5370,7 +5383,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-breakout-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Breakout.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -5380,8 +5393,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-pre-pong-s2",
-   "pool": "preempt",
+   "expid": "arx-p1-plain-breakout-s2",
+   "pool": "general",
+   "phase": 1,
    "config_hash": "a8dff5b737069bd9",
    "config": {
     "game": "Breakout",
@@ -5529,7 +5543,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-breakout-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Breakout.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -5539,8 +5553,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-breakout-s1",
+   "expid": "arx-p1-ln-breakout-s1",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "e7d7b79733295973",
    "config": {
     "game": "Breakout",
@@ -5689,7 +5704,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-ln-breakout-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Breakout.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -5699,8 +5714,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-breakout-s2",
+   "expid": "arx-p1-ln-breakout-s2",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "726367300dd34c89",
    "config": {
     "game": "Breakout",
@@ -5849,7 +5865,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-ln-breakout-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Breakout.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -5859,8 +5875,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "continuation",
-   "expid": "arx-gen-qbert-s1",
+   "expid": "arx-p1-plain-qbert-s1",
    "pool": "general",
+   "phase": 1,
    "config_hash": "066a1847ea045076",
    "config": {
     "game": "Qbert",
@@ -5998,7 +6015,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-qbert-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Qbert.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned",
    "continuation": {
     "run_id": "ars-c51-qbert-s1",
@@ -6029,8 +6046,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "continuation",
-   "expid": "arx-gen-qbert-s2",
+   "expid": "arx-p1-plain-qbert-s2",
    "pool": "general",
+   "phase": 1,
    "config_hash": "0473ab4b7d3cac04",
    "config": {
     "game": "Qbert",
@@ -6168,7 +6186,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-qbert-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Qbert.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned",
    "continuation": {
     "run_id": "ars-c51-qbert-s2",
@@ -6199,8 +6217,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-qbert-s1",
+   "expid": "arx-p1-ln-qbert-s1",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "916d6e86e05f2170",
    "config": {
     "game": "Qbert",
@@ -6339,7 +6358,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-ln-qbert-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Qbert.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -6349,8 +6368,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-qbert-s2",
+   "expid": "arx-p1-ln-qbert-s2",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "35bc25dd6ec94688",
    "config": {
     "game": "Qbert",
@@ -6489,7 +6509,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-ln-qbert-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Qbert.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -6499,8 +6519,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "continuation",
-   "expid": "arx-gen-qbert-s1",
+   "expid": "arx-p1-plain-qbert-s1",
    "pool": "general",
+   "phase": 1,
    "config_hash": "6e93a45deec4c144",
    "config": {
     "game": "Qbert",
@@ -6638,7 +6659,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-qbert-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Qbert.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned",
    "continuation": {
     "run_id": "ars-hlgauss-qbert-s1",
@@ -6669,8 +6690,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "continuation",
-   "expid": "arx-gen-qbert-s2",
+   "expid": "arx-p1-plain-qbert-s2",
    "pool": "general",
+   "phase": 1,
    "config_hash": "492a6c40f4cab510",
    "config": {
     "game": "Qbert",
@@ -6808,7 +6830,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-qbert-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Qbert.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned",
    "continuation": {
     "run_id": "ars-hlgauss-qbert-s2",
@@ -6839,8 +6861,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-qbert-s1",
+   "expid": "arx-p1-ln-qbert-s1",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "a6693faf71646e87",
    "config": {
     "game": "Qbert",
@@ -6979,7 +7002,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-ln-qbert-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Qbert.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -6989,8 +7012,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-qbert-s2",
+   "expid": "arx-p1-ln-qbert-s2",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "484a47e726c42410",
    "config": {
     "game": "Qbert",
@@ -7129,7 +7153,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-ln-qbert-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Qbert.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -7139,8 +7163,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-pre-spaceinvaders-s1",
-   "pool": "preempt",
+   "expid": "arx-p1-plain-qbert-s1",
+   "pool": "general",
+   "phase": 1,
    "config_hash": "0da1416227e49b96",
    "config": {
     "game": "Qbert",
@@ -7288,7 +7313,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-qbert-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Qbert.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -7298,8 +7323,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-pre-spaceinvaders-s2",
-   "pool": "preempt",
+   "expid": "arx-p1-plain-qbert-s2",
+   "pool": "general",
+   "phase": 1,
    "config_hash": "97d71784163dae36",
    "config": {
     "game": "Qbert",
@@ -7447,7 +7473,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-qbert-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Qbert.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -7457,8 +7483,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-qbert-s1",
+   "expid": "arx-p1-ln-qbert-s1",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "1ea5b32ea71a57e3",
    "config": {
     "game": "Qbert",
@@ -7607,7 +7634,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-ln-qbert-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Qbert.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -7617,8 +7644,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-qbert-s2",
+   "expid": "arx-p1-ln-qbert-s2",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "d472ffc457e9fb17",
    "config": {
     "game": "Qbert",
@@ -7767,7 +7795,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-ln-qbert-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Qbert.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -7777,8 +7805,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "continuation",
-   "expid": "arx-gen-seaquest-s1",
+   "expid": "arx-p1-plain-seaquest-s1",
    "pool": "general",
+   "phase": 1,
    "config_hash": "2865b51e897d58b4",
    "config": {
     "game": "Seaquest",
@@ -7916,7 +7945,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-seaquest-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Seaquest.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned",
    "continuation": {
     "run_id": "ars-c51-seaquest-s1",
@@ -7947,8 +7976,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "continuation",
-   "expid": "arx-gen-seaquest-s2",
+   "expid": "arx-p1-plain-seaquest-s2",
    "pool": "general",
+   "phase": 1,
    "config_hash": "a092b13750eb3df9",
    "config": {
     "game": "Seaquest",
@@ -8086,7 +8116,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-seaquest-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Seaquest.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned",
    "continuation": {
     "run_id": "ars-c51-seaquest-s2",
@@ -8117,8 +8147,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-seaquest-s1",
+   "expid": "arx-p1-ln-seaquest-s1",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "59732873507b5a61",
    "config": {
     "game": "Seaquest",
@@ -8257,7 +8288,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-ln-seaquest-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Seaquest.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -8267,8 +8298,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-seaquest-s2",
+   "expid": "arx-p1-ln-seaquest-s2",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "8d4149d9f58ebd3b",
    "config": {
     "game": "Seaquest",
@@ -8407,7 +8439,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-ln-seaquest-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Seaquest.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -8417,8 +8449,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "continuation",
-   "expid": "arx-gen-seaquest-s1",
+   "expid": "arx-p1-plain-seaquest-s1",
    "pool": "general",
+   "phase": 1,
    "config_hash": "7e18dd8e937b2070",
    "config": {
     "game": "Seaquest",
@@ -8556,7 +8589,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-seaquest-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Seaquest.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned",
    "continuation": {
     "run_id": "ars-hlgauss-seaquest-s1",
@@ -8587,8 +8620,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "continuation",
-   "expid": "arx-gen-seaquest-s2",
+   "expid": "arx-p1-plain-seaquest-s2",
    "pool": "general",
+   "phase": 1,
    "config_hash": "fcd1a2ca2cb9ad27",
    "config": {
     "game": "Seaquest",
@@ -8726,7 +8760,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-seaquest-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Seaquest.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned",
    "continuation": {
     "run_id": "ars-hlgauss-seaquest-s2",
@@ -8757,8 +8791,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-seaquest-s1",
+   "expid": "arx-p1-ln-seaquest-s1",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "26954fc245c810f3",
    "config": {
     "game": "Seaquest",
@@ -8897,7 +8932,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-ln-seaquest-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Seaquest.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -8907,8 +8942,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-seaquest-s2",
+   "expid": "arx-p1-ln-seaquest-s2",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "9860af42187b13ac",
    "config": {
     "game": "Seaquest",
@@ -9047,7 +9083,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-ln-seaquest-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Seaquest.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -9057,8 +9093,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-pre-mspacman-s1",
-   "pool": "preempt",
+   "expid": "arx-p1-plain-seaquest-s1",
+   "pool": "general",
+   "phase": 1,
    "config_hash": "4ae0dbb62a350de6",
    "config": {
     "game": "Seaquest",
@@ -9206,7 +9243,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-seaquest-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Seaquest.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -9216,8 +9253,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-pre-mspacman-s2",
-   "pool": "preempt",
+   "expid": "arx-p1-plain-seaquest-s2",
+   "pool": "general",
+   "phase": 1,
    "config_hash": "b236b9bb27118497",
    "config": {
     "game": "Seaquest",
@@ -9365,7 +9403,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-seaquest-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Seaquest.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -9375,8 +9413,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-seaquest-s1",
+   "expid": "arx-p1-ln-seaquest-s1",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "876b84a3785b989e",
    "config": {
     "game": "Seaquest",
@@ -9525,7 +9564,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-ln-seaquest-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Seaquest.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -9535,8 +9574,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-seaquest-s2",
+   "expid": "arx-p1-ln-seaquest-s2",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "8af2ff55da4344eb",
    "config": {
     "game": "Seaquest",
@@ -9685,7 +9725,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-ln-seaquest-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Seaquest.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -9695,8 +9735,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "continuation",
-   "expid": "arx-gen-asterix-s1",
+   "expid": "arx-p1-plain-asterix-s1",
    "pool": "general",
+   "phase": 1,
    "config_hash": "0db4204dca44a8af",
    "config": {
     "game": "Asterix",
@@ -9834,7 +9875,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-asterix-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Asterix.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned",
    "continuation": {
     "run_id": "ars-c51-asterix-s1",
@@ -9865,8 +9906,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "continuation",
-   "expid": "arx-gen-asterix-s2",
+   "expid": "arx-p1-plain-asterix-s2",
    "pool": "general",
+   "phase": 1,
    "config_hash": "7387907c4581d2fd",
    "config": {
     "game": "Asterix",
@@ -10004,7 +10046,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-asterix-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Asterix.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned",
    "continuation": {
     "run_id": "ars-c51-asterix-s2",
@@ -10035,8 +10077,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-asterix-s1",
+   "expid": "arx-p1-ln-asterix-s1",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "39b250d28b6b541b",
    "config": {
     "game": "Asterix",
@@ -10175,7 +10218,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-ln-asterix-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Asterix.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -10185,8 +10228,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-asterix-s2",
+   "expid": "arx-p1-ln-asterix-s2",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "dbd40c19d10f29f4",
    "config": {
     "game": "Asterix",
@@ -10325,7 +10369,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-ln-asterix-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Asterix.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -10335,8 +10379,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "continuation",
-   "expid": "arx-gen-asterix-s1",
+   "expid": "arx-p1-plain-asterix-s1",
    "pool": "general",
+   "phase": 1,
    "config_hash": "1b4dab1b75f82b98",
    "config": {
     "game": "Asterix",
@@ -10474,7 +10519,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-asterix-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Asterix.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned",
    "continuation": {
     "run_id": "ars-hlgauss-asterix-s1",
@@ -10505,8 +10550,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "continuation",
-   "expid": "arx-gen-asterix-s2",
+   "expid": "arx-p1-plain-asterix-s2",
    "pool": "general",
+   "phase": 1,
    "config_hash": "8c4824b1c7deecf0",
    "config": {
     "game": "Asterix",
@@ -10644,7 +10690,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-asterix-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Asterix.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned",
    "continuation": {
     "run_id": "ars-hlgauss-asterix-s2",
@@ -10675,8 +10721,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-asterix-s1",
+   "expid": "arx-p1-ln-asterix-s1",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "01842c787159c6dc",
    "config": {
     "game": "Asterix",
@@ -10815,7 +10862,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-ln-asterix-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Asterix.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -10825,8 +10872,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-asterix-s2",
+   "expid": "arx-p1-ln-asterix-s2",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "d3b7b88576ceceb9",
    "config": {
     "game": "Asterix",
@@ -10965,7 +11013,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-ln-asterix-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Asterix.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -10975,8 +11023,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-pre-frostbite-s1",
-   "pool": "preempt",
+   "expid": "arx-p1-plain-asterix-s1",
+   "pool": "general",
+   "phase": 1,
    "config_hash": "34375f065ea122c4",
    "config": {
     "game": "Asterix",
@@ -11124,7 +11173,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-asterix-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Asterix.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -11134,8 +11183,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-pre-frostbite-s2",
-   "pool": "preempt",
+   "expid": "arx-p1-plain-asterix-s2",
+   "pool": "general",
+   "phase": 1,
    "config_hash": "009734ec7a515867",
    "config": {
     "game": "Asterix",
@@ -11283,7 +11333,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-asterix-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Asterix.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -11293,8 +11343,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-asterix-s1",
+   "expid": "arx-p1-ln-asterix-s1",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "bf98b5a796486c7a",
    "config": {
     "game": "Asterix",
@@ -11443,7 +11494,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-ln-asterix-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Asterix.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -11453,8 +11504,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-asterix-s2",
+   "expid": "arx-p1-ln-asterix-s2",
    "pool": "preempt",
+   "phase": 1,
    "config_hash": "49d1497b94026f7b",
    "config": {
     "game": "Asterix",
@@ -11603,7 +11655,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-ln-asterix-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Asterix.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -11613,8 +11665,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-gen-breakout-s1",
+   "expid": "arx-p2-plain-pong-s1",
    "pool": "general",
+   "phase": 2,
    "config_hash": "70c29350be9e0e96",
    "config": {
     "game": "Pong",
@@ -11752,7 +11805,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-pong-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -11762,8 +11815,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-gen-breakout-s2",
+   "expid": "arx-p2-plain-pong-s2",
    "pool": "general",
+   "phase": 2,
    "config_hash": "6222e3ec9a5f8db2",
    "config": {
     "game": "Pong",
@@ -11901,7 +11955,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-pong-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -11911,8 +11965,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-pong-s1",
+   "expid": "arx-p2-ln-pong-s1",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "7450b96765718884",
    "config": {
     "game": "Pong",
@@ -12051,7 +12106,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-ln-pong-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -12061,8 +12116,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-pong-s2",
+   "expid": "arx-p2-ln-pong-s2",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "4e817a35185a71bb",
    "config": {
     "game": "Pong",
@@ -12201,7 +12257,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-ln-pong-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -12211,8 +12267,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-pre-pong-s1",
-   "pool": "preempt",
+   "expid": "arx-p2-plain-pong-s1",
+   "pool": "general",
+   "phase": 2,
    "config_hash": "1ad2a2348ff1c469",
    "config": {
     "game": "Pong",
@@ -12350,7 +12407,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-pong-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -12360,8 +12417,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-pre-pong-s2",
-   "pool": "preempt",
+   "expid": "arx-p2-plain-pong-s2",
+   "pool": "general",
+   "phase": 2,
    "config_hash": "8c515678a4389511",
    "config": {
     "game": "Pong",
@@ -12499,7 +12557,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-pong-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -12509,8 +12567,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-pong-s1",
+   "expid": "arx-p2-ln-pong-s1",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "f784b3e80ec41033",
    "config": {
     "game": "Pong",
@@ -12649,7 +12708,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-ln-pong-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -12659,8 +12718,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-pong-s2",
+   "expid": "arx-p2-ln-pong-s2",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "cb7949339302d0d4",
    "config": {
     "game": "Pong",
@@ -12799,7 +12859,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-ln-pong-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -12809,8 +12869,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-pre-pong-s1",
-   "pool": "preempt",
+   "expid": "arx-p2-plain-pong-s1",
+   "pool": "general",
+   "phase": 2,
    "config_hash": "09181aa376e88eb7",
    "config": {
     "game": "Pong",
@@ -12958,7 +13019,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-pong-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -12968,8 +13029,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-pre-pong-s2",
-   "pool": "preempt",
+   "expid": "arx-p2-plain-pong-s2",
+   "pool": "general",
+   "phase": 2,
    "config_hash": "efba92265ef098c9",
    "config": {
     "game": "Pong",
@@ -13117,7 +13179,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-pong-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -13127,8 +13189,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-pong-s1",
+   "expid": "arx-p2-ln-pong-s1",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "9bbcc81111dea886",
    "config": {
     "game": "Pong",
@@ -13277,7 +13340,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-ln-pong-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -13287,8 +13350,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-pong-s2",
+   "expid": "arx-p2-ln-pong-s2",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "c0ee89dc466bce94",
    "config": {
     "game": "Pong",
@@ -13437,7 +13501,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-ln-pong-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -13447,8 +13511,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-gen-qbert-s1",
+   "expid": "arx-p2-plain-spaceinvaders-s1",
    "pool": "general",
+   "phase": 2,
    "config_hash": "25a44267fd028013",
    "config": {
     "game": "SpaceInvaders",
@@ -13586,7 +13651,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-spaceinvaders-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -13596,8 +13661,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-gen-qbert-s2",
+   "expid": "arx-p2-plain-spaceinvaders-s2",
    "pool": "general",
+   "phase": 2,
    "config_hash": "2a6c9a1dab193144",
    "config": {
     "game": "SpaceInvaders",
@@ -13735,7 +13801,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-spaceinvaders-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -13745,8 +13811,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-spaceinvaders-s1",
+   "expid": "arx-p2-ln-spaceinvaders-s1",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "5a9405b3a5479d58",
    "config": {
     "game": "SpaceInvaders",
@@ -13885,7 +13952,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-ln-spaceinvaders-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -13895,8 +13962,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-spaceinvaders-s2",
+   "expid": "arx-p2-ln-spaceinvaders-s2",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "9711b13bdf980a6a",
    "config": {
     "game": "SpaceInvaders",
@@ -14035,7 +14103,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-ln-spaceinvaders-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -14045,8 +14113,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-pre-spaceinvaders-s1",
-   "pool": "preempt",
+   "expid": "arx-p2-plain-spaceinvaders-s1",
+   "pool": "general",
+   "phase": 2,
    "config_hash": "0e560583aae3eb70",
    "config": {
     "game": "SpaceInvaders",
@@ -14184,7 +14253,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-spaceinvaders-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -14194,8 +14263,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-pre-spaceinvaders-s2",
-   "pool": "preempt",
+   "expid": "arx-p2-plain-spaceinvaders-s2",
+   "pool": "general",
+   "phase": 2,
    "config_hash": "cbdfb3bee802e63f",
    "config": {
     "game": "SpaceInvaders",
@@ -14333,7 +14403,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-spaceinvaders-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -14343,8 +14413,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-spaceinvaders-s1",
+   "expid": "arx-p2-ln-spaceinvaders-s1",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "ec3b6128eaa6fe5a",
    "config": {
     "game": "SpaceInvaders",
@@ -14483,7 +14554,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-ln-spaceinvaders-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -14493,8 +14564,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-spaceinvaders-s2",
+   "expid": "arx-p2-ln-spaceinvaders-s2",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "7791d742549b8c2d",
    "config": {
     "game": "SpaceInvaders",
@@ -14633,7 +14705,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-ln-spaceinvaders-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -14643,8 +14715,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-pre-spaceinvaders-s1",
-   "pool": "preempt",
+   "expid": "arx-p2-plain-spaceinvaders-s1",
+   "pool": "general",
+   "phase": 2,
    "config_hash": "aa4b742550514530",
    "config": {
     "game": "SpaceInvaders",
@@ -14792,7 +14865,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-spaceinvaders-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -14802,8 +14875,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-pre-spaceinvaders-s2",
-   "pool": "preempt",
+   "expid": "arx-p2-plain-spaceinvaders-s2",
+   "pool": "general",
+   "phase": 2,
    "config_hash": "3e76131cc3ed4bd4",
    "config": {
     "game": "SpaceInvaders",
@@ -14951,7 +15025,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-spaceinvaders-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -14961,8 +15035,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-spaceinvaders-s1",
+   "expid": "arx-p2-ln-spaceinvaders-s1",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "8c1bc8ffaacd34a2",
    "config": {
     "game": "SpaceInvaders",
@@ -15111,7 +15186,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-ln-spaceinvaders-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -15121,8 +15196,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-spaceinvaders-s2",
+   "expid": "arx-p2-ln-spaceinvaders-s2",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "e24393e5950679e7",
    "config": {
     "game": "SpaceInvaders",
@@ -15271,7 +15347,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-ln-spaceinvaders-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -15281,8 +15357,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-gen-seaquest-s1",
+   "expid": "arx-p2-plain-mspacman-s1",
    "pool": "general",
+   "phase": 2,
    "config_hash": "6bb9111a955cf6c7",
    "config": {
     "game": "MsPacman",
@@ -15420,7 +15497,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-mspacman-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -15430,8 +15507,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-gen-seaquest-s2",
+   "expid": "arx-p2-plain-mspacman-s2",
    "pool": "general",
+   "phase": 2,
    "config_hash": "14b42211df0a70c2",
    "config": {
     "game": "MsPacman",
@@ -15569,7 +15647,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-mspacman-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -15579,8 +15657,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-mspacman-s1",
+   "expid": "arx-p2-ln-mspacman-s1",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "662858b4baa7e523",
    "config": {
     "game": "MsPacman",
@@ -15719,7 +15798,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-ln-mspacman-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -15729,8 +15808,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-mspacman-s2",
+   "expid": "arx-p2-ln-mspacman-s2",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "a0aebfe5722aba87",
    "config": {
     "game": "MsPacman",
@@ -15869,7 +15949,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-ln-mspacman-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -15879,8 +15959,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-pre-mspacman-s1",
-   "pool": "preempt",
+   "expid": "arx-p2-plain-mspacman-s1",
+   "pool": "general",
+   "phase": 2,
    "config_hash": "b48a6ba2bcafe9f8",
    "config": {
     "game": "MsPacman",
@@ -16018,7 +16099,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-mspacman-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -16028,8 +16109,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-pre-mspacman-s2",
-   "pool": "preempt",
+   "expid": "arx-p2-plain-mspacman-s2",
+   "pool": "general",
+   "phase": 2,
    "config_hash": "1b6ddea1102a563c",
    "config": {
     "game": "MsPacman",
@@ -16167,7 +16249,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-mspacman-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -16177,8 +16259,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-mspacman-s1",
+   "expid": "arx-p2-ln-mspacman-s1",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "a1d8315cb4101c33",
    "config": {
     "game": "MsPacman",
@@ -16317,7 +16400,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-ln-mspacman-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -16327,8 +16410,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-mspacman-s2",
+   "expid": "arx-p2-ln-mspacman-s2",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "9b8daa295abf4407",
    "config": {
     "game": "MsPacman",
@@ -16467,7 +16551,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-ln-mspacman-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -16477,8 +16561,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-pre-mspacman-s1",
-   "pool": "preempt",
+   "expid": "arx-p2-plain-mspacman-s1",
+   "pool": "general",
+   "phase": 2,
    "config_hash": "a54f688eb01973d6",
    "config": {
     "game": "MsPacman",
@@ -16626,7 +16711,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-mspacman-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -16636,8 +16721,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-pre-mspacman-s2",
-   "pool": "preempt",
+   "expid": "arx-p2-plain-mspacman-s2",
+   "pool": "general",
+   "phase": 2,
    "config_hash": "04f368162f69c0ef",
    "config": {
     "game": "MsPacman",
@@ -16785,7 +16871,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-mspacman-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -16795,8 +16881,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-mspacman-s1",
+   "expid": "arx-p2-ln-mspacman-s1",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "09c18b7a944ce0ed",
    "config": {
     "game": "MsPacman",
@@ -16945,7 +17032,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-ln-mspacman-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -16955,8 +17042,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-mspacman-s2",
+   "expid": "arx-p2-ln-mspacman-s2",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "0a067191b9d0fafb",
    "config": {
     "game": "MsPacman",
@@ -17105,7 +17193,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-ln-mspacman-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -17115,8 +17203,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-gen-asterix-s1",
+   "expid": "arx-p2-plain-frostbite-s1",
    "pool": "general",
+   "phase": 2,
    "config_hash": "434fd69e3e2b800f",
    "config": {
     "game": "Frostbite",
@@ -17254,7 +17343,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-frostbite-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -17264,8 +17353,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-gen-asterix-s2",
+   "expid": "arx-p2-plain-frostbite-s2",
    "pool": "general",
+   "phase": 2,
    "config_hash": "beefa41b0042fa67",
    "config": {
     "game": "Frostbite",
@@ -17403,7 +17493,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-frostbite-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -17413,8 +17503,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-frostbite-s1",
+   "expid": "arx-p2-ln-frostbite-s1",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "0ea71e8ab4980e71",
    "config": {
     "game": "Frostbite",
@@ -17553,7 +17644,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-ln-frostbite-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -17563,8 +17654,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-frostbite-s2",
+   "expid": "arx-p2-ln-frostbite-s2",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "94fd8e4d17794659",
    "config": {
     "game": "Frostbite",
@@ -17703,7 +17795,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-c51-ln-frostbite-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -17713,8 +17805,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-pre-frostbite-s1",
-   "pool": "preempt",
+   "expid": "arx-p2-plain-frostbite-s1",
+   "pool": "general",
+   "phase": 2,
    "config_hash": "6f2b9e3008f33e61",
    "config": {
     "game": "Frostbite",
@@ -17852,7 +17945,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-frostbite-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -17862,8 +17955,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-pre-frostbite-s2",
-   "pool": "preempt",
+   "expid": "arx-p2-plain-frostbite-s2",
+   "pool": "general",
+   "phase": 2,
    "config_hash": "9233359b7d3f45bf",
    "config": {
     "game": "Frostbite",
@@ -18001,7 +18095,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-frostbite-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -18011,8 +18105,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-frostbite-s1",
+   "expid": "arx-p2-ln-frostbite-s1",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "7f5227d1318a16a6",
    "config": {
     "game": "Frostbite",
@@ -18151,7 +18246,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-ln-frostbite-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -18161,8 +18256,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-frostbite-s2",
+   "expid": "arx-p2-ln-frostbite-s2",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "ac189c4c22dd1f0a",
    "config": {
     "game": "Frostbite",
@@ -18301,7 +18397,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-hlgauss-ln-frostbite-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -18311,8 +18407,9 @@
    "arch": "plain",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-pre-frostbite-s1",
-   "pool": "preempt",
+   "expid": "arx-p2-plain-frostbite-s1",
+   "pool": "general",
+   "phase": 2,
    "config_hash": "3912c8759cd57036",
    "config": {
     "game": "Frostbite",
@@ -18460,7 +18557,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-frostbite-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -18470,8 +18567,9 @@
    "arch": "plain",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-pre-frostbite-s2",
-   "pool": "preempt",
+   "expid": "arx-p2-plain-frostbite-s2",
+   "pool": "general",
+   "phase": 2,
    "config_hash": "efb55da1a679b59e",
    "config": {
     "game": "Frostbite",
@@ -18619,7 +18717,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-frostbite-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -18629,8 +18727,9 @@
    "arch": "layernorm",
    "seed": 1,
    "kind": "fresh",
-   "expid": "arx-ln-frostbite-s1",
+   "expid": "arx-p2-ln-frostbite-s1",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "cb391c34815a3383",
    "config": {
     "game": "Frostbite",
@@ -18779,7 +18878,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-ln-frostbite-s1",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   },
   {
@@ -18789,8 +18888,9 @@
    "arch": "layernorm",
    "seed": 2,
    "kind": "fresh",
-   "expid": "arx-ln-frostbite-s2",
+   "expid": "arx-p2-ln-frostbite-s2",
    "pool": "preempt",
+   "phase": 2,
    "config_hash": "6c7807c8ea000b8a",
    "config": {
     "game": "Frostbite",
@@ -18939,7 +19039,7 @@
    "remote_dir": "/data/user_data/vineethb/pdc-study/arx/runs/ars-pdc-ln-frostbite-s2",
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
-   "git_commit": "a017c9430d8f1ee60345ec003f7b06e75feffe5a",
+   "git_commit": "a0ba30d",
    "status": "planned"
   }
  ]
