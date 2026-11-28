@@ -206,3 +206,23 @@ Three-pass review before any edit: audits/2026-11-28-upper-tail-amendment-three-
 - Reviews re-created for the amendment: 81ab3210 (hourly), 19ce6bba (deep); old 6b134ce6 and e44b5e0c deleted (no
   duplicates). The deep review's 13:47 slot is skipped by the re-creation (next 14:53): gap G2, disclosed.
 - External certification: will be requested with an external-review package; marked PENDING until real reviews arrive.
+
+## D-X20 2026-11-28 (recorded 16:35) — Coverage proxy revised before any comparative result (P3.3 → width 8)
+The proxy pre-registered at 13:20 (7×7 grid of 12×12 blocks, floor(mean/32)) is near-degenerate on uniform-random
+play (implementation subagent, then confirmed by the orchestrator between 16:28 and 16:35 on CPU standby 11309978; 20,000 random
+steps per game, sticky 0.25; script scratchpad/covcand.py, covcand2.py). Distinct keys at 20K steps:
+| candidate | Breakout | Qbert | Seaquest | Asterix | Pong | SpaceInvaders | MsPacman | Frostbite |
+|---|---|---|---|---|---|---|---|---|
+| A 7×7, /32 (pre-registered) | 8 | 25 | 158 | 140 | 24 | 2 | 414 | 347 |
+| E 12×12, /32 | 92 | 1,374 | 3,304 | 9,316 | 2,204 | 28 | 6,619 | 3,342 |
+| G 7×7, /16 | 21 | 567 | 343 | 6,649 | 47 | 492 | 2,104 | 1,353 |
+| **F 7×7, /8 (adopted)** | **408** | **2,422** | **4,858** | **9,194** | **3,970** | **3,835** | **10,279** | **4,399** |
+| B 12×12, /16 | 1,125 | 3,734 | 11,139 | 11,988 | 4,592 | 2,897 | 12,767 | 6,146 |
+| C 12×12, /8 | 2,480 | 6,702 | 14,058 | 12,361 | 15,310 | 7,318 | 13,538 | 9,056 |
+| D 21×21, /32 | 1,719 | 5,583 | 11,880 | 12,524 | 14,120 | 4,906 | 12,924 | 6,317 |
+Choice: F (7×7 grid of 12×12 blocks, floor(mean/8), 32 levels; exact 49-byte keys) — the coarsest candidate that is
+informative in all 8 games; finer candidates make up to 70–77 % of random frames unique, which would make the key
+set (and trainer memory) grow nearly with the step count over 50M steps. The choice used only random-policy data:
+no upper-tail run and no control coverage data existed (the proxy code was not yet deployed). Code:
+stats.COVERAGE_LEVEL_WIDTH 32 → 8; test updated (boundaries at block sum 8 × 144). The proxy remains labelled a
+proxy; it does not by itself establish useful exploration.

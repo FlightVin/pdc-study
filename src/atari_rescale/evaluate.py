@@ -8,9 +8,11 @@ Evaluation: epsilon 0.001, sticky 0.25 and 0, 27,000-step cap, independent ALE i
 Seeds are frozen functions of (kind, game, mode, episode index): the same list for every method, training seed and
 checkpoint. 100-episode evaluations per mode use disjoint lists: kind "final" at 10M (the completed study's list) and
 kind "final50m" at 50M (the extension's final model). Intermediate points use kind "intermediate" (10 episodes).
-PDC acts on its base head everywhere above (its main score). In addition, at the final model (max(EVAL_POINTS) = 50M)
-each PDC level k acts greedily on its own mean as a DIAGNOSTIC readout (extension §7), cfg.eval_episodes (10) episodes
-per sticky mode, seed list kind "aux50m" shared across levels and runs:
+Main evaluation is mean-based for every run, upper-tail runs included (upper-tail amendment §10): it uses
+learner.q_values, never learner.behavior_scores. PDC acts on its base head everywhere above (its main score).
+In addition, at the final model (max(EVAL_POINTS) = 50M) each PDC level k acts greedily on its own mean as a
+DIAGNOSTIC readout (extension §7), cfg.eval_episodes (10) episodes per sticky mode,
+seed list kind "aux50m" shared across levels and runs:
   eval/auxlevel<k>-<step>-sticky<mode>.jsonl (+ .DONE), records labelled kind "aux50m_diagnostic", head k.
 
 Usage: python -m atari_rescale.evaluate --game G --method M --seed S --run-root R [--follow]
@@ -148,6 +150,32 @@ def probe_diagnostics(learner, cfg, online, target, alpha, probe):
             out[f"pdc/level{k}/greedy_agreement"] = float((qh[:, :, k].argmax(-1) == greedy0).mean())
             out[f"pdc/level{k}/proj_change_abs_mean"] = float(np.abs(
                 np.asarray(jnp.sum(labels[:, k] * learner.support, -1)) - np.asarray(aux["pre_mean"][:, k - 1])).mean())
+    if cfg.method in ("c51", "pdc"):
+        out.update(upper_tail_probe(learner, cfg, all_logits))
+    return out
+
+
+# Production upper-tail parameters (amendment §4): beta, rho, PDC level k. Controls are probed with these values.
+PRODUCTION_UT = (1.0, 0.5, 4)
+
+
+def upper_tail_probe(learner, cfg, logits):
+    """Upper-tail behavior quantities on the fixed probe states (amendment §11), from the online logits already
+    computed for the probe (offline: no RNG, no training state, no effect on any action). Upper-tail runs use their
+    configured beta/rho/k; mean-behavior controls use the production values and are labelled as what the upper-tail
+    rule WOULD choose (their training actions use the mean)."""
+    ut = cfg.behavior == "upper_tail"
+    beta, rho, level = (cfg.ut_beta, cfg.ut_rho, cfg.pdc_behavior_level) if ut else PRODUCTION_UT
+    parts = learner.ut_parts(logits, beta, rho, level)
+    out = to_py_dict(learner.ut_summary(parts, rho))
+    na = parts["q"].shape[-1]
+    a_s, a_m = np.asarray(jnp.argmax(parts["score"], -1)), np.asarray(jnp.argmax(parts["q"], -1))
+    out["ut/mean_action_counts"] = np.bincount(a_m, minlength=na).tolist()
+    out["ut/upper_tail_action_counts"] = np.bincount(a_s, minlength=na).tolist()
+    out["ut/params"] = {"beta": float(beta), "rho": float(rho),
+                        "pdc_behavior_level": int(level) if cfg.method == "pdc" else None}
+    out["ut/role"] = ("configured training behavior rule" if ut else
+                      "control: what the upper-tail rule would choose (not used for acting)")
     return out
 
 
@@ -320,12 +348,14 @@ def main(argv=None):
     ap.add_argument("--method", required=True)
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--arch", default="plain", choices=("plain", "layernorm"))
+    ap.add_argument("--behavior", default="mean", choices=("mean", "upper_tail"))
     ap.add_argument("--run-root", required=True)
     ap.add_argument("--probe-root", default=None)
     ap.add_argument("--override", default="{}")
     ap.add_argument("--follow", action="store_true")
     a = ap.parse_args(argv)
-    cfg = Config(game=a.game, method=a.method, seed=a.seed, arch=a.arch, **json.loads(a.override))
+    cfg = Config(game=a.game, method=a.method, seed=a.seed, arch=a.arch, behavior=a.behavior,
+                 **json.loads(a.override))
     Worker(cfg, a.run_root, a.probe_root or os.path.join(a.run_root, "probes")).loop(follow=a.follow)
 
 

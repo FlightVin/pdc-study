@@ -5,7 +5,8 @@ C1: replay frames live on the GPU (uint8 [capacity, 84, 84]); the host keeps onl
 C2: one jitted device call per agent step applies pending frame writes, then (if scheduled) the update on the
     device-gathered minibatch, then (if scheduled) the hard target copy, then (if the action is greedy) the greedy
     action of the current stack with the updated parameters. Order and inputs are those of Run.train_check followed
-    by Run.select_action; only the place where the arithmetic runs changes.
+    by Run.select_action; only the place where the arithmetic runs changes. Greedy actions use the training behavior
+    scores (learner._behavior_scores / _behavior_actions; upper-tail amendment §8), never evaluation or targets.
 Equivalence: tests/ars/test_fastpath.py compares states, actions, counters and parameters with the reference path.
 """
 import functools
@@ -58,14 +59,23 @@ class FusedRun(Run):
             state, metrics = self.learner._train_step(state, (s, act, rew, s2, term), alpha, diag=diag, heavy=heavy)
         state = {"online": state["online"], "opt": state["opt"],
                  "target": jax.tree_util.tree_map(lambda o, t: jnp.where(sync, o, t), state["online"], state["target"])}
-        a = jnp.int32(-1)
+        a, chg = jnp.int32(-1), jnp.bool_(False)
         if want_q:
-            a = jnp.argmax(self.learner._q_values(state["online"], stack[None])[0]).astype(jnp.int32)
-        return state, dframes, a, metrics
+            a, chg = self._greedy(state["online"], stack)
+        return state, dframes, a, chg, metrics
+
+    def _greedy(self, online, stack):
+        """Greedy training action from the behavior scores (upper-tail amendment §6, §8) and, for upper-tail runs,
+        whether it differs from the mean argmax of the same forward pass. "mean": exactly argmax _q_values."""
+        if self.cfg.behavior == "mean":
+            return jnp.argmax(self.learner._behavior_scores(online, stack[None])[0]).astype(jnp.int32), jnp.bool_(False)
+        a_s, a_m = self.learner._behavior_actions(online, stack[None])
+        return a_s[0], a_s[0] != a_m[0]
 
     def _device_q(self, online, dframes, wrows, wframes, stack):
         dframes = dframes.at[wrows].set(wframes, mode="drop")
-        return dframes, jnp.argmax(self.learner._q_values(online, stack[None])[0]).astype(jnp.int32)
+        a, chg = self._greedy(online, stack)
+        return dframes, a, chg
 
     @staticmethod
     def _device_w(dframes, wrows, wframes):
@@ -124,19 +134,19 @@ class FusedRun(Run):
                 rand_action = int(self.act_rng.integers(0, self.env.num_actions))
             else:
                 want_q = True
-        a, m = None, None
+        a, m, chg = None, None, None
         if do_update or sync:
             if len(self.replay.pending_writes) > SMALL_WRITES:
                 self.flush_writes()
             rows, frames = self._writes(SMALL_WRITES)
-            self.state, self.dframes, a, m = self._dev(
+            self.state, self.dframes, a, chg, m = self._dev(
                 self.state, self.dframes, rows, frames, idx, act, rew, term, alpha, self.stack, np.bool_(sync),
                 do_update=do_update, want_q=want_q, diag=diag, heavy=heavy)
         elif want_q:
             if len(self.replay.pending_writes) > SMALL_WRITES:
                 self.flush_writes()
             rows, frames = self._writes(SMALL_WRITES)
-            self.dframes, a = self._dev_q(self.state["online"], self.dframes, rows, frames, self.stack)
+            self.dframes, a, chg = self._dev_q(self.state["online"], self.dframes, rows, frames, self.stack)
         elif len(self.replay.pending_writes) > BIG_WRITES - SMALL_WRITES:
             self.flush_writes()                       # no device work needed this step: batch the frame uploads
         if do_update:
@@ -155,7 +165,14 @@ class FusedRun(Run):
             if c["first_target_copy_training_step"] is None:
                 c["first_target_copy_training_step"] = ts_at_check
         if select:
-            self.action = int(a) if want_q else rand_action
+            if want_q:
+                self.action = int(a)
+                c["greedy_actions"] += 1
+                if self.cfg.behavior == "upper_tail":
+                    c["greedy_changed_by_bonus"] += int(bool(chg))
+            else:
+                self.action = rand_action
+                c["random_actions"] += 1
 
     # ------------------------------------------------------------ frame hooks
     def gather_host(self, idx):

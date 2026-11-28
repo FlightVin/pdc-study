@@ -20,8 +20,15 @@ def test_scope_matrix():
     16 plain runs are continuations; no seed 3 anywhere (amendment §2, §9 checks 1-2)."""
     from atari_rescale.config import GAMES, METHODS, SEEDS, ARCHS, FINAL_EVAL_POINTS, is_continuation
     cfgs = production_configs()
-    assert len(cfgs) == 96 and len({c.run_id for c in cfgs}) == 96
-    assert len({(c.game, c.method, c.arch, c.seed) for c in cfgs}) == 96
+    # upper-tail amendment: 160 = 96 controls + 64 upper-tail (c51, pdc)
+    assert len(cfgs) == 160 and len({c.run_id for c in cfgs}) == 160
+    assert len({(c.game, c.method, c.arch, c.seed, c.behavior) for c in cfgs}) == 160
+    ut = [c for c in cfgs if c.behavior == "upper_tail"]
+    assert len(ut) == 64 and {c.method for c in ut} == {"c51", "pdc"}
+    assert all((c.ut_beta, c.ut_rho, c.pdc_behavior_level) == (1.0, 0.5, 4) for c in ut)
+    assert all("-ut-" in c.run_id for c in ut) and not any("-ut-" in c.run_id for c in cfgs if c.behavior == "mean")
+    assert all("behavior" not in c.to_dict() for c in cfgs if c.behavior == "mean")
+    cfgs = [c for c in cfgs if c.behavior == "mean"]
     assert set(GAMES) == {"Breakout", "Qbert", "Seaquest", "Asterix", "Pong", "SpaceInvaders", "MsPacman", "Frostbite"}
     assert METHODS == ("c51", "hlgauss", "pdc") and SEEDS == (1, 2) and ARCHS == ("plain", "layernorm")
     assert all(c.seed in (1, 2) for c in cfgs)

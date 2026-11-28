@@ -71,16 +71,32 @@ def jobs():
             for s in SEEDS:
                 out.append(("preempt", f"arx-p{phase}-ln-{g.lower()}-s{s}",
                             [(g, m, "layernorm", s) for m in ("c51", "hlgauss", "pdc")]))
+        # Upper-tail amendment (D-X19): per game, seed and architecture, c51 + pdc upper-tail runs, 2 per GPU.
+        for g in games:
+            for s in SEEDS:
+                for a, tag in (("plain", "plain"), ("layernorm", "ln")):
+                    out.append(("preempt", f"arx-p{phase}-ut-{tag}-{g.lower()}-s{s}",
+                                [(g, m, a, s, "upper_tail") for m in ("c51", "pdc")]))
     return out
 
 
+def cfg_of(run):
+    g, m, a, s = run[:4]
+    return Config(game=g, method=m, seed=s, arch=a, behavior=run[4] if len(run) > 4 else "mean")
+
+
+def spec_of(run):
+    g, m, a, s = run[:4]
+    return f"{g}:{m}:{a}:{s}" + (":ut" if len(run) > 4 else "")
+
+
 def check(js):
-    cells = [Config(game=g, method=m, seed=s, arch=a).run_id for _, _, runs in js for g, m, a, s in runs]
+    cells = [cfg_of(r).run_id for _, _, runs in js for r in runs]
     want = sorted(c.run_id for c in production_configs())
-    assert sorted(cells) == want and len(cells) == 96 == len(set(cells)), "layout does not cover the 96 cells once"
-    assert sum(p == "general" for p, _, _ in js) == 16 and sum(p == "preempt" for p, _, _ in js) == 16
+    assert sorted(cells) == want and len(cells) == 160 == len(set(cells)), "layout does not cover the 160 cells once"
+    assert sum(p == "general" for p, _, _ in js) == 16 and sum(p == "preempt" for p, _, _ in js) == 48
     for _, label, runs in js:                    # a job never mixes phases
-        assert {phase_of(g) for g, _, _, _ in runs} == {int(label[5])}
+        assert {phase_of(r[0]) for r in runs} == {int(label[5])}
     assert len({lab for _, lab, _ in js}) == len(js)
 
 
@@ -88,18 +104,18 @@ def main():
     js = jobs()
     check(js)
     for pool, label, runs in js:
-        rids = [Config(game=g, method=m, seed=s, arch=a).run_id for g, m, a, s in runs]
+        rids = [cfg_of(r).run_id for r in runs]
         done = " -a ".join(f"-f /data/user_data/\\$USER/pdc-study/arx/runs/{r}/EVAL_DONE" for r in rids)
         n = len(runs)
         frac = {2: "0.25", 3: "0.25", 4: DENSE_TRAIN_FRACTION}[n]
         txt = TEMPLATE.format(header=HEADER[pool].format(exclude=EXCLUDE), rids=", ".join(rids), label=label,
                               n=n, frac=frac,
-                              spec=",".join(f"{g}:{m}:{a}:{s}" for g, m, a, s in runs), done=f"test {done}")
+                              spec=",".join(spec_of(r) for r in runs), done=f"test {done}")
         for d in sys.argv[1:]:
             os.makedirs(d, exist_ok=True)
             with open(os.path.join(d, f"{label}.sh"), "w") as fh:
                 fh.write(txt)
-    print(f"wrote {len(js)} recipes covering 96 runs")
+    print(f"wrote {len(js)} recipes covering 160 runs")
 
 
 if __name__ == "__main__":

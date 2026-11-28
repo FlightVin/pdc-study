@@ -33,9 +33,12 @@ from .env import AtariEnv, rom_md5
 from .learner import Learner
 from .normalizer import RewardNormalizer
 from .replay import ReplayBuffer
-from .stats import RewardStats
+from .stats import CoverageProxy, FirstRewardEvents, RewardStats
 
-LOGS = ("train_diag.jsonl", "episodes.jsonl", "events.jsonl", "reward_stats.jsonl", "system.jsonl")
+LOGS = ("train_diag.jsonl", "episodes.jsonl", "events.jsonl", "reward_stats.jsonl", "system.jsonl", "coverage.jsonl")
+# Behavior counters (upper-tail amendment §11). Missing in checkpoints written before the amendment: restore starts
+# them at 0 and records counters_started_env_step (the window they cover).
+BEHAVIOR_COUNTERS = ("random_actions", "greedy_actions", "greedy_changed_by_bonus")
 
 
 def epsilon_at(training_steps, cfg):
@@ -105,6 +108,10 @@ class Run:
                   "episodes": 0, "segments_ended": 0, "first_update_training_step": None,
                   "first_target_copy_training_step": None, "first_update_env_step": None, "checkpoints": 0,
                   "restarts": 0, "wall_train_s": 0.0, "wall_ckpt_s": 0.0}
+        self.c.update(self._new_behavior_counters(0))
+        # Discovery measures (amendment §11; review P3.3). Every run, controls included; no RNG, no effect on learning.
+        self.coverage = CoverageProxy(0)
+        self.first_rewards = FirstRewardEvents(0)
         self.ep = {"step": 0, "ret_raw": 0.0, "ret_clip": 0.0}
         self.stack = np.zeros((cfg.screen_size, cfg.screen_size, cfg.stack_size), np.uint8)
         self.action = 0
@@ -139,12 +146,29 @@ class Run:
         self.stack[..., :-1] = self.stack[..., 1:]
         self.stack[..., -1] = obs
 
+    def _new_behavior_counters(self, started):
+        """greedy_changed_by_bonus is None (not 0) for mean-behavior controls: the quantity is undefined there."""
+        return {"random_actions": 0, "greedy_actions": 0,
+                "greedy_changed_by_bonus": 0 if self.cfg.behavior == "upper_tail" else None,
+                "counters_started_env_step": int(started)}
+
     def select_action(self):
+        """Reference action selection. The epsilon draw comes first (random(), then integers() on the random branch);
+        behavior scores consume no RNG. Non-random actions use the training behavior scores (upper-tail amendment §6):
+        "mean" = exactly the mean action values; "upper_tail" = S, with the mean argmax from the same forward pass
+        counted in greedy_changed_by_bonus. np.argmax keeps first-index tie-breaking."""
         eps = epsilon_at(self.c["training_steps"], self.cfg)
         if self.act_rng.random() <= eps:
+            self.c["random_actions"] += 1
             return int(self.act_rng.integers(0, self.env.num_actions))
-        q = self.learner.q_values(self.state["online"], self.stack[None])
-        return int(np.argmax(np.asarray(q)[0]))
+        self.c["greedy_actions"] += 1
+        if self.cfg.behavior == "mean":
+            q = self.learner.behavior_scores(self.state["online"], self.stack[None])
+            return int(np.argmax(np.asarray(q)[0]))
+        sc, q = self.learner.behavior_and_mean(self.state["online"], self.stack[None])
+        a, a_mean = int(np.argmax(np.asarray(sc)[0])), int(np.argmax(np.asarray(q)[0]))
+        self.c["greedy_changed_by_bonus"] += int(a != a_mean)
+        return a
 
     def train_check(self):
         cfg, c = self.cfg, self.c
@@ -237,6 +261,7 @@ class Run:
             "step_stats": self.step_stats.state_dict(), "frame_stats": self.frame_stats.state_dict(),
             "next_model_step": self.next_model_step, "log_offsets": self.log_offsets(),
             "pending_after_horizon": self.pending_after_horizon, "horizon": self.cfg.total_env_steps,
+            "coverage": self.coverage.state_dict(), "first_reward_events": self.first_rewards.state_dict(),
             "config_hash": self.cfg.config_hash(), "git_commit": self.git_commit,
         }
         self.c["checkpoints"] += 1
@@ -270,6 +295,24 @@ class Run:
         self.last_chunk_add = self.replay.add_count
         self.state = jax.device_put(state["learner"])
         self.c = dict(state["counters"])
+        restored_step = int(self.c["env_steps"])
+        init_diag = []
+        if any(k not in self.c for k in BEHAVIOR_COUNTERS):
+            # Checkpoint written before the behavior counters existed: count from here and record the window.
+            for k, v in self._new_behavior_counters(restored_step).items():
+                self.c.setdefault(k, v)
+            self.c["counters_started_env_step"] = restored_step
+            init_diag.append("behavior_counters")
+        if state.get("coverage") is not None:
+            self.coverage.load_state_dict(state["coverage"])
+        else:
+            self.coverage = CoverageProxy(restored_step)
+            init_diag.append("coverage")
+        if state.get("first_reward_events") is not None:
+            self.first_rewards.load_state_dict(state["first_reward_events"])
+        else:
+            self.first_rewards = FirstRewardEvents(restored_step)
+            init_diag.append("first_reward_events")
         self.ep, self.stack, self.action = dict(state["ep"]), state["stack"], state["action"]
         self.act_rng.bit_generator.state = state["act_rng"]
         self.replay_rng.bit_generator.state = state["replay_rng"]
@@ -281,12 +324,20 @@ class Run:
         self.last_ckpt_step = int(state["counters"]["env_steps"])    # never rewrite the restored generation (audit B4)
         self.pending_after_horizon = (mig["pending_after_horizon"] if mig is not None
                                       else state.get("pending_after_horizon"))
-        for name, off in state["log_offsets"].items():      # drop records from steps that will be redone
+        offsets = dict(state["log_offsets"])
+        for name in LOGS:
+            # A log the checkpoint's code did not write (coverage.jsonl before the upper-tail amendment): anything in
+            # it was written after this checkpoint by a discarded lineage.
+            offsets.setdefault(name, 0)
+        for name, off in offsets.items():                   # drop records from steps that will be redone
             p = os.path.join(self.mdir, name)
             if os.path.exists(p) and os.path.getsize(p) > off:
                 with open(p, "r+b") as fh:
                     fh.truncate(off)
         self.c["restarts"] += 1
+        if init_diag:
+            self.log("events.jsonl", {"event": "diagnostics_started", "parts": init_diag, "env_steps": restored_step,
+                                      "time": time.time()})
         if mig is not None:
             self.c["restarts"] -= 1          # a horizon migration is a continuation, not a restart after interruption
             self.log("events.jsonl", dict(mig, event="config_migration", time=time.time(),
@@ -348,6 +399,14 @@ class Run:
             if self.next_model_step % cfg.probe_every_env_steps == 0:
                 self.log("reward_stats.jsonl", {"env_steps": c["env_steps"], "agent_step": self.step_stats.summary(),
                                                 "frame": self.frame_stats.summary(), "frames": self.env.frames})
+                distinct, new = self.coverage.take_window()
+                self.log("coverage.jsonl", {
+                    "env_steps": c["env_steps"], "proxy": "coverage proxy: 7x7 grid of 12x12 block means, floor/32",
+                    "distinct_cells": distinct, "new_cells_window": new,
+                    "coverage_started_env_step": self.coverage.started_env_step,
+                    "first_reward_events": dict(self.first_rewards.first),
+                    "first_reward_events_started_env_step": self.first_rewards.started_env_step,
+                    **{k: c[k] for k in BEHAVIOR_COUNTERS + ("counters_started_env_step",)}})
             self.next_model_step += cfg.probe_every_env_steps
         if (c["env_steps"] % cfg.ckpt_every_env_steps == 0 or time.time() - self.last_ckpt_time > cfg.ckpt_every_seconds
                 or self.stop_flag):
@@ -363,6 +422,13 @@ class Run:
         # Outputs of a discarded lineage are quarantined by run_pack before any process of this run starts
         # (recovery.py); doing it here again would race the evaluation worker (audit B2).
         resumed = False if started else self.restore()
+        if not started:
+            # One line per process start (fresh or restored): the code version of every segment of this run's lineage
+            # (deep review 2, F-D2.1; config.json records only the first segment). Never truncated by restore.
+            with open(os.path.join(self.dir, "code_segments.jsonl"), "a") as fh:
+                fh.write(json.dumps({"time": time.time(), "git_commit": self.git_commit, "impl": self.impl,
+                                     "job": os.environ.get("SLURM_JOB_ID"), "host": socket.gethostname(),
+                                     "env_steps": self.c["env_steps"], "resumed": bool(resumed)}) + "\n")
         self._started = True
         c = self.c                      # bind after restore (restore replaces the counter dict)
         if not resumed and not started:
@@ -388,6 +454,8 @@ class Run:
             prev_frame = self.stack[..., -1].copy()
             obs, r, game_over, life_lost = self.env.step(self.action)
             c["env_steps"] += 1
+            self.coverage.add(obs)                       # discovery measures: read-only, no RNG
+            self.first_rewards.add(r, c["env_steps"])
             self.ep["step"] += 1
             self.ep["ret_raw"] += r
             self.ep["ret_clip"] += float(np.clip(r, -1.0, 1.0))
@@ -459,13 +527,15 @@ def main(argv=None):
     ap.add_argument("--method", required=True)
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--arch", default="plain", choices=("plain", "layernorm"))
+    ap.add_argument("--behavior", default="mean", choices=("mean", "upper_tail"))
     ap.add_argument("--run-root", required=True)
     ap.add_argument("--env-steps", type=int, default=None, help="stop early (tests); config horizon unchanged")
     ap.add_argument("--override", default="{}", help="JSON config overrides (tests only)")
     ap.add_argument("--git-commit", default=os.environ.get("ARS_GIT_COMMIT", "unknown"))
     ap.add_argument("--impl", default="ref", choices=("ref", "fused"))
     a = ap.parse_args(argv)
-    cfg = Config(game=a.game, method=a.method, seed=a.seed, arch=a.arch, **json.loads(a.override))
+    cfg = Config(game=a.game, method=a.method, seed=a.seed, arch=a.arch, behavior=a.behavior,
+                 **json.loads(a.override))
     if a.impl == "fused":
         from .fastpath import FusedRun
         run = FusedRun(cfg, a.run_root, a.git_commit)

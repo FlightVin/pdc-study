@@ -81,3 +81,74 @@ class RewardStats:
             setattr(self, k, d[k])
         self.res = np.asarray(d["res"]).copy()
         self.rng.bit_generator.state = d["rng"]
+
+
+# ------------------------------------------------- discovery measures (upper-tail amendment §11; review P3.3)
+# Quantization width revised from 32 to 8 (32 levels) before any comparative result existed (decision D-X20): with
+# width 32 the key was near-degenerate on random play (SpaceInvaders 2, Breakout 8, Pong 24 distinct keys / 20K steps).
+COVERAGE_GRID, COVERAGE_BLOCK, COVERAGE_LEVEL_WIDTH = 7, 12, 8
+COVERAGE_KEY_BYTES = COVERAGE_GRID * COVERAGE_GRID          # 49
+_COVERAGE_DIV = COVERAGE_BLOCK * COVERAGE_BLOCK * COVERAGE_LEVEL_WIDTH   # floor(mean/8) = floor(sum/1152)
+
+
+def coverage_key(obs):
+    """Pre-registered coverage-proxy key (review P3.3, revised by D-X20 before any comparative result): the 84x84
+    uint8 training observation average-pooled into a 7x7 grid of 12x12 blocks; each block mean quantized as
+    floor(mean / 8) (values 0..31); the key is the exact 49-byte string. Integer arithmetic: floor(mean/8) ==
+    floor(block_sum / 1152) exactly."""
+    g, b = COVERAGE_GRID, COVERAGE_BLOCK
+    sums = obs.reshape(g, b, g, b).sum(axis=(1, 3), dtype=np.int32)
+    return (sums // _COVERAGE_DIV).astype(np.uint8).tobytes()
+
+
+class CoverageProxy:
+    """COVERAGE PROXY (not a measure of useful exploration): the set of distinct coverage keys over all training
+    observations returned by env.step, and the number of new keys in the current bookkeeping window. Never touches
+    learning, RNG or actions."""
+
+    def __init__(self, started_env_step=0):
+        self.keys = set()
+        self.new_window = 0
+        self.started_env_step = int(started_env_step)
+
+    def add(self, obs):
+        k = coverage_key(obs)
+        if k not in self.keys:
+            self.keys.add(k)
+            self.new_window += 1
+
+    def take_window(self):
+        """(distinct keys so far, new keys in this window); starts the next window."""
+        out = (len(self.keys), self.new_window)
+        self.new_window = 0
+        return out
+
+    def state_dict(self):
+        arr = np.frombuffer(b"".join(sorted(self.keys)), np.uint8).reshape(-1, COVERAGE_KEY_BYTES)
+        return {"keys": arr.copy(), "new_window": self.new_window, "started_env_step": self.started_env_step}
+
+    def load_state_dict(self, d):
+        arr = np.asarray(d["keys"], np.uint8).reshape(-1, COVERAGE_KEY_BYTES)
+        self.keys = {row.tobytes() for row in arr}
+        self.new_window = int(d["new_window"])
+        self.started_env_step = int(d["started_env_step"])
+
+
+class FirstRewardEvents:
+    """First env step at which each distinct raw per-step reward value (key str(float)) was observed."""
+
+    def __init__(self, started_env_step=0):
+        self.first = {}
+        self.started_env_step = int(started_env_step)
+
+    def add(self, r, env_step):
+        k = str(float(r))
+        if k not in self.first:
+            self.first[k] = int(env_step)
+
+    def state_dict(self):
+        return {"first": dict(self.first), "started_env_step": self.started_env_step}
+
+    def load_state_dict(self, d):
+        self.first = dict(d["first"])
+        self.started_env_step = int(d["started_env_step"])

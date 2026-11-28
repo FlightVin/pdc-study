@@ -56,15 +56,22 @@ def main():
     ap.add_argument("--test-override", default=None, help="TESTS ONLY: JSON config overrides")
     a = ap.parse_args()
     runs = []
-    for r in a.runs.split(","):
+    for r in a.runs.split(","):            # Game:method:seed | Game:method:arch:seed | Game:method:arch:seed:ut
         f = r.split(":")
-        runs.append((f[0], f[1], "plain", f[2]) if len(f) == 3 else tuple(f))
+        if len(f) == 3:
+            f = [f[0], f[1], "plain", f[2]]
+        if len(f) == 4:
+            f = f + ["mean"]
+        elif len(f) == 5:
+            assert f[4] == "ut", r
+            f[4] = "upper_tail"
+        runs.append(tuple(f))
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src"))
     from atari_rescale.config import Config, SEEDS
     assert len(set(runs)) == len(runs), f"duplicate run in --runs: {runs}"     # audit B1
-    for game, method, arch, seed in runs:      # refuse anything outside the production matrix (e.g. seed 3)
+    for game, method, arch, seed, beh in runs:      # refuse anything outside the production matrix (e.g. seed 3)
         assert int(seed) in SEEDS, f"seed {seed} is not in the production matrix {SEEDS}"
-        Config(game=game, method=method, seed=int(seed), arch=arch)
+        Config(game=game, method=method, seed=int(seed), arch=arch, behavior=beh)
     os.makedirs(os.path.join(a.run_root, "system"), exist_ok=True)
     os.makedirs(os.path.join(a.run_root, "logs"), exist_ok=True)
     sysf = open(os.path.join(a.run_root, "system", f"{a.label}.jsonl"), "a", buffering=1)
@@ -81,14 +88,15 @@ def main():
     env_eval = dict(env, XLA_PYTHON_CLIENT_PREALLOCATE="false", XLA_PYTHON_CLIENT_ALLOCATOR="platform")
     trainers, workers, logs = {}, {}, []
     from atari_rescale.recovery import quarantine
-    for game, method, arch, seed in runs:
-        rid = Config(game=game, method=method, seed=int(seed), arch=arch).run_id
+    for game, method, arch, seed, beh in runs:
+        rid = Config(game=game, method=method, seed=int(seed), arch=arch, behavior=beh).run_id
         # Before any process of this run starts: move outputs beyond the restore point aside (I-X2, D-X15).
         q = quarantine(os.path.join(a.run_root, rid))
         sysf.write(json.dumps({"time": time.time(), "event": "quarantine", "run": rid,
                                "restore_point": q.get("restore_point"), "moved": len(q["files"]),
                                "dest": q.get("dest")}) + "\n")
-        common = ["--game", game, "--method", method, "--seed", seed, "--arch", arch, "--run-root", a.run_root] + \
+        common = ["--game", game, "--method", method, "--seed", seed, "--arch", arch, "--behavior", beh,
+                  "--run-root", a.run_root] + \
             (["--override", a.test_override] if a.test_override else [])
         lt = open(os.path.join(a.run_root, "logs", f"{rid}.train.log"), "a")
         le = open(os.path.join(a.run_root, "logs", f"{rid}.eval.log"), "a")

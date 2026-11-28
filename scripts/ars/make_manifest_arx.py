@@ -21,7 +21,7 @@ from atari_rescale.env import AtariEnv, rom_md5  # noqa: E402
 from atari_rescale.evaluate import eval_seeds  # noqa: E402
 from atari_rescale.learner import Learner  # noqa: E402
 from atari_rescale.train import versions  # noqa: E402
-from make_recipes_arx import jobs  # noqa: E402
+from make_recipes_arx import jobs, cfg_of  # noqa: E402
 
 ROOT = "/data/user_data/vineethb/pdc-study/arx/runs"
 
@@ -29,8 +29,8 @@ ROOT = "/data/user_data/vineethb/pdc-study/arx/runs"
 def main(out, commit):
     label = {}
     for pool, lab, runs in jobs():
-        for g, m, a, s in runs:
-            label[(g, m, a, s)] = (lab, pool)
+        for r in runs:
+            label[cfg_of(r).run_id] = (lab, pool)
     games, runs = {}, []
     for c in production_configs():
         if c.game not in games:
@@ -43,8 +43,9 @@ def main(out, commit):
                                             for m in c.eval_sticky_modes}}
         lr = Learner(c, games[c.game]["num_actions"])
         params = lr.init(jax.random.PRNGKey(seed_key("ars-init", c.game, c.seed) % (2 ** 31)))["online"]
-        lab, pool = label[(c.game, c.method, c.arch, c.seed)]
+        lab, pool = label[c.run_id]
         rec = {"run_id": c.run_id, "game": c.game, "method": c.method, "arch": c.arch, "seed": c.seed,
+               "behavior": c.behavior,
                "kind": "continuation" if is_continuation(c) else "fresh", "expid": lab, "pool": pool,
                "phase": 1 if c.game in ORIGINAL_GAMES else 2,
                "config_hash": c.config_hash(), "config": c.to_dict(), "param_counts": lr.param_counts(params),
@@ -54,7 +55,7 @@ def main(out, commit):
             with open(os.path.join(ROOT, c.run_id, "CONTINUATION.json")) as fh:
                 rec["continuation"] = json.load(fh)
         runs.append(rec)
-    assert len(runs) == 96 and len({r["run_id"] for r in runs}) == 96
+    assert len(runs) == 160 and len({r["run_id"] for r in runs}) == 160
     assert all(r["seed"] in (1, 2) for r in runs)
     total = sum(50_000_000 - (10_000_000 if r["kind"] == "continuation" else 0) for r in runs)
     man = {"study": "arx", "extends": {"study": "ars", "milestone_commit": "e072643",

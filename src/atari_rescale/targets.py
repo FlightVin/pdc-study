@@ -59,3 +59,20 @@ def hl_gauss_log_probs(y, sigma, num_bins=51, v_min=-10.0, v_max=10.0):
 
 def hl_gauss_probs(y, sigma, num_bins=51, v_min=-10.0, v_max=10.0):
     return jnp.exp(hl_gauss_log_probs(y, sigma, num_bins, v_min, v_max))
+
+
+# ------------------------------------------------------------------ upper-tail statistic (upper-tail amendment §5)
+def upper_tail_weights(probs, rho):
+    """Probability-mass weights of the upper rho-tail. probs [..., N] on ASCENDING atoms (never logits).
+    w_j = min(p_j, max(0, rho - sum_{l>j} p_l)); the tail mass strictly above atom j is an exclusive reverse
+    cumulative sum. A fractional amount of the boundary atom is included. No clipping of p, no fallback."""
+    incl = jnp.flip(jnp.cumsum(jnp.flip(probs, axis=-1), axis=-1), axis=-1)       # sum_{l>=j} p_l
+    above = jnp.concatenate([incl[..., 1:], jnp.zeros_like(incl[..., :1])], axis=-1)   # sum_{l>j} p_l
+    return jnp.minimum(probs, jnp.maximum(0.0, rho - above))
+
+
+def upper_tail_mean(probs, atoms, rho):
+    """Upper rho-tail mean U = sum_j w_j z_j / rho, the mean mu = sum_j p_j z_j and the weight mass sum_j w_j
+    (= rho up to rounding; returned for mass checks). probs [..., N], atoms [N] ascending. Returns (U, mu, wsum)."""
+    w = upper_tail_weights(probs, rho)
+    return jnp.sum(w * atoms, axis=-1) / rho, jnp.sum(probs * atoms, axis=-1), jnp.sum(w, axis=-1)

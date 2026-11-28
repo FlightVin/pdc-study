@@ -9,6 +9,8 @@ GAMES = ORIGINAL_GAMES + NEW_GAMES
 METHODS = ("c51", "hlgauss", "pdc")
 SEEDS = (1, 2)       # scope amendment 2026-11-28: seeds 1 and 2 only (seed 3 cancelled before any run started)
 ARCHS = ("plain", "layernorm")   # scope amendment §1, §5
+BEHAVIORS = ("mean", "upper_tail")   # upper-tail amendment §1, §9: "mean" = existing mean-greedy controls
+UPPER_TAIL_METHODS = ("c51", "pdc")  # no HL-Gauss upper-tail condition (amendment §1)
 
 # Evaluation schedule in training agent steps (env transitions).
 # Through 10M: the completed study's 19 points (project.md §10). After 10M (extension §7): every 1M from 11M through
@@ -30,6 +32,13 @@ class Config:
     method: str            # "c51", "hlgauss" or "pdc"
     seed: int
     arch: str = "plain"    # "plain" (validated network) or "layernorm" (4 LayerNorm modules in the trunk; amendment §5)
+    # Training behavior policy (upper-tail amendment §3-§6): "mean" = epsilon-greedy on the mean (controls);
+    # "upper_tail" = epsilon-greedy on S (C51: mu + beta*(U_rho - mu); PDC: Q0 + beta*(U_rho(Z_k) - mu(Z_k))).
+    # beta, rho, k are fixed (1, 0.5, 4); other values are TEST-ONLY. Never used for targets or evaluation.
+    behavior: str = "mean"
+    ut_beta: float = 1.0
+    ut_rho: float = 0.5
+    pdc_behavior_level: int = 4
     total_env_steps: int = 50_000_000     # training agent steps (transitions), warm-up included (extension §1)
     # Learning (§6)
     gamma: float = 0.99
@@ -82,12 +91,17 @@ class Config:
         assert self.method in METHODS, self.method
         assert self.pdc_levels >= 1
         assert self.arch in ARCHS, self.arch
+        assert self.behavior in BEHAVIORS, self.behavior
+        if self.behavior == "upper_tail":
+            assert self.method in UPPER_TAIL_METHODS, f"no upper-tail condition for {self.method}"
+            assert 0.0 < self.ut_rho <= 1.0 and 1 <= self.pdc_behavior_level <= self.pdc_levels
 
     @property
     def run_id(self) -> str:
         # Plain runs keep the completed study's run-id scheme (legacy paths unchanged); LayerNorm runs add "-ln".
         arch = "" if self.arch == "plain" else "-ln"
-        return f"ars-{self.method}{arch}-{self.game.lower()}-s{self.seed}"
+        beh = "" if self.behavior == "mean" else "-ut"
+        return f"ars-{self.method}{arch}{beh}-{self.game.lower()}-s{self.seed}"
 
     @property
     def hl_sigma(self) -> float:
@@ -99,6 +113,11 @@ class Config:
             d.pop("pdc_levels"), d.pop("pdc_aux_weight")
         if self.arch == "plain":            # plain hashes are unchanged by the architecture amendment
             d.pop("arch")
+        if self.behavior == "mean":         # control hashes are unchanged by the upper-tail amendment
+            for k in ("behavior", "ut_beta", "ut_rho", "pdc_behavior_level"):
+                d.pop(k)
+        elif self.method != "pdc":
+            d.pop("pdc_behavior_level")
         d["eval_points"] = EVAL_POINTS
         d["final_eval_points"] = {str(k): v for k, v in FINAL_EVAL_POINTS.items()}
         d["run_id"] = self.run_id
@@ -112,6 +131,8 @@ class Config:
         assert is_continuation(self)
         d = dataclasses.asdict(dataclasses.replace(self, total_env_steps=10_000_000))
         d.pop("pdc_levels"), d.pop("pdc_aux_weight"), d.pop("arch")
+        for k in ("behavior", "ut_beta", "ut_rho", "pdc_behavior_level"):
+            d.pop(k)
         d["eval_points"] = EVAL_POINTS_10M
         d["run_id"] = self.run_id
         d["hl_sigma"] = self.hl_sigma
@@ -124,14 +145,18 @@ class Config:
 
 
 def production_configs():
-    """The 96 runs: 8 games x 3 methods x 2 architectures x seeds 1-2 (scope amendment §1)."""
-    return [Config(game=g, method=m, seed=s, arch=a) for g in GAMES for m in METHODS for a in ARCHS for s in SEEDS]
+    """The 160 runs: 96 mean-behavior controls (8 games x 3 methods x 2 architectures x seeds 1-2; scope amendment §1)
+    + 64 upper-tail runs (8 games x {c51, pdc} x 2 architectures x seeds 1-2; upper-tail amendment §1)."""
+    controls = [Config(game=g, method=m, seed=s, arch=a) for g in GAMES for m in METHODS for a in ARCHS for s in SEEDS]
+    upper = [Config(game=g, method=m, seed=s, arch=a, behavior="upper_tail")
+             for g in GAMES for m in UPPER_TAIL_METHODS for a in ARCHS for s in SEEDS]
+    return controls + upper
 
 
 def is_continuation(cfg) -> bool:
     """The 16 completed 10M runs that continue to 50M (extension §1, §6)."""
     return (cfg.method in ("c51", "hlgauss") and cfg.game in ORIGINAL_GAMES and cfg.seed in (1, 2)
-            and cfg.arch == "plain")
+            and cfg.arch == "plain" and cfg.behavior == "mean")
 
 
 def legacy_hash(d: dict) -> str:

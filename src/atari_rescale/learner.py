@@ -5,8 +5,11 @@ and evaluates the next action; terminal mask m = 1 - terminal; stop-gradient on 
 cross-entropy on the taken action's logits; Adam (lr 2.5e-4, eps 3.125e-4), no clipping, FP32.
 
 PDC (extension §4): logits [B, A, H, N] with head 0 = HL-Gauss base (decoded with HL-Gauss bin centers) and heads 1..L
-= C51 levels (decoded with C51 atoms). Acting uses the online base mean only (_q_values). The target base selects one
-bootstrap action a* = argmax_a Q0_target(s', a) shared by all heads. Targets: y = r + gamma*m*Q0_target(s', a*);
+= C51 levels (decoded with C51 atoms). Mean acting uses the online base mean only (_q_values). Training behavior
+(upper-tail amendment) goes through behavior_scores / behavior_actions: "mean" = _q_values exactly; "upper_tail" =
+C51 U_rho(Z) or PDC Q0 + beta*(U_rho(Z_k) - mu(Z_k)). Targets and evaluation never use behavior scores.
+The target base selects one bootstrap action a* = argmax_a Q0_target(s', a) shared by all heads.
+Targets: y = r + gamma*m*Q0_target(s', a*);
 t0 = H(y); t1 = Pi_C(delta_y); t_k = Pi_C(sum_j p_{k-1,target}(j|s', a*) delta_{r + gamma*m*z_j}) for k >= 2 (one
 fused projection over [B*(L-1), N]). Loss = L_base + pdc_aux_weight * sum_k L_k (per-head batch-mean CE on the taken
 action); one Adam step.
@@ -81,6 +84,11 @@ class Learner:
             # Per-head decoding vectors [H, N]: row 0 = HL-Gauss bin centers (base), rows 1..L = C51 atoms (levels).
             self.head_values = jnp.stack([self.values] + [self.support] * cfg.pdc_levels)
         self.q_values = jax.jit(self._q_values)
+        # Training behavior scores (upper-tail amendment §8): separate from q_values, which stays the mean API used
+        # by bootstrap selection (inside _targets, target network) and by main evaluation.
+        self.behavior_scores = jax.jit(self._behavior_scores)
+        self.behavior_and_mean = jax.jit(self._behavior_and_mean)
+        self.behavior_actions = jax.jit(self._behavior_actions)
         self.q_values_head = jax.jit(self._q_values_head, static_argnames=("head",))
         self.train_step = jax.jit(self._train_step, static_argnames=("diag", "heavy"))
 
@@ -111,6 +119,94 @@ class Learner:
         assert 0 <= head <= self.cfg.pdc_levels, head
         probs = jax.nn.softmax(self.net.apply({"params": params}, states)[:, :, head], axis=-1)
         return jnp.sum(probs * self.head_values[head], axis=-1)
+
+    # ------------------------------------------------------- behavior scores (upper-tail amendment §5, §6, §8)
+    def ut_parts(self, logits, beta, rho, level):
+        """Upper-tail behavior quantities from ONLINE logits (c51 [B, A, N]; pdc [B, A, H, N]). Returns a dict with
+        score S, the mean action value q (C51: mu; PDC: base mean Q0 on HL-Gauss centers), U, mu (of the distribution
+        whose tail is used), wsum = sum_j w_j and probs of that distribution.
+        C51: S = U at beta = 1 (amendment §6: S_C51 = U_rho(Z)); otherwise S = mu + beta*(U - mu) (TEST-ONLY beta).
+        PDC: S = Q0 + beta*(U_rho(Z_k) - mu(Z_k)), Z_k = head index `level` decoded on the C51 atoms.
+        No clipping or projection of S. Raises for methods without an upper-tail rule."""
+        cfg = self.cfg
+        if cfg.method == "c51":
+            probs = jax.nn.softmax(logits, axis=-1)                                  # [B, A, N]
+            u, mu, wsum = T.upper_tail_mean(probs, self.support, rho)
+            q = mu
+            score = u if float(beta) == 1.0 else mu + beta * (u - mu)
+        elif cfg.method == "pdc":
+            if not 1 <= int(level) <= cfg.pdc_levels:
+                raise ValueError(f"PDC behavior level {level} outside 1..{cfg.pdc_levels}")
+            q = jnp.sum(jax.nn.softmax(logits[:, :, 0], axis=-1) * self.values, axis=-1)   # Q0 [B, A]
+            probs = jax.nn.softmax(logits[:, :, int(level)], axis=-1)                     # Z_k [B, A, N]
+            u, mu, wsum = T.upper_tail_mean(probs, self.support, rho)
+            score = q + beta * (u - mu)
+        else:
+            raise ValueError(f"no upper-tail behavior rule for method {cfg.method!r}")
+        return {"score": score, "q": q, "U": u, "mu": mu, "wsum": wsum, "probs": probs}
+
+    def _behavior_scores(self, params, states):
+        """Training behavior scores [B, A] from the ONLINE parameters. behavior "mean" returns exactly _q_values (the
+        same computation), so control actions are unchanged. Never used for targets or evaluation."""
+        cfg = self.cfg
+        if cfg.behavior == "mean":
+            return self._q_values(params, states)
+        if cfg.behavior != "upper_tail":
+            raise ValueError(f"unknown behavior {cfg.behavior!r}")
+        logits = self.net.apply({"params": params}, states)
+        return self.ut_parts(logits, cfg.ut_beta, cfg.ut_rho, cfg.pdc_behavior_level)["score"]
+
+    def _behavior_and_mean(self, params, states):
+        """(S, Q_mean) [B, A] from ONE forward pass. behavior "mean": both are exactly _q_values."""
+        cfg = self.cfg
+        if cfg.behavior == "mean":
+            q = self._q_values(params, states)
+            return q, q
+        if cfg.behavior != "upper_tail":
+            raise ValueError(f"unknown behavior {cfg.behavior!r}")
+        parts = self.ut_parts(self.net.apply({"params": params}, states), cfg.ut_beta, cfg.ut_rho,
+                              cfg.pdc_behavior_level)
+        return parts["score"], parts["q"]
+
+    def _behavior_actions(self, params, states):
+        """(argmax_a S, argmax_a Q_mean) [B] int32 from ONE forward pass (first-index tie-breaking)."""
+        s, q = self._behavior_and_mean(params, states)
+        return jnp.argmax(s, axis=-1).astype(jnp.int32), jnp.argmax(q, axis=-1).astype(jnp.int32)
+
+    def ut_summary(self, parts, rho):
+        """Upper-tail diagnostics (amendment §11) over (batch, action) from ut_parts. Undefined values are NaN."""
+        cfg = self.cfg
+        qs = jnp.array([0.0, 0.05, 0.25, 0.5, 0.75, 0.95, 1.0])
+        s, q, u, mu, probs = parts["score"], parts["q"], parts["U"], parts["mu"], parts["probs"]
+        prem = u - mu
+        spacing = (cfg.v_max - cfg.v_min) / (cfg.num_atoms - 1)                # 0.4 in production
+        d = {"ut/q_mean_q": jnp.quantile(q, qs), "ut/mu_q": jnp.quantile(mu, qs), "ut/U_q": jnp.quantile(u, qs),
+             "ut/premium_q": jnp.quantile(prem, qs), "ut/score_q": jnp.quantile(s, qs),
+             "ut/premium_over_spacing_q": jnp.quantile(prem / spacing, qs), "ut/atom_spacing": jnp.float32(spacing)}
+        qsorted = jnp.sort(q, axis=-1)
+        d["ut/mean_gap_q"] = jnp.quantile(qsorted[:, -1] - qsorted[:, -2], qs)      # top1 - top2 of Q_mean
+        d["ut/premium_range_q"] = jnp.quantile(jnp.max(prem, -1) - jnp.min(prem, -1), qs)
+        a_s, a_m = jnp.argmax(s, axis=-1), jnp.argmax(q, axis=-1)
+        changed = a_s != a_m
+        n_changed = jnp.sum(changed)
+        sac = jnp.max(q, axis=-1) - jnp.take_along_axis(q, a_s[:, None], axis=1)[:, 0]   # mean-value sacrifice
+        d["ut/frac_changed"] = jnp.mean(changed)
+        d["ut/n_changed"] = n_changed
+        d["ut/sacrifice_mean"] = jnp.mean(sac)
+        d["ut/sacrifice_changed_mean"] = jnp.where(
+            n_changed > 0, jnp.sum(jnp.where(changed, sac, 0.0)) / jnp.maximum(n_changed, 1), jnp.nan)
+        d["ut/sacrifice_changed_max"] = jnp.where(n_changed > 0, jnp.max(jnp.where(changed, sac, -jnp.inf)), jnp.nan)
+        w = T.upper_tail_weights(probs, rho)
+        d["ut/mass_err_max"] = jnp.max(jnp.abs(parts["wsum"] - rho))               # |sum w - rho|
+        d["ut/w_min"] = jnp.min(w)
+        d["ut/prob_sum_err_max"] = jnp.max(jnp.abs(jnp.sum(probs, -1) - 1.0))
+        d["ut/mass_first_mean"], d["ut/mass_last_mean"] = jnp.mean(probs[..., 0]), jnp.mean(probs[..., -1])
+        d["ut/nonfinite_score"] = jnp.sum(~jnp.isfinite(s))
+        if cfg.method == "pdc":
+            diff = mu - q                                                         # level-k mean - base mean
+            d["ut/level_minus_base_q"] = jnp.quantile(diff, qs)
+            d["ut/level_minus_base_mean"] = jnp.mean(diff)
+        return d
 
     def head_means(self, probs):
         """PDC: probs [..., H, N] -> per-head means [..., H], each head decoded with its own value vector."""
@@ -217,6 +313,12 @@ class Learner:
                                       r_raw, r_scaled, alpha, heavy, s))
             if pdc:
                 metrics.update(self._pdc_diag(state["online"], chosen, labels, aux, head_losses, s, a, heavy))
+            if self.cfg.behavior == "upper_tail":
+                # Upper-tail runs only (control key sets stay the legacy ones): behavior quantities on the training
+                # batch from the same online forward pass as the loss; read-only, no effect on the update.
+                cfg = self.cfg
+                metrics.update(self.ut_summary(self.ut_parts(jax.lax.stop_gradient(logits), cfg.ut_beta, cfg.ut_rho,
+                                                             cfg.pdc_behavior_level), cfg.ut_rho))
         return new_state, metrics
 
     def sync_target(self, state):

@@ -85,12 +85,13 @@ def test_layernorm_run_rejects_plain_checkpoint(tmp_path):
 def test_recipe_layout_and_run_pack_guard(tmp_path):
     out = subprocess.run([sys.executable, os.path.join(REPO, "scripts/ars/make_recipes_arx.py"), str(tmp_path)],
                          capture_output=True, text=True, check=True).stdout
-    assert "32 recipes covering 96 runs" in out
+    assert "64 recipes covering 160 runs" in out
     specs = []
     for f in sorted(os.listdir(tmp_path)):
         txt = open(tmp_path / f).read()
         specs += txt.split("--runs ")[1].split(" ")[0].split(",")
-    assert len(specs) == 96 == len(set(specs)) and all(s.split(":")[3] in ("1", "2") for s in specs)
+    assert len(specs) == 160 == len(set(specs)) and all(s.split(":")[3] in ("1", "2") for s in specs)
+    assert sum(s.endswith(":ut") for s in specs) == 64
     r = subprocess.run([sys.executable, os.path.join(REPO, "scripts/ars/run_pack.py"), "--run-root", str(tmp_path),
                         "--label", "x", "--runs", "Pong:c51:plain:3"], capture_output=True, text=True)
     assert r.returncode != 0 and "not in the production matrix" in r.stderr
