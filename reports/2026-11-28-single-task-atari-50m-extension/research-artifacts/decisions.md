@@ -236,3 +236,17 @@ their restart onto the amendment code and are NOT comparable with their upper-ta
 coverage comparison uses only the history-independent per-window distinct count (analysis_plan.md §3). D-X19's "~3M
 missed steps" was stale: at 16:41 plain PDC controls were at ~11.5M and continuations at ~22M (+~2.5M per hour).
 Held layernorm jobs (pinned to 125de74) will be CANCELLED by job id and resubmitted at the release commit (F15).
+
+## D-X22 2026-11-28 (recorded 17:20) — Upper-tail release steps at code 31c5b70 (submission commit 114d790)
+Evidence for release: all §12 gates PASS on CPU (validation.md upper-tail pass; results/tests/ut_batches_31c5b70_cpu.log),
+including the bitwise control regression against pre-amendment code 908baec; audit fixes implemented (resolution
+table); manifest 160 (31c5b70; all 64 upper-tail init digests equal their controls'). Pinned full CPU suite 11313892
+queued (its result is recorded when available; a failure pauses affected work). GPU-kernel runs of the gates: not
+possible yet (no GPU standby has started all afternoon); the first upper-tail canary provides GPU evidence.
+- 17:16:58: held layernorm jobs (125de74) cancelled by id; 8 layernorm control jobs resubmitted at 114d790
+  (11313906/07/11/21/23/24/26/28, preempt). Layernorm family canary evidence: D-X18.
+- Upper-tail canary arx-p1-ut-plain-breakout-s1 (11313929, preempt) submitted; the other 15 phase-1 upper-tail jobs
+  follow its first checkpoint, probe, evaluation, coverage record and behavior counters.
+- Control move canary: 17:19:27 USR1 to 11310660 (arx-p1-plain-breakout-s1); all 3 trainers wrote signal checkpoints
+  at their exact live steps (23,500,353 / 23,557,367 / 13,041,141); requeued job cancelled; resubmitted as 11313936 at
+  114d790. The other 7 plain jobs move after this one's restart and first coverage records are verified.
