@@ -7,7 +7,7 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
       (`7 * * * *`); re-created at every session start from workspace PROJECT.md bootstrap note. Verify first fire.
 - [ ] 0.3 No silent reduction of games, seeds, steps, evals, levels, validation, reporting, monitoring [O, P15.3].
       Checked in every hourly audit table.
-- [ ] 0.4 Initial report Fri 2026-11-27 21:00 EST + dated snapshot; training continues [O, P16].
+- [x] 0.4 Initial report Fri 2026-11-27 21:00 EST + dated snapshot; training continues [O, P16]. Done Fri 20:33 EST (4.4).
 - [ ] 0.5 Use all 8 general GPUs for main runs; preempt for PDC (A first, then B) [O compute]. A3 (15:27): preempt GPUs
       that PDC leaves free may run main runs; PDC keeps first access.
 - [x] 0.7 A1 (2026-11-26 13:58): harvest cap 25 MB. Evidence: config.sh AE_HARVEST_MAX_KB=25600.
@@ -72,7 +72,7 @@ Every item names its evidence. Requirement source in brackets (P = project.md §
       `pmt-h7-ext-*`).
 - [~] 4.3 Diagnostics summaries (support, normalization). ACTIVE (Fri 02:09): `scripts/diag_summary.py` → results/diag_summary.{csv,md},
       17 rows (A seed 1). Left: PDC level-head columns when PDC runs exist; short reading for the report.
-- [~] 4.4 Initial report + snapshot `report-initial-2026-11-27.md` by Fri 21:00 EST. Results drafted Fri 14:08 (`scripts/gap_table.py`), Compute drafted Fri 15:08, Answers and Diagnostics drafted Fri 16:08; `scripts/refresh_report.py` ready Fri 17:08; reread Fri 18:08 (Size bullet, deviations). At 21:00: refresh, recompute Size ranges, Answers/Diagnostics numbers, snapshot (one-shot cron `488a3d5b` at 20:33).
+- [x] 4.4 Initial report + snapshot `report-initial-2026-11-27.md` by Fri 21:00 EST. Done Fri 20:33 EST (data cut-off 20:33; log "2026-11-27 20:33 Initial report").
 - [~] 4.6 A6 "Comparison with prior results" (after Results; in initial and final report). Subtasks:
       - [x] 4.6.1 (Fri 08:35: `results/prior_sources.md`, verified section at end) Source notes `results/prior_sources.md`: paper setup (network, games, budget in agent steps vs frames,
         reward processing, support/bins/sigma, update frequency, evaluation incl. sticky), HL-Gauss vs C51 per-game and

@@ -1,4 +1,4 @@
-updated 2026-11-27 20:08 EST. Stage: production. All 48 runs submitted 18:21–18:48 Thu (manifest.csv); 8 running (A seed 1, general); 40 pending. Amendments A1–A4 in project.md.
+updated 2026-11-27 20:33 EST. Stage: production. All 48 runs submitted 18:21–18:48 Thu (manifest.csv); 8 running (A seed 1, general); 40 pending. Amendments A1–A4 in project.md.
 
 ## Objective (project.md §3, amended by A4)
 Does C51 beat HL-Gauss in independent single-game agents under the multi-task (BRC + DrQ) procedure with the
@@ -14,7 +14,7 @@ at matched checkpoints ≤ 250k (emphasis 100k, 250k); Group B beyond 250k = ext
   addendum); CHECKLIST 4.6.
 
 ## Deadlines
-- Initial report: Fri 2026-11-27 21:00 EST (`report.md` + dated snapshot). Not a stop point.
+- Initial report: done Fri 20:33 EST (`report.md`, `report-initial-2026-11-27.md`). Not a stop point.
 - Completion: all 48 runs at their A4 targets, all evaluations valid, final audit.
 
 ## Coverage (A4 units)
@@ -53,5 +53,6 @@ None. Open risk: preempt starvation delays PDC.
 
 ## Next actions
 1. Each review: progress, check_evals, analysis pipeline, storage; verify each new evaluation point.
-2. 21:00: run the pipeline + `refresh_report.py`, review hand-written text, write snapshot `report-initial-2026-11-27.md`.
-3. When B seed 1 starts: verify config (10M steps, 70 points), first metrics line, evaluation records; re-arm ae-watch.
+2. When ae-watch fires (all 8 A seed-1 runs done, ~22:20): harvest them; re-arm for B seed 1 (`dms-b-(hl|c51)-[a-z]+-s1:8`).
+3. B seed 1: verified at start (config 10M, dms schedule, evaluations every 25k). Verify 70 points at completion (~Sat 11:00–14:00).
+4. Keep report.md current each review (pipeline + `refresh_report.py`); final report after all 48 runs + audit.

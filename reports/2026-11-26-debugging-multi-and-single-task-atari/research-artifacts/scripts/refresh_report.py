@@ -39,7 +39,7 @@ def main(report, res_dir, stamp):
     s, n2 = re.subn(r"C51 scored above HL-Gauss at \d+ of \d+ points\.",
                     f"C51 scored above HL-Gauss at {cnt['sticky_off'][1]} of {cnt['sticky_off'][0]} points.", s)
     assert n1 == 1 and n2 == 1, (n1, n2)
-    s, n3 = re.subn(r"\*\*Draft, data as of [^(*]+ EST \(Group A seed 1 only;", f"**Draft, data as of {stamp} (Group A seed 1 only;", s)
+    s, n3 = re.subn(r"\*\*Data as of [^(*]+ EST \(seed 1 only", f"**Data as of {stamp} (seed 1 only", s)
     tbl = open(os.path.join(res_dir, "prior_comparison_compact.md")).read().strip()
     i, j = s.index("### Values side by side"), s.index("### What the values show so far")
     sec = s[i:j]

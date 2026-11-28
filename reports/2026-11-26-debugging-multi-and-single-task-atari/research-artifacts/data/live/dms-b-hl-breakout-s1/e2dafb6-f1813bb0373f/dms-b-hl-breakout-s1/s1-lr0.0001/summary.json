@@ -1,22 +1,22 @@
 {
  "status": "running",
- "step": 225000,
+ "step": 475000,
  "steps_target": 10000000,
- "wall": 1546.86,
+ "wall": 3122.99,
  "train_score": [
-  9.55319
+  9.86139
  ],
  "train_n": [
-  47
+  101
  ],
  "train_fallback": [
   false
  ],
  "train_hns": [
-  0.27268
+  0.28338
  ],
- "train_hns_iqm": 0.27268,
- "sps_mean": 145.5,
+ "train_hns_iqm": 0.28338,
+ "sps_mean": 152.1,
  "gpu": {
   "in_use": 0.7988,
   "peak": 1.314,
