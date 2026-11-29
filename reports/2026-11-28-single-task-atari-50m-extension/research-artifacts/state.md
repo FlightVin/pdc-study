@@ -28,7 +28,7 @@ Updated 2026-11-28 18:38 EST. Stage: **PHASE 1 RUNNING (plain controls)**; layer
 - W&B (I-X5): 24 phase-1 runs on RL-experiments/pdc-study group arx (verified); recurring sync 11316133 running since 22:21 (15-min passes).
 - Pinned CPU suite 11313892 (31c5b70): 217/221; the 4 failures are CPU-model fixture mismatches, no regression (I-X6, fixed
   9739504); GPU standby 11311263 pending; CPU standby 11315270 running
-  since 22:21 (13 h; expires ~11:21 Sunday); 11309978 ended at its limit ~23:32. Review gap G3 (22:17/22:47 slots; outage).
+  since 22:21 (13 h; expires ~11:21 Sunday); 11322227 running since 06:48 (ends 19:48); 11309978 ended ~23:32. Review gap G3 (22:17/22:47 slots; outage).
 
 ## Forecast (80 + 80 runs; measured ~650 steps/s per run, 3 per GPU on general, 2 per GPU planned on preempt)
 | scenario | phase-1 training ends | interim report | phase 2 ends + final report |
