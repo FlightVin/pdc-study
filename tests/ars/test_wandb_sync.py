@@ -201,3 +201,16 @@ def test_no_forbidden_imports():
     src = open(os.path.join(HERE, "..", "..", "scripts", "ars", "wandb_sync.py")).read()
     imports = re.findall(r"^\s*(?:import|from)\s+([\w.]+)", src, flags=re.M)
     assert not [m for m in imports if m.split(".")[0] in ("pdc_mta", "atari_rescale")], imports
+
+
+def test_finished_run_cut_reaches_final_generation(tmp_path):
+    d, e = make_run(str(tmp_path))
+    ev(d, 2_000_000, "0.00", [6.0])                   # 2M now done in both modes
+    gen(d, 2_000_000)
+    assert ws.checkpoint_cut(d) == 1_250_000          # running: older of the two newest complete generations
+    open(os.path.join(d, "TRAIN_DONE"), "w").close()
+    assert ws.checkpoint_cut(d) == 1_250_000          # TRAIN_DONE alone is not final (evaluator still running)
+    open(os.path.join(d, "EVAL_DONE"), "w").close()
+    assert ws.checkpoint_cut(d) == 2_000_000          # finished: newest complete generation
+    cut, rows = ws.collect(d, None, e, SCHEDULE)
+    assert cut == 2_000_000 and rows[2_000_000]["eval/sticky0.00/return_mean"] == 6.0

@@ -70,8 +70,14 @@ def numeric_leaves(d, prefix, out, depth=0):
     return out
 
 
+def run_finished(run_dir):
+    """True when the trainer and evaluator both wrote their final markers (TRAIN_DONE and EVAL_DONE)."""
+    return all(os.path.exists(os.path.join(run_dir, f)) for f in ("TRAIN_DONE", "EVAL_DONE"))
+
+
 def checkpoint_cut(run_dir):
-    """Older of the two newest COMPLETE generations (None if fewer than one complete generation)."""
+    """Older of the two newest COMPLETE generations (None if fewer than one complete generation). A finished run
+    (TRAIN_DONE and EVAL_DONE) never restores again, so its newest COMPLETE generation is final and is the cut."""
     ck = os.path.join(run_dir, "ckpt")
     steps = []
     if os.path.isdir(ck):
@@ -82,6 +88,8 @@ def checkpoint_cut(run_dir):
     steps.sort(reverse=True)
     if not steps:
         return None
+    if run_finished(run_dir):
+        return steps[0]
     return steps[1] if len(steps) > 1 else steps[0]
 
 
