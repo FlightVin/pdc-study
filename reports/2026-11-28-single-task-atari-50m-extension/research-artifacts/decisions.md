@@ -271,6 +271,9 @@ pdc-study, group `dms`). Cause: the 10M study had to be written without pdc_mta,
 pdc_mta. Neither the 10M project.md nor the extension's planning listed W&B as a required output. I did not carry
 the convention over and did not flag the gap at planning, in the 10M study or in this extension. Babel already holds
 W&B credentials for api.wandb.ai and api.forge.coreweave.com (~/.netrc, host names only checked).
-Plan (proposed, not started): a fresh sidecar uploader (no pdc_mta code; CPU job) that reads each run's JSONL files
+Plan (approved by the owner ~20:05; DONE for phase 1 at 21:00, see deep review 5): a fresh sidecar uploader (no pdc_mta code; CPU job) that reads each run's JSONL files
 and logs them to W&B (one W&B run per run id; step = env steps; group `arx`), including a backfill of history and the
 milestone's 0–10M part for continuations. Training code and running jobs stay unchanged. Open item until done.
+Status 21:00: scripts/ars/wandb_sync.py (17e74a4); 24 phase-1 runs uploaded and checked independently (canary
+39/39 evaluation points, 7,495/7,495 losses, no duplicate steps); recurring job arx-wandb-sync 11316133 pending on
+preempt_cpu_qos. Measured W&B semantics: resume overwrites re-sent steps in place (docstring corrected).
