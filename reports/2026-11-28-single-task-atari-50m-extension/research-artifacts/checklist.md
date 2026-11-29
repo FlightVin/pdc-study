@@ -68,6 +68,8 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 - [x] 4.4 run_manifest.json regenerated at a0ba30d (35fd43c).
 - [~] 4.5 All 80 at 50M; all evaluations, aux readouts, diagnostics; checkpoints verified. 18/80 complete at 07:38
       Sunday (16 continuations, pdc-qbert-s1, pdc-qbert-s2), each with final 100+100 evaluations and TRAIN_DONE counters.
+- [ ] 4.6 I-X8 code finding: run quarantine only under the trainer lock (run_pack/recovery order); test; release with
+      the next code change (not mid-phase).
 
 ## 5. Interim report (phase 1)
 - [~] 4.W W&B logging (I-X5): phase-1 backfill done and verified (20:58); recurring job 11321268 at f878ec2 (I-X7 finished-run cut fix; replaced 11316133 at 04:35) RUNNING since 06:48, 16 finished runs uploaded to 50M and verified; add phase 2 at its launch.
