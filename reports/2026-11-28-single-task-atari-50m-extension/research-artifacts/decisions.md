@@ -327,3 +327,20 @@ Rebalance order as general GPUs free (D-X18 rule): the 7 pending layernorm contr
 plain upper-tail jobs, then the 8 layernorm upper-tail jobs. The first layernorm upper-tail job to start is a
 canary for that combination: its first probe, evaluation, coverage record and counters are checked before the next
 layernorm upper-tail job is moved to general.
+
+## I-X8 2026-11-29 (recorded 11:51) — Hung node babel-u5-24 stopped the layernorm seaquest-s1 job; restart blocked by the
+## run locks (guard worked); quarantine runs before the lock (code finding)
+Symptom (hourly review 27, 11:32): ars-{c51,hlgauss,pdc}-ln-seaquest-s1 liveness 13–15 min old near 4.99M (20 min by
+11:39); `srun --overlap` into job 11313923 never returned; node state "mixed". Same signs as the card's earlier hangs.
+Actions: 11:39:48 `ae slurm cancel 11313923` (stays COMPLETING on the hung node). babel-u5-24 excluded (recipe,
+AE_DBG_EXCLUDE, ExcNodeList of all 15 pending upper-tail jobs and the moved jobs). Resubmitted at 155dab2 (src identical
+to 31c5b70; recipe only adds the exclusion) as 11325168 → general → started 11:46:03 on babel-x5-20 (RTX 6000 Ada 48 GB,
+allowed by the recipe's VRAM_48GB constraint) and FAILED after 25 s: all three trainers raised DuplicateWriter, because
+the hung processes still hold the NFS trainer locks. No run data was overwritten.
+Code finding (open): run_pack's recovery quarantine ran (16:46Z, outputs beyond the 4.75M restore point moved to
+discarded/) BEFORE the trainer lock check. Harmless here (the old writers are frozen and cancelled), but quarantine
+should only run under the trainer lock. Not changed mid-phase; fix with a test before the next code release.
+Placement: the freed general GPU went to layernorm asterix-s2 (11313928, 11:50, babel-o9-32). Seaquest-s1 resubmitted as
+11325249, pending on general (QOSMaxGRESPerUser); it starts at the next free general GPU (canary ≈ Monday 02:30) and
+needs the old locks released first (it fails harmlessly again otherwise). Loss: 3 runs × ≈ 0.24M steps since 4.75M,
+plus ≈ 15 h of delay for this job unless a GPU frees earlier.
