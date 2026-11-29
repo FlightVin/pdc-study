@@ -10,9 +10,10 @@ Safety (no effect on running work):
   checkpoint and quarantines later evaluations (recovery.py). The cut is therefore at most the OLDER of a run's two
   newest COMPLETE checkpoint generations. It is also at most the newest evaluation point whose evaluation, and every
   earlier one, is DONE in both sticky modes. So each W&B row is final when sent.
-- W&B step = env steps. One log call per distinct env step, in strictly increasing order. W&B drops a log call
-  whose step is below the run's current step, so a pass killed mid-upload (preemption) cannot create duplicates when
-  the next pass re-sends from the saved state.
+- W&B step = env steps. One log call per distinct env step, in strictly increasing order. A pass killed mid-upload
+  (preemption) re-sends from its saved state on the next pass. Measured 2026-11-28 20:57 (wandb 0.31.1, forge server,
+  throwaway run, deleted): a resumed run that re-sends existing steps OVERWRITES those rows in place and creates no
+  duplicate rows; run.step reads 0 after resume. Re-sent rows are final, so the overwrite writes identical values.
 
 Sources per run (env_steps <= cut):
 - eval/sticky{0.25,0.00}/*: per evaluation point: mean, std, median, min, max of the raw return, n, mean length.
@@ -214,8 +215,8 @@ def sync_run(wandb, entry, run_dir, milestone_dir, schedule, store, args, log=pr
     rid = entry["run_id"]
     st = store.load(rid)
     if st.get("dirty"):
-        # An earlier pass ended after logging began (e.g. preemption). Re-sending is safe: W&B drops steps below the
-        # resumed run's current step, and rows at equal steps carry identical final values.
+        # An earlier pass ended after logging began (e.g. preemption). Re-sending is safe: W&B overwrites re-sent
+        # steps in place (no duplicate rows), and the re-sent rows carry identical final values.
         log(f"{rid}: note: previous pass did not finish cleanly; resuming from W&B's current step")
     cut, rows = collect(run_dir, milestone_dir, entry, schedule)
     if cut is None:

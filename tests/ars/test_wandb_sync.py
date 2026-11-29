@@ -123,9 +123,7 @@ class FakeRun:
     def log(self, d, step):
         if self.fail_after is not None and len(self.logged) >= self.fail_after:
             raise KeyboardInterrupt("simulated kill")
-        if step < self.step:                          # W&B semantics: steps below the current step are dropped
-            return
-        self.logged.append((step, d)); self.step = step
+        self.logged.append((step, d))                 # measured W&B semantics: a re-sent step overwrites that row
 
     def finish(self):
         pass
@@ -177,14 +175,16 @@ def test_interrupted_pass_resumes_without_duplicates(tmp_path):
     with pytest.raises(KeyboardInterrupt):
         ws.sync_run(fake_wandb(run1), e, d, None, SCHEDULE, store, args_for(tmp), log=lambda *a: None)
     assert store.load(e["run_id"])["dirty"]
-    # resumed W&B run reports its current step = last logged step; equal-step rows are identical final values
-    run2 = FakeRun(step=run1.logged[-1][0])
+    # resumed W&B run reports step 0 (measured); the second pass re-sends from the saved state, and every re-sent
+    # step carries exactly the value sent before, so W&B's in-place overwrite leaves the history unchanged
+    run2 = FakeRun(step=0)
     ws.sync_run(fake_wandb(run2), e, d, None, SCHEDULE, store, args_for(tmp), log=lambda *a: None)
-    combined = run1.logged + run2.logged
-    steps = [s for s, _ in combined]
-    assert sorted(set(steps)) == sorted(ws.collect(d, None, e, SCHEDULE)[1])
-    dup = [s for s in set(steps) if steps.count(s) > 1]
-    assert dup == [run1.logged[-1][0]] or dup == []
+    final = {}
+    for s, row in run1.logged + run2.logged:
+        if s in final:
+            assert final[s] == row                    # overwrite with identical values only
+        final[s] = row
+    assert sorted(final) == sorted(ws.collect(d, None, e, SCHEDULE)[1])
     assert not store.load(e["run_id"])["dirty"]
 
 
