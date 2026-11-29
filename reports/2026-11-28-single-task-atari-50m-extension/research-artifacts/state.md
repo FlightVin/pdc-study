@@ -1,6 +1,6 @@
 # ARX state (ARS 50M extension)
 
-Updated 2026-11-29 08:56 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm controls and upper-tail runs on general)**; plain controls 24/24 complete (09:39).
+Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm controls and upper-tail runs on general)**; plain controls 24/24 complete (09:39).
 
 ## Scope (original_prompt.md: extension, scope amendment, two phases, independent review; project.md §0)
 - 160 runs = 96 mean-behavior controls (8 games × {c51, hlgauss, pdc} × {plain, layernorm} × seeds {1, 2}) + 64
@@ -23,10 +23,9 @@ Updated 2026-11-29 08:56 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
   at 49.75M on finished runs → fixed f878ec2.
 
 ## In progress
-- Phase 1: 21/80 complete (16 continuations + pdc qbert-s1/s2, asterix-s1/s2, breakout-s2), each with 100+100 final
-  evaluations and TRAIN_DONE counters (16/16 continuations audited, deep 10). Plain pdc breakout-s1, seaquest-s1/s2 end
-  ≈ 09:10–09:30.
-- Layernorm controls: 4 jobs moved to general under the D-X18 rule (breakout-s1/s2, qbert-s1/s2); 4 pending on preempt.
+- Phase 1: 24/80 complete: all 24 plain controls at 50M (09:39), each with 100+100 final evaluations and TRAIN_DONE
+  counters.
+- Layernorm controls: 7 jobs (21 runs) on general under the D-X18 rule; asterix-s2 pending on preempt.
 - Upper-tail: canary 11313929 PASS 07:43 (D-X23), running on general; 15 phase-1 jobs queued on preempt. The first
   layernorm upper-tail job is the canary for that combination.
 - Code: src identical to 31c5b70 in every run (pins 114d790, 9b988e0, c23d529).
