@@ -313,3 +313,17 @@ equal the files (the 50M point has n = 100, mean 1811.8); W&B historyLineCount 1
 the uploader computes from the files; a scan of 49–50M returns 250/250 train rows. Note for later checks:
 `run.history(samples=…)` returns at most 10,000 sampled rows, so a full-row comparison of a 50M run needs
 historyLineCount or windowed `scan_history(min_step, max_step)`.
+
+## D-X23 2026-11-29 (recorded 07:46) — Upper-tail canary passed; 15 phase-1 upper-tail jobs submitted; rebalance order
+Evidence: canary 11313929 (arx-p1-ut-plain-breakout-s1) moved to general at 07:30 (D-X18 rule), RUNNING since
+07:30:51. By 07:43 both runs had COMPLETE checkpoints (C51 0.25M and 0.5M; PDC 0.25M), evaluations at 0 and 0.25M in
+both sticky modes (10 episodes, ε 0.001, kind intermediate), probes at 0 and 0.25M (ut/params β 1, ρ 0.5, PDC k 4;
+mass violations 0; nonfinite scores 0), coverage records with the proxy label, and behavior counters: C51 85,965 of
+351,745 greedy actions changed by the bonus (24 %); PDC 28,455 of 104,806 (27 %). Greedy + random actions = training
+steps (env steps + 1) at the checkpoint, as in the controls. Job still RUNNING (canary rule, I-X1).
+Action: the other 15 phase-1 upper-tail jobs submitted to preempt at c23d529 (src, run_pack.py, env.sh and manifest
+identical to 114d790): 11322835/36/37/38/41/43/45 (plain) and 11322851/52/53/58/59/62/64/66 (layernorm).
+Rebalance order as general GPUs free (D-X18 rule): the 7 pending layernorm control jobs first (oldest), then the 7
+plain upper-tail jobs, then the 8 layernorm upper-tail jobs. The first layernorm upper-tail job to start is a
+canary for that combination: its first probe, evaluation, coverage record and counters are checked before the next
+layernorm upper-tail job is moved to general.

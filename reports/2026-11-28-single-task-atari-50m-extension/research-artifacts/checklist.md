@@ -53,16 +53,21 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 - [x] 3b.6 Three independent audits done (UT-M, UT-I, UT-F); resolutions in audits/2026-11-28-upper-tail-audits-resolution.md.
 - [~] 3b.6a Fixes from the audits (implementation subagent); then full suite and saved logs.
 - [x] 3b.6b analysis_plan.md written before any comparative result (F2).
-- [ ] 3b.7 Commit; manifest (160 runs); move running plain controls to the new code (graceful); release layernorm
-      controls and the 16 phase-1 upper-tail jobs (canary first).
+- [x] 3b.7 Commit; manifest (160 runs); move running plain controls to the new code (graceful); release layernorm
+      controls and the 16 phase-1 upper-tail jobs (canary first). Done 17:16–17:28 (D-X22); upper-tail canary passed
+      07:43 Sunday and the other 15 jobs were submitted (D-X23).
 - [ ] 3b.8 External-review package; request external review; certification PENDING until received.
 
 ## 4. Phase 1 production (80 runs; original four games)
 - [x] 4.1 Canary arx-p1-plain-breakout-s1 (11310660, a0ba30d): 11M checkpoint + evaluations PASS 12:03:50.
 - [x] 4.2 Other 7 phase-1 plain jobs submitted 12:04–12:08 (11310752/53/57/58/64/91/95).
-- [ ] 4.3 After 2.4: layernorm canary arx-p1-ln-breakout-s1 (preempt), then the other 7 layernorm jobs.
+- [~] 4.3 Layernorm controls (8 jobs, 24 runs; family canary evidence D-X18): arx-p1-ln-breakout-s1 (11313906) RUNNING on
+      general since 07:39 Sunday (D-X18 rebalance); 7 pending on preempt, moved to general as plain jobs finish.
+- [~] 4.3b Upper-tail (16 jobs, 32 runs): canary 11313929 PASS 07:43 (D-X23); 15 submitted (preempt); the first
+      layernorm upper-tail job to start is the canary for that combination.
 - [x] 4.4 run_manifest.json regenerated at a0ba30d (35fd43c).
-- [ ] 4.5 All 80 at 50M; all evaluations, aux readouts, diagnostics; checkpoints verified.
+- [~] 4.5 All 80 at 50M; all evaluations, aux readouts, diagnostics; checkpoints verified. 18/80 complete at 07:38
+      Sunday (16 continuations, pdc-qbert-s1, pdc-qbert-s2), each with final 100+100 evaluations and TRAIN_DONE counters.
 
 ## 5. Interim report (phase 1)
 - [~] 4.W W&B logging (I-X5): phase-1 backfill done and verified (20:58); recurring job 11321268 at f878ec2 (I-X7 finished-run cut fix; replaced 11316133 at 04:35) RUNNING since 06:48, 16 finished runs uploaded to 50M and verified; add phase 2 at its launch.
