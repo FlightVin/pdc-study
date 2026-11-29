@@ -65,7 +65,7 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 - [ ] 4.5 All 80 at 50M; all evaluations, aux readouts, diagnostics; checkpoints verified.
 
 ## 5. Interim report (phase 1)
-- [~] 4.W W&B logging (I-X5): phase-1 backfill done and verified (21:00); recurring job 11316133 pending; add phase 2 at its launch.
+- [~] 4.W W&B logging (I-X5): phase-1 backfill done and verified (20:58); recurring job 11316133 pending; add phase 2 at its launch.
 - [ ] 5.1 analyze.py for 4 games × 3 methods × 2 archs × 2 seeds; interactions; 10M milestone comparison.
   Take each run's behavior from run_manifest.json, never from config.json (pre-move controls lack the field; deep 4 D4-1).
 - [ ] 5.2 Interim report labelled "original-four-game subset; full study incomplete"; results, seed variability,
