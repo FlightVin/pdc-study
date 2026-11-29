@@ -293,3 +293,17 @@ Fix (9739504, tests only): the fixture is keyed by CPU model and holds both entr
 pass on babel-v5-32 and 4/4 on babel-y5-16
 (results/tests/control_regression_9739504_two_cpu_models.txt). No production code or run is affected. The CPU suite
 is otherwise 217/221 at 31c5b70; the 2 known LayerNorm-PDC CPU tolerance failures did not occur on this node.
+
+## I-X7 — W&B uploader stopped one checkpoint short of 50M on finished runs (recorded 2026-11-29 04:50)
+Symptom: the first 9 runs finished at 50M between ≈ 03:50 and 04:15 (TRAIN_DONE, EVAL_DONE, final 50M evaluation with
+100 episodes per sticky mode, gen-0050000000 COMPLETE). Their W&B state stopped at next_step 49,750,001.
+Cause: the cut is the older of the two newest COMPLETE generations, which guards against a restore that truncates
+logs. A finished run writes no later generation, so the cut stayed at 49.75M and the 50M point (with the final
+evaluation) would never upload.
+Fix (f878ec2, sidecar only): when TRAIN_DONE and EVAL_DONE both exist, the cut is the newest COMPLETE generation
+(a finished run never restores). New test test_finished_run_cut_reaches_final_generation; 8/8 sync tests pass on
+standby 11315270. Read-only check on real data: ars-c51-qbert-s2 (finished) cut 50M with n = 100/100; running runs
+c51-seaquest-s2 and pdc-qbert-s2 keep the old cut (47.75M, 41M).
+Deployment: job 11316133 cancelled at 04:35:21 between passes; job 11321268 submitted at f878ec2 (same recipe
+6994456c18a5), pending on preempt_cpu_qos (Priority) at 04:45. No training run, run directory or checkpoint is
+touched by this change.
