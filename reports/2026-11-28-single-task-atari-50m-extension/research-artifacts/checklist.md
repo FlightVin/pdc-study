@@ -79,6 +79,8 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       5 values recomputed from raw files. Labelled PRELIMINARY; not audited; not the interim; phase 2 not started.
   - [ ] 5.0a Investigate PDC Seaquest s2 late decline (training return ≈ 3,000 at 28M → ≈ 600 at 50M; 50M eval 782)
         and C51 Seaquest s1 late decline (report §3.4) before the interim report.
+        First look (deep 15): s2 gradient norm ×3 and level-4−base gap ×2 from ≈ 30M; next: per-module gradient
+        norms and trunk-gradient cosines (aux vs base) for s1 vs s2.
 - [ ] 5.1 analyze.py for 4 games × 3 methods × 2 archs × 2 seeds; interactions; 10M milestone comparison.
   Take each run's behavior from run_manifest.json, never from config.json (pre-move controls lack the field; deep 4 D4-1).
   Take segment commits from config.json + ledger + sacct and code_segments.jsonl (it starts at 1ee3331; deep 14).
