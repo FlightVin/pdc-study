@@ -1,0 +1,204 @@
+# Single-task Atari to 50M: C51, HL-Gauss and PDC, plain and LayerNorm, with rescaled raw rewards (study "arx")
+
+**Status: PRELIMINARY — 24 of 160 runs.** This version covers only the 24 finished phase-1 runs: the plain-network,
+mean-behavior controls on the original four games. The layernorm controls (24 runs) and the upper-tail runs (32 runs)
+of phase 1 are still training or queued, and phase 2 (80 runs) has not started. This is not the audited interim
+report, and it has not been audited. It will be updated in place: to the audited interim report when all 80 phase-1
+runs finish, and to the final report after phase 2. External certification: PENDING (no external review received).
+
+Written 2026-11-29 from data read by the analysis run that finished at 16:17 EST. Analysis: `scripts/ars/analyze_arx.py` at commit `adde5fa`, run on a
+compute node; tables and plotted numbers in `research-artifacts/results/prelim-adde5fa/`.
+
+**Purpose.** The study asks how C51, HL-Gauss and PDC compare over 50M training agent steps when game rewards keep
+their magnitudes and are rescaled during training, with a plain and a LayerNorm network, and whether an upper-tail
+behavior policy changes the result. This preliminary version can answer only the first part, for the plain network.
+
+## 1. Answer so far (plain network, 4 games, 2 seeds)
+
+1. **HL-Gauss leads where any order is consistent.** "Consistent" means the same sign for both seeds and both sticky
+   modes at 50M (analysis plan §2). Four of the twelve game-by-pair comparisons are consistent:
+   - Qbert: HL-Gauss > C51 and HL-Gauss > PDC.
+   - Seaquest: HL-Gauss > C51.
+   - Breakout: HL-Gauss > PDC.
+   The 0–50M learning-curve area agrees in sign for both seeds in all four cases.
+2. **PDC and C51 have no consistent order on any game.** PDC's 50M score is close to HL-Gauss on Seaquest seed 1
+   (6,136 vs 6,215) but collapses on Seaquest seed 2 (782; §3.4).
+3. **Asterix gives no consistent order at 50M.** At 10M, C51 led on Asterix in both seeds (10M study). At 50M, C51 leads
+   with seed 1 and HL-Gauss with seed 2.
+4. **A single 50M snapshot is noisy.** On Asterix the last-5M evaluation means have standard deviations of 4,300–5,200
+   (sticky 0). For example, HL-Gauss seed 1 scores 1,576 at 50M but averages 7,670 over the last 5M steps. The
+   curve areas and last-5M means are therefore reported beside every final score.
+5. **These are observations, not significance tests.** Two training seeds were run; evaluation episodes are samples
+   within one trained model, not extra seeds. No clipped-reward control exists, so reward processing cannot be named
+   as the cause of any difference.
+
+## 2. What was run
+
+| item | value |
+|---|---|
+| runs in this version | 24 = 3 methods (C51, HL-Gauss, PDC) × 4 games (Breakout, Qbert, Seaquest, Asterix) × seeds 1–2; plain network; mean behavior (ε-greedy on mean values) |
+| C51, HL-Gauss | continuations of the 10M study's runs (read-only milestone, commit `e072643`) from their 10M checkpoints to 50M; checkpoint hashes match `CONTINUATION.json` (deep review 14) |
+| PDC | fresh runs from step 0: HL-Gauss base head acts; 8 C51 level heads; summed loss |
+| horizon | 50,000,000 training agent steps per run, warm-up included; all 24 runs reached exactly 50M |
+| evaluation | mean policy, ε = 0.001, sticky 0.25 (primary) and 0 (secondary); 74 points per run; 10 episodes per point, 100 at 10M and at 50M |
+| counters | every run: 12,495,026–12,495,082 updates, 6,248 target copies, sampled transitions = 32 × updates (`tables/counters.md`) |
+| code | src identical to `31c5b70` from each run's move to the amendment code; the move is behavior-neutral for these runs (plain network bitwise check; deep review 14) |
+
+## 3. Results
+
+### 3.1 Learning curves
+
+![Evaluation curves, sticky 0.25](figures/curves_eval_plain_mean_sticky025.png)
+
+*Figure 1. Mean-policy evaluation return, sticky 0.25. Thin lines: seeds 1 and 2; thick line: mean of the two seeds.
+The dotted vertical line marks 10M, where the C51 and HL-Gauss continuations start. Each point is the mean of 10
+episodes, except 100 at 10M and 50M.*
+
+![Evaluation curves, sticky 0](figures/curves_eval_plain_mean_sticky000.png)
+
+*Figure 2. As Figure 1, sticky 0.*
+
+- **Qbert.** All three methods level off near 4,000–5,000 by 15M. HL-Gauss rises again after 35M (seed 2 to ≈ 8,000).
+- **Seaquest.** HL-Gauss stays highest from about 10M on. C51 stays near 2,000. PDC seed 1 follows HL-Gauss; PDC
+  seed 2 stays low and falls after about 30M.
+- **Breakout.** Scores stay in the tens of points and the curves cross repeatedly. PDC is lowest for most of training.
+- **Asterix.** All methods rise to 5,000–8,000 with large swings between neighbouring points.
+
+### 3.2 Final scores, curve areas and late-training level
+
+![Final scores at 50M](figures/final50m_plain_mean.png)
+
+*Figure 3. Score at 50M, 100 episodes per run and sticky mode. Filled marker: seed 1; open: seed 2; vertical bar: 95 %
+interval over episodes (within-seed only); black line: mean of seeds.*
+
+Sticky 0.25 (primary). Area = trapezoidal area under the evaluation curve divided by the step span. Last 5M = the 20
+points from 45.25M to 50M.
+
+| game | method | 10M, s1 / s2 | 50M ± SE, s1 / s2 | area 0–50M, s1 / s2 | last 5M mean, s1 / s2 |
+|---|---|---|---|---|---|
+| Breakout | C51 | 60.0 / 36.5 | 57.3 ± 3.5 / 20.1 ± 1.3 | 36.6 / 30.5 | 44.7 / 20.1 |
+| Breakout | HL-Gauss | 34.7 / 26.4 | 39.7 ± 2.6 / 30.3 ± 2.0 | 39.1 / 33.3 | 25.1 / 32.5 |
+| Breakout | PDC | 23.7 / 23.5 | 10.7 ± 1.1 / 19.6 ± 1.7 | 23.3 / 26.8 | 24.3 / 24.8 |
+| Qbert | C51 | 2,590 / 3,533 | 4,337 ± 191 / 5,441 ± 68 | 3,990 / 3,828 | 4,599 / 4,734 |
+| Qbert | HL-Gauss | 4,904 / 4,360 | 5,443 ± 95 / 8,035 ± 122 | 4,385 / 5,099 | 6,491 / 7,631 |
+| Qbert | PDC | 2,519 / 1,483 | 4,675 ± 110 / 4,350 ± 140 | 3,497 / 3,030 | 4,134 / 3,761 |
+| Seaquest | C51 | 1,868 / 2,469 | 1,899 ± 176 / 1,812 ± 108 | 2,905 / 1,340 | 2,447 / 1,673 |
+| Seaquest | HL-Gauss | 3,590 / 5,203 | 6,215 ± 158 / 6,686 ± 164 | 5,072 / 5,490 | 6,540 / 6,222 |
+| Seaquest | PDC | 4,184 / 1,683 | 6,136 ± 159 / 782 ± 30 | 3,890 / 1,922 | 5,025 / 632 |
+| Asterix | C51 | 7,153 / 6,052 | 7,255 ± 487 / 4,896 ± 335 | 5,793 / 5,502 | 5,902 / 7,543 |
+| Asterix | HL-Gauss | 3,971 / 3,310 | 5,373 ± 531 / 9,242 ± 849 | 5,981 / 5,576 | 6,841 / 7,668 |
+| Asterix | PDC | 4,565 / 4,637 | 3,749 ± 337 / 7,993 ± 502 | 5,200 / 5,373 | 6,811 / 6,407 |
+
+The sticky 0 table, the 0–10M and 10–50M areas and the last-5M standard deviations are in
+`research-artifacts/results/prelim-adde5fa/tables/summary_sticky000.md` and `summary_sticky025.md`.
+
+### 3.3 Seed-matched method differences
+
+![Paired differences](figures/paired_final_plain_mean.png)
+
+*Figure 4. Difference of the 50M score between two methods with the same seed, divided by the mean 50M score of all
+methods in that game and sticky mode (so games share an axis; no pooling of raw scores). Circles: sticky 0.25;
+diamonds: sticky 0; filled: seed 1; open: seed 2.*
+
+| game | comparison | 50M difference, sticky 0.25 (s1 / s2) | sticky 0 (s1 / s2) | area 0–50M, sticky 0.25 (s1 / s2) | consistent |
+|---|---|---|---|---|---|
+| Breakout | C51 − HL-Gauss | +17.6 / −10.2 | −11.0 / −23.2 | −2.5 / −2.7 | no |
+| Breakout | PDC − HL-Gauss | −29.1 / −10.7 | −46.3 / −20.3 | −15.8 / −6.5 | **yes, HL-Gauss higher** |
+| Breakout | PDC − C51 | −46.7 / −0.5 | −35.3 / +2.9 | −13.3 / −3.8 | no |
+| Qbert | C51 − HL-Gauss | −1,106 / −2,595 | −633 / −2,635 | −396 / −1,271 | **yes, HL-Gauss higher** |
+| Qbert | PDC − HL-Gauss | −769 / −3,686 | −948 / −3,208 | −889 / −2,069 | **yes, HL-Gauss higher** |
+| Qbert | PDC − C51 | +338 / −1,091 | −314 / −572 | −493 / −799 | no |
+| Seaquest | C51 − HL-Gauss | −4,317 / −4,874 | −4,683 / −3,665 | −2,167 / −4,149 | **yes, HL-Gauss higher** |
+| Seaquest | PDC − HL-Gauss | −79 / −5,904 | +724 / −5,234 | −1,182 / −3,568 | no |
+| Seaquest | PDC − C51 | +4,238 / −1,029 | +5,407 / −1,570 | +985 / +582 | no |
+| Asterix | C51 − HL-Gauss | +1,882 / −4,346 | +6,504 / −14,938 | −188 / −75 | no |
+| Asterix | PDC − HL-Gauss | −1,624 / −1,250 | +491 / −12,424 | −781 / −204 | no |
+| Asterix | PDC − C51 | −3,506 / +3,097 | −6,013 / +2,514 | −593 / −129 | no |
+
+Relative to the 10M study, the Qbert and Seaquest leads of HL-Gauss over C51 persist to 50M. The Asterix lead of C51
+does not: it holds for seed 1 only. The Asterix area differences are small (−188 and −75 on areas near 5,500–6,000).
+
+### 3.4 Surprise: PDC Seaquest seed 2 ends far below seed 1
+
+PDC seed 2 on Seaquest scores 782 at 50M (sticky 0.25) and 760 (sticky 0); seed 1 scores 6,136 and 6,620. Seed 2 was
+already behind at 10M (1,683 vs 4,184). Its training returns rose to about 3,000 near 28M and then fell to about 600
+by 50M (Figure 5). Its reward-scale denominator did not change in that period, and its HL-Gauss base targets never
+fell outside the support (Figure 6), so neither a rescaling event nor a support error explains the decline.
+The cause is unknown. C51 seed 1 on Seaquest shows a smaller late decline in training return (≈ 4,400 at 30M to
+≈ 2,000 at 50M); its denominator rose from ≈ 450 to ≈ 1,000 near 30M and to ≈ 2,000 near 47M. Both are open questions for the interim
+report (checklist 5.1); the decline is reported here, not averaged away.
+
+### 3.5 Training returns
+
+![Training returns](figures/train_returns_plain_mean.png)
+
+*Figure 5. Raw training episode returns of the ε-greedy behavior policy, mean per 1M steps. Darker tone: seed 1;
+lighter tone: seed 2. These are not the evaluation metric.*
+
+Training returns follow the evaluation order on Qbert and Seaquest. On Qbert, HL-Gauss seed 2 jumps from ≈ 4,800 to
+≈ 7,000 near 30M; its evaluation curve rises after the same point.
+
+### 3.6 Normalization, support errors and loss
+
+![Diagnostics](figures/diagnostics_plain_mean.png)
+
+*Figure 6. Top: reward-scale denominator D (log scale). Middle: target probability mass outside the value support (C51:
+mass above plus below; HL-Gauss and PDC base head: fraction of scalar targets outside the support). Bottom: training
+loss (PDC: base head only). Mean per 1M steps; diagnostics sampled every 5th logged update.*
+
+- **Denominator.** D rises fast in the first 5–15M steps and then changes only in steps. The two seeds of one method
+  can end at different D (Seaquest HL-Gauss: ≈ 1,100 and ≈ 750), so the two seeds train on differently scaled
+  targets late in training.
+- **Support errors.** C51's mass outside the support peaks at 0.33 % (per-1M mean, Seaquest seed 2, ≈ 1.5M). After
+  15M it stays below 0.06 %: zero on most 1M windows, with short spikes on Qbert up to about 45M. HL-Gauss and the PDC base head have zero targets outside the support throughout.
+- **Loss.** C51's cross-entropy (≈ 1.1–2.3 after 10M) and HL-Gauss's (≈ 1.2) measure different distributions; their levels are
+  not comparable across methods.
+
+### 3.7 PDC level heads
+
+![PDC heads](figures/pdc_heads_plain_mean.png)
+
+*Figure 7. Diagnostic only. Top: 50M evaluation return when acting greedily on each PDC level head (base: 100 episodes;
+heads 1–8: 10 episodes each; sticky 0.25). Bottom: fraction of probe states where a level head's greedy action equals
+the base head's, at the last probe.*
+
+Level heads agree with the base head's greedy action in 20–70 % of probe states. On Breakout, acting on any level head
+scored 15–31 against 11 (seed 1) and 20 (seed 2) for the base head; with 10 episodes per head this is a weak signal. The PDC policy always
+acts on the base head.
+
+## 4. Interpretation and limits
+
+1. Two seeds only. A difference is called consistent only when both seeds and both sticky modes agree; four of
+   twelve game-by-pair comparisons meet that bar, all in favor of HL-Gauss.
+2. The 50M score is one snapshot of a noisy curve. Last-5M means and curve areas are the more stable summaries; they
+   agree with the consistent 50M orders above.
+3. No clipped-reward control, so differences cannot be attributed to reward processing.
+4. C51 and HL-Gauss ran 0–10M in the 10M study (commit `e072643`) and 10–50M in this extension; PDC ran 0–50M in this
+   extension. Hyperparameters and evaluation are identical; the code change at the move is behavior-neutral for these
+   runs (bitwise check). The difference in origin is still a disclosed asymmetry.
+5. Phase 1 is incomplete. The layernorm comparisons (analysis plan §2, item 4) and the upper-tail comparisons (items
+   5–7) and all discovery and coverage analyses (§3) need runs that have not finished.
+
+## 5. Incidents affecting these runs
+
+Every run restarted at least once, each time from an exact checkpoint (`restarts` in `tables/counters.md`: 1–4).
+
+| incident | effect on these 24 runs |
+|---|---|
+| I-X1 GPU out-of-memory at the first probe | fixed before production (allocator policy) |
+| I-X2 killed processes left stale outputs | outputs beyond each restore point quarantined; ≤ 250K steps per run redone at the 2026-11-28 10:50 reorganisation |
+| I-X3 trainer out-of-memory in replay chunk copy | fixed by block-wise copy before production |
+| D-X22/D-X23 move to the amendment code | graceful signal checkpoints at exact steps; restored at `114d790`/`9b988e0` (src `31c5b70`) |
+| I-X5, I-X7 W&B logging | sidecar uploader added; all 24 runs uploaded to 50M and verified |
+
+## 6. Reproduction and artifacts
+
+| artifact | location |
+|---|---|
+| analysis script | `scripts/ars/analyze_arx.py` (commit `adde5fa`) |
+| tables, plotted numbers | `research-artifacts/results/prelim-adde5fa/` (`tables/*.md`, `tables/*.csv`, `data.json`) |
+| run data (compute storage) | `/data/user_data/vineethb/pdc-study/arx/runs/<run_id>`; 0–10M of continuations in the read-only `.../ars/runs/` |
+| run identities | `research-artifacts/run_manifest.json` (method, architecture, behavior, seed, config hash, commit) |
+| analysis plan (fixed before results) | `research-artifacts/analysis_plan.md` |
+| W&B | https://forge.coreweave.com/wandb/RL-experiments/pdc-study (group `arx`) |
+| independent recomputation | five values (50M means of three runs, one 10M milestone mean, one last-5M mean and SD) recomputed from raw evaluation files without the analysis code: all match |

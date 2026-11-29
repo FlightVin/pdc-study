@@ -74,7 +74,11 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 
 ## 5. Interim report (phase 1)
 - [~] 4.W W&B logging (I-X5): phase-1 backfill done and verified (20:58); recurring job 11321268 at f878ec2 (I-X7 finished-run cut fix; replaced 11316133 at 04:35) RUNNING since 06:48, 16 finished runs uploaded to 50M and verified; add phase 2 at its launch.
-- [~] 5.0 Preliminary report.md for the 24 completed plain controls (analyze_arx.py on the standby; figures; labelled preliminary; not the interim; does not start phase 2).
+- [x] 5.0 Preliminary report.md (24 plain controls) written 16:20 2026-11-29: analyze_arx.py at adde5fa on standby
+      11322227; 7 figures; tables in results/prelim-adde5fa/; 204 table cells checked against the CSVs by script;
+      5 values recomputed from raw files. Labelled PRELIMINARY; not audited; not the interim; phase 2 not started.
+  - [ ] 5.0a Investigate PDC Seaquest s2 late decline (training return ≈ 3,000 at 28M → ≈ 600 at 50M; 50M eval 782)
+        and C51 Seaquest s1 late decline (report §3.4) before the interim report.
 - [ ] 5.1 analyze.py for 4 games × 3 methods × 2 archs × 2 seeds; interactions; 10M milestone comparison.
   Take each run's behavior from run_manifest.json, never from config.json (pre-move controls lack the field; deep 4 D4-1).
   Take segment commits from config.json + ledger + sacct and code_segments.jsonl (it starts at 1ee3331; deep 14).
