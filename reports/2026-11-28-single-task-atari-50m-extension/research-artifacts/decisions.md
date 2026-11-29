@@ -344,3 +344,14 @@ Placement: the freed general GPU went to layernorm asterix-s2 (11313928, 11:50, 
 11325249, pending on general (QOSMaxGRESPerUser); it starts at the next free general GPU (canary ≈ Monday 02:30) and
 needs the old locks released first (it fails harmlessly again otherwise). Loss: 3 runs × ≈ 0.24M steps since 4.75M,
 plus ≈ 15 h of delay for this job unless a GPU frees earlier.
+Update (12:41): a second hang, job 11313907 (layernorm breakout-s2, babel-o9-16). Each trainer froze inside its
+checkpoint write right after writing its 250K model metadata (12:13:03, 12:14:10, 12:19:28); trainers in state Dl with
+wchan os_acquire_rwlock_read (NVIDIA driver lock), nvidia-smi unresponsive, host memory 57/755 GB. Same signature as
+the card's babel-o9-28 driver hang. Both hangs (u5-24, o9-16) stopped trainers within 2K–21K steps of a 250K
+boundary, i.e. in the checkpoint's device-to-host copy. Plain jobs ran ≈ 110 job-hours without a hang; the layernorm
+jobs hit 2 in ≈ 30 job-hours. Cause unknown: node driver faults or something in the checkpoint path under these runs.
+Actions 12:38:53: 11313907 cancelled; babel-o9-16 excluded everywhere; the freed GPU went to seaquest-s1 11325249
+(started 12:39 on babel-q9-32; restored from 4.75M, new locks held, training); breakout-s2 resubmitted at a91d42c as
+11325763, pending on general. New deterministic stall monitor (scratchpad stallwatch.sh): checks every 5 min for runs
+with liveness 15 min – 6 h old (ignoring the two cancelled jobs) and wakes the orchestrator; it takes no action.
+Next: if a third hang occurs, pause new layernorm starts and examine the checkpoint device-to-host path on a GPU standby.
