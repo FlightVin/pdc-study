@@ -39,6 +39,11 @@ plt.rcParams.update({"font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": 
                      "figure.dpi": 130, "savefig.bbox": "tight"})
 
 
+def caption(fig, text, **_):
+    """Figure descriptions live in report.md captions; the text is kept on the figure object only."""
+    fig._caption = text
+
+
 def jl(p):
     out = []
     if not os.path.exists(p):
@@ -228,7 +233,7 @@ def fig_curves(runs, out, mode, arch="plain", beh="mean"):
         ax.set_xlim(0, 50)
         method_legend(ax, ms)
     axes[0][0].set_ylabel(f"evaluation return (raw), sticky {mode}")
-    fig.suptitle(f"Mean-policy evaluation return, {arch} network, {beh} behavior (thin: seeds 1 and 2; thick: mean "
+    caption(fig, f"Mean-policy evaluation return, {arch} network, {beh} behavior (thin: seeds 1 and 2; thick: mean "
                  f"of seeds; dotted vertical: 10M milestone)", fontsize=9, color=INK2, y=1.09)
     name = f"curves_eval_{arch}_{beh}_sticky{mode.replace('.', '')}.png"
     fig.savefig(os.path.join(out, "figures", name))
@@ -259,7 +264,7 @@ def fig_final(summary, out, arch="plain", beh="mean"):
                 ax.set_title(g, color=INK, fontsize=10)
             if j == 0:
                 ax.set_ylabel(f"return at 50M, sticky {mode}")
-    fig.suptitle("Final evaluation at 50M: 100 episodes per run and mode (marker: seed mean; filled = seed 1, open = "
+    caption(fig, "Final evaluation at 50M: 100 episodes per run and mode (marker: seed mean; filled = seed 1, open = "
                  "seed 2; bar: 95% interval over episodes; black line: mean of seeds)", fontsize=9, color=INK2,
                  y=1.06)
     name = f"final50m_{arch}_{beh}.png"
@@ -295,7 +300,7 @@ def fig_paired(pairs, out, arch="plain", beh="mean"):
           plt.Line2D([], [], color=INK2, marker="D", ls="none", mfc="white", ms=6)]
     fig.legend(hs, ["seed 1, sticky 0.25", "seed 2, sticky 0.25", "seed 1, sticky 0", "seed 2, sticky 0"],
                loc="lower center", bbox_to_anchor=(0.5, 0.995), ncol=4, fontsize=9)
-    fig.suptitle("Seed-matched differences of the final 50M score, scaled per game (no pooling across games)",
+    caption(fig, "Seed-matched differences of the final 50M score, scaled per game (no pooling across games)",
                  fontsize=9, color=INK2, y=1.09)
     name = f"paired_final_{arch}_{beh}.png"
     fig.savefig(os.path.join(out, "figures", name))
@@ -335,7 +340,7 @@ def fig_train(runs, out, arch="plain", beh="mean"):
         ax.set_xlim(0, 50)
         method_legend(ax, list(dict.fromkeys(ms)))
     axes[0][0].set_ylabel("training episode return (raw),\nmean per 1M steps")
-    fig.suptitle("Behavior-policy (training) returns, ε-greedy; not the evaluation metric (seed 1 solid tone, seed 2 "
+    caption(fig, "Behavior-policy (training) returns, ε-greedy; not the evaluation metric (seed 1 solid tone, seed 2 "
                  "lighter)", fontsize=9, color=INK2, y=1.09)
     name = f"train_returns_{arch}_{beh}.png"
     fig.savefig(os.path.join(out, "figures", name))
@@ -390,7 +395,7 @@ def fig_diag(runs, out, arch="plain", beh="mean"):
                 ax.set_ylabel(lab)
             if i == len(rowspec) - 1:
                 ax.set_xlabel("training agent steps (M)")
-    fig.suptitle("Training diagnostics, mean per 1M steps (seed 1 solid tone, seed 2 lighter)", fontsize=9,
+    caption(fig, "Training diagnostics, mean per 1M steps (seed 1 solid tone, seed 2 lighter)", fontsize=9,
                  color=INK2, y=1.05)
     name = f"diagnostics_{arch}_{beh}.png"
     fig.savefig(os.path.join(out, "figures", name))
@@ -435,7 +440,7 @@ def fig_pdc(runs, out, arch="plain", beh="mean"):
     hs = [plt.Line2D([], [], color=INK, marker="o", ms=5), plt.Line2D([], [], color=INK2, marker="o", ms=5,
                                                                      mfc="white")]
     fig.legend(hs, ["seed 1", "seed 2"], loc="lower center", bbox_to_anchor=(0.5, 0.995), ncol=2, fontsize=9)
-    fig.suptitle("PDC heads at 50M (diagnostic only: acting on a level head is not the PDC policy)", fontsize=9,
+    caption(fig, "PDC heads at 50M (diagnostic only: acting on a level head is not the PDC policy)", fontsize=9,
                  color=INK2, y=1.05)
     name = f"pdc_heads_{arch}_{beh}.png"
     fig.savefig(os.path.join(out, "figures", name))
