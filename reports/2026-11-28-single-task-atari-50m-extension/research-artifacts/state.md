@@ -1,6 +1,6 @@
 # ARX state (ARS 50M extension)
 
-Updated 2026-11-29 08:56 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm controls and upper-tail runs on general)**; plain controls 22/24 complete.
+Updated 2026-11-29 08:56 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm controls and upper-tail runs on general)**; plain controls 21/24 complete.
 
 ## Scope (original_prompt.md: extension, scope amendment, two phases, independent review; project.md §0)
 - 160 runs = 96 mean-behavior controls (8 games × {c51, hlgauss, pdc} × {plain, layernorm} × seeds {1, 2}) + 64
