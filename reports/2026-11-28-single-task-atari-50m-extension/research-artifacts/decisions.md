@@ -263,3 +263,14 @@ Incident I-X4: after the moves, other users' jobs took freed L40S GPUs; at 17:35
 safe (signal checkpoints at their live steps); they resume when general GPUs free. Lesson: on a contended partition a
 job-by-job resubmission can lose the slot; future code moves of running jobs should be avoided unless needed for
 validity, or done by in-place requeue (same commit) only.
+
+## I-X5 — no W&B logging in ars/arx (owner flagged 2026-11-28 ~19:50; recorded 20:01 from `date`)
+Fact: `src/atari_rescale` (the 10M study's fresh implementation, reused by the extension) has no W&B logging. The
+earlier studies logged online through `src/pdc_mta` (study 3 handover: forge.coreweave.com/wandb/RL-experiments/
+pdc-study, group `dms`). Cause: the 10M study had to be written without pdc_mta, and its W&B logging lived only in
+pdc_mta. Neither the 10M project.md nor the extension's planning listed W&B as a required output. I did not carry
+the convention over and did not flag the gap at planning, in the 10M study or in this extension. Babel already holds
+W&B credentials for api.wandb.ai and api.forge.coreweave.com (~/.netrc, host names only checked).
+Plan (proposed, not started): a fresh sidecar uploader (no pdc_mta code; CPU job) that reads each run's JSONL files
+and logs them to W&B (one W&B run per run id; step = env steps; group `arx`), including a backfill of history and the
+milestone's 0–10M part for continuations. Training code and running jobs stay unchanged. Open item until done.
