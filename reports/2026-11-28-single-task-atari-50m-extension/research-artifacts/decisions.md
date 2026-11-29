@@ -307,3 +307,9 @@ c51-seaquest-s2 and pdc-qbert-s2 keep the old cut (47.75M, 41M).
 Deployment: job 11316133 cancelled at 04:35:21 between passes; job 11321268 submitted at f878ec2 (same recipe
 6994456c18a5), pending on preempt_cpu_qos (Priority) at 04:45. No training run, run directory or checkpoint is
 touched by this change.
+Deployed and verified (06:57): job 11321268 started 06:48 and uploaded every finished run to 50M in its first pass
+(06:48:26–06:51:09, no ERROR). Independent check of ars-c51-seaquest-s2 on W&B: cut 50M; 74/74 evaluation points
+equal the files (the 50M point has n = 100, mean 1811.8); W&B historyLineCount 12,696 equals the 12,696 distinct steps
+the uploader computes from the files; a scan of 49–50M returns 250/250 train rows. Note for later checks:
+`run.history(samples=…)` returns at most 10,000 sampled rows, so a full-row comparison of a 50M run needs
+historyLineCount or windowed `scan_history(min_step, max_step)`.
