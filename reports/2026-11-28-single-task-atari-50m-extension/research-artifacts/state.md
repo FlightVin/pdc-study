@@ -25,12 +25,13 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
 ## In progress
 - Phase 1: 24/80 complete: all 24 plain controls at 50M (09:39), each with 100+100 final evaluations and TRAIN_DONE
   counters.
-- Layernorm controls: 7 jobs (21 runs) on general under the D-X18 rule; asterix-s2 pending on preempt.
+- Layernorm controls: 7 jobs on general (incl. asterix-s2 since 11:50); seaquest-s1 stopped by hung node babel-u5-24
+  (I-X8), resubmitted 11325249, pending on general for the next free GPU.
 - Upper-tail: canary 11313929 PASS 07:43 (D-X23), running on general; 15 phase-1 jobs queued on preempt. The first
   layernorm upper-tail job is the canary for that combination.
 - Code: src identical to 31c5b70 in every run (pins 114d790, 9b988e0, c23d529).
 - W&B: uploader 11321268 (f878ec2; I-X7) running; finished runs on W&B to 50M, verified.
-- Standbys: CPU 11322227 (ends 19:48), 11315270 (ends ≈ 11:21); GPU 11311263 pending.
+- Standbys: CPU 11322227 (ends 19:48; replacement 11325265 queued 11:52); 11315270 ended ≈ 11:21; GPU 11311263 pending.
 
 ## Forecast (general only; layernorm 612–646 steps/s per run on EPYC nodes, 466–527 on a Xeon 4314 node; upper-tail 750–762 at 2 per GPU)
 | item | estimate |
