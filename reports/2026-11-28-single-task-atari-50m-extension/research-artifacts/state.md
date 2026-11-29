@@ -25,7 +25,7 @@ Updated 2026-11-28 18:38 EST. Stage: **PHASE 1 RUNNING (plain controls)**; layer
   the move (D-X23); I-X4 resolved ~17:43. At 18:37: continuations 24.2M–26.5M, PDC 13.9M–16.0M; ~660 steps/s per run.
 - Upper-tail amendment: audits UT-M/UT-I/UT-F resolved; gates 1–12 pass on CPU; manifest 160. Canary 11313929 and
   8 layernorm control jobs pending on preempt (Priority). Other 15 upper-tail jobs follow the canary's checks.
-- Pinned CPU suite 11313892 (31c5b70) pending; GPU standby 11311263 pending; CPU standby 11309978 renew before ~02:30.
+- Pinned CPU suite 11313892 (31c5b70) pending; GPU standby 11311263 pending; CPU standby 11309978 expires ~23:32 (13 h limit; earlier "~02:30" was wrong); replacement 11315270 pending.
 
 ## Forecast (80 + 80 runs; measured ~650 steps/s per run, 3 per GPU on general, 2 per GPU planned on preempt)
 | scenario | phase-1 training ends | interim report | phase 2 ends + final report |
@@ -41,7 +41,7 @@ Updated 2026-11-28 18:38 EST. Stage: **PHASE 1 RUNNING (plain controls)**; layer
 ## Review schedule (session crons; restore from this text if missing — memory rule `ars-review-restore`)
 | review | task id | schedule | created | last run | next due | failures |
 |---|---|---|---|---|---|---|
-| ARX HOURLY REVIEW | 81ab3210 | minute 17, hourly | 2026-11-28 13:13 | 18:38 (review 10) | 19:17 slot | gap G1 |
+| ARX HOURLY REVIEW | 81ab3210 | minute 17, hourly | 2026-11-28 13:13 | 19:35 (review 11) | 20:17 slot | gap G1 |
 | ARX DEEP REVIEW | 19ce6bba | minute 47, every 2 h | 2026-11-28 13:13 | 18:55 (deep 4) | 20:47 slot | gap G2 |
 Prompt texts: `reviews/cron_prompts.md` (restore from there if missing; memory rule `ars-review-restore`).
 History: 2ecb792d / cb90a4a5 created 08:54–08:57 with pre-amendment scope (72 runs, seeds 1–3); deleted 09:35 and
