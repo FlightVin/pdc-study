@@ -1,6 +1,6 @@
 # ARX state (ARS 50M extension)
 
-Updated 2026-11-28 18:38 EST. Stage: **PHASE 1 RUNNING (plain controls)**; layernorm controls and upper-tail canary queued on preempt (D-X22).
+Updated 2026-11-29 09:05 EST. Stage: **PHASE 1 RUNNING (layernorm controls and upper-tail runs on general)**; plain controls 22/24 complete.
 
 ## Scope (original_prompt.md: extension, scope amendment, two phases, independent review; project.md §0)
 - 160 runs = 96 mean-behavior controls (8 games × {c51, hlgauss, pdc} × {plain, layernorm} × seeds {1, 2}) + 64
@@ -19,33 +19,37 @@ Updated 2026-11-28 18:38 EST. Stage: **PHASE 1 RUNNING (plain controls)**; layer
 - I-X2 (10:50) cancelled/preempted processes die without signal checkpoints (GraceTime=0, SIGKILL ~1 s after
   SIGTERM); stale outputs beyond the restore point → recovery.quarantine before every restart (D-X15). Progress since
   each run's last checkpoint was lost at the 10:50 phase reorganisation (≤ 250K steps per run).
+- I-X5 W&B logging missing → sidecar uploader; I-X6 CPU-model fixture mismatch (no regression); I-X7 uploader stopped
+  at 49.75M on finished runs → fixed f878ec2.
 
 ## In progress
-- Phase-1 plain controls: 8 general jobs, 24 runs, code 31c5b70 (submitted at 9b988e0/114d790, docs-only diffs) since
-  the move (D-X23); I-X4 resolved ~17:43. At 18:37: continuations 24.2M–26.5M, PDC 13.9M–16.0M; ~660 steps/s per run.
-- Upper-tail amendment: audits UT-M/UT-I/UT-F resolved; gates 1–12 pass on CPU; manifest 160. Canary 11313929 and
-  8 layernorm control jobs pending on preempt (Priority). Other 15 upper-tail jobs follow the canary's checks.
-- W&B (I-X5): 24 phase-1 runs on RL-experiments/pdc-study group arx (verified); recurring sync 11316133 running since 22:21 (15-min passes).
-- Pinned CPU suite 11313892 (31c5b70): 217/221; the 4 failures are CPU-model fixture mismatches, no regression (I-X6, fixed
-  9739504); GPU standby 11311263 pending; CPU standby 11315270 running
-  since 22:21 (13 h; expires ~11:21 Sunday); 11322227 running since 06:48 (ends 19:48); 11309978 ended ~23:32. Review gap G3 (22:17/22:47 slots; outage).
+- Phase 1: 21/80 complete (16 continuations + pdc qbert-s1/s2, asterix-s1/s2, breakout-s2), each with 100+100 final
+  evaluations and TRAIN_DONE counters (16/16 continuations audited, deep 10). Plain pdc breakout-s1, seaquest-s1/s2 end
+  ≈ 09:10–09:30.
+- Layernorm controls: 4 jobs moved to general under the D-X18 rule (breakout-s1/s2, qbert-s1/s2); 4 pending on preempt.
+- Upper-tail: canary 11313929 PASS 07:43 (D-X23), running on general; 15 phase-1 jobs queued on preempt. The first
+  layernorm upper-tail job is the canary for that combination.
+- Code: src identical to 31c5b70 in every run (pins 114d790, 9b988e0, c23d529).
+- W&B: uploader 11321268 (f878ec2; I-X7) running; finished runs on W&B to 50M, verified.
+- Standbys: CPU 11322227 (ends 19:48), 11315270 (ends ≈ 11:21); GPU 11311263 pending.
 
-## Forecast (80 + 80 runs; measured ~650 steps/s per run, 3 per GPU on general, 2 per GPU planned on preempt)
-| scenario | phase-1 training ends | interim report | phase 2 ends + final report |
-|---|---|---|---|
-| A: release tonight; preempt grants 24 GPUs within hours | Monday morning (upper-tail and layernorm runs ≈ 21–25 h after start) | Monday afternoon | Wednesday |
-| B: preempt grants about half | Monday night–Tuesday | Tuesday | Thursday–Friday |
-| C: preempt grants nothing (56 runs on 8 general GPUs after the plain controls end Sunday ~09:00; 24 slots → ~2.3 waves × ~21 h) | Tuesday night–Wednesday | Wednesday–Thursday | about one week later (phase 2 on general only) |
+## Forecast (general only; measured 555 steps/s per layernorm run at 3 per GPU, 737 per upper-tail run at 2 per GPU)
+| item | estimate |
+|---|---|
+| canary 50M | Monday ≈ 02:30 |
+| first layernorm wave | Monday ≈ 08:40–10:00 |
+| phase-1 training complete | ≈ Wednesday 2 December morning (two more waves); earlier if preempt grants GPUs |
+| interim report, then phase 2 (automatic) | after phase 1 + analysis and audit |
 
 ## Blockers
-- Preempt queue: 8 layernorm jobs and the upper-tail canary pending (Priority) since ~17:20; no study job has started
-  on preempt today. Fallback: move them to general as the plain controls finish (from ~05:40 Sunday; D-X18 rule).
+- Preempt: 0/24 GPUs for this study since Saturday ≈ 17:20 (Priority). All progress is on the 8 general GPUs.
+- Repack of plain PDC runs (proposed 23:33–06:34) was not approved; no repack was done. Moot once plain runs end.
 
 ## Review schedule (session crons; restore from this text if missing — memory rule `ars-review-restore`)
 | review | task id | schedule | created | last run | next due | failures |
 |---|---|---|---|---|---|---|
 | ARX HOURLY REVIEW | 81ab3210 | minute 17, hourly | 2026-11-28 13:13 | 08:36 (review 24) | 09:17 slot | gap G1 |
-| ARX DEEP REVIEW | 19ce6bba | minute 47, every 2 h | 2026-11-28 13:13 | 06:59 (deep 10) | 08:47 slot | gap G2 |
+| ARX DEEP REVIEW | 19ce6bba | minute 47, every 2 h | 2026-11-28 13:13 | 08:55 (deep 11) | 10:47 slot | gap G2 |
 Prompt texts: `reviews/cron_prompts.md` (restore from there if missing; memory rule `ars-review-restore`).
 History: 2ecb792d / cb90a4a5 created 08:54–08:57 with pre-amendment scope (72 runs, seeds 1–3); deleted 09:35 and
 replaced by the amended prompts above (no duplicate loops; CronList checked).
@@ -53,5 +57,6 @@ G1 (gap): the first hourly firing, scheduled 09:22, did not run: session crons f
 and the session was mid-turn 08:54–09:35. Next hourly firing 10:30.
 
 ## Next actions
-1. Canary passes → release 7 phase-1 plain jobs (general). Resume test passes → layernorm canary, then 7 more.
-2. Resolve audit findings; regenerate run_manifest.json for the phase layout; ETA from measured steady state.
+1. As each plain job ends: verify its final artifacts, harvest, move the next pending job to general (D-X23 order).
+2. Check the layernorm upper-tail canary when it starts; then the rest of that family.
+3. Audit items F5, F11, D4-1; analyze.py and the interim report when phase 1 completes; external review package.
