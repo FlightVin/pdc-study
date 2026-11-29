@@ -355,3 +355,19 @@ Actions 12:38:53: 11313907 cancelled; babel-o9-16 excluded everywhere; the freed
 11325763, pending on general. New deterministic stall monitor (scratchpad stallwatch.sh): checks every 5 min for runs
 with liveness 15 min – 6 h old (ignoring the two cancelled jobs) and wakes the orchestrator; it takes no action.
 Next: if a third hang occurs, pause new layernorm starts and examine the checkpoint device-to-host path on a GPU standby.
+
+## D-X24 2026-11-29 (recorded 15:36) — Move layernorm seaquest-s2 off a slow node (babel-w9-22)
+Evidence (hourly review 31): the three layernorm seaquest-s2 runs (11313924, started ≈ 09:34 on babel-w9-22) trained at
+≈ 250–280 steps/s per run since 13:33, against 510–630 on the L40S nodes. babel-w9-22 has a Xeon Silver 4110 at 2.1 GHz,
+4 × A6000 and no `avx512f` feature; the trainers are CPU-bound (≈ 112 % CPU each, GPU 33 %). At that rate the runs would
+reach ≈ 44M at the 48 h general wall and occupy one of our 8 general GPU slots ≈ 28 h longer than on an L40S node.
+Earlier reviews (27–30) reported "510–610 steps/s" for all layernorm runs; that range was wrong for seaquest-s2.
+Action: 15:34:39 USR1 to the batch shell (D-X15 graceful procedure); all three trainers wrote signal checkpoints
+(c51 5,698,312; hlgauss 5,863,809; pdc 5,117,658); the job requeued itself 15:35:17; held, ExcNodeList += babel-w9-22
+(and the hung nodes o9-16, u5-24), released; same job id and pinned commit 114d790. Locks free (15:36 test).
+Breakout-s2 11325763 (ExcNodeList += babel-w9-22, 15:34) takes the freed GPU; seaquest-s2 waits for the next free
+general GPU (≈ Monday 02:30 at the canary's end). Recipes arx-p1-ln-{seaquest-s1,seaquest-s2,breakout-s2} exclude
+babel-w9-22 for later resubmissions. Rule: exclude babel-w9-22 when moving the upper-tail jobs to general; measure any
+other non-avx512f node (p5-20, s9-32, w5-*, v5-20) before trusting it.
+Validity: a restart restores the exact signal-checkpoint step (I-X8 restore verified, deep 13); hardware does not
+change the algorithm. Scientific runs are not affected; only their wall-clock placement.
