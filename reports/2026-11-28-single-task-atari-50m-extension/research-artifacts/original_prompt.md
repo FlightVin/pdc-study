@@ -1624,3 +1624,16 @@ Passing internal gates authorizes production; waiting for external review
 does not require idling otherwise valid work. However, never describe the
 study as externally certified until that certification has actually been
 received for the reported version.
+
+---
+
+# Owner instruction — 2026-11-29 16:09 EST (report location; preliminary report)
+
+> Do not write an interim-report.md. Instead treat report.md as interim and update it in place once phase 2 completes.
+>
+> Can you write report.md preliminarily ASAP with apt visualizations for the already completed phase 1 runs?
+
+Orchestrator reading (recorded, not part of the instruction): one file, `report.md` in the study directory, serves as
+the preliminary, interim and final report, updated in place. The preliminary version covers only completed phase-1
+runs and is labelled so. It is not the audited interim report: phase 2 still starts only after the audited interim
+report (all 80 phase-1 runs) is pushed, per the two-phase instruction.
