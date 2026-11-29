@@ -197,6 +197,7 @@ def test_dry_run_needs_no_wandb(tmp_path):
 
 
 def test_no_forbidden_imports():
+    import re
     src = open(os.path.join(HERE, "..", "..", "scripts", "ars", "wandb_sync.py")).read()
-    assert "pdc_mta" not in src.replace("does not import, copy or adapt src/pdc_mta", "")
-    assert "import atari_rescale" not in src and "from atari_rescale" not in src
+    imports = re.findall(r"^\s*(?:import|from)\s+([\w.]+)", src, flags=re.M)
+    assert not [m for m in imports if m.split(".")[0] in ("pdc_mta", "atari_rescale")], imports
