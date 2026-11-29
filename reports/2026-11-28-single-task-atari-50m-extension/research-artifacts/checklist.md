@@ -81,9 +81,12 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
         and C51 Seaquest s1 late decline (report §3.4) before the interim report.
         First look (deep 15): s2 gradient norm ×3 and level-4−base gap ×2 from ≈ 30M; next: per-module gradient
         norms and trunk-gradient cosines (aux vs base) for s1 vs s2.
+        Deep 16: per-module gradient norms: s2 growth largest in the trunk (conv1 ×3.3), heads less (base ×2.1,
+        level 4 ×1.5); aux heads not larger than base. Next: per-head trunk-gradient cosines from saved models.
 - [ ] 5.1 analyze.py for 4 games × 3 methods × 2 archs × 2 seeds; interactions; 10M milestone comparison.
   Take each run's behavior from run_manifest.json, never from config.json (pre-move controls lack the field; deep 4 D4-1).
   Take segment commits from config.json + ledger + sacct and code_segments.jsonl (it starts at 1ee3331; deep 14).
+  Action counters: plain controls count from a restore, random + greedy = env − counters_started_env_step − 1 (deep 16; F11).
 - [ ] 5.2 Interim report (report.md, in place) labelled "original-four-game subset; full study incomplete"; results, seed variability,
       normalization effects, PDC diagnostics, incidents, limitations.
 - [ ] 5.3 Audit of the interim report (four passes + independent auditor); push.
