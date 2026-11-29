@@ -1,0 +1,147 @@
+........................................................................ [ 32%]
+........................................................................ [ 65%]
+........................................................................ [ 97%]
+.FFFF                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_control_trajectories_equal_pre_amendment_code[c51-plain-Breakout-s2-ref] _
+
+tmp_path = PosixPath('/tmp/pytest-of-vineethb/pytest-0/test_control_trajectories_equa0')
+case = 'c51-plain-Breakout-s2-ref'
+
+    @DET
+    @pytest.mark.parametrize("case", ["c51-plain-Breakout-s2-ref", "c51-plain-Breakout-s2-fused",
+                                      "pdc-layernorm-Seaquest-s1-ref", "pdc-layernorm-Seaquest-s1-fused"])
+    def test_control_trajectories_equal_pre_amendment_code(tmp_path, case):
+        """Mean-behavior controls at the current code reproduce the pre-amendment code (908baec) bitwise over 1,500 steps:
+        replay actions and flags, pre-amendment counters, online/target/Adam parameters, RNG states, normalizer and the
+        training-diagnostic records. The fixture was produced by tests/ars/fixtures/control_regression.py at 908baec."""
+        pytest.importorskip("ale_py")
+        cr = _control_regression_module()
+        ref = json.load(open(FIXTURE)).get(cr.env_key())
+        if ref is None:
+            pytest.skip(f"no 908baec reference for {cr.env_key()} (digests are backend/version specific)")
+        got = cr.run_case(case, str(tmp_path))
+        exp = ref["cases"][case]
+        assert ref["source_commit"] == "908baec"
+>       assert got == exp, {k: (got[k], exp[k]) for k in exp if got.get(k) != exp[k]}
+E       AssertionError: {'online': ('9fbb2ba7a8b38ff3e2918c4324e968f63bc94d0aa51d4da13a49bd9b1da68448', '4d3f15f9b3ba509c79ace0806d6bae52b4de6...8c4f0a08f2b063227f77cbff2b5fed7597da84edb26b539b', '2b7aaf55543bac413432fbbe72613028719259cb61d3041de6ae17edd2ac1bf3')}
+E       assert {'config_hash... 2, ...}, ...} == {'act_rng': '...92, ...}, ...}
+E         
+E         Omitting 9 identical items, use -vv to show
+E         Differing items:
+E         {'target': '36eb951d2efb32825517baf0c0da0b07a7e96176f1d958e8bec7f4ecd9e53df7'} != {'target': 'fb208276475d31e786b233fd92edcdd9cb3680e9af278b6a5ed06a4797c3079b'}
+E         {'train_diag': 'e653b9840599e0f38c4f0a08f2b063227f77cbff2b5fed7597da84edb26b539b'} != {'train_diag': '2b7aaf55543bac413432fbbe72613028719259cb61d3041de6ae17edd2ac1bf3'}
+E         {'opt': '49788a3db9d3a4ba178890be84802c3003a3db29242d4951ec0570f1d0816ddb'} != {'opt': '6906d1be88afc7e10980fdedec63b3d81a125084539200e49f0465292fae431b'}
+E         {'online': '9fbb2ba7a8b38ff3e2918c4...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/ars/test_upper_tail.py:908: AssertionError
+_ test_control_trajectories_equal_pre_amendment_code[c51-plain-Breakout-s2-fused] _
+
+tmp_path = PosixPath('/tmp/pytest-of-vineethb/pytest-0/test_control_trajectories_equa1')
+case = 'c51-plain-Breakout-s2-fused'
+
+    @DET
+    @pytest.mark.parametrize("case", ["c51-plain-Breakout-s2-ref", "c51-plain-Breakout-s2-fused",
+                                      "pdc-layernorm-Seaquest-s1-ref", "pdc-layernorm-Seaquest-s1-fused"])
+    def test_control_trajectories_equal_pre_amendment_code(tmp_path, case):
+        """Mean-behavior controls at the current code reproduce the pre-amendment code (908baec) bitwise over 1,500 steps:
+        replay actions and flags, pre-amendment counters, online/target/Adam parameters, RNG states, normalizer and the
+        training-diagnostic records. The fixture was produced by tests/ars/fixtures/control_regression.py at 908baec."""
+        pytest.importorskip("ale_py")
+        cr = _control_regression_module()
+        ref = json.load(open(FIXTURE)).get(cr.env_key())
+        if ref is None:
+            pytest.skip(f"no 908baec reference for {cr.env_key()} (digests are backend/version specific)")
+        got = cr.run_case(case, str(tmp_path))
+        exp = ref["cases"][case]
+        assert ref["source_commit"] == "908baec"
+>       assert got == exp, {k: (got[k], exp[k]) for k in exp if got.get(k) != exp[k]}
+E       AssertionError: {'online': ('9fbb2ba7a8b38ff3e2918c4324e968f63bc94d0aa51d4da13a49bd9b1da68448', '4d3f15f9b3ba509c79ace0806d6bae52b4de6...8c4f0a08f2b063227f77cbff2b5fed7597da84edb26b539b', '2b7aaf55543bac413432fbbe72613028719259cb61d3041de6ae17edd2ac1bf3')}
+E       assert {'config_hash... 2, ...}, ...} == {'act_rng': '...92, ...}, ...}
+E         
+E         Omitting 9 identical items, use -vv to show
+E         Differing items:
+E         {'target': '36eb951d2efb32825517baf0c0da0b07a7e96176f1d958e8bec7f4ecd9e53df7'} != {'target': 'fb208276475d31e786b233fd92edcdd9cb3680e9af278b6a5ed06a4797c3079b'}
+E         {'train_diag': 'e653b9840599e0f38c4f0a08f2b063227f77cbff2b5fed7597da84edb26b539b'} != {'train_diag': '2b7aaf55543bac413432fbbe72613028719259cb61d3041de6ae17edd2ac1bf3'}
+E         {'opt': '49788a3db9d3a4ba178890be84802c3003a3db29242d4951ec0570f1d0816ddb'} != {'opt': '6906d1be88afc7e10980fdedec63b3d81a125084539200e49f0465292fae431b'}
+E         {'online': '9fbb2ba7a8b38ff3e2918c4...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/ars/test_upper_tail.py:908: AssertionError
+_ test_control_trajectories_equal_pre_amendment_code[pdc-layernorm-Seaquest-s1-ref] _
+
+tmp_path = PosixPath('/tmp/pytest-of-vineethb/pytest-0/test_control_trajectories_equa2')
+case = 'pdc-layernorm-Seaquest-s1-ref'
+
+    @DET
+    @pytest.mark.parametrize("case", ["c51-plain-Breakout-s2-ref", "c51-plain-Breakout-s2-fused",
+                                      "pdc-layernorm-Seaquest-s1-ref", "pdc-layernorm-Seaquest-s1-fused"])
+    def test_control_trajectories_equal_pre_amendment_code(tmp_path, case):
+        """Mean-behavior controls at the current code reproduce the pre-amendment code (908baec) bitwise over 1,500 steps:
+        replay actions and flags, pre-amendment counters, online/target/Adam parameters, RNG states, normalizer and the
+        training-diagnostic records. The fixture was produced by tests/ars/fixtures/control_regression.py at 908baec."""
+        pytest.importorskip("ale_py")
+        cr = _control_regression_module()
+        ref = json.load(open(FIXTURE)).get(cr.env_key())
+        if ref is None:
+            pytest.skip(f"no 908baec reference for {cr.env_key()} (digests are backend/version specific)")
+        got = cr.run_case(case, str(tmp_path))
+        exp = ref["cases"][case]
+        assert ref["source_commit"] == "908baec"
+>       assert got == exp, {k: (got[k], exp[k]) for k in exp if got.get(k) != exp[k]}
+E       AssertionError: {'online': ('08e68e4977ede87bd5a8bfefda7dd745b933f9cb636ec2393e5080392f908903', '5f4ecb7a1aef72c97eb4b865d09758338f7fe...aae5a884b024aa8da66a116f98416987a368c2c6187d7b45', 'd5299e44c1e1d0193f75a310b7a429b8cdc5c81ab57e4b30a9e592692e405073')}
+E       assert {'config_hash... 2, ...}, ...} == {'act_rng': '...96, ...}, ...}
+E         
+E         Omitting 9 identical items, use -vv to show
+E         Differing items:
+E         {'target': 'cfa1e53b8d9951762401df43b6d13ceb61284ef6e816d231c18bf68548622026'} != {'target': '9a2ea5e53250417404e699e153643fbba08313528cfdbf825eab4d8612eebf7f'}
+E         {'train_diag': '7edb5b63f703617caae5a884b024aa8da66a116f98416987a368c2c6187d7b45'} != {'train_diag': 'd5299e44c1e1d0193f75a310b7a429b8cdc5c81ab57e4b30a9e592692e405073'}
+E         {'opt': 'e4105ed15f4be8b53d08185b31178b2a803bf74d89ba572c56ce3e4604061321'} != {'opt': 'f71f5d8759596415e28a34a7857842ede4074983cbd77cec0d52df97ff197274'}
+E         {'online': '08e68e4977ede87bd5a8bfe...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/ars/test_upper_tail.py:908: AssertionError
+_ test_control_trajectories_equal_pre_amendment_code[pdc-layernorm-Seaquest-s1-fused] _
+
+tmp_path = PosixPath('/tmp/pytest-of-vineethb/pytest-0/test_control_trajectories_equa3')
+case = 'pdc-layernorm-Seaquest-s1-fused'
+
+    @DET
+    @pytest.mark.parametrize("case", ["c51-plain-Breakout-s2-ref", "c51-plain-Breakout-s2-fused",
+                                      "pdc-layernorm-Seaquest-s1-ref", "pdc-layernorm-Seaquest-s1-fused"])
+    def test_control_trajectories_equal_pre_amendment_code(tmp_path, case):
+        """Mean-behavior controls at the current code reproduce the pre-amendment code (908baec) bitwise over 1,500 steps:
+        replay actions and flags, pre-amendment counters, online/target/Adam parameters, RNG states, normalizer and the
+        training-diagnostic records. The fixture was produced by tests/ars/fixtures/control_regression.py at 908baec."""
+        pytest.importorskip("ale_py")
+        cr = _control_regression_module()
+        ref = json.load(open(FIXTURE)).get(cr.env_key())
+        if ref is None:
+            pytest.skip(f"no 908baec reference for {cr.env_key()} (digests are backend/version specific)")
+        got = cr.run_case(case, str(tmp_path))
+        exp = ref["cases"][case]
+        assert ref["source_commit"] == "908baec"
+>       assert got == exp, {k: (got[k], exp[k]) for k in exp if got.get(k) != exp[k]}
+E       AssertionError: {'online': ('08e68e4977ede87bd5a8bfefda7dd745b933f9cb636ec2393e5080392f908903', '5f4ecb7a1aef72c97eb4b865d09758338f7fe...aae5a884b024aa8da66a116f98416987a368c2c6187d7b45', 'd5299e44c1e1d0193f75a310b7a429b8cdc5c81ab57e4b30a9e592692e405073')}
+E       assert {'config_hash... 2, ...}, ...} == {'act_rng': '...96, ...}, ...}
+E         
+E         Omitting 9 identical items, use -vv to show
+E         Differing items:
+E         {'target': 'cfa1e53b8d9951762401df43b6d13ceb61284ef6e816d231c18bf68548622026'} != {'target': '9a2ea5e53250417404e699e153643fbba08313528cfdbf825eab4d8612eebf7f'}
+E         {'train_diag': '7edb5b63f703617caae5a884b024aa8da66a116f98416987a368c2c6187d7b45'} != {'train_diag': 'd5299e44c1e1d0193f75a310b7a429b8cdc5c81ab57e4b30a9e592692e405073'}
+E         {'opt': 'e4105ed15f4be8b53d08185b31178b2a803bf74d89ba572c56ce3e4604061321'} != {'opt': 'f71f5d8759596415e28a34a7857842ede4074983cbd77cec0d52df97ff197274'}
+E         {'online': '08e68e4977ede87bd5a8bfe...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/ars/test_upper_tail.py:908: AssertionError
+=========================== short test summary info ============================
+FAILED tests/ars/test_upper_tail.py::test_control_trajectories_equal_pre_amendment_code[c51-plain-Breakout-s2-ref]
+FAILED tests/ars/test_upper_tail.py::test_control_trajectories_equal_pre_amendment_code[c51-plain-Breakout-s2-fused]
+FAILED tests/ars/test_upper_tail.py::test_control_trajectories_equal_pre_amendment_code[pdc-layernorm-Seaquest-s1-ref]
+FAILED tests/ars/test_upper_tail.py::test_control_trajectories_equal_pre_amendment_code[pdc-layernorm-Seaquest-s1-fused]
+4 failed, 217 passed in 2795.64s (0:46:35)

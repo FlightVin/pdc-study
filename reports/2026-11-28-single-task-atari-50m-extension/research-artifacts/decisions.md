@@ -277,3 +277,19 @@ milestone's 0–10M part for continuations. Training code and running jobs stay 
 Status 20:58: scripts/ars/wandb_sync.py (17e74a4); 24 phase-1 runs uploaded and checked independently (canary
 39/39 evaluation points, 7,495/7,495 losses, no duplicate steps); recurring job arx-wandb-sync 11316133 pending on
 preempt_cpu_qos. Measured W&B semantics: resume overwrites re-sent steps in place (docstring corrected).
+
+## I-X6 — pinned CPU suite: 4 control-regression failures caused by CPU hardware, not by code (recorded 23:16)
+Evidence: arx-test-suite-cpu 11313892 (31c5b70, babel-n5-20, no AVX-512) ended FAILED at 23:08: 217 passed, 4 failed,
+all in test_control_trajectories_equal_pre_amendment_code
+(results/tests/suite_31c5b70_cpu_babel-n5-20_11313892.txt). In each case the 9 discrete fields matched the 908baec
+fixture: replay actions, rewards and flags; act and replay RNG states; counters; normalizer; record count. Only the
+floating-point fields differed: online, target and Adam parameters, and train_diag.
+Cause: the fixture was made on babel-y5-16 (INTEL XEON GOLD 6530, AVX-512); XLA:CPU code depends on the host
+instruction set. The fixture key (backend, jax, jaxlib) did not include the CPU model.
+Discriminating test (standby 11315270, babel-v5-32, AMD EPYC 7763, 23:10–23:13): the same driver on the 908baec tree
+and on the 31c5b70 tree gave identical digests in all 4 cases, all fields. Both differed from the y5-16 fixture in
+exactly the 4 floating-point fields. So the amendment left control trajectories bitwise unchanged on that node.
+Fix (9739504, tests only): the fixture is keyed by CPU model and holds both entries; other models skip. Result: 4/4
+pass on babel-v5-32 and 4/4 on babel-y5-16
+(results/tests/control_regression_9739504_two_cpu_models.txt). No production code or run is affected. The CPU suite
+is otherwise 217/221 at 31c5b70; the 2 known LayerNorm-PDC CPU tolerance failures did not occur on this node.

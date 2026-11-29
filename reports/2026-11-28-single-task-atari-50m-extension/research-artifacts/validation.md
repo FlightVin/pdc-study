@@ -76,3 +76,10 @@ by the linear-time coverage merge, whose coverage/old-checkpoint/no-effect/inter
 Known CPU-only tolerance failures (pre-existing at HEAD before the amendment, pass on GPU): test_pdc
 `test_targets_common_action_level1_and_level_recursion[layernorm]` (1.5e-6 vs 1e-6) and
 `test_zero_aux_weight_reproduces_standalone_hlgauss[layernorm]` (2.66e-5 vs 1e-6).
+
+## Pinned CPU suite at 31c5b70 (job 11313892, babel-n5-20; 2026-11-28 22:21–23:08)
+217 passed, 4 failed (control-regression digests vs a fixture made on a different CPU model). Incident I-X6 in
+decisions.md: on one node, 908baec and 31c5b70 give identical digests in all 4 cases. With the fixture keyed by CPU
+model (9739504), the test passes 4/4 on babel-v5-32 and 4/4 on babel-y5-16. Gate 10 (controls unchanged) remains PASS.
+Logs: results/tests/suite_31c5b70_cpu_babel-n5-20_11313892.txt, results/tests/control_regression_9739504_two_cpu_models.txt.
+GPU suite: still pending (no GPU standby has started).

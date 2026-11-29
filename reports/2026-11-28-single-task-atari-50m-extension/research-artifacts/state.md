@@ -26,7 +26,8 @@ Updated 2026-11-28 18:38 EST. Stage: **PHASE 1 RUNNING (plain controls)**; layer
 - Upper-tail amendment: audits UT-M/UT-I/UT-F resolved; gates 1–12 pass on CPU; manifest 160. Canary 11313929 and
   8 layernorm control jobs pending on preempt (Priority). Other 15 upper-tail jobs follow the canary's checks.
 - W&B (I-X5): 24 phase-1 runs on RL-experiments/pdc-study group arx (verified); recurring sync 11316133 running since 22:21 (15-min passes).
-- Pinned CPU suite 11313892 (31c5b70) running since 22:21; GPU standby 11311263 pending; CPU standby 11315270 running
+- Pinned CPU suite 11313892 (31c5b70): 217/221; the 4 failures are CPU-model fixture mismatches, no regression (I-X6, fixed
+  9739504); GPU standby 11311263 pending; CPU standby 11315270 running
   since 22:21 (13 h; expires ~11:21 Sunday); 11309978 expires ~23:32. Review gap G3 (22:17/22:47 slots; outage).
 
 ## Forecast (80 + 80 runs; measured ~650 steps/s per run, 3 per GPU on general, 2 per GPU planned on preempt)
