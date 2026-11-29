@@ -61,13 +61,13 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 ## 4. Phase 1 production (80 runs; original four games)
 - [x] 4.1 Canary arx-p1-plain-breakout-s1 (11310660, a0ba30d): 11M checkpoint + evaluations PASS 12:03:50.
 - [x] 4.2 Other 7 phase-1 plain jobs submitted 12:04–12:08 (11310752/53/57/58/64/91/95).
-- [~] 4.3 Layernorm controls (8 jobs, 24 runs; family canary evidence D-X18): arx-p1-ln-breakout-s1 (11313906) RUNNING on
-      general since 07:39 Sunday (D-X18 rebalance); 7 pending on preempt, moved to general as plain jobs finish.
+- [~] 4.3 Layernorm controls (8 jobs, 24 runs; family canary evidence D-X18): 7 jobs on general (07:39–12:39 Sunday);
+      breakout-s2 hung on babel-o9-16 (I-X8), resubmitted 11325763, pending on general; seaquest-s1 restored 12:39.
 - [~] 4.3b Upper-tail (16 jobs, 32 runs): canary 11313929 PASS 07:43 (D-X23); 15 submitted (preempt); the first
       layernorm upper-tail job to start is the canary for that combination.
 - [x] 4.4 run_manifest.json regenerated at a0ba30d (35fd43c).
-- [~] 4.5 All 80 at 50M; all evaluations, aux readouts, diagnostics; checkpoints verified. 18/80 complete at 07:38
-      Sunday (16 continuations, pdc-qbert-s1, pdc-qbert-s2), each with final 100+100 evaluations and TRAIN_DONE counters.
+- [~] 4.5 All 80 at 50M; all evaluations, aux readouts, diagnostics; checkpoints verified. 24/80 complete at 09:39
+      Sunday (all plain controls), each with final 100+100 evaluations and TRAIN_DONE counters.
 - [ ] 4.6 I-X8 code finding: run quarantine only under the trainer lock (run_pack/recovery order); test; release with
       the next code change (not mid-phase).
 
