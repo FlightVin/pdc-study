@@ -32,7 +32,7 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
 - W&B: uploader 11321268 (f878ec2; I-X7) running; finished runs on W&B to 50M, verified.
 - Standbys: CPU 11322227 (ends 19:48), 11315270 (ends ≈ 11:21); GPU 11311263 pending.
 
-## Forecast (general only; measured 555 steps/s per layernorm run at 3 per GPU, 737 per upper-tail run at 2 per GPU)
+## Forecast (general only; layernorm 612–646 steps/s per run on EPYC nodes, 466–527 on a Xeon 4314 node; upper-tail 750–762 at 2 per GPU)
 | item | estimate |
 |---|---|
 | canary 50M | Monday ≈ 02:30 |
@@ -48,7 +48,7 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
 | review | task id | schedule | created | last run | next due | failures |
 |---|---|---|---|---|---|---|
 | ARX HOURLY REVIEW | 81ab3210 | minute 17, hourly | 2026-11-28 13:13 | 10:35 (review 26) | 11:17 slot | gap G1 |
-| ARX DEEP REVIEW | 19ce6bba | minute 47, every 2 h | 2026-11-28 13:13 | 08:55 (deep 11) | 10:47 slot | gap G2 |
+| ARX DEEP REVIEW | 19ce6bba | minute 47, every 2 h | 2026-11-28 13:13 | 10:54 (deep 12) | 12:47 slot | gap G2 |
 Prompt texts: `reviews/cron_prompts.md` (restore from there if missing; memory rule `ars-review-restore`).
 History: 2ecb792d / cb90a4a5 created 08:54–08:57 with pre-amendment scope (72 runs, seeds 1–3); deleted 09:35 and
 replaced by the amended prompts above (no duplicate loops; CronList checked).
