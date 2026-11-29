@@ -193,9 +193,15 @@ def paired(summary):
 
 
 # ------------------------------------------------------------------------------------------------ figures
-def method_legend(ax, methods, loc="upper left"):
-    hs = [plt.Line2D([], [], color=COLOR[m], ls=STYLE[m], lw=2, marker=MARK[m], ms=5) for m in methods]
-    ax.legend(hs, [LABEL[m] for m in methods], loc=loc, fontsize=8)
+def method_legend(ax, methods, loc=None):
+    """One legend per figure, above the panels (never over data); later calls on the same figure are no-ops."""
+    fig = ax.figure
+    if getattr(fig, "_method_legend", False):
+        return
+    fig._method_legend = True
+    hs = [plt.Line2D([], [], color=COLOR[m], ls=STYLE[m], lw=2, marker=MARK[m], ms=5) for m in METHODS]
+    fig.legend(hs, [LABEL[m] for m in METHODS], loc="lower center", bbox_to_anchor=(0.5, 0.995), ncol=3,
+               fontsize=9)
 
 
 def fig_curves(runs, out, mode, arch="plain", beh="mean"):
@@ -223,7 +229,7 @@ def fig_curves(runs, out, mode, arch="plain", beh="mean"):
         method_legend(ax, ms)
     axes[0][0].set_ylabel(f"evaluation return (raw), sticky {mode}")
     fig.suptitle(f"Mean-policy evaluation return, {arch} network, {beh} behavior (thin: seeds 1 and 2; thick: mean "
-                 f"of seeds; dotted vertical: 10M milestone)", fontsize=9, color=INK2, y=1.02)
+                 f"of seeds; dotted vertical: 10M milestone)", fontsize=9, color=INK2, y=1.09)
     name = f"curves_eval_{arch}_{beh}_sticky{mode.replace('.', '')}.png"
     fig.savefig(os.path.join(out, "figures", name))
     plt.close(fig)
@@ -255,7 +261,7 @@ def fig_final(summary, out, arch="plain", beh="mean"):
                 ax.set_ylabel(f"return at 50M, sticky {mode}")
     fig.suptitle("Final evaluation at 50M: 100 episodes per run and mode (marker: seed mean; filled = seed 1, open = "
                  "seed 2; bar: 95% interval over episodes; black line: mean of seeds)", fontsize=9, color=INK2,
-                 y=1.01)
+                 y=1.06)
     name = f"final50m_{arch}_{beh}.png"
     fig.savefig(os.path.join(out, "figures", name))
     plt.close(fig)
@@ -283,12 +289,14 @@ def fig_paired(pairs, out, arch="plain", beh="mean"):
         ax.set_title(c, color=INK, fontsize=10)
         ax.grid(axis="x", visible=False)
     axes[0][0].set_ylabel("difference at 50M / mean of all\nmethods' 50M score in that game")
-    hs = [plt.Line2D([], [], color=INK, marker="o", ls="none", ms=6), plt.Line2D([], [], color=INK2, marker="o",
-          ls="none", mfc="white", ms=6), plt.Line2D([], [], color=INK2, marker="D", ls="none", ms=6)]
-    axes[0][-1].legend(hs, ["seed 1, sticky 0.25", "seed 2 (open)", "diamond: sticky 0"], fontsize=8,
-                       loc="upper right")
+    hs = [plt.Line2D([], [], color=INK, marker="o", ls="none", ms=6),
+          plt.Line2D([], [], color=INK2, marker="o", ls="none", mfc="white", ms=6),
+          plt.Line2D([], [], color=INK, marker="D", ls="none", ms=6),
+          plt.Line2D([], [], color=INK2, marker="D", ls="none", mfc="white", ms=6)]
+    fig.legend(hs, ["seed 1, sticky 0.25", "seed 2, sticky 0.25", "seed 1, sticky 0", "seed 2, sticky 0"],
+               loc="lower center", bbox_to_anchor=(0.5, 0.995), ncol=4, fontsize=9)
     fig.suptitle("Seed-matched differences of the final 50M score, scaled per game (no pooling across games)",
-                 fontsize=9, color=INK2, y=1.02)
+                 fontsize=9, color=INK2, y=1.09)
     name = f"paired_final_{arch}_{beh}.png"
     fig.savefig(os.path.join(out, "figures", name))
     plt.close(fig)
@@ -328,7 +336,7 @@ def fig_train(runs, out, arch="plain", beh="mean"):
         method_legend(ax, list(dict.fromkeys(ms)))
     axes[0][0].set_ylabel("training episode return (raw),\nmean per 1M steps")
     fig.suptitle("Behavior-policy (training) returns, ε-greedy; not the evaluation metric (seed 1 solid tone, seed 2 "
-                 "lighter)", fontsize=9, color=INK2, y=1.02)
+                 "lighter)", fontsize=9, color=INK2, y=1.09)
     name = f"train_returns_{arch}_{beh}.png"
     fig.savefig(os.path.join(out, "figures", name))
     plt.close(fig)
@@ -383,7 +391,7 @@ def fig_diag(runs, out, arch="plain", beh="mean"):
             if i == len(rowspec) - 1:
                 ax.set_xlabel("training agent steps (M)")
     fig.suptitle("Training diagnostics, mean per 1M steps (seed 1 solid tone, seed 2 lighter)", fontsize=9,
-                 color=INK2, y=1.0)
+                 color=INK2, y=1.05)
     name = f"diagnostics_{arch}_{beh}.png"
     fig.savefig(os.path.join(out, "figures", name))
     plt.close(fig)
@@ -426,9 +434,9 @@ def fig_pdc(runs, out, arch="plain", beh="mean"):
     axes[1][0].set_ylabel("greedy action agreement\nwith the base head (probe)")
     hs = [plt.Line2D([], [], color=INK, marker="o", ms=5), plt.Line2D([], [], color=INK2, marker="o", ms=5,
                                                                      mfc="white")]
-    axes[0][-1].legend(hs, ["seed 1", "seed 2"], fontsize=8)
+    fig.legend(hs, ["seed 1", "seed 2"], loc="lower center", bbox_to_anchor=(0.5, 0.995), ncol=2, fontsize=9)
     fig.suptitle("PDC heads at 50M (diagnostic only: acting on a level head is not the PDC policy)", fontsize=9,
-                 color=INK2, y=1.0)
+                 color=INK2, y=1.05)
     name = f"pdc_heads_{arch}_{beh}.png"
     fig.savefig(os.path.join(out, "figures", name))
     plt.close(fig)
