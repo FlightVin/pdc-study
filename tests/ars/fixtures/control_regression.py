@@ -10,7 +10,10 @@ How control_regression_908baec.json was produced (2026-11-28, CPU standby 113099
   cp tests/ars/fixtures/control_regression.py to ~/ae-pdc/work/ars-908baec/
   srun --jobid=11309978 --overlap bash -lc "cd ~/ae-pdc/work/ars-908baec && source scripts/ars/env.sh &&
       export JAX_PLATFORMS=cpu ARS_SOURCE_COMMIT=908baec && python control_regression.py out.json"
-A digest is only comparable on the same backend and jax/jaxlib version; the test skips otherwise. Add a GPU entry by
+A digest is only comparable on the same backend, jax/jaxlib version and (CPU backend) CPU model; the test skips otherwise.
+Entries (all produced by this driver with the 908baec source tree): INTEL(R) XEON(R) GOLD 6530 (babel-y5-16, standby
+11309978, the original fixture) and AMD EPYC 7763 64-Core Processor (babel-v5-32, standby 11315270, 2026-11-28 23:12;
+on that node 31c5b70 gave identical digests in all four cases, I-X6). Add a GPU entry by
 running the same command on a GPU node (without JAX_PLATFORMS=cpu, with ARS_DETERMINISTIC=1).
 """
 import hashlib
@@ -43,9 +46,23 @@ def tree_sha(tree):
     return sha(b"".join(np.ascontiguousarray(np.asarray(x)).tobytes() for x in jax.tree_util.tree_leaves(tree)))
 
 
+def cpu_model():
+    """First 'model name' of /proc/cpuinfo. XLA:CPU code generation depends on the host instruction set (AVX-512 or
+    not), so CPU digests are comparable only on the same CPU model (incident I-X6, 2026-11-28)."""
+    try:
+        with open("/proc/cpuinfo") as fh:
+            for line in fh:
+                if line.lower().startswith("model name"):
+                    return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return "unknown"
+
+
 def env_key():
     import jaxlib
-    return f"{jax.default_backend()}|jax {jax.__version__}|jaxlib {jaxlib.__version__}"
+    key = f"{jax.default_backend()}|jax {jax.__version__}|jaxlib {jaxlib.__version__}"
+    return key + (f"|{cpu_model()}" if jax.default_backend() == "cpu" else "")
 
 
 def run_case(name, root):

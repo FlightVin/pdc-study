@@ -901,7 +901,7 @@ def test_control_trajectories_equal_pre_amendment_code(tmp_path, case):
     cr = _control_regression_module()
     ref = json.load(open(FIXTURE)).get(cr.env_key())
     if ref is None:
-        pytest.skip(f"no 908baec reference for {cr.env_key()} (digests are backend/version specific)")
+        pytest.skip(f"no 908baec reference for {cr.env_key()} (digests are backend, version and CPU-model specific)")
     got = cr.run_case(case, str(tmp_path))
     exp = ref["cases"][case]
     assert ref["source_commit"] == "908baec"
