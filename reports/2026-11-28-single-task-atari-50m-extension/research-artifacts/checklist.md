@@ -90,6 +90,8 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
   - [ ] 5.0b PDC upper-tail Breakout s1 behavior collapse from ≈ 25M (deep 20): training return 23 → 4, coverage window
         32K → 3.7K cells, bonus-changed share 0.29 → 0.42; mean evaluation equal to plain PDC (11.2 vs 10.7). Assess
         with seed 2 and other games in the exploration comparison; no tuning (β, ρ, k fixed).
+        Deep 24: no early collapse to 6–7M in qbert-s1, seaquest-s1, breakout-s2; PDC breakout-s2 coverage dipped at
+        4–5M and recovered; PDC bonus-changed share 0.31–0.46 vs C51 0.19–0.31.
 - [ ] 5.1 analyze.py for 4 games × 3 methods × 2 archs × 2 seeds; interactions; 10M milestone comparison.
   Take each run's behavior from run_manifest.json, never from config.json (pre-move controls lack the field; deep 4 D4-1).
   Take segment commits from config.json + ledger + sacct and code_segments.jsonl (it starts at 1ee3331; deep 14).
