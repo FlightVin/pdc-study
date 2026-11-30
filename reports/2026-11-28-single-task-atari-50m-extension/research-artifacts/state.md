@@ -37,9 +37,9 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
 ## Forecast (general only; layernorm 612–646 steps/s per run on EPYC nodes, 466–527 on a Xeon 4314 node; upper-tail 750–762 at 2 per GPU)
 | item | estimate |
 |---|---|
-| canary 50M | Monday ≈ 02:30 |
-| first layernorm wave | Monday ≈ 08:40–10:00 |
-| phase-1 training complete | ≈ Wednesday 2 December morning (two more waves); earlier if preempt grants GPUs |
+| canary 50M | done 03:12 Monday |
+| first layernorm wave | 3 jobs done 07:50–08:29 Monday; 3 more ≈ 09:50–10:35; qbert-s1 ≈ 13:05; seaquest-s2 ≈ Tuesday 01:30 |
+| phase-1 training complete | ≈ Wednesday 2 December midday–afternoon (review 48: layernorm upper-tail jobs start Tuesday after the plain upper-tail jobs; speed unmeasured); earlier if preempt grants GPUs |
 | interim report, then phase 2 (automatic) | after phase 1 + analysis and audit |
 
 ## Blockers
