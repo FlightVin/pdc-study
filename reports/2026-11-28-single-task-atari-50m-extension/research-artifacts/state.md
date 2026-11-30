@@ -27,7 +27,7 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
   counters.
 - Layernorm controls (15:36): 7 jobs training on general (seaquest-s1 restored 12:39, breakout-s2 restored 15:38 on
   o9-20, both after I-X8 hangs). Seaquest-s2 11313924 (stopped 15:34 off slow node babel-w9-22, D-X24; signal
-  checkpoints 5.12M–5.86M) waits for the next free general GPU.
+  checkpoints 5.12M–5.86M) restarted 03:16 Mon on babel-x9-32; restore exact (0 files quarantined).
 - Upper-tail: canary 11313929 PASS 07:43 (D-X23); COMPLETED 03:12 Mon (both runs 50M, 100+100 final evaluations, 16 PDC aux readouts, EVAL_DONE; verified 03:14; harvested); 15 phase-1 jobs queued on preempt. The first
   layernorm upper-tail job is the canary for that combination.
 - Code: src identical to 31c5b70 in every run (pins 114d790, 9b988e0, c23d529).
@@ -49,7 +49,7 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
 ## Review schedule (session crons; restore from this text if missing — memory rule `ars-review-restore`)
 | review | task id | schedule | created | last run | next due | failures |
 |---|---|---|---|---|---|---|
-| ARX HOURLY REVIEW | 81ab3210 | minute 17, hourly | 2026-11-28 13:13 | 02:32 Mon (review 42) | 03:17 slot | gap G1 |
+| ARX HOURLY REVIEW | 81ab3210 | minute 17, hourly | 2026-11-28 13:13 | 03:32 Mon (review 43) | 04:17 slot | gap G1 |
 | ARX DEEP REVIEW | 19ce6bba | minute 47, every 2 h | 2026-11-28 13:13 | 02:53 Mon (deep 20) | 04:47 slot | gap G2 |
 Prompt texts: `reviews/cron_prompts.md` (restore from there if missing; memory rule `ars-review-restore`).
 History: 2ecb792d / cb90a4a5 created 08:54–08:57 with pre-amendment scope (72 runs, seeds 1–3); deleted 09:35 and
