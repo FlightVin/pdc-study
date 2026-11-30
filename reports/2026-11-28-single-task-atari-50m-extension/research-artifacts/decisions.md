@@ -388,3 +388,8 @@ Action (D-X23 order: layernorm controls are all running, so the 7 plain upper-ta
 Correction: hourly reviews 45–47 said the first freed GPU would go to 11322851 (layernorm upper-tail Breakout s1). That
 contradicted D-X23, which puts the 7 plain upper-tail jobs before the 8 layernorm upper-tail jobs. The action follows
 D-X23. The layernorm upper-tail canary (11322851) comes after the plain upper-tail jobs.
+Update (08:06): job 11313906 (layernorm breakout-s1) COMPLETED 08:03:15 (exit 0:0). Its three runs were verified at 08:05:
+TRAIN_DONE at 50M with every counter identity exact; no restart; 74 + 74 points; 100 + 100 at 10M and 50M; PDC aux 16;
+EVAL_DONE; no missing.json. Harvested. 08:05:22: 11322836 (arx-p1-ut-plain-qbert-s1) hold/update/release with the same
+settings and ExcNodeList. It started 08:06:04 on babel-m5-28, the node that held the breakout-s1 job (review 46: node
+load 12–23). Its throughput is checked at the next review. Phase 1: 32/80 complete.

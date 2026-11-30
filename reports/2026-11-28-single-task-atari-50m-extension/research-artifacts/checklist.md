@@ -62,7 +62,7 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 ## 4. Phase 1 production (80 runs; original four games)
 - [x] 4.1 Canary arx-p1-plain-breakout-s1 (11310660, a0ba30d): 11M checkpoint + evaluations PASS 12:03:50.
 - [x] 4.2 Other 7 phase-1 plain jobs submitted 12:04–12:08 (11310752/53/57/58/64/91/95).
-- [~] 4.3 Layernorm controls (8 jobs, 24 runs; family canary evidence D-X18): asterix-s1 job COMPLETED 07:50 Mon, verified (D-X25); 7 jobs on general (07:39–12:39 Sunday);
+- [~] 4.3 Layernorm controls (8 jobs, 24 runs; family canary evidence D-X18): asterix-s1 (07:50) and breakout-s1 (08:03) jobs COMPLETED Mon, verified (D-X25); 7 jobs on general (07:39–12:39 Sunday);
       breakout-s2 hung on babel-o9-16 (I-X8), resubmitted 11325763, pending on general; seaquest-s1 restored 12:39.
 - [~] 4.3b Upper-tail (16 jobs, 32 runs): canary 11313929 PASS 07:43 (D-X23), COMPLETED 03:12 Mon, artifacts verified (deep 20, 03:14); 15 submitted (preempt); the first
       layernorm upper-tail job to start is the canary for that combination.
