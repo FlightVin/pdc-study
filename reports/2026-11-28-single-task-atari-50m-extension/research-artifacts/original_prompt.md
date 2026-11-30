@@ -1637,3 +1637,14 @@ Orchestrator reading (recorded, not part of the instruction): one file, `report.
 the preliminary, interim and final report, updated in place. The preliminary version covers only completed phase-1
 runs and is labelled so. It is not the audited interim report: phase 2 still starts only after the audited interim
 report (all 80 phase-1 runs) is pushed, per the two-phase instruction.
+
+---
+
+# Owner instruction — 2026-11-30 12:47 EST (LayerNorm amendment to report.md)
+
+> You are tasked with amending the report with layer norm results once all layer norm results are done. Please also briefly state what we know from layer norm results presently.
+
+Orchestrator reading (recorded, not part of the instruction): when the 24 phase-1 LayerNorm mean-behavior controls are
+complete (the last job, layernorm seaquest-s2 11313924, is forecast ≈ Tuesday 00:45), amend report.md in place with a
+LayerNorm section (plain vs LayerNorm per method, game and seed; still labelled preliminary and not audited). The
+LayerNorm upper-tail runs are added when they finish, with the interim report. The owner may correct this reading.

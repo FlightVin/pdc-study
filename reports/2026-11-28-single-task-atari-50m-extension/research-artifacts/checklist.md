@@ -20,6 +20,8 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       mean-based; β 1, ρ 0.5, PDC level 4 fixed; gates §12 (1–12); three independent audits; external certification
       requested and marked PENDING until real reviews arrive.
 - [~] 0.16 Report file (owner 2026-11-29 16:09): report.md only, updated in place (preliminary → audited interim → final); never an interim-report.md. Preliminary version for completed phase-1 runs written ASAP (5.0).
+- [ ] 0.17 Owner 2026-11-30 12:47: amend report.md with the LayerNorm results once they are all done (24 phase-1
+      LayerNorm controls, ≈ Tuesday 00:45; LayerNorm upper-tail runs added with the interim). In place; preliminary label.
 - [~] 0.13 Independent audits (D-X16): findings and resolutions recorded; disagreements visible; claims traceable.
 - [ ] 0.14 Final four-pass audit; final report; handover.
 
