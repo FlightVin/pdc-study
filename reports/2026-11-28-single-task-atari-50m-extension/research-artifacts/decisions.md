@@ -442,3 +442,7 @@ Update (10:23): 11338203 (plain ut qbert-s2) started 09:40:04 on babel-q5-24. Jo
 COMPLETED 10:20:51 (exit 0:0); its three runs were verified (all checks pass; no restart; PDC aux 16). Harvested.
 10:22:00: 11322841 (arx-p1-ut-plain-seaquest-s2) moved to general (same settings, 14 exclusions); PENDING at 10:22,
 waiting for a node. Phase 1: 41/80 complete.
+Update (10:25): job 11325763 (layernorm breakout-s2) COMPLETED 10:23:05 (exit 0:0); its three runs were verified (all
+checks pass; restarts 1 each from I-X8; PDC aux 16). Harvested. 10:24:40: 11322843 (arx-p1-ut-plain-asterix-s1) moved to
+general (same settings, 14 exclusions). 11322841 and 11322843 are PENDING on general (Resources: the partition has no free
+node that meets the constraints; our QOS limit is not reached, 6 of 8 in use). Phase 1: 44/80 complete.
