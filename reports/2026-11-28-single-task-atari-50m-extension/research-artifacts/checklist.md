@@ -22,6 +22,12 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 - [~] 0.16 Report file (owner 2026-11-29 16:09): report.md only, updated in place (preliminary → audited interim → final); never an interim-report.md. Preliminary version for completed phase-1 runs written ASAP (5.0).
 - [ ] 0.17 Owner 2026-11-30 12:47: amend report.md with the LayerNorm results once they are all done (24 phase-1
       LayerNorm controls, ≈ Tuesday 00:45; LayerNorm upper-tail runs added with the interim). In place; preliminary label.
+- [ ] 0.18 Owner 2026-11-30 (recorded 12:56): HNS + IQM from final 50M evaluations (no clipping; fixed cited table saved with
+      the artifacts; protocol differences disclosed; per-run and seed-mean HNS beside raw; IQM 25% trim over individual
+      game–seed runs per method × arch × behavior; sticky 0.25 primary, 0.0 separate; controls and upper-tail separate;
+      final checkpoint only; balanced sets only). Plain + LayerNorm update together when the 24 LayerNorm controls are
+      done (with 0.17), with a compact IQM table. Final report: all 8 games, four-game summary kept and labelled.
+      Independent verification; reproducible scripts/tables; note the 2-seed limit. Analysis only.
 - [~] 0.13 Independent audits (D-X16): findings and resolutions recorded; disagreements visible; claims traceable.
 - [ ] 0.14 Final four-pass audit; final report; handover.
 

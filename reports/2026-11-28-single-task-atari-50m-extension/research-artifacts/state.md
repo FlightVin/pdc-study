@@ -42,6 +42,10 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
 | phase-1 training complete | ≈ Wednesday 2 December midday–afternoon (review 48: layernorm upper-tail jobs start Tuesday after the plain upper-tail jobs; speed unmeasured); earlier if preempt grants GPUs |
 | interim report, then phase 2 (automatic) | after phase 1 + analysis and audit |
 
+## Reporting requirements (owner 2026-11-30)
+- report.md gets the LayerNorm results (0.17) together with HNS and IQM (0.18) when the 24 phase-1 LayerNorm controls
+  are complete (≈ Tuesday 00:45). Reference: DQN Zoo atari_data.py @ 359945d. Final report: 8-game and 4-game aggregates.
+
 ## Blockers
 - Preempt: 0/24 GPUs for this study since Saturday ≈ 17:20 (Priority). All progress is on the 8 general GPUs.
 - Repack of plain PDC runs (proposed 23:33–06:34) was not approved; no repack was done. Moot once plain runs end.

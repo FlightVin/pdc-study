@@ -1,0 +1,24 @@
+{
+  "source": "DeepMind DQN Zoo, dqn_zoo/atari_data.py (_ATARI_DATA), https://github.com/google-deepmind/dqn_zoo/blob/359945dcb6f6a04f16e380b210c4f22b57681905/dqn_zoo/atari_data.py",
+  "source_commit": "359945dcb6f6a04f16e380b210c4f22b57681905 (latest commit touching the file, committed 2023-03-02T11:22:06Z; read 2026-11-30)",
+  "source_protocol": "Per the file's docstring: undiscounted evaluation returns averaged over at least 3 episodes per game; each episode starts after a uniform random number of no-op actions in [1, 30]; 'random' = uniform random actions; 'human' = professional human game tester; episodes capped at 108,000 frames (30 minutes).",
+  "our_protocol": "ALE minimal action set; frame skip 4; sticky actions 0.25 (primary) or 0.0; no no-op starts; epsilon 0.001; episode cap 27,000 agent steps = 108,000 frames; 100 episodes per run at 50M; life loss not terminal.",
+  "protocol_differences": [
+    "Reference episodes use 1-30 random no-op starts; ours use none (sticky actions supply stochasticity at sticky 0.25; sticky 0.0 runs are nearly deterministic apart from epsilon 0.001).",
+    "Reference agents played without sticky actions; our primary evaluation uses sticky actions 0.25, which usually lowers agent scores.",
+    "Reference scores average at least 3 episodes; ours average 100 episodes per run.",
+    "Same 108,000-frame episode cap.",
+    "The human and random numbers are fixed published values; they were not re-measured under our protocol."
+  ],
+  "columns": ["random", "human"],
+  "games": {
+    "Breakout":      {"reference_key": "breakout",       "random": 1.7,   "human": 30.5},
+    "Qbert":         {"reference_key": "qbert",          "random": 163.9, "human": 13455.0},
+    "Seaquest":      {"reference_key": "seaquest",       "random": 68.4,  "human": 42054.7},
+    "Asterix":       {"reference_key": "asterix",        "random": 210.0, "human": 8503.3},
+    "Pong":          {"reference_key": "pong",           "random": -20.7, "human": 14.6},
+    "SpaceInvaders": {"reference_key": "space_invaders", "random": 148.0, "human": 1668.7},
+    "MsPacman":      {"reference_key": "ms_pacman",      "random": 307.3, "human": 6951.6},
+    "Frostbite":     {"reference_key": "frostbite",      "random": 65.2,  "human": 4334.7}
+  }
+}

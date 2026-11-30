@@ -1648,3 +1648,29 @@ Orchestrator reading (recorded, not part of the instruction): when the 24 phase-
 complete (the last job, layernorm seaquest-s2 11313924, is forecast ≈ Tuesday 00:45), amend report.md in place with a
 LayerNorm section (plain vs LayerNorm per method, game and seed; still labelled preliminary and not audited). The
 LayerNorm upper-tail runs are added when they finish, with the interim report. The owner may correct this reading.
+
+---
+
+# Owner instruction — 2026-11-30 (received during deep review 25; recorded 12:56 EST from `date`): human-normalized scores and IQM
+
+> Please add human-normalized scores (HNS) and interquartile mean (IQM) to the report using the final 50M-step evaluations.
+>
+> - For each run, compute:
+>   HNS = (agent mean raw score − random score) / (human score − random score).
+>   Report HNS as a ratio: 0 = random performance; 1 = human performance. Do not clip negative values or values above 1.
+> - Use one fixed, cited Atari human/random reference table for every method and architecture. Save the reference values and game-name mapping with the analysis artifacts. Disclose differences between its evaluation protocol and ours.
+> - Report per-game HNS for each training seed and the mean across the two seeds, alongside the existing raw scores.
+> - For each method × architecture × behavior condition, report the IQM of HNS across the balanced set of game–training-seed scores, trimming the lowest and highest 25%. Compute this from individual run scores, not from per-game seed means or pooled evaluation episodes. State the aggregation convention and number of games/seeds.
+> - Keep sticky-0.25 and sticky-0 evaluations separate; sticky-0.25 remains primary. Keep mean-behavior controls and upper-tail-behavior runs separate.
+> - Use the final 50M checkpoint, not each run's best checkpoint. Reuse completed evaluations; this amendment requires analysis only.
+>
+> Once all 24 phase-1 LayerNorm controls finish, update the report's plain and LayerNorm results together, covering C51, HL-Gauss and PDC on the same four original games. Include a compact comparison table of their IQMs. Do not aggregate incomplete or mismatched game/seed sets.
+>
+> In the final report, provide these metrics for every completed condition over all eight games, while retaining the original-four-game summary separately. Clearly distinguish four-game from eight-game aggregates.
+>
+> Verify the normalization and IQM calculations independently, retain reproducible tables/scripts, and note that two training seeds limit uncertainty estimates. Update project.md, state and checklist to track this reporting requirement.
+
+Orchestrator reading (recorded, not part of the instruction): this refines the 12:47 instruction. The LayerNorm
+amendment of report.md (checklist 0.17) is made together with this plain + LayerNorm HNS/IQM update when the 24 phase-1
+LayerNorm controls are complete. Reference table: DQN Zoo `dqn_zoo/atari_data.py` (commit 359945d). Analysis only; no new
+evaluation and no new run.
