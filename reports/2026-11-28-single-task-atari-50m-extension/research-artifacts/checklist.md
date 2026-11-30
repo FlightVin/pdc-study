@@ -95,6 +95,8 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
         Deep 24: no early collapse to 6–7M in qbert-s1, seaquest-s1, breakout-s2; PDC breakout-s2 coverage dipped at
         4–5M and recovered; PDC bonus-changed share 0.31–0.46 vs C51 0.19–0.31.
 - [ ] 5.1 analyze.py for 4 games × 3 methods × 2 archs × 2 seeds; interactions; 10M milestone comparison.
+  Plain c51/hlgauss continuations: join the 0–10M evaluations from the read-only milestone (this study's directory has
+  55 points, not 74) before any learning-curve comparison (deep 25).
   Take each run's behavior from run_manifest.json, never from config.json (pre-move controls lack the field; deep 4 D4-1).
   Take segment commits from config.json + ledger + sacct and code_segments.jsonl (it starts at 1ee3331; deep 14).
   Action counters: plain controls count from a restore, random + greedy = env − counters_started_env_step − 1 (deep 16; F11).
