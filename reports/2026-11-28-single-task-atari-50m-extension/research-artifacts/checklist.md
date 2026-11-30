@@ -6,7 +6,7 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 - [ ] 0.1 Exactly 160 production runs: 96 mean-behavior controls + 64 upper-tail (c51, pdc × 2 archs × seeds 1–2).
 - [x] 0.2 No seed-3 or seed-4 work; seed 3 cancelled with nothing to stop (D-X5); run_pack refuses seeds ∉ {1,2}.
 - [ ] 0.3 50,000,000 total training agent steps per run, warm-up included (continuations: 10M → 50M).
-- [~] 0.4 10M milestone byte-identical (stat manifest; read-only tree, D-X2); re-verify at the audits.
+- [~] 0.4 10M milestone byte-identical (stat manifest; read-only tree, D-X2); re-verify at the audits; deep 22: all 16 continuation source generations sha256-match and read-only.
 - [x] 0.5 Plain c51/hlgauss settings unchanged (test_legacy_hash_reproduces_milestone; plain network bitwise check).
 - [x] 0.6 PDC per extension §4 (test_pdc gates; orchestrator code read) — independent audit A pending.
 - [x] 0.7 LayerNorm per amendment §5–§7 (test_layernorm) — independent audit A pending.
