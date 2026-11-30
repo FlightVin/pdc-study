@@ -83,6 +83,7 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
         norms and trunk-gradient cosines (aux vs base) for s1 vs s2.
         Deep 16: per-module gradient norms: s2 growth largest in the trunk (conv1 ×3.3), heads less (base ×2.1,
         level 4 ×1.5); aux heads not larger than base. Next: per-head trunk-gradient cosines from saved models.
+        Deep 21: C51 Seaquest s2 also lower at 50M (1,811.8) than at 10M (2,468.6); include it.
   - [ ] 5.0b PDC upper-tail Breakout s1 behavior collapse from ≈ 25M (deep 20): training return 23 → 4, coverage window
         32K → 3.7K cells, bonus-changed share 0.29 → 0.42; mean evaluation equal to plain PDC (11.2 vs 10.7). Assess
         with seed 2 and other games in the exploration comparison; no tuning (β, ρ, k fixed).
