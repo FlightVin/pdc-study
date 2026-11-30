@@ -452,3 +452,10 @@ and 50M, PDC aux 16, EVAL_DONE, no missing.json). Harvested 12:28. 12:28: 113228
 plain upper-tail job) moved to general (same settings, 14 exclusions, read back with scontrol). PENDING at 12:28:41.
 Phase 1: 47/80 complete. The 8 layernorm upper-tail jobs stay on preempt until checklist 4.7 is done.
 Update (12:33): 11322845 started 12:29:05 on babel-p5-24 (the GPU freed by 11313911). 8/8 general GPUs in use.
+
+## D-X26 2026-11-30 (recorded 15:14) — Paper files in git history: no rewrite (owner)
+The Stop Regressing figure PDF and tex files committed in e4f19bc and untracked in 2e8807a stay in history. Owner:
+"It is alright - you may ignore it and not rewrite the history." Closed; no force-push.
+Owner also asked to keep verifying claims deliberately against primary sources (e.g. the subagent's wrong "Dopamine
+C51 uses n-step 3", refuted by the pinned gin). Rule kept: every subagent or extracted claim is checked against the
+source file before it enters a report.
