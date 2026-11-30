@@ -427,3 +427,10 @@ standby") is now triggered.
 - No new layernorm job is due to start before ≈ Tuesday 01:30 (the layernorm upper-tail canary, after the plain jobs).
 - So: no layernorm upper-tail job starts until the device-to-host checkpoint path has been examined on a GPU standby
   (checklist 4.7). If the GPU standby does not start in time, the canary waits, and the decision is recorded then.
+Update (09:40): 11322837 left the queue (sacct CANCELLED, end 08:53:59). At 09:31:57 the administrators set babel-n5-24 to
+DRAIN with a reboot request, reason "ADMIN:Failed systemd: gpu_health_check.service". The node's own GPU health check
+failed, which supports the node/driver-fault reading of I-X9. All four run locks of ars-{c51,pdc}-ut-qbert-s2 tested
+free (fcntl, 09:37). Neither run has a checkpoint generation, so both restart from step 0.
+Resubmitted: `ae submit arx-p1-ut-plain-qbert-s2` → job 11338203 at cdd1915 (src identical to 31c5b70; run_pack.py,
+env.sh and run_manifest.json identical to c23d529); recipe 7a6a02c49eff (exclusions only). ExcNodeList holds all 14
+nodes. It is PENDING on preempt and moves to general at the next free general GPU, in its D-X23 place.
