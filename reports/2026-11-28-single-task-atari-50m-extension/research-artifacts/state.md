@@ -28,7 +28,7 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
 - Layernorm controls (15:36): 7 jobs training on general (seaquest-s1 restored 12:39, breakout-s2 restored 15:38 on
   o9-20, both after I-X8 hangs). Seaquest-s2 11313924 (stopped 15:34 off slow node babel-w9-22, D-X24; signal
   checkpoints 5.12M–5.86M) restarted 03:16 Mon on babel-x9-32; restore exact (0 files quarantined).
-- Upper-tail: canary 11313929 PASS 07:43 (D-X23); COMPLETED 03:12 Mon (both runs 50M, 100+100 final evaluations, 16 PDC aux readouts, EVAL_DONE; verified 03:14; harvested); plain breakout-s2 11322835 (07:51) and qbert-s1 11322836 (08:05) on general (D-X25); qbert-s2 11322837 hung on babel-n5-24 08:34, cancelled 08:53 (I-X9), resubmitted 09:32:58 as 11338203 (moved to general 09:36) (node drained by admins, failed GPU health check); seaquest-s1 11322838 on general since ≈ 09:00; asterix-s2 11322845 moved to general 12:28 (pending); 8 layernorm upper-tail jobs queued on preempt. No layernorm upper-tail start before the I-X9 checkpoint-path check (4.7). The first
+- Upper-tail: canary 11313929 PASS 07:43 (D-X23); COMPLETED 03:12 Mon (both runs 50M, 100+100 final evaluations, 16 PDC aux readouts, EVAL_DONE; verified 03:14; harvested); plain breakout-s2 11322835 (07:51) and qbert-s1 11322836 (08:05) on general (D-X25); qbert-s2 11322837 hung on babel-n5-24 08:34, cancelled 08:53 (I-X9), resubmitted 09:32:58 as 11338203 (moved to general 09:36) (node drained by admins, failed GPU health check); seaquest-s1 11322838 on general since ≈ 09:00; asterix-s2 11322845 moved to general 12:28, running since 12:29 on babel-p5-24; 8 layernorm upper-tail jobs queued on preempt. No layernorm upper-tail start before the I-X9 checkpoint-path check (4.7). The first
   layernorm upper-tail job is the canary for that combination.
 - Code: src identical to 31c5b70 in every run (pins 114d790, 9b988e0, c23d529).
 - W&B: uploader 11321268 (f878ec2; I-X7) running; finished runs on W&B to 50M, verified.
@@ -38,7 +38,7 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
 | item | estimate |
 |---|---|
 | canary 50M | done 03:12 Monday |
-| first layernorm wave | 3 jobs done 07:50–08:29 Monday; 3 more ≈ 09:50–10:35; qbert-s1 ≈ 13:05; seaquest-s2 ≈ Tuesday 01:30 |
+| first layernorm wave | 3 jobs done 07:50–08:29 Monday; 3 more ≈ 09:50–10:35; qbert-s1 ≈ 13:05; seaquest-s2 ≈ Tuesday 00:45 |
 | phase-1 training complete | ≈ Wednesday 2 December midday–afternoon (review 48: layernorm upper-tail jobs start Tuesday after the plain upper-tail jobs; speed unmeasured); earlier if preempt grants GPUs |
 | interim report, then phase 2 (automatic) | after phase 1 + analysis and audit |
 
@@ -49,7 +49,7 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
 ## Review schedule (session crons; restore from this text if missing — memory rule `ars-review-restore`)
 | review | task id | schedule | created | last run | next due | failures |
 |---|---|---|---|---|---|---|
-| ARX HOURLY REVIEW | 81ab3210 | minute 17, hourly | 2026-11-28 13:13 | 11:32 Mon (review 51) | 12:17 slot | gap G1 |
+| ARX HOURLY REVIEW | 81ab3210 | minute 17, hourly | 2026-11-28 13:13 | 12:32 Mon (review 52) | 13:17 slot | gap G1 |
 | ARX DEEP REVIEW | 19ce6bba | minute 47, every 2 h | 2026-11-28 13:13 | 10:53 Mon (deep 24) | 12:47 slot | gap G2 |
 Prompt texts: `reviews/cron_prompts.md` (restore from there if missing; memory rule `ars-review-restore`).
 History: 2ecb792d / cb90a4a5 created 08:54–08:57 with pre-amendment scope (72 runs, seeds 1–3); deleted 09:35 and

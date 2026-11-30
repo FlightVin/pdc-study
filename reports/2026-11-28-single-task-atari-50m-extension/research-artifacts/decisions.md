@@ -451,3 +451,4 @@ verified at 12:28 (fin3.py: TRAIN_DONE at 50M, every counter identity exact, no 
 and 50M, PDC aux 16, EVAL_DONE, no missing.json). Harvested 12:28. 12:28: 11322845 (arx-p1-ut-plain-asterix-s2, the last
 plain upper-tail job) moved to general (same settings, 14 exclusions, read back with scontrol). PENDING at 12:28:41.
 Phase 1: 47/80 complete. The 8 layernorm upper-tail jobs stay on preempt until checklist 4.7 is done.
+Update (12:33): 11322845 started 12:29:05 on babel-p5-24 (the GPU freed by 11313911). 8/8 general GPUs in use.
