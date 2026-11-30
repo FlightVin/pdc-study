@@ -23,12 +23,12 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
   at 49.75M on finished runs → fixed f878ec2.
 
 ## In progress
-- Phase 1: 44/80 complete (24 plain controls, 2 upper-tail canary runs 03:12 Mon, layernorm asterix-s1 07:50, breakout-s1 08:03, qbert-s2 08:29, seaquest-s1 09:34, asterix-s2 10:20 and breakout-s2 10:23 Mon); the 24: all 24 plain controls at 50M (09:39), each with 100+100 final evaluations and TRAIN_DONE
+- Phase 1: 47/80 complete (24 plain controls, 2 upper-tail canary runs 03:12 Mon, layernorm asterix-s1 07:50, breakout-s1 08:03, qbert-s2 08:29, seaquest-s1 09:34, asterix-s2 10:20, breakout-s2 10:23 and qbert-s1 12:26 Mon); the 24: all 24 plain controls at 50M (09:39), each with 100+100 final evaluations and TRAIN_DONE
   counters.
 - Layernorm controls (15:36): 7 jobs training on general (seaquest-s1 restored 12:39, breakout-s2 restored 15:38 on
   o9-20, both after I-X8 hangs). Seaquest-s2 11313924 (stopped 15:34 off slow node babel-w9-22, D-X24; signal
   checkpoints 5.12M–5.86M) restarted 03:16 Mon on babel-x9-32; restore exact (0 files quarantined).
-- Upper-tail: canary 11313929 PASS 07:43 (D-X23); COMPLETED 03:12 Mon (both runs 50M, 100+100 final evaluations, 16 PDC aux readouts, EVAL_DONE; verified 03:14; harvested); plain breakout-s2 11322835 (07:51) and qbert-s1 11322836 (08:05) on general (D-X25); qbert-s2 11322837 hung on babel-n5-24 08:34, cancelled 08:53 (I-X9), resubmitted 09:32:58 as 11338203 (moved to general 09:36) (node drained by admins, failed GPU health check); seaquest-s1 11322838 on general since ≈ 09:00; 12 phase-1 upper-tail jobs queued on preempt. No layernorm upper-tail start before the I-X9 checkpoint-path check (4.7). The first
+- Upper-tail: canary 11313929 PASS 07:43 (D-X23); COMPLETED 03:12 Mon (both runs 50M, 100+100 final evaluations, 16 PDC aux readouts, EVAL_DONE; verified 03:14; harvested); plain breakout-s2 11322835 (07:51) and qbert-s1 11322836 (08:05) on general (D-X25); qbert-s2 11322837 hung on babel-n5-24 08:34, cancelled 08:53 (I-X9), resubmitted 09:32:58 as 11338203 (moved to general 09:36) (node drained by admins, failed GPU health check); seaquest-s1 11322838 on general since ≈ 09:00; asterix-s2 11322845 moved to general 12:28 (pending); 8 layernorm upper-tail jobs queued on preempt. No layernorm upper-tail start before the I-X9 checkpoint-path check (4.7). The first
   layernorm upper-tail job is the canary for that combination.
 - Code: src identical to 31c5b70 in every run (pins 114d790, 9b988e0, c23d529).
 - W&B: uploader 11321268 (f878ec2; I-X7) running; finished runs on W&B to 50M, verified.

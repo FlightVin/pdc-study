@@ -446,3 +446,8 @@ Update (10:25): job 11325763 (layernorm breakout-s2) COMPLETED 10:23:05 (exit 0:
 checks pass; restarts 1 each from I-X8; PDC aux 16). Harvested. 10:24:40: 11322843 (arx-p1-ut-plain-asterix-s1) moved to
 general (same settings, 14 exclusions). 11322841 and 11322843 are PENDING on general (Resources: the partition has no free
 node that meets the constraints; our QOS limit is not reached, 6 of 8 in use). Phase 1: 44/80 complete.
+Update (12:29): job 11313911 (layernorm qbert-s1) COMPLETED 12:26:54 on babel-p5-24 (exit 0:0); its three runs were
+verified at 12:28 (fin3.py: TRAIN_DONE at 50M, every counter identity exact, no restart, 74 + 74 points, 100 + 100 at 10M
+and 50M, PDC aux 16, EVAL_DONE, no missing.json). Harvested 12:28. 12:28: 11322845 (arx-p1-ut-plain-asterix-s2, the last
+plain upper-tail job) moved to general (same settings, 14 exclusions, read back with scontrol). PENDING at 12:28:41.
+Phase 1: 47/80 complete. The 8 layernorm upper-tail jobs stay on preempt until checklist 4.7 is done.
