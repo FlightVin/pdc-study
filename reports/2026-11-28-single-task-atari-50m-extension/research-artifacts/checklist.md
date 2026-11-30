@@ -69,6 +69,9 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 - [x] 4.4 run_manifest.json regenerated at a0ba30d (35fd43c).
 - [~] 4.5 All 80 at 50M; all evaluations, aux readouts, diagnostics; checkpoints verified. 24/80 complete at 09:39
       Sunday (all plain controls), each with final 100+100 evaluations and TRAIN_DONE counters.
+- [ ] 4.7 I-X9 (third driver hang, babel-n5-24, 08:34 Mon): examine the checkpoint device-to-host path on a GPU standby
+      (I-X8 rule) before any layernorm upper-tail job starts; resubmit arx-p1-ut-plain-qbert-s2 after 11322837 leaves
+      COMPLETING (restart from step 0).
 - [ ] 4.6 I-X8 code finding: run quarantine only under the trainer lock (run_pack/recovery order); test; release with
       the next code change (not mid-phase).
 

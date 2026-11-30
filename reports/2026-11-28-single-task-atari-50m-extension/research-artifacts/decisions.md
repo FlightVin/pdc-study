@@ -396,3 +396,34 @@ load 12–23). Its throughput is checked at the next review. Phase 1: 32/80 comp
 Update (08:31): job 11313921 (layernorm qbert-s2) COMPLETED 08:29:05 (exit 0:0). Its three runs were verified at 08:30 with
 the same checks (all pass; PDC aux 16). Harvested. 08:30:20: 11322837 (arx-p1-ut-plain-qbert-s2) hold/update/release with
 the same settings; it started 08:31:04 on babel-n5-24. Phase 1: 35/80 complete.
+
+## I-X9 2026-11-30 (recorded 08:56) — Third GPU driver hang: babel-n5-24 stopped plain upper-tail qbert-s2 (11322837)
+Symptom: the stall monitor reported at 08:50 that both runs in job 11322837 had liveness ≈ 16 min old. The job started
+08:31:04 on babel-n5-24. Liveness stopped at ≈ 08:34:40: ars-c51-ut-qbert-s2 at 234,484 steps, ars-pdc-ut-qbert-s2 at
+228,539. The PDC run had just written model-0000250000.msgpack.json; the C51 run had written its 250K evaluation. The
+job's system sampler also stopped at ≈ 08:34.
+Evidence (08:51, `srun --overlap` with timeout):
+- both evaluators in state Dl, wchan os_acquire_rwlock_read (NVIDIA driver lock); both trainers in futex_do_wait;
+- nvidia-smi did not return, and the overlap step had to be aborted;
+- another user's process on the node was also in D state.
+This is the I-X8 signature (babel-o9-16, babel-o9-28): a driver lock at the first 250K checkpoint. Neither run has a
+complete checkpoint, so the loss is ≈ 230K steps per run (≈ 4 min of training).
+Actions:
+- 08:53:57 `ae slurm cancel 11322837`; it stays COMPLETING on the hung node, as in I-X8.
+- babel-n5-24 excluded: AE_DBG_EXCLUDE, cluster card, ExcNodeList of all 12 pending upper-tail jobs (now 14 nodes each,
+  babel-w9-22 included), recipe arx-p1-ut-plain-qbert-s2 (exclusions only; body unchanged).
+- 08:55:28: the next plain upper-tail job, 11322838 (seaquest-s1), was moved to general with hold/update/release. It is
+  pending on Resources.
+- The stall monitor ignores job 11322837 from now on.
+Resubmission of qbert-s2: only after 11322837 has left COMPLETING. The hung processes still hold the NFS trainer locks,
+and the I-X8 code finding means run_pack would quarantine before the lock check. A new job would then fail with
+DuplicateWriter after moving files. The run restarts from step 0, because no checkpoint is complete. It keeps its
+place in the D-X23 order: the next plain upper-tail start after it is resubmitted.
+I-X8 rule ("if a third hang occurs, pause new layernorm starts and examine the checkpoint device-to-host path on a GPU
+standby") is now triggered.
+- This hang hit a plain job, not a layernorm job. It came 3 minutes after start, on a node that ran a layernorm job for
+  19 h without trouble, while another user's process on the node was also blocked. These facts point to node or driver
+  faults more than to our checkpoint path, but the cause is unknown.
+- No new layernorm job is due to start before ≈ Tuesday 01:30 (the layernorm upper-tail canary, after the plain jobs).
+- So: no layernorm upper-tail job starts until the device-to-host checkpoint path has been examined on a GPU standby
+  (checklist 4.7). If the GPU standby does not start in time, the canary waits, and the decision is recorded then.
