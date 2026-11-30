@@ -1674,3 +1674,17 @@ Orchestrator reading (recorded, not part of the instruction): this refines the 1
 amendment of report.md (checklist 0.17) is made together with this plain + LayerNorm HNS/IQM update when the 24 phase-1
 LayerNorm controls are complete. Reference table: DQN Zoo `dqn_zoo/atari_data.py` (commit 359945d). Analysis only; no new
 evaluation and no new run.
+
+---
+
+# Owner instruction — 2026-11-30 (recorded 13:34 EST from `date`): comparison with published and earlier multi-task results
+
+> Also compare our final per-game HNS and aggregate IQM with:
+> 1. Strong published single-task Atari methods, including relevant state-of-the-art results.
+> 2. Our earlier multi-task Atari runs in pdc-study.
+>
+> Prefer matched frame budgets, game sets and evaluation protocols. State each comparator's training budget, sticky-action setting, evaluation protocol, and whether it trains one policy per game or one shared policy. For multi-task runs, distinguish total training frames from frames per game.
+>
+> Recompute HNS using the same human/random references wherever raw scores are available. Compute comparison IQMs only over the same games; never directly compare our four-/eight-game IQM with a published full-suite IQM. Label unmatched comparisons as context, not evidence of superiority, and distinguish digitized curve estimates from reported values.
+>
+> Cite sources, retain extraction/calculation artifacts, and update project.md, state and checklist. This is a reporting amendment; it does not authorize new training runs.
