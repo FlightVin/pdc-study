@@ -1,0 +1,702 @@
+{
+  "meta": {
+    "source": "arXiv 2403.03950v1 e-print source (Farebrother et al. 2024, Stop Regressing)",
+    "figure": "Figure C.1 (label fig:single-task-online-rl-training-curves)",
+    "file": "figures/atari-200m-per-game-new-colors.pdf",
+    "sha256": "1122f84df8ff7b02e5777ace5e2380f8fbfe116b98b7282397731b6b1cc3e68c",
+    "value_type": "digitized from vector figure paths (Figure C.1)",
+    "note": "DIGITIZED ESTIMATES, not reported numbers. Legend label 'MSE' = DQN(Adam). y-axis label 'Episode Return'; x-axis 'Iteration' (1 iteration = 1M frames, 200 = 200M).",
+    "recommended_field": "value_iter199 (and band_iter199_*). Some curves carry an extra vertex at iteration 200 whose band has zero width (upper == lower), i.e. fewer seeds reached it; final_value/last-vertex fields keep that point for transparency but it is not comparable across methods.",
+    "band_observation": "band is symmetric about the line at iteration 199 (checked); its statistic is not stated."
+  },
+  "games": {
+    "Breakout": {
+      "panel_rect_pt": [
+        1240.992,
+        455.698,
+        1465.886,
+        604.588
+      ],
+      "x_calibration": {
+        "ticks": [
+          {
+            "label": "0",
+            "label_center_x": 1240.991
+          },
+          {
+            "label": "50",
+            "label_center_x": 1297.214
+          },
+          {
+            "label": "100",
+            "label_center_x": 1353.436
+          },
+          {
+            "label": "150",
+            "label_center_x": 1409.66
+          },
+          {
+            "label": "200",
+            "label_center_x": 1465.883
+          }
+        ],
+        "fit": "iteration = -1103.6339 + 0.889317*x_pt",
+        "max_tick_residual": 0.0006,
+        "panel_x0_iter": 0.001,
+        "panel_x1_iter": 200.003
+      },
+      "y_calibration": {
+        "ticks": [
+          {
+            "label": "100",
+            "value": 100.0,
+            "label_center_y": 560.078,
+            "gridline_y": 560.1478
+          },
+          {
+            "label": "200",
+            "value": 200.0,
+            "label_center_y": 514.914,
+            "gridline_y": 514.9841
+          },
+          {
+            "label": "300",
+            "value": 300.0,
+            "label_center_y": 469.751,
+            "gridline_y": 469.8203
+          }
+        ],
+        "fit": "return = 1340.260 + -2.21417*y_pt",
+        "scale": "linear (tick spacing checked by fit residual)",
+        "max_tick_residual": 0.0001,
+        "panel_y_bottom_value": 1.6,
+        "panel_y_top_value": 331.27
+      },
+      "methods": {
+        "HL-Gauss": {
+          "colour_hex": "#bbcc33",
+          "line_vertex_count": 188,
+          "first_vertex_iter": 0.001,
+          "final_vertex_iter": 200.003,
+          "final_value": 328.1,
+          "last5_vertices_iters": [
+            196.0,
+            197.0,
+            198.0,
+            199.0,
+            200.0
+          ],
+          "last5_vertex_mean": 320.5,
+          "max_value_on_curve": 328.1,
+          "value_iter199": 313.0,
+          "value_iter199_is_vertex": true,
+          "mean_iters195_199": 319.1,
+          "band_vertex_count": 402,
+          "band_last_iter": 200.003,
+          "band_last_lower": 328.1,
+          "band_last_upper": 328.1,
+          "band_iter199_lower": 305.4,
+          "band_iter199_upper": 320.6,
+          "band_meaning": "not stated in the paper (caption/text silent); fill opacity 0.2"
+        },
+        "Two Hot": {
+          "colour_hex": "#44bb99",
+          "line_vertex_count": 193,
+          "first_vertex_iter": 0.001,
+          "final_vertex_iter": 199.003,
+          "final_value": 247.2,
+          "last5_vertices_iters": [
+            195.0,
+            196.0,
+            197.0,
+            198.0,
+            199.0
+          ],
+          "last5_vertex_mean": 240.9,
+          "max_value_on_curve": 247.2,
+          "value_iter199": 247.2,
+          "value_iter199_is_vertex": true,
+          "mean_iters195_199": 240.9,
+          "band_vertex_count": 401,
+          "band_last_iter": 199.003,
+          "band_last_lower": 243.5,
+          "band_last_upper": 250.9,
+          "band_iter199_lower": 243.5,
+          "band_iter199_upper": 250.9,
+          "band_meaning": "not stated in the paper (caption/text silent); fill opacity 0.2"
+        },
+        "C51": {
+          "colour_hex": "#ee8866",
+          "line_vertex_count": 191,
+          "first_vertex_iter": 0.001,
+          "final_vertex_iter": 199.003,
+          "final_value": 204.7,
+          "last5_vertices_iters": [
+            195.0,
+            196.0,
+            197.0,
+            198.0,
+            199.0
+          ],
+          "last5_vertex_mean": 203.8,
+          "max_value_on_curve": 234.9,
+          "value_iter199": 204.7,
+          "value_iter199_is_vertex": true,
+          "mean_iters195_199": 203.8,
+          "band_vertex_count": 401,
+          "band_last_iter": 199.003,
+          "band_last_lower": 197.6,
+          "band_last_upper": 211.8,
+          "band_iter199_lower": 197.6,
+          "band_iter199_upper": 211.8,
+          "band_meaning": "not stated in the paper (caption/text silent); fill opacity 0.2"
+        },
+        "MSE (DQN(Adam))": {
+          "colour_hex": "#77aadd",
+          "line_vertex_count": 186,
+          "first_vertex_iter": 0.001,
+          "final_vertex_iter": 199.003,
+          "final_value": 216.5,
+          "last5_vertices_iters": [
+            195.0,
+            196.0,
+            197.0,
+            198.0,
+            199.0
+          ],
+          "last5_vertex_mean": 212.4,
+          "max_value_on_curve": 216.5,
+          "value_iter199": 216.5,
+          "value_iter199_is_vertex": true,
+          "mean_iters195_199": 212.4,
+          "band_vertex_count": 401,
+          "band_last_iter": 199.003,
+          "band_last_lower": 212.5,
+          "band_last_upper": 220.5,
+          "band_iter199_lower": 212.5,
+          "band_iter199_upper": 220.5,
+          "band_meaning": "not stated in the paper (caption/text silent); fill opacity 0.2"
+        }
+      }
+    },
+    "Qbert": {
+      "panel_rect_pt": [
+        863.072,
+        1725.581,
+        1087.966,
+        1874.471
+      ],
+      "x_calibration": {
+        "ticks": [
+          {
+            "label": "0",
+            "label_center_x": 863.071
+          },
+          {
+            "label": "50",
+            "label_center_x": 919.293
+          },
+          {
+            "label": "100",
+            "label_center_x": 975.516
+          },
+          {
+            "label": "150",
+            "label_center_x": 1031.739
+          },
+          {
+            "label": "200",
+            "label_center_x": 1087.963
+          }
+        ],
+        "fit": "iteration = -767.5426 + 0.889316*x_pt",
+        "max_tick_residual": 0.0006,
+        "panel_x0_iter": 0.001,
+        "panel_x1_iter": 200.003
+      },
+      "y_calibration": {
+        "ticks": [
+          {
+            "label": "3,000",
+            "value": 3000.0,
+            "label_center_y": 1842.882,
+            "gridline_y": 1842.9514
+          },
+          {
+            "label": "6,000",
+            "value": 6000.0,
+            "label_center_y": 1809.48,
+            "gridline_y": 1809.5493
+          },
+          {
+            "label": "9,000",
+            "value": 9000.0,
+            "label_center_y": 1776.078,
+            "gridline_y": 1776.1475
+          },
+          {
+            "label": "12,000",
+            "value": 12000.0,
+            "label_center_y": 1742.676,
+            "gridline_y": 1742.7455
+          }
+        ],
+        "fit": "return = 168524.889 + -89.81512*y_pt",
+        "scale": "linear (tick spacing checked by fit residual)",
+        "max_tick_residual": 0.009,
+        "panel_y_bottom_value": 169.04,
+        "panel_y_top_value": 13541.63
+      },
+      "methods": {
+        "HL-Gauss": {
+          "colour_hex": "#bbcc33",
+          "line_vertex_count": 190,
+          "first_vertex_iter": 0.001,
+          "final_vertex_iter": 200.003,
+          "final_value": 12456.6,
+          "last5_vertices_iters": [
+            196.0,
+            197.0,
+            198.0,
+            199.0,
+            200.0
+          ],
+          "last5_vertex_mean": 12120.1,
+          "max_value_on_curve": 12831.6,
+          "value_iter199": 12382.3,
+          "value_iter199_is_vertex": true,
+          "mean_iters195_199": 12098.6,
+          "band_vertex_count": 402,
+          "band_last_iter": 200.003,
+          "band_last_lower": 12456.6,
+          "band_last_upper": 12456.6,
+          "band_iter199_lower": 11920.3,
+          "band_iter199_upper": 12844.4,
+          "band_meaning": "not stated in the paper (caption/text silent); fill opacity 0.2"
+        },
+        "Two Hot": {
+          "colour_hex": "#44bb99",
+          "line_vertex_count": 192,
+          "first_vertex_iter": 0.001,
+          "final_vertex_iter": 200.003,
+          "final_value": 10811.9,
+          "last5_vertices_iters": [
+            196.0,
+            197.0,
+            198.0,
+            199.0,
+            200.0
+          ],
+          "last5_vertex_mean": 9997.9,
+          "max_value_on_curve": 10811.9,
+          "value_iter199": 9873.3,
+          "value_iter199_is_vertex": true,
+          "mean_iters195_199": 9734.5,
+          "band_vertex_count": 402,
+          "band_last_iter": 200.003,
+          "band_last_lower": 10811.9,
+          "band_last_upper": 10811.9,
+          "band_iter199_lower": 9553.1,
+          "band_iter199_upper": 10193.5,
+          "band_meaning": "not stated in the paper (caption/text silent); fill opacity 0.2"
+        },
+        "C51": {
+          "colour_hex": "#ee8866",
+          "line_vertex_count": 195,
+          "first_vertex_iter": 0.001,
+          "final_vertex_iter": 199.003,
+          "final_value": 9632.3,
+          "last5_vertices_iters": [
+            195.0,
+            196.0,
+            197.0,
+            198.0,
+            199.0
+          ],
+          "last5_vertex_mean": 9887.6,
+          "max_value_on_curve": 10710.1,
+          "value_iter199": 9632.3,
+          "value_iter199_is_vertex": true,
+          "mean_iters195_199": 9887.6,
+          "band_vertex_count": 401,
+          "band_last_iter": 199.003,
+          "band_last_lower": 9258.5,
+          "band_last_upper": 10006.0,
+          "band_iter199_lower": 9258.5,
+          "band_iter199_upper": 10006.0,
+          "band_meaning": "not stated in the paper (caption/text silent); fill opacity 0.2"
+        },
+        "MSE (DQN(Adam))": {
+          "colour_hex": "#77aadd",
+          "line_vertex_count": 193,
+          "first_vertex_iter": 0.001,
+          "final_vertex_iter": 199.003,
+          "final_value": 12062.4,
+          "last5_vertices_iters": [
+            195.0,
+            196.0,
+            197.0,
+            198.0,
+            199.0
+          ],
+          "last5_vertex_mean": 11937.3,
+          "max_value_on_curve": 12559.4,
+          "value_iter199": 12062.4,
+          "value_iter199_is_vertex": true,
+          "mean_iters195_199": 11937.3,
+          "band_vertex_count": 401,
+          "band_last_iter": 199.003,
+          "band_last_lower": 11662.4,
+          "band_last_upper": 12462.4,
+          "band_iter199_lower": 11662.4,
+          "band_iter199_upper": 12462.4,
+          "band_meaning": "not stated in the paper (caption/text silent); fill opacity 0.2"
+        }
+      }
+    },
+    "Seaquest": {
+      "panel_rect_pt": [
+        485.152,
+        1937.228,
+        710.046,
+        2086.118
+      ],
+      "x_calibration": {
+        "ticks": [
+          {
+            "label": "0",
+            "label_center_x": 485.15
+          },
+          {
+            "label": "50",
+            "label_center_x": 541.373
+          },
+          {
+            "label": "100",
+            "label_center_x": 597.595
+          },
+          {
+            "label": "150",
+            "label_center_x": 653.819
+          },
+          {
+            "label": "200",
+            "label_center_x": 710.042
+          }
+        ],
+        "fit": "iteration = -431.4518 + 0.889316*x_pt",
+        "max_tick_residual": 0.0006,
+        "panel_x0_iter": 0.001,
+        "panel_x1_iter": 200.003
+      },
+      "y_calibration": {
+        "ticks": [
+          {
+            "label": "15,000",
+            "value": 15000.0,
+            "label_center_y": 2043.149,
+            "gridline_y": 2043.2189
+          },
+          {
+            "label": "30,000",
+            "value": 30000.0,
+            "label_center_y": 1999.935,
+            "gridline_y": 2000.005
+          },
+          {
+            "label": "45,000",
+            "value": 45000.0,
+            "label_center_y": 1956.721,
+            "gridline_y": 1956.7911
+          }
+        ],
+        "fit": "return = 724222.808 + -347.11054*y_pt",
+        "scale": "linear (tick spacing checked by fit residual)",
+        "max_tick_residual": 0.0,
+        "panel_y_bottom_value": 109.13,
+        "panel_y_top_value": 51790.42
+      },
+      "methods": {
+        "HL-Gauss": {
+          "colour_hex": "#bbcc33",
+          "line_vertex_count": 186,
+          "first_vertex_iter": 0.001,
+          "final_vertex_iter": 199.003,
+          "final_value": 31536.5,
+          "last5_vertices_iters": [
+            195.0,
+            196.0,
+            197.0,
+            198.0,
+            199.0
+          ],
+          "last5_vertex_mean": 31334.0,
+          "max_value_on_curve": 35819.3,
+          "value_iter199": 31536.5,
+          "value_iter199_is_vertex": true,
+          "mean_iters195_199": 31334.0,
+          "band_vertex_count": 401,
+          "band_last_iter": 199.003,
+          "band_last_lower": 18983.2,
+          "band_last_upper": 44089.9,
+          "band_iter199_lower": 18983.2,
+          "band_iter199_upper": 44089.9,
+          "band_meaning": "not stated in the paper (caption/text silent); fill opacity 0.2"
+        },
+        "Two Hot": {
+          "colour_hex": "#44bb99",
+          "line_vertex_count": 181,
+          "first_vertex_iter": 0.001,
+          "final_vertex_iter": 200.003,
+          "final_value": 6440.0,
+          "last5_vertices_iters": [
+            195.0,
+            196.0,
+            198.0,
+            199.0,
+            200.0
+          ],
+          "last5_vertex_mean": 11465.6,
+          "max_value_on_curve": 12923.1,
+          "value_iter199": 12839.5,
+          "value_iter199_is_vertex": true,
+          "mean_iters195_199": 12696.1,
+          "band_vertex_count": 402,
+          "band_last_iter": 200.003,
+          "band_last_lower": 6440.0,
+          "band_last_upper": 6440.0,
+          "band_iter199_lower": 8686.5,
+          "band_iter199_upper": 16992.6,
+          "band_meaning": "not stated in the paper (caption/text silent); fill opacity 0.2"
+        },
+        "C51": {
+          "colour_hex": "#ee8866",
+          "line_vertex_count": 153,
+          "first_vertex_iter": 0.001,
+          "final_vertex_iter": 199.003,
+          "final_value": 32090.4,
+          "last5_vertices_iters": [
+            194.0,
+            196.0,
+            197.0,
+            198.0,
+            199.0
+          ],
+          "last5_vertex_mean": 31434.0,
+          "max_value_on_curve": 33929.8,
+          "value_iter199": 32090.4,
+          "value_iter199_is_vertex": true,
+          "mean_iters195_199": 31834.8,
+          "band_vertex_count": 401,
+          "band_last_iter": 199.003,
+          "band_last_lower": 22882.6,
+          "band_last_upper": 41298.2,
+          "band_iter199_lower": 22882.6,
+          "band_iter199_upper": 41298.2,
+          "band_meaning": "not stated in the paper (caption/text silent); fill opacity 0.2"
+        },
+        "MSE (DQN(Adam))": {
+          "colour_hex": "#77aadd",
+          "line_vertex_count": 181,
+          "first_vertex_iter": 0.001,
+          "final_vertex_iter": 199.003,
+          "final_value": 10634.4,
+          "last5_vertices_iters": [
+            195.0,
+            196.0,
+            197.0,
+            198.0,
+            199.0
+          ],
+          "last5_vertex_mean": 10070.7,
+          "max_value_on_curve": 12785.8,
+          "value_iter199": 10634.4,
+          "value_iter199_is_vertex": true,
+          "mean_iters195_199": 10070.7,
+          "band_vertex_count": 401,
+          "band_last_iter": 199.003,
+          "band_last_lower": 8306.4,
+          "band_last_upper": 12962.5,
+          "band_iter199_lower": 8306.4,
+          "band_iter199_upper": 12962.5,
+          "band_meaning": "not stated in the paper (caption/text silent); fill opacity 0.2"
+        }
+      }
+    },
+    "Asterix": {
+      "panel_rect_pt": [
+        1618.913,
+        32.403,
+        1843.807,
+        181.293
+      ],
+      "x_calibration": {
+        "ticks": [
+          {
+            "label": "0",
+            "label_center_x": 1618.912
+          },
+          {
+            "label": "50",
+            "label_center_x": 1675.134
+          },
+          {
+            "label": "100",
+            "label_center_x": 1731.357
+          },
+          {
+            "label": "150",
+            "label_center_x": 1787.58
+          },
+          {
+            "label": "200",
+            "label_center_x": 1843.804
+          }
+        ],
+        "fit": "iteration = -1439.7237 + 0.889316*x_pt",
+        "max_tick_residual": 0.0006,
+        "panel_x0_iter": 0.001,
+        "panel_x1_iter": 200.003
+      },
+      "y_calibration": {
+        "ticks": [
+          {
+            "label": "5,000",
+            "value": 5000.0,
+            "label_center_y": 150.255,
+            "gridline_y": 150.3242
+          },
+          {
+            "label": "10,000",
+            "value": 10000.0,
+            "label_center_y": 117.562,
+            "gridline_y": 117.6318
+          },
+          {
+            "label": "15,000",
+            "value": 15000.0,
+            "label_center_y": 84.87,
+            "gridline_y": 84.9392
+          },
+          {
+            "label": "20,000",
+            "value": 20000.0,
+            "label_center_y": 52.177,
+            "gridline_y": 52.2468
+          }
+        ],
+        "fit": "return = 27990.642 + -152.94037*y_pt",
+        "scale": "linear (tick spacing checked by fit residual)",
+        "max_tick_residual": 0.0092,
+        "panel_y_bottom_value": 263.59,
+        "panel_y_top_value": 23034.9
+      },
+      "methods": {
+        "HL-Gauss": {
+          "colour_hex": "#bbcc33",
+          "line_vertex_count": 188,
+          "first_vertex_iter": 0.001,
+          "final_vertex_iter": 199.003,
+          "final_value": 21660.1,
+          "last5_vertices_iters": [
+            194.0,
+            195.0,
+            196.0,
+            198.0,
+            199.0
+          ],
+          "last5_vertex_mean": 22019.7,
+          "max_value_on_curve": 22586.4,
+          "value_iter199": 21660.1,
+          "value_iter199_is_vertex": true,
+          "mean_iters195_199": 22084.1,
+          "band_vertex_count": 401,
+          "band_last_iter": 199.003,
+          "band_last_lower": 21385.3,
+          "band_last_upper": 21934.9,
+          "band_iter199_lower": 21385.3,
+          "band_iter199_upper": 21934.9,
+          "band_meaning": "not stated in the paper (caption/text silent); fill opacity 0.2"
+        },
+        "Two Hot": {
+          "colour_hex": "#44bb99",
+          "line_vertex_count": 173,
+          "first_vertex_iter": 0.001,
+          "final_vertex_iter": 199.003,
+          "final_value": 5495.2,
+          "last5_vertices_iters": [
+            195.0,
+            196.0,
+            197.0,
+            198.0,
+            199.0
+          ],
+          "last5_vertex_mean": 5487.5,
+          "max_value_on_curve": 5556.7,
+          "value_iter199": 5495.2,
+          "value_iter199_is_vertex": true,
+          "mean_iters195_199": 5487.5,
+          "band_vertex_count": 401,
+          "band_last_iter": 199.003,
+          "band_last_lower": 5327.6,
+          "band_last_upper": 5662.9,
+          "band_iter199_lower": 5327.6,
+          "band_iter199_upper": 5662.9,
+          "band_meaning": "not stated in the paper (caption/text silent); fill opacity 0.2"
+        },
+        "C51": {
+          "colour_hex": "#ee8866",
+          "line_vertex_count": 187,
+          "first_vertex_iter": 0.001,
+          "final_vertex_iter": 199.003,
+          "final_value": 13754.2,
+          "last5_vertices_iters": [
+            195.0,
+            196.0,
+            197.0,
+            198.0,
+            199.0
+          ],
+          "last5_vertex_mean": 13622.6,
+          "max_value_on_curve": 14004.9,
+          "value_iter199": 13754.2,
+          "value_iter199_is_vertex": true,
+          "mean_iters195_199": 13622.6,
+          "band_vertex_count": 401,
+          "band_last_iter": 199.003,
+          "band_last_lower": 12899.1,
+          "band_last_upper": 14609.3,
+          "band_iter199_lower": 12899.1,
+          "band_iter199_upper": 14609.3,
+          "band_meaning": "not stated in the paper (caption/text silent); fill opacity 0.2"
+        },
+        "MSE (DQN(Adam))": {
+          "colour_hex": "#77aadd",
+          "line_vertex_count": 185,
+          "first_vertex_iter": 0.001,
+          "final_vertex_iter": 199.003,
+          "final_value": 9890.8,
+          "last5_vertices_iters": [
+            195.0,
+            196.0,
+            197.0,
+            198.0,
+            199.0
+          ],
+          "last5_vertex_mean": 10022.9,
+          "max_value_on_curve": 10350.6,
+          "value_iter199": 9890.8,
+          "value_iter199_is_vertex": true,
+          "mean_iters195_199": 10022.9,
+          "band_vertex_count": 401,
+          "band_last_iter": 199.003,
+          "band_last_lower": 9216.0,
+          "band_last_upper": 10565.6,
+          "band_iter199_lower": 9216.0,
+          "band_iter199_upper": 10565.6,
+          "band_meaning": "not stated in the paper (caption/text silent); fill opacity 0.2"
+        }
+      }
+    }
+  }
+}

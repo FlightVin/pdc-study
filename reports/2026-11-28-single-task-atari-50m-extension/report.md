@@ -254,6 +254,65 @@ is above all three of our plain-network methods on Breakout and Qbert, and every
 are not explained by this comparison: reward clipping is the main known difference, and no clipped-reward control was
 run in this study. The LayerNorm runs join this comparison when all 24 are complete.
 
+**Direct comparison with "Stop Regressing" (Farebrother et al. 2024, arXiv 2403.03950v1)**
+
+The paper publishes no per-game table and no per-game data. Its per-game results exist only as curves (appendix
+Figure C.1, "Training curves on single-task online RL ... for all 60 Atari games. All games ran for 200M frames").
+The values below are **digitized estimates**, not reported numbers. They were read from the vector paths of the figure
+file in the arXiv source (`atari-200m-per-game-new-colors.pdf`), with linear axes calibrated from the tick labels
+(tick fit residual ≤ 0.01), at iteration 199, the last iteration that every curve has. Each curve is the mean of 5
+seeds; the shaded band is symmetric about it and its statistic is not stated. Per-seed values are not available, so
+only an IQM over per-game means (game-level) can be compared.
+
+| game | paper C51 | paper HL-Gauss | ours C51 plain | ours HL-Gauss plain | ours PDC plain |
+|---|---|---|---|---|---|
+| Breakout | 204.7 [7.05] (band 197.6–211.8) | 313.0 [10.81] (305.4–320.6) | 25.9 [0.84] | 25.6 [0.83] | 21.9 [0.70] |
+| Qbert | 9,632 [0.71] (9,259–10,006) | 12,382 [0.92] (11,920–12,844) | 4,418 [0.32] | 6,513 [0.48] | 4,140 [0.30] |
+| Seaquest | 32,090 [0.76] (22,883–41,298) | 31,537 [0.75] (18,983–44,090) | 1,973 [0.045] | 6,395 [0.15] | 2,891 [0.067] |
+| Asterix | 13,754 [1.63] (12,899–14,609) | 21,660 [2.59] (21,385–21,935) | 6,289 [0.73] | 6,119 [0.71] | 5,782 [0.67] |
+| game-level IQM | 1.198 | 1.753 | 0.527 | 0.595 | 0.485 |
+
+Raw [HNS]. Ours: training return over the last 1M frames (2-seed mean), the closest match to the paper's training
+curves; our evaluation-based game-level IQMs are C51 0.531, HL-Gauss 0.675, PDC 0.397. The paper has no PDC.
+
+**Protocol differences** (ours vs the paper; "not stated" = the paper does not say; Dopamine defaults are noted but not
+assumed to be what the paper ran)
+
+| item | ours | paper | status |
+|---|---|---|---|
+| reward processing | raw rewards × α, α = 8/D, D = max(1, largest absolute discounted suffix return seen in training) | not stated; built on Dopamine, whose runner clips rewards to [−1, 1] by default | **unresolved** (clipping likely, not confirmed) |
+| C51 support | 51 atoms, linspace(−10, 10) | 51 locations, [−10, 10] (Table B.2) | same |
+| HL-Gauss bins | 51 bins, edges linspace(−10, 10, 52), decoded at bin centres | Listing 1: edges linspace(min, max, bins + 1); bins = 51 inherited from Table B.2 | same as the listing; Atari code not released |
+| HL-Gauss smoothing | σ/ς = 0.75 (σ = 0.294) | σ/ς = 0.75 (Table B.3) | same |
+| bootstrap target | target-network greedy action on the mean | not stated (built on Dopamine C51) | unresolved |
+| network | Nature CNN; LayerNorm variant adds 4 LN layers | Nature CNN (B.1); no LayerNorm | same for plain; LayerNorm has no paper counterpart |
+| optimizer | Adam, lr 2.5e-4, ε 3.125e-4, β 0.9/0.999 | Adam, lr 2.5e-4, ε 3.125e-4 (Table B.2); β not stated | same where stated |
+| replay and updates | uniform 1M, batch 32, start 20K, update every 4 steps, target every 8,000, n = 1, γ 0.99 | same values (Table B.1); replay scheme not stated | same where stated |
+| environment | minimal action set, frame skip 4, no no-op starts, life loss not terminal, 27K-step cap | 27K-step cap (B.1); the rest not stated | partly unresolved |
+| exploration | ε 0.01 after linear decay over 250K steps | same (Table B.1) | same |
+| sticky actions | 0.25 | 0.25 (Table B.1) | same |
+| budget | 200M frames | 200M frames | same |
+| seeds | 2 | 5 | differs |
+| score | training return, last 1M frames; also final evaluation (100 episodes) | "Episode Return" per iteration from training curves; averaging window not stated (a Dopamine iteration is 1M frames); final iteration ("relative final performance", Fig. C.2) | close; window inferred |
+| value type | computed from logs | digitized from the figure | differs |
+
+**Agreement (plain network).**
+- Ordering: the paper's HL-Gauss is above its C51 on Breakout, Qbert and Asterix with non-overlapping bands, and
+  level with it on Seaquest. Ours agrees on Qbert (HL-Gauss > C51 for both seeds and both sticky modes, §1). It
+  disagrees on Seaquest, where our HL-Gauss is far above our C51 (6,395 vs 1,973), and on Breakout and Asterix,
+  where our two methods have no consistent order. Both studies give HL-Gauss the higher game-level IQM.
+- Absolute level: ours is below the paper on every game for both methods. Our C51 reaches 13% of the paper's C51 on
+  Breakout, 46% on Qbert, 6% on Seaquest and 46% on Asterix; our HL-Gauss reaches 8%, 53%, 20% and 28%.
+- This comparison does not identify the cause. Reward processing differs (if the paper clipped), as do the
+  implementation, the seed count and the score extraction. No matched clipped-reward control was run.
+
+**Dopamine's released C51 baseline is not the paper's C51.** With the same listed hyperparameters, the two disagree
+on three games (Breakout 314 vs ≈ 205, Seaquest 1,914 vs ≈ 32,090, Asterix 25,834 vs ≈ 13,754). The reason is
+unknown. The Dopamine rows above are a separate comparator.
+
+LayerNorm rows are added when all 24 LayerNorm controls finish. Files: `research-artifacts/results/comparators/stop_regressing/`
+(figure file and tex sources, extraction script, check images, `hns_stop_regressing.py` and its CSV).
+
 **Earlier pdc-study runs (evaluation, sticky 0.25; same-game IQMs)**
 
 | comparator | Breakout | Qbert | Seaquest | Asterix | IQM |

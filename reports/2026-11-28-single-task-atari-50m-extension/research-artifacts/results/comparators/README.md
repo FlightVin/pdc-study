@@ -17,3 +17,11 @@ Spot checks against sources (2026-11-30): 4 Dopamine C51 finals recomputed from 
 DQN Breakout 200M 35.1; Rainbow Tables 5 and 6 Qbert (Distrib. DQN 15,035.9 / 16,956.0, column headers checked);
 MuZero Table S1 Seaquest 999,976.52; MEME Tables 5/6 Asterix 861,780.67 / 843,493.60; 5 multi-task records against
 their eval.jsonl lines (exact).
+
+## stop_regressing/ (owner instruction 2026-11-30, checklist 0.20)
+Farebrother et al. 2024 publish no per-game numbers. `digitize_fig_c1.py` reads Figure C.1 (`atari-200m-per-game-new-colors.pdf`
+from the arXiv v1 e-print, sha256 1122f84d…) from its vector paths; `digitized_fig_c1.json` holds the calibration and every
+value, all labelled "digitized". `check_*.png` mark the extracted points; Asterix and Seaquest were inspected by eye.
+`hns_stop_regressing.py` → `hns_stop_regressing.csv` (HNS with our table; game-level IQM only, because per-seed values
+are not available). The extraction agent suggested that Dopamine's C51 uses n-step 3; that is wrong (the pinned gin has
+update_horizon = 1) and is not used.

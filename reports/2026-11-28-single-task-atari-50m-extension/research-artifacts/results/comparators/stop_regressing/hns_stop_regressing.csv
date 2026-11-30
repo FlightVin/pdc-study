@@ -1,0 +1,51 @@
+source,method,game,raw,hns
+"Farebrother 2024 Fig. C.1 (digitized, iteration 199, 5-seed mean)",C51,Breakout,204.7,7.048611111111111
+"Farebrother 2024 Fig. C.1 (digitized, iteration 199, 5-seed mean)",C51,Qbert,9632.3,0.7123864841886676
+"Farebrother 2024 Fig. C.1 (digitized, iteration 199, 5-seed mean)",C51,Seaquest,32090.4,0.76267734951639
+"Farebrother 2024 Fig. C.1 (digitized, iteration 199, 5-seed mean)",C51,Asterix,13754.2,1.6331496509230345
+"Farebrother 2024 Fig. C.1 (digitized, iteration 199, 5-seed mean)",C51,"IQM(game-level, 4 games)",,1.1979135002197123
+"Farebrother 2024 Fig. C.1 (digitized, iteration 199, 5-seed mean)",HL-Gauss,Breakout,313.0,10.809027777777779
+"Farebrother 2024 Fig. C.1 (digitized, iteration 199, 5-seed mean)",HL-Gauss,Qbert,12382.3,0.919291856956911
+"Farebrother 2024 Fig. C.1 (digitized, iteration 199, 5-seed mean)",HL-Gauss,Seaquest,31536.5,0.7494849510435547
+"Farebrother 2024 Fig. C.1 (digitized, iteration 199, 5-seed mean)",HL-Gauss,Asterix,21660.1,2.586437244522687
+"Farebrother 2024 Fig. C.1 (digitized, iteration 199, 5-seed mean)",HL-Gauss,"IQM(game-level, 4 games)",,1.752864550739799
+"Farebrother 2024 Fig. C.1 (digitized, iteration 199, 5-seed mean)",MSE (DQN(Adam)),Breakout,216.5,7.458333333333334
+"Farebrother 2024 Fig. C.1 (digitized, iteration 199, 5-seed mean)",MSE (DQN(Adam)),Qbert,12062.4,0.8952231192301615
+"Farebrother 2024 Fig. C.1 (digitized, iteration 199, 5-seed mean)",MSE (DQN(Adam)),Seaquest,10634.4,0.25165351555150134
+"Farebrother 2024 Fig. C.1 (digitized, iteration 199, 5-seed mean)",MSE (DQN(Adam)),Asterix,9890.8,1.1673037271050124
+"Farebrother 2024 Fig. C.1 (digitized, iteration 199, 5-seed mean)",MSE (DQN(Adam)),"IQM(game-level, 4 games)",,1.031263423167587
+"Farebrother 2024 Fig. C.1 (digitized, iteration 199, 5-seed mean)",Two Hot,Breakout,247.2,8.524305555555555
+"Farebrother 2024 Fig. C.1 (digitized, iteration 199, 5-seed mean)",Two Hot,Qbert,9873.3,0.7305189186749027
+"Farebrother 2024 Fig. C.1 (digitized, iteration 199, 5-seed mean)",Two Hot,Seaquest,12839.5,0.30417302786861433
+"Farebrother 2024 Fig. C.1 (digitized, iteration 199, 5-seed mean)",Two Hot,Asterix,5495.2,0.637285519636333
+"Farebrother 2024 Fig. C.1 (digitized, iteration 199, 5-seed mean)",Two Hot,"IQM(game-level, 4 games)",,0.6839022191556179
+"ours C51 plain (training return, last 1M frames)","ours C51 plain (training return, last 1M frames)",Breakout,25.94609929803737,0.8418784478485197
+"ours C51 plain (training return, last 1M frames)","ours C51 plain (training return, last 1M frames)",Qbert,4418.316623846364,0.3200951481703067
+"ours C51 plain (training return, last 1M frames)","ours C51 plain (training return, last 1M frames)",Seaquest,1972.9806451612903,0.045361954855781296
+"ours C51 plain (training return, last 1M frames)","ours C51 plain (training return, last 1M frames)",Asterix,6289.022020725389,0.7330039936726501
+"ours C51 plain (training return, last 1M frames)","ours C51 plain (training return, last 1M frames)","IQM(game-level, 4 games)",,0.5265495709214785
+"ours HL-Gauss plain (training return, last 1M frames)","ours HL-Gauss plain (training return, last 1M frames)",Breakout,25.565232974910394,0.8286539227399443
+"ours HL-Gauss plain (training return, last 1M frames)","ours HL-Gauss plain (training return, last 1M frames)",Qbert,6513.382491281203,0.47772437881598995
+"ours HL-Gauss plain (training return, last 1M frames)","ours HL-Gauss plain (training return, last 1M frames)",Seaquest,6394.465300727033,0.1506697494355786
+"ours HL-Gauss plain (training return, last 1M frames)","ours HL-Gauss plain (training return, last 1M frames)",Asterix,6119.359334582106,0.7125461920564922
+"ours HL-Gauss plain (training return, last 1M frames)","ours HL-Gauss plain (training return, last 1M frames)","IQM(game-level, 4 games)",,0.5951352854362411
+"ours PDC plain (training return, last 1M frames)","ours PDC plain (training return, last 1M frames)",Breakout,21.88772774022921,0.7009627687579587
+"ours PDC plain (training return, last 1M frames)","ours PDC plain (training return, last 1M frames)",Qbert,4139.621640735502,0.2991266065815096
+"ours PDC plain (training return, last 1M frames)","ours PDC plain (training return, last 1M frames)",Seaquest,2890.7729468599036,0.06722128281986992
+"ours PDC plain (training return, last 1M frames)","ours PDC plain (training return, last 1M frames)",Asterix,5781.793064416546,0.671842700061079
+"ours PDC plain (training return, last 1M frames)","ours PDC plain (training return, last 1M frames)","IQM(game-level, 4 games)",,0.4854846533212943
+ours C51 plain (eval sticky 0.25),ours C51 plain (eval sticky 0.25),Breakout,38.735,1.2859375
+ours C51 plain (eval sticky 0.25),ours C51 plain (eval sticky 0.25),Qbert,4888.75,0.35548976382692177
+ours C51 plain (eval sticky 0.25),ours C51 plain (eval sticky 0.25),Seaquest,1855.35,0.04256031133965127
+ours C51 plain (eval sticky 0.25),ours C51 plain (eval sticky 0.25),Asterix,6075.25,0.7072275210109367
+ours C51 plain (eval sticky 0.25),ours C51 plain (eval sticky 0.25),"IQM(game-level, 4 games)",,0.5313586424189292
+ours HL-Gauss plain (eval sticky 0.25),ours HL-Gauss plain (eval sticky 0.25),Breakout,35.025,1.1571180555555556
+ours HL-Gauss plain (eval sticky 0.25),ours HL-Gauss plain (eval sticky 0.25),Qbert,6739.125,0.4947088653309357
+ours HL-Gauss plain (eval sticky 0.25),ours HL-Gauss plain (eval sticky 0.25),Seaquest,6450.7,0.15200910773276047
+ours HL-Gauss plain (eval sticky 0.25),ours HL-Gauss plain (eval sticky 0.25),Asterix,7307.25,0.8557811727539099
+ours HL-Gauss plain (eval sticky 0.25),ours HL-Gauss plain (eval sticky 0.25),"IQM(game-level, 4 games)",,0.6752450190424228
+Dopamine released C51 baseline (not the paper),Dopamine released C51 baseline (not the paper),Breakout,314.162,10.849375
+Dopamine released C51 baseline (not the paper),Dopamine released C51 baseline (not the paper),Qbert,13308.254,0.9889590778791822
+Dopamine released C51 baseline (not the paper),Dopamine released C51 baseline (not the paper),Seaquest,1913.8184,0.04395287034103982
+Dopamine released C51 baseline (not the paper),Dopamine released C51 baseline (not the paper),Asterix,25833.6122,3.089676268795293
+Dopamine released C51 baseline (not the paper),Dopamine released C51 baseline (not the paper),"IQM(game-level, 4 games)",,2.0393176733372376
