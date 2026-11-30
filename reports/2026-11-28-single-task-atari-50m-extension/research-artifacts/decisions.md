@@ -371,3 +371,20 @@ babel-w9-22 for later resubmissions. Rule: exclude babel-w9-22 when moving the u
 other non-avx512f node (p5-20, s9-32, w5-*, v5-20) before trusting it.
 Validity: a restart restores the exact signal-checkpoint step (I-X8 restore verified, deep 13); hardware does not
 change the algorithm. Scientific runs are not affected; only their wall-clock placement.
+
+## D-X25 2026-11-30 (recorded 07:53) — First general GPU after the layernorm wave: plain upper-tail Breakout s2 moved
+Evidence: job 11313926 (layernorm asterix-s1) COMPLETED 07:50:27 (exit 0:0). Its three runs were verified at 07:51
+(fin3.py):
+- TRAIN_DONE at 50,000,000 with every counter identity exact; no restart;
+- 74 + 74 evaluation points; 100 + 100 episodes at 10M and at 50M; PDC aux readouts 16; EVAL_DONE; no missing.json.
+Harvested 07:52.
+Action (D-X23 order: layernorm controls are all running, so the 7 plain upper-tail jobs come next):
+- 07:51:44: hold, update and release 11322835 (arx-p1-ut-plain-breakout-s2). The update set Partition=general, QOS=normal,
+  TimeLimit=2-00:00:00 and ExcNodeList = the previous list + babel-w9-22 (D-X24).
+- The job started 07:52:04 on babel-w5-24 (AMD EPYC 7763, no avx512f; NVIDIA L40). The plain upper-tail family passed
+  its canary (11313929), so no new canary is needed.
+- D-X24 requires a throughput measurement on a w5-* node. It is checked at the next review; if the rate is far below
+  the canary's ≈ 745 steps/s per run, the job is moved with the D-X15 graceful procedure.
+Correction: hourly reviews 45–47 said the first freed GPU would go to 11322851 (layernorm upper-tail Breakout s1). That
+contradicted D-X23, which puts the 7 plain upper-tail jobs before the 8 layernorm upper-tail jobs. The action follows
+D-X23. The layernorm upper-tail canary (11322851) comes after the plain upper-tail jobs.
