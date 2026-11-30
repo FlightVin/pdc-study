@@ -39,6 +39,11 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       independent check; (d) report section (plain now; LayerNorm with 0.17/0.18; 8-game at final).
       Done 2026-11-30: (a)-(c) and report §3.9 for plain controls (compare_hns.py; verify_comparison.py 5/5 agree).
       Pending: LayerNorm rows; upper-tail rows when complete; 8-game version at final.
+- [ ] 0.20 Owner 2026-11-30: §3.9 direct comparison with "Stop Regressing" (arXiv 2403.03950): paper's C51 and
+      HL-Gauss on the 4 games at 200M frames (released data, else digitized and labelled); per-game raw + HNS beside
+      ours; IQM only with the same convention (game-mean vs game-seed stated); verify training vs evaluation returns,
+      averaging window, checkpoint rule; protocol-difference table (verified, unresolved marked); ordering and absolute
+      level, plain now and LayerNorm when complete; no reward-processing attribution; Dopamine ≠ paper. No new runs.
 - [~] 0.13 Independent audits (D-X16): findings and resolutions recorded; disagreements visible; claims traceable.
 - [ ] 0.14 Final four-pass audit; final report; handover.
 

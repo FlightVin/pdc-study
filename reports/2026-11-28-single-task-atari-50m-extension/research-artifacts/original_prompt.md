@@ -1688,3 +1688,17 @@ evaluation and no new run.
 > Recompute HNS using the same human/random references wherever raw scores are available. Compute comparison IQMs only over the same games; never directly compare our four-/eight-game IQM with a published full-suite IQM. Label unmatched comparisons as context, not evidence of superiority, and distinguish digitized curve estimates from reported values.
 >
 > Cite sources, retain extraction/calculation artifacts, and update project.md, state and checklist. This is a reporting amendment; it does not authorize new training runs.
+
+---
+
+# Owner instruction — 2026-11-30 (recorded 13:54 EST from `date`): direct comparison with "Stop Regressing"
+
+> Extend §3.9 to compare our results directly with **Stop Regressing: Training Value Functions via Classification for Scalable Deep RL** (https://arxiv.org/abs/2403.03950), alongside the Dopamine comparison.
+>
+> - Include the paper's C51 and HL-Gauss results for the same four games at 200M emulator frames, matching our 50M agent steps. Use released numerical data where available. If only curves are available, label digitized estimates explicitly; do not present them as reported exact values.
+> - Show per-game raw scores and HNS beside ours. Use the same human/random references. Compute a comparable four-game IQM only when the available data support the same aggregation convention; distinguish IQM over per-game means from IQM over individual game–seed scores.
+> - Verify whether the paper's curves measure training returns or separate evaluation returns, including their averaging window and checkpoint-selection rule. Match our metric where possible; clearly label remaining differences.
+> - Add a concise protocol-difference table covering reward clipping versus our dynamic rescaling, support/bin definitions, HL-Gauss smoothing, network and LayerNorm, optimizer, replay/update settings, environment/terminal handling, exploration, sticky actions, training budget and seed count. Verify these from the paper and available implementation; mark unresolved details rather than assume equivalence.
+> - Explain whether our method ordering and absolute performance agree with the paper, separately for plain and LayerNorm networks. Do not attribute discrepancies to reward processing without a matched control. Do not treat Dopamine's released baseline scores as the paper's own experimental results.
+>
+> Add the plain results now and LayerNorm results when phase-1 controls finish. Retain sources, extraction artifacts and reproducible calculations; update project.md, state and checklist. This is analysis and reporting only, with no new training runs.

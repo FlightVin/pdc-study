@@ -46,6 +46,7 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
 - report.md gets the LayerNorm results (0.17) together with HNS and IQM (0.18) when the 24 phase-1 LayerNorm controls
   are complete (≈ Tuesday 00:45). Reference: DQN Zoo atari_data.py @ 359945d. Final report: 8-game and 4-game aggregates.
 - Comparison with published single-task results and earlier pdc-study multi-task runs (0.19): same-game HNS/IQM only.
+- Direct comparison with "Stop Regressing" C51/HL-Gauss (0.20): plain now, LayerNorm with the 24 controls.
 
 ## Blockers
 - Preempt: 0/24 GPUs for this study since Saturday ≈ 17:20 (Priority). All progress is on the 8 general GPUs.
