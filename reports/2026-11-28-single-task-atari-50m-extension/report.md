@@ -4,7 +4,7 @@
 mean-behavior controls on the original four games. The layernorm controls (24 runs) and the upper-tail runs (32 runs)
 of phase 1 are still training or queued, and phase 2 (80 runs) has not started. This is not the audited interim
 report, and it has not been audited. It will be updated in place: to the audited interim report when all 80 phase-1
-runs finish, and to the final report after phase 2. External certification: PENDING (no external review received).
+runs finish, and to the final report after phase 2. External certification: PENDING (no external review received). Section 3.8 (HNS and IQM) was added 2026-11-30.
 
 Written 2026-11-29 from data read by the analysis run that finished at 16:17 EST. Analysis: `scripts/ars/analyze_arx.py` at commit `adde5fa`, run on a
 compute node; tables and plotted numbers in `research-artifacts/results/prelim-adde5fa/`.
@@ -166,6 +166,46 @@ Level heads agree with the base head's greedy action in 20–70 % of probe state
 scored 15–31 against 11 (seed 1) and 20 (seed 2) for the base head; with 10 episodes per head this is a weak signal. The PDC policy always
 acts on the base head.
 
+### 3.8 Human-normalized scores and IQM (plain network, final 50M evaluations)
+
+Added 2026-11-30 (owner instruction). HNS = (run's 50M mean raw return − random) / (human − random): 0 is random play,
+1 is the human reference. Values are not clipped. Reference: DQN Zoo `atari_data.py` (commit `359945d`), one fixed table
+for every condition; values and game-name mapping in `research-artifacts/results/hns/atari_human_random_reference.json`.
+
+**Protocol differences from the reference.** The reference used 1–30 random no-op starts, no sticky actions, and at
+least 3 episodes per game. We use no no-op starts, sticky actions 0.25 (primary) or 0.0, epsilon 0.001, and 100 episodes
+per run. Both cap episodes at 108,000 frames. Sticky actions usually lower agent scores, so HNS at sticky 0.25 is not
+directly comparable with published HNS.
+
+Per-run HNS, sticky 0.25 (raw 50M mean in brackets; s1, s2, then the seed mean):
+
+| game | C51 | HL-Gauss | PDC |
+|---|---|---|---|
+| Breakout | 1.931 [57.3], 0.641 [20.1]; mean 1.286 | 1.321 [39.7], 0.993 [30.3]; mean 1.157 | 0.311 [10.7], 0.622 [19.6]; mean 0.466 |
+| Qbert | 0.314 [4,336.8], 0.397 [5,440.8]; mean 0.355 | 0.397 [5,443.0], 0.592 [8,035.2]; mean 0.495 | 0.339 [4,674.5], 0.315 [4,349.8]; mean 0.327 |
+| Seaquest | 0.044 [1,898.9], 0.042 [1,811.8]; mean 0.043 | 0.146 [6,215.4], 0.158 [6,686.0]; mean 0.152 | 0.145 [6,136.4], 0.017 [782.4]; mean 0.081 |
+| Asterix | 0.849 [7,254.5], 0.565 [4,896.0]; mean 0.707 | 0.622 [5,372.5], 1.089 [9,242.0]; mean 0.856 | 0.427 [3,748.5], 0.938 [7,992.5]; mean 0.683 |
+
+IQM of HNS, original four games, plain network, mean behavior (8 runs per cell: 4 games × 2 training seeds):
+
+| sticky | C51 | HL-Gauss | PDC |
+|---|---|---|---|
+| 0.25 (primary) | 0.479 | 0.651 | 0.348 |
+| 0.0 | 0.431 | 0.562 | 0.295 |
+
+**Aggregation convention.** The IQM is taken over the 8 individual run HNS values of one condition (not per-game seed
+means, not pooled episodes): sort, drop the 2 lowest and 2 highest (25% each side), average the middle 4. Only balanced,
+complete game × seed sets are aggregated. HL-Gauss has the highest IQM in both sticky modes, in line with §1. C51's
+IQM is above PDC's, but §1 found no consistent C51–PDC order on any single game, so this gap is not established. With
+two training seeds there is no reliable uncertainty estimate for these IQMs; the IQM over 8 runs can move a lot with
+one run (for example PDC Seaquest seed 2). Per-run tables for sticky 0.0 are in the CSV files.
+
+Verification: an independent script (different code, numpy and `scipy.stats.trim_mean`, no manifest) recomputed all
+94 finished per-run HNS values (max difference 0.0) and all 6 IQMs (max difference 6e-17). Two values were also checked by
+hand (C51 Breakout s1: (57.3 − 1.7)/(30.5 − 1.7) = 1.931).
+
+LayerNorm HNS and IQM are added, side by side with these, when all 24 LayerNorm controls are finished.
+
 ## 4. Interpretation and limits
 
 1. Two seeds only. A difference is called consistent only when both seeds and both sticky modes agree; four of
@@ -201,4 +241,5 @@ Every run restarted at least once, each time from an exact checkpoint (`restarts
 | run identities | `research-artifacts/run_manifest.json` (method, architecture, behavior, seed, config hash, commit) |
 | analysis plan (fixed before results) | `research-artifacts/analysis_plan.md` |
 | W&B | https://forge.coreweave.com/wandb/RL-experiments/pdc-study (group `arx`) |
+| HNS/IQM | `scripts/ars/hns_iqm.py` (commit `6e022a8`); tables in `research-artifacts/results/hns/phase1-6e022a8-20261130/`; reference table and verifier in `research-artifacts/results/hns/` |
 | independent recomputation | five values (50M means of three runs, one 10M milestone mean, one last-5M mean and SD) recomputed from raw evaluation files without the analysis code: all match |
