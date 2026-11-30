@@ -23,12 +23,12 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
   at 49.75M on finished runs → fixed f878ec2.
 
 ## In progress
-- Phase 1: 24/80 complete: all 24 plain controls at 50M (09:39), each with 100+100 final evaluations and TRAIN_DONE
+- Phase 1: 26/80 complete (24 plain controls + 2 upper-tail canary runs, 03:12 Mon); the 24: all 24 plain controls at 50M (09:39), each with 100+100 final evaluations and TRAIN_DONE
   counters.
 - Layernorm controls (15:36): 7 jobs training on general (seaquest-s1 restored 12:39, breakout-s2 restored 15:38 on
   o9-20, both after I-X8 hangs). Seaquest-s2 11313924 (stopped 15:34 off slow node babel-w9-22, D-X24; signal
   checkpoints 5.12M–5.86M) waits for the next free general GPU.
-- Upper-tail: canary 11313929 PASS 07:43 (D-X23), running on general; 15 phase-1 jobs queued on preempt. The first
+- Upper-tail: canary 11313929 PASS 07:43 (D-X23); COMPLETED 03:12 Mon (both runs 50M, 100+100 final evaluations, 16 PDC aux readouts, EVAL_DONE; verified 03:14; harvested); 15 phase-1 jobs queued on preempt. The first
   layernorm upper-tail job is the canary for that combination.
 - Code: src identical to 31c5b70 in every run (pins 114d790, 9b988e0, c23d529).
 - W&B: uploader 11321268 (f878ec2; I-X7) running; finished runs on W&B to 50M, verified.
