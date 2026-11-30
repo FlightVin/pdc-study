@@ -32,7 +32,7 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
   layernorm upper-tail job is the canary for that combination.
 - Code: src identical to 31c5b70 in every run (pins 114d790, 9b988e0, c23d529).
 - W&B: uploader 11321268 (f878ec2; I-X7) running; finished runs on W&B to 50M, verified.
-- Standbys: CPU 11322227 (ends 19:48; replacement 11325265 queued 11:52); 11315270 ended ≈ 11:21; GPU 11311263 pending.
+- Standbys: CPU 11322227 ended 19:48; replacement 11325265 queued 11:52; read-only checks on W&B sync job 11321268 meanwhile; 11315270 ended ≈ 11:21; GPU 11311263 pending.
 
 ## Forecast (general only; layernorm 612–646 steps/s per run on EPYC nodes, 466–527 on a Xeon 4314 node; upper-tail 750–762 at 2 per GPU)
 | item | estimate |
@@ -49,7 +49,7 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
 ## Review schedule (session crons; restore from this text if missing — memory rule `ars-review-restore`)
 | review | task id | schedule | created | last run | next due | failures |
 |---|---|---|---|---|---|---|
-| ARX HOURLY REVIEW | 81ab3210 | minute 17, hourly | 2026-11-28 13:13 | 19:32 (review 35) | 20:17 slot | gap G1 |
+| ARX HOURLY REVIEW | 81ab3210 | minute 17, hourly | 2026-11-28 13:13 | 20:32 (review 36) | 21:17 slot | gap G1 |
 | ARX DEEP REVIEW | 19ce6bba | minute 47, every 2 h | 2026-11-28 13:13 | 18:57 (deep 16) | 20:47 slot | gap G2 |
 Prompt texts: `reviews/cron_prompts.md` (restore from there if missing; memory rule `ars-review-restore`).
 History: 2ecb792d / cb90a4a5 created 08:54–08:57 with pre-amendment scope (72 runs, seeds 1–3); deleted 09:35 and
