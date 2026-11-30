@@ -431,6 +431,10 @@ Update (09:40): 11322837 left the queue (sacct CANCELLED, end 08:53:59). At 09:3
 DRAIN with a reboot request, reason "ADMIN:Failed systemd: gpu_health_check.service". The node's own GPU health check
 failed, which supports the node/driver-fault reading of I-X9. All four run locks of ars-{c51,pdc}-ut-qbert-s2 tested
 free (fcntl, 09:37). Neither run has a checkpoint generation, so both restart from step 0.
-Resubmitted: `ae submit arx-p1-ut-plain-qbert-s2` → job 11338203 at cdd1915 (src identical to 31c5b70; run_pack.py,
+Resubmitted (sacct Submit 09:32:58): `ae submit arx-p1-ut-plain-qbert-s2` → job 11338203 at cdd1915 (src identical to 31c5b70; run_pack.py,
 env.sh and run_manifest.json identical to c23d529); recipe 7a6a02c49eff (exclusions only). ExcNodeList holds all 14
 nodes. It is PENDING on preempt and moves to general at the next free general GPU, in its D-X23 place.
+Update (09:39): job 11325249 (layernorm seaquest-s1) COMPLETED 09:34:45 (exit 0:0). Its three runs were verified:
+TRAIN_DONE at 50M with every counter identity exact; restarts 1 each (I-X8 restore at 4.75M); 74 + 74 points;
+100 + 100 at 10M and 50M; PDC aux 16; EVAL_DONE; no missing.json. Harvested. 09:36:56: 11338203 moved to general (same
+settings); PENDING (Priority) at 09:38, waiting for a node. Phase 1: 38/80 complete.
