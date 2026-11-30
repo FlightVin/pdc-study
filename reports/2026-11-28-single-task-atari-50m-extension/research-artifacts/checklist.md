@@ -83,10 +83,14 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
         norms and trunk-gradient cosines (aux vs base) for s1 vs s2.
         Deep 16: per-module gradient norms: s2 growth largest in the trunk (conv1 ×3.3), heads less (base ×2.1,
         level 4 ×1.5); aux heads not larger than base. Next: per-head trunk-gradient cosines from saved models.
+  - [ ] 5.0b PDC upper-tail Breakout s1 behavior collapse from ≈ 25M (deep 20): training return 23 → 4, coverage window
+        32K → 3.7K cells, bonus-changed share 0.29 → 0.42; mean evaluation equal to plain PDC (11.2 vs 10.7). Assess
+        with seed 2 and other games in the exploration comparison; no tuning (β, ρ, k fixed).
 - [ ] 5.1 analyze.py for 4 games × 3 methods × 2 archs × 2 seeds; interactions; 10M milestone comparison.
   Take each run's behavior from run_manifest.json, never from config.json (pre-move controls lack the field; deep 4 D4-1).
   Take segment commits from config.json + ledger + sacct and code_segments.jsonl (it starts at 1ee3331; deep 14).
   Action counters: plain controls count from a restore, random + greedy = env − counters_started_env_step − 1 (deep 16; F11).
+  Finished fresh runs: random + greedy = env = training_steps − 1 (horizon train-check without action; deep 20).
 - [ ] 5.2 Interim report (report.md, in place) labelled "original-four-game subset; full study incomplete"; results, seed variability,
       normalization effects, PDC diagnostics, incidents, limitations.
 - [ ] 5.3 Audit of the interim report (four passes + independent auditor); push.
