@@ -25,3 +25,4 @@ value, all labelled "digitized". `check_*.png` mark the extracted points; Asteri
 `hns_stop_regressing.py` → `hns_stop_regressing.csv` (HNS with our table; game-level IQM only, because per-seed values
 are not available). The extraction agent suggested that Dopamine's C51 uses n-step 3; that is wrong (the pinned gin has
 update_horizon = 1) and is not used.
+Paper files (figure PDF, appendix.tex, experiments.tex) are kept locally, not committed; sha256 in provenance_sha256.txt; source: https://arxiv.org/e-print/2403.03950v1
