@@ -30,13 +30,15 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       Independent verification; reproducible scripts/tables; note the 2-seed limit. Analysis only.
       Done 2026-11-30: plain controls in report §3.8 (hns_iqm.py @ 6e022a8; verified independently: 94 run values,
       6 IQMs). Pending: LayerNorm (with 0.17), upper-tail when complete, 8-game aggregates (final).
-- [ ] 0.19 Owner 2026-11-30: compare final per-game HNS and IQM with (1) strong published single-task Atari results
+- [~] 0.19 Owner 2026-11-30: compare final per-game HNS and IQM with (1) strong published single-task Atari results
       incl. state of the art and (2) the earlier pdc-study multi-task runs. Matched budget/games/protocol preferred;
       state budget, sticky setting, evaluation protocol, per-game vs shared policy; multi-task: total vs per-game
       frames. Recompute HNS with our table from raw scores; IQMs only over the same games; unmatched = context;
       label digitized vs reported values; cite; keep extraction artifacts (results/comparators/). No new runs.
       Steps: (a) extract comparators [~]; (b) verify extracted numbers against sources; (c) same-game HNS/IQM script +
       independent check; (d) report section (plain now; LayerNorm with 0.17/0.18; 8-game at final).
+      Done 2026-11-30: (a)-(c) and report §3.9 for plain controls (compare_hns.py; verify_comparison.py 5/5 agree).
+      Pending: LayerNorm rows; upper-tail rows when complete; 8-game version at final.
 - [~] 0.13 Independent audits (D-X16): findings and resolutions recorded; disagreements visible; claims traceable.
 - [ ] 0.14 Final four-pass audit; final report; handover.
 

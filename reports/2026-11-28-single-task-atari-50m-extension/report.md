@@ -4,7 +4,7 @@
 mean-behavior controls on the original four games. The layernorm controls (24 runs) and the upper-tail runs (32 runs)
 of phase 1 are still training or queued, and phase 2 (80 runs) has not started. This is not the audited interim
 report, and it has not been audited. It will be updated in place: to the audited interim report when all 80 phase-1
-runs finish, and to the final report after phase 2. External certification: PENDING (no external review received). Section 3.8 (HNS and IQM) was added 2026-11-30.
+runs finish, and to the final report after phase 2. External certification: PENDING (no external review received). Sections 3.8 (HNS and IQM) and 3.9 (comparison with published and earlier results) were added 2026-11-30.
 
 Written 2026-11-29 from data read by the analysis run that finished at 16:17 EST. Analysis: `scripts/ars/analyze_arx.py` at commit `adde5fa`, run on a
 compute node; tables and plotted numbers in `research-artifacts/results/prelim-adde5fa/`.
@@ -206,6 +206,77 @@ hand (C51 Breakout s1: (57.3 − 1.7)/(30.5 − 1.7) = 1.931).
 
 LayerNorm HNS and IQM are added, side by side with these, when all 24 LayerNorm controls are finished.
 
+### 3.9 Comparison with published results and earlier pdc-study runs (original four games)
+
+Added 2026-11-30 (owner instruction). Every comparator HNS below is recomputed from its raw score with the same
+reference table as §3.8. Aggregates use only Breakout, Qbert, Seaquest and Asterix. A published full-suite IQM is never
+compared with these four-game values. Every published value is a reported table or data-file value; none is digitized
+from a plot. LayerNorm rows are added when all 24 LayerNorm controls finish.
+
+**Comparators**
+
+| comparator | budget per game | policy | sticky | score | seeds/runs | tier |
+|---|---|---|---|---|---|---|
+| ours (plain, mean behavior) | 50M steps = 200M frames | one per game | 0.25 train; eval 0.25 and 0 | eval: 100 episodes, final 50M; also training return, last 1M frames | 2 | — |
+| Dopamine JAX baselines, Nature CNN (C51, DQN, Rainbow, IQN, QR-DQN) | 200M frames | one per game | 0.25 | training return, last 1M frames (ε 0.01), iteration 199 | 5 runs | **matched** (training-return metric) |
+| Machado et al. 2018, DQN (Table 9) | 200M frames, frame skip 5 | one per game | 0.25 | training return, last 100 episodes; 18 actions; 18K-frame cap | 5 trials (mean) | partial |
+| pdc-study single-task 10M ("ars", same code family) | 10M steps = 40M frames | one per game | 0.25 train; eval 0.25 and 0 | eval: 100 episodes, final 10M | 2 | earlier study, smaller budget |
+| pdc-study multi-task (study 2) | 100k or 500k steps per game = 0.4M or 2M frames per game; 10.4M or 52M frames in total over 26 games | **one shared policy** for 26 games | 0.25 | eval: 10 episodes per game, final; 1 no-op per reset; 18 actions | 3 (100k), 2 (500k) | earlier study, much smaller budget |
+| Rainbow paper (C51, DQN, Rainbow; Table 6), IQN paper, MuZero (Table S1), Agent57, MEME@200M (Table 6), BBF | 200M frames to tens of billions; BBF 0.4M frames | one per game | none, except MEME Table 6 | evaluation; 30 no-op starts or as stated; Rainbow/IQN use the best snapshot | 1 value per game | **context only** |
+
+The Dopamine C51 configuration (`jax/agents/rainbow/configs/c51.gin`) has the same hyperparameters as our C51: 51
+atoms, v_max 10, Adam lr 2.5e-4 with eps 3.125e-4, update horizon 1, target period 8,000, ε_train 0.01, replay 1M,
+batch 32. The known differences are reward processing (Dopamine clips rewards to [−1, 1]; we keep raw rewards and
+rescale them, which is this study's design), the implementation, and the number of runs. Dopamine publishes training
+returns, not evaluations, so our matched number is the mean raw return of training episodes that ended in the last 1M
+frames (`scripts/ars/train_last_iteration.py`).
+
+**Matched comparison: training return, last 1M frames, sticky 0.25 (raw [HNS])**
+
+| method | Breakout | Qbert | Seaquest | Asterix | run-level IQM |
+|---|---|---|---|---|---|
+| ours C51 (2 seeds) | 25.9 [0.84] | 4,418 [0.32] | 1,973 [0.045] | 6,289 [0.73] | 0.478 |
+| ours HL-Gauss (2 seeds) | 25.6 [0.83] | 6,513 [0.48] | 6,395 [0.15] | 6,119 [0.71] | 0.575 |
+| ours PDC (2 seeds) | 21.9 [0.70] | 4,140 [0.30] | 2,891 [0.067] | 5,782 [0.67] | 0.485 |
+| Dopamine C51 (5 runs) | 314.2 [10.85] | 13,308 [0.99] | 1,914 [0.044] | 25,834 [3.09] | 2.039 |
+| Dopamine DQN | 199.4 [6.86] | 11,097 [0.82] | 5,515 [0.13] | 16,655 [1.98] | 1.403 |
+| Dopamine Rainbow | 122.0 [4.18] | 18,458 [1.38] | 17,007 [0.40] | 18,125 [2.16] | 1.768 |
+| Dopamine IQN | 91.5 [3.12] | 14,780 [1.10] | 25,758 [0.61] | 13,048 [1.55] | 1.324 |
+| Dopamine QR-DQN | 71.3 [2.42] | 14,423 [1.07] | 5,552 [0.13] | 5,167 [0.60] | 0.835 |
+| Machado 2018 DQN (partial match) | 35.1 [1.16] | 9,876 [0.73] | 1,486 [0.034] | 2,867 [0.32] | 0.526 (game-level) |
+
+Run-level IQM: over the individual (game, run) values, 25% trimmed each side (8 values for ours, 20 for Dopamine).
+Game-level IQM: over the 4 per-game means (middle 2 of 4), used only where a source gives means.
+
+**What this shows.** With the same hyperparameters, plain-network C51 with rescaled raw rewards reaches 8% of
+Dopamine C51's training return on Breakout, 33% on Qbert and 24% on Asterix; on Seaquest the two are similar (1,973 vs 1,914). Every Dopamine agent
+is above all three of our plain-network methods on Breakout and Qbert, and every one except QR-DQN on Asterix. The differences are large, but they
+are not explained by this comparison: reward clipping is the main known difference, and no clipped-reward control was
+run in this study. The LayerNorm runs join this comparison when all 24 are complete.
+
+**Earlier pdc-study runs (evaluation, sticky 0.25; same-game IQMs)**
+
+| comparator | Breakout | Qbert | Seaquest | Asterix | IQM |
+|---|---|---|---|---|---|
+| ours C51 / HL-Gauss / PDC, 50M (eval, 2 seeds) | 1.29 / 1.16 / 0.47 | 0.36 / 0.50 / 0.33 | 0.043 / 0.15 / 0.081 | 0.71 / 0.86 / 0.68 | 0.479 / 0.651 / 0.348 |
+| single-task 10M C51 / HL-Gauss (2 seeds) | 1.62 / 1.00 | 0.22 / 0.34 | 0.050 / 0.10 | 0.77 / 0.41 | 0.494 / 0.375 |
+| multi-task 500k C51 (lr 1e-4) / HL-Gauss / PDC (2 seeds) | 1.06 / 0.61 / 1.10 | 0.35 / 0.084 / 0.087 | 0.023 / 0.010 / 0.021 | 0.22 / 0.10 / 0.22 | 0.284 / 0.093 / 0.152 |
+| multi-task 100k C51 (lr 3e-4) / HL-Gauss / PDC (3 seeds) | 0.83 / 0.53 / 1.11 | 0.050 / 0.052 / 0.048 | 0.017 / 0.007 / 0.011 | 0.11 / 0.061 / 0.12 | 0.079 / 0.057 / 0.083 |
+
+Values are per-game seed-mean HNS; IQMs are run-level over 4 games × seeds. The multi-task runs had 100 to 500 times
+fewer frames per game, one shared network for 26 games, 10 evaluation episodes, and the 500k PDC seeds were selected
+as the best two of four at 100k. They are context for scale, not a test of single-task versus multi-task training.
+The 10M single-task runs are the first 10M steps of the same plain C51 and HL-Gauss runs (continuations, §2): from
+10M to 50M, the C51 four-game IQM is nearly unchanged (0.494 → 0.479) and HL-Gauss rises (0.375 → 0.651).
+
+**Context only (not protocol-matched; game-level IQM over the 4 games).** Rainbow-paper C51 (Table 6): 11.2;
+Rainbow: 8.5; IQN: 13.7; MEME@200M with sticky actions (Table 6): 14.7; MuZero (Table S1): 26.9; Agent57: 35.5;
+BBF (0.4M frames): 0.39. These use no-op or human starts, mostly no sticky actions, best-snapshot or unstated
+checkpoint selection, and much larger compute for MuZero/Agent57/MEME. They show the range of published scores on these
+games; they are not evidence that any method is better than ours or than another under our protocol.
+
+Sources, extracted values, protocol blocks and scripts: `research-artifacts/results/comparators/` (README there).
+
 ## 4. Interpretation and limits
 
 1. Two seeds only. A difference is called consistent only when both seeds and both sticky modes agree; four of
@@ -242,4 +313,5 @@ Every run restarted at least once, each time from an exact checkpoint (`restarts
 | analysis plan (fixed before results) | `research-artifacts/analysis_plan.md` |
 | W&B | https://forge.coreweave.com/wandb/RL-experiments/pdc-study (group `arx`) |
 | HNS/IQM | `scripts/ars/hns_iqm.py` (commit `6e022a8`); tables in `research-artifacts/results/hns/phase1-6e022a8-20261130/`; reference table and verifier in `research-artifacts/results/hns/` |
+| comparison (§3.9) | `scripts/ars/compare_hns.py`, `scripts/ars/train_last_iteration.py`; extracted sources, tables and verifier in `research-artifacts/results/comparators/` |
 | independent recomputation | five values (50M means of three runs, one 10M milestone mean, one last-5M mean and SD) recomputed from raw evaluation files without the analysis code: all match |

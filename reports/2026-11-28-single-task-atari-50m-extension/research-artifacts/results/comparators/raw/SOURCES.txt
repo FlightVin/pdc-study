@@ -1,0 +1,14 @@
+Downloaded 2026-11-30. Source URL for each file.
+dopamine/*.json, *.md, *.gin, *.html, *.py:
+  https://raw.githubusercontent.com/google/dopamine/1cba1f9ada33d018e6e0b24793a2095b6da8a0f6/<path>
+  (file name = path with '/' replaced by '_'; data files: baselines/atari/data/<game>{,_CNN,_Impala}.json)
+papers/1709.06009.pdf  https://arxiv.org/pdf/1709.06009 (latest = v2)  Machado et al. 2018
+papers/2403.03950.pdf  https://arxiv.org/pdf/2403.03950 (v1)  Farebrother et al. 2024
+papers/1911.08265.pdf  https://arxiv.org/pdf/1911.08265 (latest = v2)  Schrittwieser et al. 2020 (MuZero)
+papers/2003.13350.pdf  https://arxiv.org/pdf/2003.13350 (v1)  Badia et al. 2020 (Agent57)
+papers/2209.07550.pdf  https://arxiv.org/pdf/2209.07550 (v1)  Kapturowski et al. 2023 (MEME)
+papers/1710.02298.pdf  https://arxiv.org/pdf/1710.02298 (v1)  Hessel et al. 2018 (Rainbow)
+papers/1806.06923.pdf  https://arxiv.org/pdf/1806.06923 (v1)  Dabney et al. 2018 (IQN)
+papers/2305.19452.pdf  https://arxiv.org/pdf/2305.19452 (latest = v3)  Schwarzer et al. 2023 (BBF)
+papers/1812.06110.pdf  https://arxiv.org/pdf/1812.06110v1  Castro et al. 2018 (Dopamine paper)
+Version = latest listed on export.arxiv.org/abs/<id> on 2026-11-30.
