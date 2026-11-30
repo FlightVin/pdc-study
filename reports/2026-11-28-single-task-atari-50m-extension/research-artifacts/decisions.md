@@ -438,3 +438,7 @@ Update (09:39): job 11325249 (layernorm seaquest-s1) COMPLETED 09:34:45 (exit 0:
 TRAIN_DONE at 50M with every counter identity exact; restarts 1 each (I-X8 restore at 4.75M); 74 + 74 points;
 100 + 100 at 10M and 50M; PDC aux 16; EVAL_DONE; no missing.json. Harvested. 09:36:56: 11338203 moved to general (same
 settings); PENDING (Priority) at 09:38, waiting for a node. Phase 1: 38/80 complete.
+Update (10:23): 11338203 (plain ut qbert-s2) started 09:40:04 on babel-q5-24. Job 11313928 (layernorm asterix-s2)
+COMPLETED 10:20:51 (exit 0:0); its three runs were verified (all checks pass; no restart; PDC aux 16). Harvested.
+10:22:00: 11322841 (arx-p1-ut-plain-seaquest-s2) moved to general (same settings, 14 exclusions); PENDING at 10:22,
+waiting for a node. Phase 1: 41/80 complete.
