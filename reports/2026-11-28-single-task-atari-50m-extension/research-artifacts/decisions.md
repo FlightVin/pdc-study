@@ -556,3 +556,6 @@ move to general one by one as general GPUs free, after the plain upper-tail jobs
   100+100 final evaluations, EVAL_DONE, no missing; harvested). 11322858 (ln-ut qbert-s2) moved to general; PENDING
   (Resources) at 06:38.
 - 11322858 started 06:44 on babel-o9-24, sharing the node with 11322853; rate check in review 71 (deep 34 §5).
+- Review 71: both o9-24 jobs at or above the canary rate; no move.
+- Move 4 (08:15 Tue): ut plain asterix-s1 retry 11347233 COMPLETED 08:11 (both runs 50M, identities exact, restarts 1 from
+  I-X10, 100+100 final evaluations, EVAL_DONE, no missing; harvested). 11322859 (ln-ut seaquest-s1) moved to general.
