@@ -608,3 +608,18 @@ found none. Disclosed in the report: truncated final-evaluation episodes (15 run
 pending analyses (discovery, mechanism measures, 10M matched-budget behavior comparison, LayerNorm upper-tail runs).
 The push does not start phase 2 (D-X14 requires the audited interim after all 80 phase-1 runs).
 
+## I-X12 2026-12-01 (recorded 12:16) — Storage write error on babel-m5-20 stopped ln-ut seaquest-s1
+Symptom: the job watcher reported 11322859 (ln-ut seaquest-s1, babel-m5-20) FAILED 12:12:24, exit 1:0 after 3.95 h.
+Evidence (12:13–12:15, read-only): the C51 trainer died with `OSError: [Errno 512]` writing train_diag.jsonl
+(train.py:141 `log`), as in I-X10 and I-X11; run_pack then stopped the PDC trainer, which wrote a checkpoint at
+7,922,523 before exiting (exit record 12:12:20: bad = {c51 trainer}). The other 7 GPU jobs kept writing (liveness 17 s).
+Integrity: 2 checksum-verified generations per run, no tmp directories (C51 8.0M / 7.75M; PDC 7,922,523 / 7.75M); no
+model or evaluation after the restore points; evaluations complete to the restore points against the canary schedule
+(11 and 10, 0 gaps); probes complete (33, 32); no missing.json.
+Action: one recorded retry (transient infrastructure rule): `ae submit arx-p1-ut-ln-seaquest-s1` → 11352210 at 0178eb3
+(run path identical to c23d529; only analysis scripts and report files changed); moved to general with the 14-node
+exclusions plus babel-q5-16 and babel-m5-20; PENDING 12:15. A second failure of this job stops for judgement.
+Pattern: third /data/user_data write failure today (I-X10 01:24, I-X11 08:48, I-X12 12:12), each killing a trainer on a
+write or fsync. A bounded retry on EIO-class errors in the log and atomic-write helpers would make runs survive this;
+it is a training-code change, so it is NOT made mid-phase. Proposed for the owner's decision (checklist 4.6 batch).
+

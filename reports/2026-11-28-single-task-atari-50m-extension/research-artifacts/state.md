@@ -53,6 +53,7 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
   rewritten per report_writing_instructions.md with repeated sub-agent critique; does not start phase 2.
 
 ## Incidents today
+- I-X12 (12:12): storage write error on babel-m5-20 stopped ln-ut seaquest-s1 11322859; integrity verified; one retry 11352210 (m5-20 excluded). Third such failure today; write-retry fix proposed, not applied mid-phase.
 - I-X11 (08:48): storage write errors on babel-q5-16 stopped ln-ut breakout-s2 11322852; integrity verified; one retry 11350928 (q5-16 excluded) RUNNING 09:11 on babel-w5-28, exact restore (0 moved)
 - I-X10 (01:24–01:25): storage write errors stopped ut plain qbert-s1 and asterix-s1; retries 11347230/11347233 running
   since 01:35, restore exact.
