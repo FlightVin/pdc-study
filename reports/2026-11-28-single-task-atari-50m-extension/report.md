@@ -24,7 +24,7 @@ policy?
 2. **LayerNorm raises scores substantially and changes the method order.** At the primary evaluation setting, all 24
    seed-matched pairs score higher with LayerNorm. C51 gains most. In final score it is consistently above PDC on three
    games and above HL-Gauss on one, and HL-Gauss is never consistently above C51; by learning-curve area, HL-Gauss
-   still leads C51 on Seaquest. No ranking of the three methods holds for both networks.
+   still leads C51 on Seaquest, while C51 leads on Breakout and Asterix. No ranking of the three methods holds for both networks.
 3. **Upper-tail exploration does not consistently change the final score of either method.** No game shows the same
    direction of effect for both seeds under both evaluation modes. By learning-curve area and late-training level,
    C51 learned Qbert faster and ended higher with the bonus; by late-training level alone, both methods ended lower on
@@ -124,9 +124,10 @@ Targets, losses and evaluation are exactly those of the mean-behavior run. Each 
 network parameters, training environment seed and evaluation seeds with the mean-behavior run of the same game,
 method, network and seed, so the two form a matched pair. The pair does not share everything. The random streams for
 exploration, replay sampling and diagnostics are separate for each run, the two runs were trained in different jobs
-on different GPUs (three runs per GPU for the plain mean-behavior controls, two for the upper-tail runs), and the GPU
-kernels are not bit-for-bit deterministic. A difference within a pair therefore contains ordinary run-to-run
-variation as well as any effect of the behavior policy, which is why two seeds are needed. The settings (β = 1, the upper half, PDC head 4) were fixed
+on different GPUs, not always of the same type (three runs per GPU for the plain mean-behavior controls, two for the
+upper-tail runs), and the GPU kernels are not bit-for-bit deterministic. A difference within a pair therefore contains
+ordinary run-to-run variation as well as any effect of the behavior policy; two seeds show how large that variation
+can be but do not remove it. The settings (β = 1, the upper half, PDC head 4) were fixed
 in advance and not tuned.
 
 ### 2.5 Evaluation and summary measures
@@ -201,7 +202,7 @@ decline in its training return. Its reward scale D kept rising in steps from abo
 the period of the decline; we note the overlap but have not established a cause. This lead does not enter the IQM, because the Seaquest
 scores are trimmed (Section 2.5). On Qbert, HL-Gauss seed 2 rises again after about 30M, to about 8,000.
 
-Extending training to 50M changed the IQM ranking. Between 10M and 50M, the IQM of HL-Gauss rises from 0.37 to 0.65, while
+Extending training to 50M changed the IQM ranking. Between 10M and 50M, the IQM of HL-Gauss at sticky 0.25 rises from 0.37 to 0.65, while
 that of C51 is nearly unchanged (0.49 to 0.48). At 10M, C51 was above HL-Gauss.
 
 **An unexplained collapse.** PDC seed 2 on Seaquest ends at 782, against 6,136 for seed 1. Its training return rose to
@@ -240,7 +241,7 @@ HL-Gauss learned faster than C51 in both seeds (larger curve area) and C51 overt
 
 Two of the five final-score results are borderline. Each rests on four seed-by-setting differences, and some of these are
 small. On Seaquest, C51's lead over PDC is only 69 points (on scores near 9,400) in one difference and about 1.6
-standard errors in another; on Qbert, one difference is under two standard errors.
+standard errors in another; on Qbert, C51's lead over PDC is under two standard errors in one difference.
 
 The weakest LayerNorm PDC run is again Seaquest seed 2 (4,083 at 50M against
 8,957 for seed 1), but it did not collapse: its late-training mean of 7,227 is close to seed 1's 8,589. Why the same
@@ -308,8 +309,9 @@ separate the conditions on approximation error: C51's target mass outside the su
 (early peaks of 0.33% with mean behavior and 0.24% with the upper-tail policy), and the PDC base head has none. Matched
 runs can, however, end with different reward scales. The two largest Seaquest changes both occur in pairs whose final
 scales differ strongly: for C51 seed 2 (the gain from 1,812 to 6,521) the upper-tail run ends at D ≈ 640 against about
-2,060 without the bonus, and for PDC seed 1 (the fall from 6,136 to 275) at about 2,080 against 1,130. Of the other
-matched pairs, all but one end within about 25% of each other; the exception is PDC Asterix seed 1 (about 1.7×). This co-occurrence does not show that the scale difference caused the score
+2,060 without the bonus, and for PDC seed 1 (the fall from 6,136 to 275) at about 2,080 against 1,130. In the other
+matched pairs the larger final scale is at most about 1.35 times the smaller, except PDC Asterix seed 1 (about 1.7
+times). This co-occurrence does not show that the scale difference caused the score
 difference, and we have not separated the two.
 
 **What remains open for Q3.** Several planned analyses are not yet done:
@@ -317,7 +319,8 @@ difference, and we have not separated the two.
 - measures that separate risk-seeking from better data collection: the size of the upper-tail premium, the mean value
   given up by the chosen action, the bonus relative to the gap between the two best actions, and the gap between
   training and evaluation returns;
-- the projection error of PDC's auxiliary heads in relation to the behavior effect;
+- the error introduced when PDC's auxiliary-head targets are projected onto the fixed atoms, in relation to the
+  behavior effect;
 - behavior comparisons at the matched 10M budget (the 10M values are in appendix A.1);
 - the LayerNorm upper-tail runs, which are still training.
 
@@ -428,12 +431,13 @@ HL-Gauss the higher four-game IQM with the plain network. Our LayerNorm network 
 could not confirm that the paper did. The paper's C51 scores are close to Dopamine's TensorFlow baseline. Further
 comparator detail, including a protocol table, is in appendix B.
 
-**Published evaluation results.** Evaluation scores reported in the Rainbow paper give four-game IQMs of 10.1–11.2 for
-C51 and 7.2–8.5 for Rainbow, depending on the start condition (on these four games C51's very high Asterix score
-puts it above Rainbow); these published values use no sticky actions,
-and they are about 3.4–3.7 times our LayerNorm C51 evaluation IQM at sticky 0 (3.00). Stronger agents (IQN, MuZero, Agent57) reach about 14–36. These results use other
-protocols: mostly no sticky actions, no-op or human starts, sometimes best-snapshot selection, and in several cases far
-more computation. They show the range of published scores; they are not evidence about any method under our protocol.
+**Published evaluation results.** Evaluation scores reported in the Rainbow paper give four-game IQMs of 10.1–11.2
+for C51 and 7.2–8.5 for Rainbow, depending on the start condition. C51 ranks above Rainbow on these four games because
+of its higher Breakout score; Asterix, the highest game for both, is trimmed from the IQM. These published values use no
+sticky actions; the C51 values are about 3.4–3.7 times our LayerNorm C51 evaluation IQM at sticky 0 (3.00). Stronger
+agents (IQN, MuZero, Agent57) reach about 14–36. These results use other protocols: mostly no sticky actions, no-op or
+human starts, sometimes best-snapshot selection, and in several cases far more computation. They show the range of
+published scores; they are not evidence about any method under our protocol.
 
 **Our earlier experiments.** Our earlier multi-task experiments trained one shared network on 26 games, with 100 to 500
 times fewer frames per game than here, and reached four-game IQMs of 0.06–0.32. They give context for scale, not a test
