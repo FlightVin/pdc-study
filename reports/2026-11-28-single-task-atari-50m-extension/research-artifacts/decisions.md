@@ -559,3 +559,23 @@ move to general one by one as general GPUs free, after the plain upper-tail jobs
 - Review 71: both o9-24 jobs at or above the canary rate; no move.
 - Move 4 (08:15 Tue): ut plain asterix-s1 retry 11347233 COMPLETED 08:11 (both runs 50M, identities exact, restarts 1 from
   I-X10, 100+100 final evaluations, EVAL_DONE, no missing; harvested). 11322859 (ln-ut seaquest-s1) moved to general.
+- 11322852 FAILED 08:51 (I-X11); 11322862 (ln-ut seaquest-s2) moved to general 09:02 (ExcNodeList + babel-q5-16),
+  RUNNING 09:03 on babel-o5-16. Retry 11350928 queued on general next.
+
+## I-X11 2026-12-01 (recorded 09:04) — Storage write errors on babel-q5-16 stopped ln-ut breakout-s2
+Symptom: the job watcher reported 11322852 (ln-ut breakout-s2, babel-q5-16) FAILED 08:51:22, exit 1:0 after 3.2 h.
+Evidence (08:59–09:02, read-only): both trainers died within 7 s while writing liveness.json to /data/user_data
+(train.py:375 → checkpoint.py atomic_write_bytes): C51 at 08:48:06 with `OSError: [Errno 512]` on fsync (as in I-X10);
+PDC at 08:47:59 with `OSError: [Errno 18] Invalid cross-device link` on os.replace of a tmp file in the same directory.
+A rename within one directory cannot be cross-device, so this is an NFS client fault, not a code fault. No other job
+failed: the 7 other GPU jobs on 6 other nodes kept writing (liveness ≤ 12 s at 09:01). Unlike I-X10 (two nodes), only
+one node is affected, so the fault is likely local to babel-q5-16's NFS client (likely, not proven).
+Integrity (09:01–09:02, read-only): each run has 2 checksum-verified generations and no tmp directories (C51 6.0M and
+5.75M; PDC 5.75M and 5.5M); no model or evaluation after the restore points; evaluation points complete to the restore
+point against the finished canary's schedule (9 and 8, 0 gaps); probes complete (25, 24); no missing.json.
+Action: one recorded retry (transient infrastructure error rule): `ae submit arx-p1-ut-ln-breakout-s2` → 11350928 at
+9fb323f (src/atari_rescale, scripts/ars/run_pack.py, env.sh and run_manifest.json identical to c23d529; only analysis
+scripts added). Moved to general (hold/update/release; TimeLimit 2-00:00:00; the 14-node ExcNodeList plus babel-q5-16),
+PENDING at 09:03. Loss: progress since each restore point (≈ 0.14M C51, ≈ 0.06M PDC steps). A second failure stops
+for judgement. babel-q5-16 is excluded for this study's remaining moves (11322862 already carries it).
+
