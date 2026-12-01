@@ -664,4 +664,7 @@ checkpoints (C51 22,854,379; PDC 21,501,460) and exited 143 (exit record: signal
 w9-32; w9-22 was already excluded) to ExcNodeList. Restarts 1 → the restore follows the usual quarantine check.
 Placement rule for this study's remaining requeues: exclude A6000 nodes (the general partition also has L40, L40S,
 6000Ada and A100 nodes; L40/L40S runs measure 540–690 steps/s).
+Outcome (13:47): 11352455 RUNNING 13:42 on babel-q5-24 (L40S); quarantine records: C51 restore 22,854,379, PDC
+21,501,460, 0 files moved (exact); 600–611 steps/s per run over 13:42–13:46 (A6000: 256–272). Canary ETA ≈ Wed 03:00;
+phase 1 now ends with seaquest-s2 ≈ Wed 11:35 (current rates).
 
