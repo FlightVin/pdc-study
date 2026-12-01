@@ -622,4 +622,14 @@ exclusions plus babel-q5-16 and babel-m5-20; PENDING 12:15. A second failure of 
 Pattern: third /data/user_data write failure today (I-X10 01:24, I-X11 08:48, I-X12 12:12), each killing a trainer on a
 write or fsync. A bounded retry on EIO-class errors in the log and atomic-write helpers would make runs survive this;
 it is a training-code change, so it is NOT made mid-phase. Proposed for the owner's decision (checklist 4.6 batch).
+Update (12:20): a second job failed in the same event. 11322851 (ln-ut breakout-s1 canary, babel-q9-20) FAILED
+12:15:30: the PDC trainer died with `Errno 512` on fsync in flush_logs (train.py:146); the C51 trainer wrote a stop
+checkpoint at 22,282,233. Two nodes failed within 3 min, and checkpoint writes on other jobs slowed at ≈ 12:06–12:12
+(pdc-ln-ut-asterix-s1 303 s, pdc-ln-ut-seaquest-s1 39 s; normal ≈ 2 s), so the shared storage is the likely cause, as
+in I-X10. Storage normal again at 12:16 (64 MiB write + fsync 0.65 s; checkpoints ≈ 2 s). Integrity: 2 verified
+generations per run, no tmp directories (C51 22,282,233 / 22.25M; PDC 21.0M / 20.75M); no model or evaluation after the
+restore points; evaluations complete (31, 30; 0 gaps); probes complete; no missing.json. Loss ≈ 0.24M PDC steps.
+Action: one recorded retry, `ae submit arx-p1-ut-ln-breakout-s1` → 11352220 at 3dd9d91 (run path identical to
+c23d529); moved to general (exclusions + q5-16, m5-20, q9-20). A second failure of either retried job stops for
+judgement. Six GPUs keep training; two retries queue for the two freed GPUs.
 
