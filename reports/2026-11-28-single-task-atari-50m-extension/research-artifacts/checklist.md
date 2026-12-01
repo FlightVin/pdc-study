@@ -111,8 +111,8 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       general standby 11346780 (1 h) PENDING (Priority, est. start 02:18). Canary 11322851 after a PASS.
       (I-X8 rule) before any layernorm upper-tail job starts; resubmit arx-p1-ut-plain-qbert-s2 after 11322837 leaves
       COMPLETING (restart from step 0).
-- [~] 4.9 I-X10: ut plain qbert-s1 and asterix-s1 failed on storage write errors 01:24–01:25; one retry each (11347230,
-      11347233, general). Verify restore exactness when they start; a second failure stops for judgement.
+- [x] 4.9 I-X10: ut plain qbert-s1 and asterix-s1 failed on storage write errors 01:24–01:25; one retry each (11347230,
+      11347233, general). RUNNING 01:35; restore exact (0 files quarantined), past restore points 01:38. A second failure stops for judgement.
 - [ ] 4.10 Evaluator robustness: Worker.load should not require `target` for evaluations (I-X10); with the 4.6 batch.
 - [x] 4.8 D-X27 graceful move of ut plain qbert-s2 (11338203) off babel-q5-24 (rate ≈ 380–405 vs 590–650; node
   contention, deep 30). Owner approved 23:01; done 23:02–23:05, now on babel-t5-28; restore exact, ≈ 800 steps/s (23:09).

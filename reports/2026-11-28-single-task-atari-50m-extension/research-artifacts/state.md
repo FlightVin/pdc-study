@@ -51,7 +51,8 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
   rewritten per report_writing_instructions.md with repeated sub-agent critique; does not start phase 2.
 
 ## Incidents today
-- I-X10 (01:24–01:25): storage write errors stopped ut plain qbert-s1 and asterix-s1; checkpoints verified; one retry each.
+- I-X10 (01:24–01:25): storage write errors stopped ut plain qbert-s1 and asterix-s1; retries 11347230/11347233 running
+  since 01:35, restore exact.
 
 ## Blockers
 - Preempt: 0/24 GPUs for this study since Saturday ≈ 17:20 (Priority). All progress is on the 8 general GPUs.

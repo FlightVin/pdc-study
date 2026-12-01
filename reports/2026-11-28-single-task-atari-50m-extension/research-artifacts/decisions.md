@@ -529,3 +529,7 @@ Outcome D-X28 (01:22): stress runs 1–4 PASS (run 1 on /home had one ≈ 100 s 
 node-local disk had none: chunk ≤ 2.2 s, model save ≤ 0.1 s). Reading: the stall followed the network filesystem,
 not the GPU device-to-host path (likely, not proven). Standby 11346780 cancelled 01:21:51; canary 11322851 moved to
 general (TimeLimit 2-00:00:00, 14 exclusions), RUNNING 01:25 on babel-q9-20.
+Update (01:38): both retries RUNNING since 01:35 (11347230 on babel-x9-20; 11347233 on babel-m5-28). run_pack quarantine
+records: restore points 44,222,037 / 41,250,000 / 34,000,000 / 33,500,000, 0 files moved for every run (exact restore).
+At 01:38 all four runs were past their restore points (44.40M, 41.42M, 34.15M, 33.64M), restarts 1, liveness ≤ 29 s,
+first-attempt 560–698 steps/s. 8/8 general GPUs in use.
