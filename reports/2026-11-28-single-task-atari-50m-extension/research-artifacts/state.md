@@ -52,8 +52,7 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
 
 ## Blockers
 - Preempt: 0/24 GPUs for this study since Saturday ≈ 17:20 (Priority). All progress is on the 8 general GPUs.
-- ut plain qbert-s2 (11338203) slowed to ≈ 380–405 steps/s per run on babel-q5-24 (node contention, deep 30). Graceful
-  move off the node proposed (D-X27); the local permission check denied the signal; waiting for the owner.
+- (resolved 23:05) ut plain qbert-s2 (11338203) moved off contended babel-q5-24 to babel-t5-28 (D-X27, owner approved).
 - Repack of plain PDC runs (proposed 23:33–06:34) was not approved; no repack was done. Moot once plain runs end.
 
 ## Review schedule (session crons; restore from this text if missing — memory rule `ars-review-restore`)
