@@ -459,3 +459,14 @@ The Stop Regressing figure PDF and tex files committed in e4f19bc and untracked 
 Owner also asked to keep verifying claims deliberately against primary sources (e.g. the subagent's wrong "Dopamine
 C51 uses n-step 3", refuted by the pinned gin). Rule kept: every subagent or extracted claim is checked against the
 source file before it enters a report.
+
+## D-X27 2026-11-30 (recorded 23:00) — PROPOSED, not executed: move ut plain qbert-s2 off babel-q5-24
+Evidence (deep review 30): job 11338203 trained at 591–651 steps/s per run for 12 h. It fell to 522–554 (21:32–22:32)
+and 381–405 (22:32–22:55). The other six upper-tail jobs kept their rates. Inside the job: trainers at ≈ 119% CPU each
+(unchanged), GPU 36% busy, no throttling; the shared node runs other users' vLLM workers. At 381 steps/s, PDC
+qbert-s2 reaches 50M ≈ 14:00 Tuesday, not ≈ 08:20. Free L40S GPUs existed at 22:56.
+Proposed action (D-X24 procedure): `scancel --signal=USR1 --batch 11338203` (signal checkpoints, exit 143, self-requeue,
+same job id and commit), then `ae slurm hold`, `ae slurm update 11338203 ExcNodeList=<current list>,babel-q5-24`,
+`ae slurm release`. Expected cost: one restore and restart (≈ minutes); expected gain ≈ 4–5 h for 2 runs.
+Status: the local permission check denied the signal at 22:57. Nothing was sent. Waiting for the owner. If the rate
+recovers on its own, the proposal lapses.

@@ -104,6 +104,8 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 - [ ] 4.7 I-X9 (third driver hang, babel-n5-24, 08:34 Mon): examine the checkpoint device-to-host path on a GPU standby
       (I-X8 rule) before any layernorm upper-tail job starts; resubmit arx-p1-ut-plain-qbert-s2 after 11322837 leaves
       COMPLETING (restart from step 0).
+- [ ] 4.8 BLOCKED (owner): D-X27 graceful move of ut plain qbert-s2 (11338203) off babel-q5-24 (rate ≈ 380–405 vs
+  590–650; node contention, deep 30). Signal denied by the local permission check 22:57; lapses if the rate recovers.
 - [ ] 4.6 I-X8 code finding: run quarantine only under the trainer lock (run_pack/recovery order); test; release with
       the next code change (not mid-phase).
 
