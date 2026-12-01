@@ -47,6 +47,7 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
   are complete (≈ Tuesday 00:45). Reference: DQN Zoo atari_data.py @ 359945d. Final report: 8-game and 4-game aggregates.
 - Comparison with published single-task results and earlier pdc-study multi-task runs (0.19): same-game HNS/IQM only.
 - Direct comparison with "Stop Regressing" C51/HL-Gauss (0.20): plain now, LayerNorm with the 24 controls.
+- Learning-curve grid (owner 2026-12-01 11:30, 0.22): report §3.3.1, regenerated as runs finish (scripts/ars/curve_grid.py).
 - Preliminary interim report.md with all known results (incl. upper-tail) due **14:00 EST Tue 1 Dec** (0.21);
   rewritten per report_writing_instructions.md with repeated sub-agent critique; does not start phase 2.
 

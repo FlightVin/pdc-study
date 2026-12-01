@@ -55,6 +55,11 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       repeated critique rounds by fresh sub-agents (≥ 2, until no substantive problem); per-run tables to an appendix;
       numbers independently verified. Not the audited phase-1 interim: its push does not start phase 2.
       Timers: one-shot session crons (start ≈ 10:23 Tue; finish check 13:13 Tue).
+- [~] 0.22 Owner 2026-12-01 11:30: learning-curve grid subsection under report §3.3 (4 games × {plain, LayerNorm} ×
+      {mean, upper-tail}; C51/HL-Gauss/PDC overlaid; shared y per row, shared x; thin seeds, thick mean only for complete
+      seed sets; incomplete labelled; sticky 0.25 and 0 grids). Done 11:31: scripts/ars/curve_grid.py on compute →
+      results/interim-20261201/grid/ (32 complete method×condition traces per mode; LN upper-tail 8 in progress, partial,
+      no mean) → report §3.3.1, Figures 4–5. OPEN: regenerate at each report update as runs finish, until the final report.
 - [~] 0.13 Independent audits (D-X16): findings and resolutions recorded; disagreements visible; claims traceable.
 - [ ] 0.14 Final four-pass audit; final report; handover.
 

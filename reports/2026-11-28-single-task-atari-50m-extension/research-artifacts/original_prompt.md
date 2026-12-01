@@ -1721,3 +1721,23 @@ evaluation and no new run.
 Interpretation recorded with the instruction (agent, 20:31): this is the **preliminary** version of report.md (completed
 runs only; phase 1 is not complete by then). It is not the audited phase-1 interim report, so its push does **not** start
 phase 2. The critique instructions are kept verbatim in `report_writing_instructions.md`.
+
+---
+
+# Owner instruction — 2026-12-01 (recorded 11:30 EST from `date`): learning-curve grid in §3.3
+
+> Add a subsection under §3.3 with a learning-curve grid:
+>
+> - Rows: games.
+> - Columns: plain / mean behavior; LayerNorm / mean behavior; plain / upper-tail behavior; LayerNorm / upper-tail behavior.
+> - Overlay C51, HL-Gauss and PDC within each panel, using consistent method colors. Upper-tail panels contain only C51 and PDC; HL-Gauss is not applicable.
+> - X-axis: training agent steps. Y-axis: raw mean-policy evaluation return. Use identical y-axis limits across each game's row and identical x-axis limits throughout.
+> - Show individual seeds as thin lines and their mean as a thick line. Label incomplete conditions; do not extrapolate or average incomplete seed sets.
+> - Provide separate grids for sticky 0.25 (primary) and sticky 0. Upper-tail denotes training behavior; evaluations remain mean-based.
+>
+> Update the figures as runs finish, and track this in project.md, state and checklist. Reporting only; no new training runs.
+
+Orchestrator reading (recorded, not part of the instruction): implemented by `scripts/ars/curve_grid.py` (analysis only,
+compute node, read-only). Runs still training are drawn as thin partial seed lines up to their last finished
+evaluation, labelled "in progress" with their progress, and never averaged; the mean is drawn only when both seeds of a
+method × condition have finished. Regenerated whenever runs finish (with each report update) until the final report.

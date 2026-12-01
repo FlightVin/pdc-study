@@ -491,6 +491,7 @@ extracted values and protocol details: `research-artifacts/results/comparators/`
 | HNS and IQM | `scripts/ars/hns_iqm.py` → `.../interim-20261201/hns/`; reference table `research-artifacts/results/hns/atari_human_random_reference.json` (DQN Zoo `atari_data.py` @ 359945d) |
 | training return, last 1M frames | `scripts/ars/train_last_iteration.py` → `.../interim-20261201/train_last_iter.csv` |
 | comparisons | `scripts/ars/compare_hns.py` → `.../interim-20261201/cmp/`; sources in `research-artifacts/results/comparators/` |
+| learning-curve grid (Figures 4–5) | `scripts/ars/curve_grid.py` → `.../interim-20261201/grid/` (PNG per sticky setting; `curve_grid_status.json` holds each panel's completeness and every plotted point) |
 | behavior effects, counters, coverage | `scripts/ars/behavior_effects.py` → `.../interim-20261201/behavior/` |
 | independent verification | `.../interim-20261201/verify_interim.py` and `research-artifacts/results/comparators/verify_comparison.py`; output in `.../interim-20261201/verification_output.txt` |
 
