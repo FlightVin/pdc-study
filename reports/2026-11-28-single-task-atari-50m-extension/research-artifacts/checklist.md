@@ -49,12 +49,19 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       level, plain now and LayerNorm when complete; no reward-processing attribution; Dopamine ≠ paper. No new runs.
       Done 2026-11-30: plain subsection in report §3.9 (digitized Fig. C.1, vector paths; protocol table; game-level
       IQM only). LayerNorm rows done 2026-12-01 (§3.10). Pending: none for phase 1 controls.
-- [ ] 0.21 Owner 2026-11-30 20:31: preliminary interim report.md with ALL known results by **14:00 EST Tuesday
+- [x] 0.21 Owner 2026-11-30 20:31: preliminary interim report.md with ALL known results by **14:00 EST Tuesday
       1 December**: final evaluations of every completed run, incl. upper-tail (plain upper-tail jobs end ≈ 05:00–10:00;
       layernorm upper-tail not started). Rewrite as a polished research synthesis per report_writing_instructions.md;
       repeated critique rounds by fresh sub-agents (≥ 2, until no substantive problem); per-run tables to an appendix;
       numbers independently verified. Not the audited phase-1 interim: its push does not start phase 2.
       Timers: one-shot session crons (start ≈ 10:23 Tue; finish check 13:13 Tue).
+      Done 12:05 Tue: analysis of all 64 finished runs (48 controls + 16 plain upper-tail) on compute
+      (results/interim-20261201/; analyze_arx, hns_iqm, train_last_iteration, compare_hns unchanged; new analysis-only
+      behavior_effects.py, curve_grid.py and small table scripts); independent verifier verify_interim.py: 128 HNS,
+      16 IQMs, 8 training-return IQMs, 32 behavior differences, counters all agree (verification_output.txt).
+      report.md rewritten as a synthesis + report_appendix.md; 12 critique rounds by fresh sub-agents (internal QC,
+      not external review); each critic claim checked against artifacts before revising; round 12 found no
+      substantive problem. Pushed before 14:00; does not start phase 2.
 - [~] 0.22 Owner 2026-12-01 11:30: learning-curve grid subsection under report §3.3 (4 games × {plain, LayerNorm} ×
       {mean, upper-tail}; C51/HL-Gauss/PDC overlaid; shared y per row, shared x; thin seeds, thick mean only for complete
       seed sets; incomplete labelled; sticky 0.25 and 0 grids). Done 11:31: scripts/ars/curve_grid.py on compute →

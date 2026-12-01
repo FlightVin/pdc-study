@@ -594,3 +594,17 @@ a precaution.
   evaluations, 16 PDC level readouts, EVAL_DONE, no missing; harvested). All 8 plain upper-tail jobs complete. 11322866
   (ln-ut asterix-s2, the last pending job) moved to general (exclusions + q5-16).
 
+## D-X30 2026-12-01 (recorded 12:05) — Preliminary report (0.21) completed
+Analysis over the 64 finished runs (all 48 phase-1 controls, 16 plain upper-tail) in results/interim-20261201/, verified
+by an independent script. Analysis-only additions (no change to training code): behavior_effects.py (analysis plan §2
+items 5–7, counters, coverage proxy), curve_grid.py (owner 11:30, 0.22), architecture_interaction.py,
+consistency_all_measures.py, truncated_episodes.py, final_reward_scale.py. Post-hoc items are labelled in the report
+(IQM summaries, PDC − C51 interaction). report.md rewritten per report_writing_instructions.md; detailed tables in
+report_appendix.md. Twelve critique rounds by fresh sub-agents (internal quality control only; not external review,
+no certification); every factual critic claim was checked against artifacts before acting; rounds 1–11 found
+substantive problems that were fixed (e.g. IQM trimming caveat, legacy Dopamine C51 baseline, curve-area reversals,
+run-origin and pairing disclosure, per-pair reward scales, a wrong stated cause for the Rainbow/C51 ranking); round 12
+found none. Disclosed in the report: truncated final-evaluation episodes (15 runs), borderline consistency labels,
+pending analyses (discovery, mechanism measures, 10M matched-budget behavior comparison, LayerNorm upper-tail runs).
+The push does not start phase 2 (D-X14 requires the audited interim after all 80 phase-1 runs).
+

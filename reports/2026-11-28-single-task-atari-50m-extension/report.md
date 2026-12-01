@@ -29,8 +29,8 @@ policy?
    direction of effect for both seeds under both evaluation modes. By learning-curve area, C51 learned Qbert faster
    with the bonus, and PDC learned Seaquest worse (one of these two Seaquest pairs has an anomalous control). By the
    secondary late-training mean, both methods ended lower on Breakout.
-   The two methods also responded differently. The bonus was more favorable to C51 than to PDC on Seaquest and, by
-   curve area, on Qbert. On Breakout it was slightly more favorable to PDC, a borderline result.
+   The two methods also responded differently. The bonus was more favorable to C51 than to PDC on Seaquest (where the
+   two decisive pairs also ended with very different reward scales) and, by curve area, on Qbert. On Breakout it was slightly more favorable to PDC, a borderline result.
 4. **We found no sign that the bonus collected more useful experience, but the main test is still pending.** A rough
    count of distinct screens rises with the bonus in only 4 of 16 matched pairs. During late training, upper-tail PDC
    earns less than mean-behavior PDC in both seeds on three games; on Seaquest the seeds disagree. The planned test of
@@ -85,7 +85,7 @@ buffer holds 20,000 transitions; these warm-up steps count toward the 50 million
 All methods share one recipe: the convolutional network of Mnih et al. (2015); Adam with learning rate 2.5 × 10⁻⁴ and
 numerical-stability constant 3.125 × 10⁻⁴; a uniform replay buffer of one million transitions; batches of 32; one update every 4 agent steps;
 a target network copied every 8,000 agent steps; one-step targets with discount 0.99; and ε-greedy exploration that
-decays linearly to ε = 0.01 over the first 250,000 steps. These values are those of Dopamine's C51 configuration.
+decays linearly to ε = 0.01 over the first 250,000 steps. These values are those of the C51 configuration of Dopamine, a public reference implementation.
 
 **Reward treatment.** Each reward is multiplied by α = 8/D, where D is the largest absolute discounted return of any
 trajectory suffix seen so far in training (at least 1). D never decreases. In most runs it grows quickly in the first
@@ -173,7 +173,8 @@ highest, and averages the remaining four. Three cautions apply.
 **Run origin.** The plain C51 and HL-Gauss runs continue the earlier study's runs from their 10M checkpoints; all PDC,
 LayerNorm and upper-tail runs were trained from step 0 here. A continued run starts from the same initial parameters and
 uses the same environment seed as a run trained from scratch would, with identical settings. Its first 10M steps were
-run by the earlier study's code, which a bitwise test found to train these runs identically to the current code, and
+run by the earlier study's code, which a bitwise test (run on one node, comparing the two code versions) found to train these runs identically to the
+current code, and
 the restore at 10M is exact. We know of no difference that this origin introduces. Comparisons between continued and
 fresh runs are nevertheless flagged as a precaution, because the two were produced by separate executions.
 
@@ -297,8 +298,8 @@ effects.)
 **What the bonus does to the data the agent collects.** Two descriptive measurements bear on data collection; neither
 answers the question of the mean policy, which only evaluation does.
 - *Late training returns.* Over the last 1M training frames, the behavior policy of upper-tail PDC earns less than
-  that of mean-behavior PDC in both seeds on Breakout, Qbert and Asterix; on Breakout it earns about a third as much
-  (appendix A.7). On Seaquest the seeds disagree: seed 2 earns more with the bonus, against a control run that had
+  that of mean-behavior PDC in both seeds on Breakout, Qbert and Asterix; on Breakout it earns 20–42% as much
+  (per-run values in `train_last_iter.csv`). On Seaquest the seeds disagree: seed 2 earns more with the bonus, against a control run that had
   collapsed. For C51, the upper-tail policy earns less on Asterix in both seeds and more on
   Qbert (clearly in seed 1, by under 1% in seed 2), and the pairs are mixed on Breakout and Seaquest. A policy that favors uncertain
   actions can be expected to earn less while acting, so this alone does not show worse data.
@@ -307,9 +308,9 @@ answers the question of the mean policy, which only evaluation does.
   policy in only 4 of 16 matched pairs. The count also depends on how far an agent gets in a game, so it is a weak
   proxy for exploration.
 
-Neither measurement shows that the upper-tail policy collects more useful experience. The diagnostics also do not
+Neither measurement shows that the upper-tail policy collects more useful experience. The C51 diagnostics also do not
 separate the conditions on approximation error: C51's target mass outside the support is small with both behaviors
-(early peaks of 0.33% with mean behavior and 0.24% with the upper-tail policy), and the PDC base head has none. Matched
+(early peaks of 0.33% with mean behavior and 0.24% with the upper-tail policy), and the PDC base head has none (the projection error of PDC's head 4, which drives its bonus, is not yet analyzed). Matched
 runs can, however, end with different reward scales. The two largest Seaquest changes both occur in pairs whose final
 scales differ strongly: for C51 seed 2 (the gain from 1,812 to 6,521) the upper-tail run ends at D ≈ 640 against about
 2,060 without the bonus, and for PDC seed 1 (the fall from 6,136 to 275) at about 2,080 against 1,130. In the other
@@ -329,12 +330,12 @@ difference, and we have not separated the two.
 
 For the plain network, the answer so far is as follows. The upper-tail policy produced no consistent change in the
 final mean policy of either method on any game; with two seeds, a small or game-specific effect cannot be ruled out.
-Over training it helped C51 on Qbert; it was more favorable to C51 than to PDC on Seaquest and Qbert and more favorable
-to PDC on Breakout.
+Over training it helped C51 on Qbert; it was more favorable to C51 than to PDC on Seaquest and, by curve area, on Qbert, and slightly more
+favorable to PDC on Breakout (borderline).
 
 #### 3.3.1 Learning curves across all conditions
 
-Figures 4 and 5 summarize all of Section 3 by putting every condition side by side. Each row is one game and each column one combination of network
+Figures 4 and 5 put every condition of Sections 3.1–3.3 side by side. Each row is one game and each column one combination of network
 and training behavior. Within a panel, C51, HL-Gauss and PDC share consistent colors and line styles, thin lines are
 individual seeds, and the thick line is the mean of two seeds. All panels in a row share one y-axis, and all panels
 share the 0–50M x-axis, so a reader can compare networks and behaviors directly. Evaluation always uses the mean
@@ -355,8 +356,8 @@ The grid makes three results of this section visible at a glance. LayerNorm lift
 C51's late in training. Comparing the first and third columns shows the upper-tail effects of Section 3.3:
 upper-tail C51 runs higher than mean-behavior C51 on Qbert for most of training, the upper-tail curves sit slightly
 lower late in training on Breakout, and on Seaquest the upper-tail C51 mean ends higher, entirely because of seed 2, while upper-tail PDC
-stays low throughout. The LayerNorm upper-tail column is too short to compare yet. Figures 1–3 show the first three columns
-transposed, with games as columns.
+stays low throughout. The LayerNorm upper-tail column is too short to compare yet. Each of Figures 1–3 shows one of the first three columns,
+laid out as a row.
 
 ### 3.4 Snapshot noise and late-training stability
 
@@ -455,8 +456,9 @@ did not improve on its HL-Gauss acting head. With its eight C51 heads it was con
 two games with the plain network, and worse than C51 on three games with LayerNorm. With the plain network it also
 learned more slowly than HL-Gauss on every game. Part of the plain-network gap could reflect run origin, because plain PDC was trained from step
 0 while plain HL-Gauss and C51 continue earlier runs; with LayerNorm, all methods start from step 0 and PDC still has the
-lowest IQM and trails C51 consistently on three games. The hypothesis that finite-horizon distributional heads strengthen the shared network is not supported at this
-scale. That PDC's auxiliary heads sometimes act better than its base head is an open lead.
+lowest IQM and trails C51 consistently on three games. With LayerNorm, where all methods start from step 0, PDC trails HL-Gauss consistently in final score on Qbert only;
+by curve area and late-training mean it also trails on Breakout. The hypothesis that finite-horizon distributional heads strengthen the shared
+network is not supported at this scale. That PDC's auxiliary heads sometimes act better than its base head is an open lead.
 
 **Q2, normalization.** LayerNorm is the largest effect in the study, and it interacts with the method. With LayerNorm, HL-Gauss's consistent leads over C51 disappear and C51
 becomes consistently better on Breakout. By late-training mean, C51 leads on every game, although HL-Gauss still
