@@ -54,6 +54,7 @@ Updated 2026-12-01 12:47 EST (from `date`). Stage: **PHASE 1 RUNNING (16 layerno
   rewritten per report_writing_instructions.md with repeated sub-agent critique; does not start phase 2.
 
 ## Incidents today
+- D-X32 (13:34): canary retry 11352455 moved off a slow RTX A6000 (owner approved); clean signal checkpoints; requeued with A6000 nodes excluded.
 - I-X12 (12:06–12:15): shared-storage event; storage write errors stopped ln-ut seaquest-s1 11322859 (m5-20) and the ln-ut breakout-s1 canary 11322851 (q9-20); integrity verified; one retry each, 11352210 and 11352220.
 - (detail) I-X12 (12:12): storage write error on babel-m5-20 stopped ln-ut seaquest-s1 11322859; integrity verified; one retry 11352210 (m5-20 excluded). Third such failure today; write-retry fix proposed, not applied mid-phase.
 - I-X11 (08:48): storage write errors on babel-q5-16 stopped ln-ut breakout-s2 11322852; integrity verified; one retry 11350928 (q5-16 excluded) RUNNING 09:11 on babel-w5-28, exact restore (0 moved)

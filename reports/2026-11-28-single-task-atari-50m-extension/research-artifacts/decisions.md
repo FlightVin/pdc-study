@@ -654,3 +654,14 @@ Update (12:54): 11352455 (canary retry, babel-s9-32, RTX A6000) training from 12
 22,282,233, 0 files moved; PDC restore 21,000,000, 2 files moved to discarded/ (outputs after the checkpoint). Stall
 monitor re-armed.
 
+## D-X32 2026-12-01 (recorded 13:36) — Graceful move of the canary retry off an RTX A6000 (owner approved 13:33)
+Evidence: 11352455 (ln-ut breakout-s1 canary retry) on babel-s9-32 (RTX A6000) trained at 256–272 steps/s per run
+(13:25–13:29), against 539–689 for the 7 other jobs on L40/L40S nodes; at that rate it would end ≈ Wed 20:30, about
+9 h after the next-latest job. Owner approved one graceful move for this job only (AskUserQuestion 13:33).
+Action (D-X15/D-X27 procedure): 13:34:04 `scancel --signal=USR1 --batch 11352455`; both trainers wrote signal
+checkpoints (C51 22,854,379; PDC 21,501,460) and exited 143 (exit record: signal 10, bad = {}); the job self-requeued
+(PENDING 13:35:07); `ae slurm hold/update/release` added the 5 general A6000 nodes (babel-n5-16, s9-32, v9-24, w9-22,
+w9-32; w9-22 was already excluded) to ExcNodeList. Restarts 1 → the restore follows the usual quarantine check.
+Placement rule for this study's remaining requeues: exclude A6000 nodes (the general partition also has L40, L40S,
+6000Ada and A100 nodes; L40/L40S runs measure 540–690 steps/s).
+
