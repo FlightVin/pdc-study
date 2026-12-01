@@ -94,14 +94,17 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 ## 4. Phase 1 production (80 runs; original four games)
 - [x] 4.1 Canary arx-p1-plain-breakout-s1 (11310660, a0ba30d): 11M checkpoint + evaluations PASS 12:03:50.
 - [x] 4.2 Other 7 phase-1 plain jobs submitted 12:04–12:08 (11310752/53/57/58/64/91/95).
-- [~] 4.3 Layernorm controls (8 jobs, 24 runs; family canary evidence D-X18): asterix-s1 (07:50), breakout-s1 (08:03), qbert-s2 (08:29), seaquest-s1 (09:34), asterix-s2 (10:20), breakout-s2 (10:23) and qbert-s1 (12:26) jobs COMPLETED Mon, verified (D-X25, I-X9 update); 7 jobs on general (07:39–12:39 Sunday);
+- [x] 4.3 Layernorm controls (8 jobs, 24 runs; family canary evidence D-X18): ALL 24 COMPLETE — seaquest-s2 11313924 COMPLETED 00:49:01 Tue (exit 0:0), verified 00:50 (fin3: TRAIN_DONE 50M, identities exact, restarts 1 each, 74+74 points, 100+100 at 10M and 50M, PDC aux 16, EVAL_DONE, no missing.json), harvested. Earlier: asterix-s1 (07:50), breakout-s1 (08:03), qbert-s2 (08:29), seaquest-s1 (09:34), asterix-s2 (10:20), breakout-s2 (10:23) and qbert-s1 (12:26) jobs COMPLETED Mon, verified (D-X25, I-X9 update); 7 jobs on general (07:39–12:39 Sunday);
       breakout-s2 hung on babel-o9-16 (I-X8), resubmitted 11325763, pending on general; seaquest-s1 restored 12:39.
 - [~] 4.3b Upper-tail (16 jobs, 32 runs): canary 11313929 PASS 07:43 (D-X23), COMPLETED 03:12 Mon, artifacts verified (deep 20, 03:14); 15 submitted (preempt); the first
       layernorm upper-tail job to start is the canary for that combination.
 - [x] 4.4 run_manifest.json regenerated at a0ba30d (35fd43c).
 - [~] 4.5 All 80 at 50M; all evaluations, aux readouts, diagnostics; checkpoints verified. 24/80 complete at 09:39
       Sunday (all plain controls), each with final 100+100 evaluations and TRAIN_DONE counters.
-- [ ] 4.7 I-X9 (third driver hang, babel-n5-24, 08:34 Mon): examine the checkpoint device-to-host path on a GPU standby
+- [~] 4.7 I-X9 (third driver hang, babel-n5-24, 08:34 Mon): examine the checkpoint device-to-host path on a GPU standby
+      ACTIVE 00:51 Tue (D-X28): code path read; stress test stress47.py (2 layernorm ut trainers with 1M-frame device replay +
+      production write_chunk/device_get/model save, 2 evaluator loops starting new CUDA contexts) passed a CPU dry run;
+      general standby 11346780 (1 h) PENDING (Priority, est. start 02:18). Canary 11322851 after a PASS.
       (I-X8 rule) before any layernorm upper-tail job starts; resubmit arx-p1-ut-plain-qbert-s2 after 11322837 leaves
       COMPLETING (restart from step 0).
 - [x] 4.8 D-X27 graceful move of ut plain qbert-s2 (11338203) off babel-q5-24 (rate ≈ 380–405 vs 590–650; node

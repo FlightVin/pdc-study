@@ -476,3 +476,25 @@ requeued itself 23:02:58 (sacct REQUEUED 0:0); held 23:03:02; ExcNodeList += bab
 23:05:12 on babel-t5-28 (L40S), same job id and commit cdd1915. Restore check 23:09: both runs resumed beyond their signal
 checkpoints (30.83M, 29.74M), restarts 1, no new quarantine (the only recovery record is the 09:40 start after I-X9),
 first-attempt rate ≈ 794–807 steps/s per run. New ETA for PDC qbert-s2 ≈ 06:30–07:00 Tuesday.
+
+## D-X28 2026-12-01 (recorded 00:56) — Checklist 4.7: how the checkpoint path is examined before the layernorm upper-tail canary
+Context: job 11313924 (last layernorm controls) COMPLETED 00:49:01; 3 runs verified and harvested; phase 1 50/80. One
+general slot is free, and D-X23 gives it to the layernorm upper-tail canary 11322851. The I-X8 rule (triggered by I-X9)
+blocks that start until the checkpoint device-to-host path is examined on a GPU standby. The preempt GPU standby
+11311263 has had no grant since Saturday.
+Code reading (31c5b70): the path has two device-to-host copies: CheckpointManager.write_chunk reads the device replay
+in 16,384-frame blocks through fastpath._DeviceRows (jax.device_get), and write_checkpoint/save_model call
+jax.device_get on the learner state. Both are the same for plain and layernorm runs. All 3 hangs (I-X8 ×2, I-X9) came at
+a job's first 250K checkpoint, when the evaluator processes first start GPU work. I-X9's node failed its own GPU health
+check afterwards (admin drain).
+Test: stress47.py on one GPU (general standby 11346780, L40S, 1 h, same exclusions plus babel-q5-24 and babel-w9-22):
+2 trainers (c51 and pdc, layernorm, upper_tail, mem fraction 0.25), each with a 1M-frame device replay, 14 iterations
+of 1,000 updates + 250K-frame chunk copy with the production write_chunk + state device_get + model save; 2 evaluator
+loops that start a new process (new CUDA context) per iteration and run q_values on the newest model. Watchdog limits
+120–300 s per operation; on a stall it dumps ps stat/wchan and nvidia-smi and kills its children by PID. Scratch only
+in ~/ae-pdc/run/stress47 (chunks deleted each iteration). CPU dry run (00:53, small scale): PASS.
+Decision rule: PASS (no operation over its limit, no failure) → move canary 11322851 to general (hold/update/release,
+same exclusions). A stall → no layernorm upper-tail start; record the evidence and report to the owner. The test
+cannot prove the absence of a node fault; it checks that our path does not hang on a healthy node.
+Standby submitted directly with sbatch (same arguments as `ae pool gen`, but 1 standby and 1 h), because `ae pool gen`
+would submit AE_DBG_GEN_POOL = 2 standbys and only one general slot is free.
