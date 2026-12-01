@@ -174,4 +174,5 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 
 ## 7. Final
 - [ ] 7.1 Final report (80 runs; four-game aggregates only); final four-pass audit; independent audits; external-review package; handover;
+  - [ ] 7.1a Disclose in appendix C (deep 39, 2026-12-01 17:05): in the 16 plain C51/HL-Gauss continuations, action counters and code_segments.jsonl start at the move to amendment code (≈22M, commit 9b988e0); 10M→22M provenance rests on CONTINUATION.json and the checkpoint hash chain.
       close reviews.
