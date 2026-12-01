@@ -582,4 +582,8 @@ Update (09:14): ut plain breakout-s2 11322835 COMPLETED 09:10 (both runs 50M, id
 16 PDC level readouts, EVAL_DONE, no missing; harvested). Retry 11350928 RUNNING 09:11 on babel-w5-28; run_pack quarantine
 records: restore points 6,000,000 / 5,750,000, 0 files moved (exact restore); at 09:13 both runs past their restore
 points (6.01M, 5.76M), restarts 1. Stall monitor fired at 09:04 for the two failed runs (expected); re-armed 09:14.
+Update (09:38, review 73): the storage problem was not confined to babel-q5-16. Checkpoint spacing grew from ≈ 7 to
+10–12 min on all six nodes between ≈ 08:40 and ≈ 09:25, and one checkpoint took 180 s (09:22). Only babel-q5-16 turned
+it into write errors. Storage recovered by ≈ 09:25 (64 MiB write + fsync 0.28 s at 09:37). The q5-16 exclusion stays as
+a precaution.
 
