@@ -23,7 +23,7 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
   at 49.75M on finished runs → fixed f878ec2.
 
 ## In progress
-- Phase 1: 52/80 complete (ut plain seaquest-s2 11322841 COMPLETED 05:37 Tue, verified and harvested 05:38; all 24 layernorm controls done: seaquest-s2 00:49 Tue; 24 plain controls, 2 upper-tail canary runs 03:12 Mon, layernorm asterix-s1 07:50, breakout-s1 08:03, qbert-s2 08:29, seaquest-s1 09:34, asterix-s2 10:20, breakout-s2 10:23 and qbert-s1 12:26 Mon); the 24: all 24 plain controls at 50M (09:39), each with 100+100 final evaluations and TRAIN_DONE
+- Phase 1: 54/80 complete (ut plain qbert-s1 retry 11347230 COMPLETED 05:43 Tue, verified and harvested 05:46; ut plain seaquest-s2 11322841 COMPLETED 05:37 Tue, verified and harvested 05:38; all 24 layernorm controls done: seaquest-s2 00:49 Tue; 24 plain controls, 2 upper-tail canary runs 03:12 Mon, layernorm asterix-s1 07:50, breakout-s1 08:03, qbert-s2 08:29, seaquest-s1 09:34, asterix-s2 10:20, breakout-s2 10:23 and qbert-s1 12:26 Mon); the 24: all 24 plain controls at 50M (09:39), each with 100+100 final evaluations and TRAIN_DONE
   counters.
 - Layernorm controls (15:36): 7 jobs training on general (seaquest-s1 restored 12:39, breakout-s2 restored 15:38 on
   o9-20, both after I-X8 hangs). Seaquest-s2 11313924 (stopped 15:34 off slow node babel-w9-22, D-X24; signal

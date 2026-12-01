@@ -548,3 +548,6 @@ move to general one by one as general GPUs free, after the plain upper-tail jobs
 - Move 1 (05:39 Tue): ut plain seaquest-s2 11322841 COMPLETED 05:37 (both runs 50M, TRAIN_DONE identities exact, 100+100
   final evaluations, EVAL_DONE, no missing; harvested). 11322852 (ln-ut breakout-s2) moved to general with the D-X29
   settings; PENDING (Resources) at 05:39.
+- 11322852 started 05:41 on babel-q5-16.
+- Move 2 (05:46 Tue): ut plain qbert-s1 retry 11347230 COMPLETED 05:43 (both runs 50M, identities exact, restarts 1 from
+  I-X10, 100+100 final evaluations, EVAL_DONE, no missing; harvested). 11322853 (ln-ut qbert-s1) moved to general.
