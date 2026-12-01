@@ -1,0 +1,67 @@
+group,label,tier,metric,n_games,complete,balanced,runs_per_game,n_values,iqm_run_level,iqm_game_level
+ours,ours c51 layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",4,True,True,[2],8,3.001109974238279,3.0011099742382785
+ours,ours c51 layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",4,True,True,[2],8,2.316537623827275,2.316537623827275
+ours,ours c51 layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",4,True,True,[2],8,2.2453036190071405,2.2453036190071405
+ours,ours c51 plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",4,True,True,[2],8,0.43105791640822394,0.610817265739076
+ours,ours c51 plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",4,True,True,[2],8,0.47915973825834174,0.5313586424189292
+ours,ours c51 plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",4,True,True,[2],8,0.47820278873701116,0.5265495709214785
+ours,ours c51 plain upper_tail,ours,"eval sticky 0.00, 100 ep, final 50M",4,True,True,[2],8,0.4751185033935752,0.6687713301141189
+ours,ours c51 plain upper_tail,ours,"eval sticky 0.25, 100 ep, final 50M",4,True,True,[2],8,0.43342925426352585,0.6062934016130933
+ours,ours c51 plain upper_tail,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",4,True,True,[2],8,0.4177689574688603,0.4485686677790601
+ours,ours hlgauss layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",4,True,True,[2],8,1.587703875269053,2.1236012334695147
+ours,ours hlgauss layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",4,True,True,[2],8,1.7653581719422706,1.9737103238048186
+ours,ours hlgauss layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",4,True,True,[2],8,1.498156319222389,1.498156319222389
+ours,ours hlgauss plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",4,True,True,[2],8,0.5618578489287379,0.9265528237963352
+ours,ours hlgauss plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",4,True,True,[2],8,0.6513277381332685,0.6752450190424228
+ours,ours hlgauss plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",4,True,True,[2],8,0.5747253021466867,0.5951352854362411
+ours,ours pdc layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",4,True,True,[2],8,1.0342664569991395,1.0892616183375425
+ours,ours pdc layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",4,True,True,[2],8,1.1854707187359712,1.1854707187359712
+ours,ours pdc layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",4,True,True,[2],8,1.1345048787885734,1.2023318322273462
+ours,ours pdc plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",4,True,True,[2],8,0.29527512400469474,0.3328908118548837
+ours,ours pdc plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",4,True,True,[2],8,0.3480217743867806,0.39682309405144967
+ours,ours pdc plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",4,True,True,[2],8,0.4854846533212943,0.4854846533212943
+ours,ours pdc plain upper_tail,ours,"eval sticky 0.00, 100 ep, final 50M",4,True,True,[2],8,0.3616893541542837,0.3616893541542837
+ours,ours pdc plain upper_tail,ours,"eval sticky 0.25, 100 ep, final 50M",4,True,True,[2],8,0.38516080544499703,0.3851608054449971
+ours,ours pdc plain upper_tail,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",4,True,True,[2],8,0.2167629421998596,0.2167629421998596
+pdc-study,pdc-study multi-task s2-100k-c51-lr1e-4 c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",4,True,True,[3],12,0.07642277319641501,0.07642277319641502
+pdc-study,pdc-study multi-task s2-100k-c51-lr3e-4 c51 lr 0.0003,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",4,True,True,[3],12,0.07903021133803519,0.0790302113380352
+pdc-study,pdc-study multi-task s2-100k-c51-precond c51_precond lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",4,True,True,[3],12,0.08339172427067472,0.08339172427067473
+pdc-study,pdc-study multi-task s2-100k-hl hl lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",4,True,True,[3],12,0.05657026161445685,0.05657026161445684
+pdc-study,pdc-study multi-task s2-100k-pdc-hl-c51 pdc_hl_c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",4,True,True,[3],12,0.08292494771413912,0.08292494771413914
+pdc-study,pdc-study multi-task s2-100k-pdc-mse-qr pdc_mse_qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",4,True,True,[3],12,0.10210311880206589,0.1021031188020659
+pdc-study,pdc-study multi-task s2-100k-qr qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",4,True,True,[3],12,0.0682793852194038,0.0682793852194038
+pdc-study,pdc-study multi-task s2-100k-twohot twohot lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",4,True,True,[3],12,0.057304328811056245,0.05730432881105625
+pdc-study,pdc-study multi-task s2-500k-nosticky c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games), sticky 0",4,True,True,[1],4,0.3203961885640678,0.3203961885640678
+pdc-study,pdc-study multi-task s2-500k-nosticky hl lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games), sticky 0",4,True,True,[1],4,0.10878794920677878,0.10878794920677878
+pdc-study,pdc-study multi-task s2-500k-sticky c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",4,True,True,[2],8,0.2842201808091212,0.28422018080912126
+pdc-study,pdc-study multi-task s2-500k-sticky hl lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",4,True,True,[2],8,0.09328960587105414,0.09328960587105414
+pdc-study,pdc-study multi-task s2-500k-sticky pdc_hl_c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",4,True,True,[2],8,0.15240834191009223,0.15240834191009223
+pdc-study,pdc-study single-task 10M (ars) ars-c51,earlier-study,"eval sticky 0.0, 100 ep, final 10M (40M frames)",4,True,True,[2],8,0.5245420828015037,0.6324419807864232
+pdc-study,pdc-study single-task 10M (ars) ars-c51,earlier-study,"eval sticky 0.25, 100 ep, final 10M (40M frames)",4,True,True,[2],8,0.49440204046663266,0.4944020404666327
+pdc-study,pdc-study single-task 10M (ars) ars-hlgauss,earlier-study,"eval sticky 0.0, 100 ep, final 10M (40M frames)",4,True,True,[2],8,0.3136535012521587,0.31365350125215874
+pdc-study,pdc-study single-task 10M (ars) ars-hlgauss,earlier-study,"eval sticky 0.25, 100 ep, final 10M (40M frames)",4,True,True,[2],8,0.3748899685989985,0.3748899685989985
+published,Dopamine JAX C51 (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",4,True,True,[5],20,2.0393176733372376,2.0393176733372376
+published,Dopamine JAX DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",4,True,True,[5],20,1.4027376103740834,1.4027376103740834
+published,Dopamine JAX IQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",4,True,True,[5],20,1.3238524418736795,1.3238524418736795
+published,Dopamine JAX QR-DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",4,True,True,[5],20,0.8352774727848425,0.8352774727848425
+published,Dopamine JAX Rainbow (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",4,True,True,[5],20,1.7683187151563655,1.7683187151563655
+published,Machado 2018 DQN (Table 9),partial,"training return, last 100 episodes (eps 0.01, sticky 0.25, frame skip 5, 18 actions, 18K-frame cap), 200M frames",4,True,True,[1],4,,0.5255197141613686
+published,Machado 2018 Sarsa(lambda)+Blob-PROST (Table 8),partial,"training return, last 100 episodes (eps 0.01, sticky 0.25, frame skip 5, 18 actions, 18K-frame cap), 200M frames",4,True,True,[1],4,,0.5069826256631634
+published,badia2020_agent57 Agent57 [Appendix H.4 Atari 57 Table of Scores],context,"evaluation, Appendix H.4 Atari 57 Table of Scores",4,True,True,[1],4,,35.51799894133417
+published,dabney2018_iqn IQN [Figure 7 (appendix table)],context,"evaluation, Figure 7 (appendix table)",4,True,True,[1],4,,13.676069222700402
+published,dabney2018_iqn QR-DQN [Figure 7 (appendix table)],context,"evaluation, Figure 7 (appendix table)",4,True,True,[1],4,,28.576870766328106
+published,hessel2018_rainbow DQN (published) [Table 5 (human starts)],context,"evaluation, Table 5 (human starts)",4,True,True,[1],4,,0.521107703368445
+published,hessel2018_rainbow DQN (published) [Table 6 (30 no-op starts)],context,"evaluation, Table 6 (30 no-op starts)",4,True,True,[1],4,,0.7374376907457945
+published,hessel2018_rainbow Distrib. DQN (C51) [Table 5 (human starts)],context,"evaluation, Table 5 (human starts)",4,True,True,[1],4,,10.055999905743107
+published,hessel2018_rainbow Distrib. DQN (C51) [Table 6 (30 no-op starts)],context,"evaluation, Table 6 (30 no-op starts)",4,True,True,[1],4,,11.235871341223325
+published,hessel2018_rainbow Rainbow [Table 5 (human starts)],context,"evaluation, Table 5 (human starts)",4,True,True,[1],4,,7.244964231494927
+published,hessel2018_rainbow Rainbow [Table 6 (30 no-op starts)],context,"evaluation, Table 6 (30 no-op starts)",4,True,True,[1],4,,8.484770118726065
+published,kapturowski2023_meme Agent57 @1B (MEME Table 5) [Table 5 (no sticky)],context,"evaluation, Table 5 (no sticky)",4,True,True,[1],4,,0.29185385864332003
+published,kapturowski2023_meme Agent57 @90B (MEME Table 5) [Table 5 (no sticky)],context,"evaluation, Table 5 (no sticky)",4,True,True,[1],4,,28.52639645974457
+published,kapturowski2023_meme MEME @1B [Table 5 (no sticky)],context,"evaluation, Table 5 (no sticky)",4,True,True,[1],4,,25.832604427416406
+published,"kapturowski2023_meme MEME @1B [Table 6 (sticky actions, train+eval)]",context,"evaluation, Table 6 (sticky actions, train+eval)",4,True,True,[1],4,,21.22265402083856
+published,kapturowski2023_meme MEME @200M [Table 5 (no sticky)],context,"evaluation, Table 5 (no sticky)",4,True,True,[1],4,,19.82240921443423
+published,"kapturowski2023_meme MEME @200M [Table 6 (sticky actions, train+eval)]",context,"evaluation, Table 6 (sticky actions, train+eval)",4,True,True,[1],4,,14.667027653299343
+published,schrittwieser2020_muzero MuZero [Table S1 (30 no-op starts)],context,"evaluation, Table S1 (30 no-op starts)",4,True,True,[1],4,,26.87803833647986
+published,schrittwieser2020_muzero MuZero [Table S2 (human starts)],context,"evaluation, Table S2 (human starts)",4,True,True,[1],4,,26.599575616778566
+published,schwarzer2023_bbf BBF [Table A.1],context,"evaluation, Table A.1",4,True,True,[1],4,,0.38637847231333755
