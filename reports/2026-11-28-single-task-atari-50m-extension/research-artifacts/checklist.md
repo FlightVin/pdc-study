@@ -46,6 +46,12 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       level, plain now and LayerNorm when complete; no reward-processing attribution; Dopamine ≠ paper. No new runs.
       Done 2026-11-30: plain subsection in report §3.9 (digitized Fig. C.1, vector paths; protocol table; game-level
       IQM only). Pending: LayerNorm rows after the 24 controls.
+- [ ] 0.21 Owner 2026-11-30 20:31: preliminary interim report.md with ALL known results by **14:00 EST Tuesday
+      1 December**: final evaluations of every completed run, incl. upper-tail (plain upper-tail jobs end ≈ 05:00–10:00;
+      layernorm upper-tail not started). Rewrite as a polished research synthesis per report_writing_instructions.md;
+      repeated critique rounds by fresh sub-agents (≥ 2, until no substantive problem); per-run tables to an appendix;
+      numbers independently verified. Not the audited phase-1 interim: its push does not start phase 2.
+      Timers: one-shot session crons (start ≈ 10:23 Tue; finish check 13:13 Tue).
 - [~] 0.13 Independent audits (D-X16): findings and resolutions recorded; disagreements visible; claims traceable.
 - [ ] 0.14 Final four-pass audit; final report; handover.
 

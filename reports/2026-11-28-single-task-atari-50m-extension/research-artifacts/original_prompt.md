@@ -1702,3 +1702,22 @@ evaluation and no new run.
 > - Explain whether our method ordering and absolute performance agree with the paper, separately for plain and LayerNorm networks. Do not attribute discrepancies to reward processing without a matched control. Do not treat Dopamine's released baseline scores as the paper's own experimental results.
 >
 > Add the plain results now and LayerNorm results when phase-1 controls finish. Retain sources, extraction artifacts and reproducible calculations; update project.md, state and checklist. This is analysis and reporting only, with no new training runs.
+
+---
+
+# Owner instruction — 2026-11-30 (recorded 20:31 EST from `date`): interim report by 14:00 Tuesday, with repeated critique
+
+> Please start a timer to write an interim report with all known results by 2PM EST tomorrow — this should include evaluations on all completed runs (including upper tail as well).
+>
+> Crucially, write it well by asking a sub-agent to critique it per the following instructions repeartedly (make a note of these instructions somewhere)
+>
+> ```
+> Rewrite the report substantially, not merely through superficial edits. The current report is overly dense, poorly organized, and often difficult to understand. It reads like compressed experimental notes rather than a coherent research report.
+> Use clear, precise, professional academic writing. Develop a logical narrative that explains the research questions, experimental methods, findings, and their significance. Explain what each experiment establishes and why it matters, rather than listing statistics without context. Replace unnecessary tables with well-structured prose. Avoid cryptic shorthand, excessively compressed sentences, and long sequences of numerical results. Retain important quantitative evidence, methodological details, limitations, and scientific rigor, but present them selectively and intelligibly.
+> Remove unnecessary references to internal notes (such as "note 09 §8.7"), revision dates (such as "new, 16 November"), administrative details, and redundant cross-references. The report should be self-contained and readable without constantly consulting other documents.
+> Preserve all substantive findings, including negative results and uncertainty. Prioritize clarity, logical flow, and meaningful interpretation over exhaustiveness. Rewrite the report as a polished research synthesis, not an experiment log.
+> ```
+
+Interpretation recorded with the instruction (agent, 20:31): this is the **preliminary** version of report.md (completed
+runs only; phase 1 is not complete by then). It is not the audited phase-1 interim report, so its push does **not** start
+phase 2. The critique instructions are kept verbatim in `report_writing_instructions.md`.

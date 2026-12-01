@@ -47,6 +47,8 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
   are complete (≈ Tuesday 00:45). Reference: DQN Zoo atari_data.py @ 359945d. Final report: 8-game and 4-game aggregates.
 - Comparison with published single-task results and earlier pdc-study multi-task runs (0.19): same-game HNS/IQM only.
 - Direct comparison with "Stop Regressing" C51/HL-Gauss (0.20): plain now, LayerNorm with the 24 controls.
+- Preliminary interim report.md with all known results (incl. upper-tail) due **14:00 EST Tue 1 Dec** (0.21);
+  rewritten per report_writing_instructions.md with repeated sub-agent critique; does not start phase 2.
 
 ## Blockers
 - Preempt: 0/24 GPUs for this study since Saturday ≈ 17:20 (Priority). All progress is on the 8 general GPUs.
@@ -57,6 +59,8 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
 |---|---|---|---|---|---|---|
 | ARX HOURLY REVIEW | 81ab3210 | minute 17, hourly | 2026-11-28 13:13 | 19:32 Mon (review 59) | 20:17 slot | gap G1 |
 | ARX DEEP REVIEW | 19ce6bba | minute 47, every 2 h | 2026-11-28 13:13 | 18:53 Mon (deep 28) | 20:47 slot | gap G2 |
+| INTERIM REPORT START (one-shot) | 498bc1a5 | Tue 1 Dec 10:23 | 2026-11-30 20:31 | — | Tue 10:23 | — |
+| INTERIM REPORT FINISH CHECK (one-shot) | 078a4d67 | Tue 1 Dec 13:13 | 2026-11-30 20:31 | — | Tue 13:13 | — |
 Prompt texts: `reviews/cron_prompts.md` (restore from there if missing; memory rule `ars-review-restore`).
 History: 2ecb792d / cb90a4a5 created 08:54–08:57 with pre-amendment scope (72 runs, seeds 1–3); deleted 09:35 and
 replaced by the amended prompts above (no duplicate loops; CronList checked).
