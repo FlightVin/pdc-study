@@ -17,21 +17,25 @@ policy that favors actions with a high upper tail of the predicted return distri
 policy?
 
 1. **With the plain network, HL-Gauss is the strongest method and PDC generally the weakest.** All four per-game
-   final-score differences that hold for both seeds and both evaluation modes favor HL-Gauss. Over the whole learning
-   curve, PDC learned more slowly than HL-Gauss on all four games and more slowly than C51 on three; on Seaquest it
-   learned faster than C51.
+   final-score differences that hold for both seeds and both evaluation modes favor HL-Gauss. By learning-curve area,
+   PDC learned more slowly than HL-Gauss on all four games and more slowly than C51 on three; on Seaquest it learned
+   faster than C51. Plain PDC was trained from step 0, while plain C51 and HL-Gauss continue earlier 10M runs, so run
+   origin may contribute to these gaps.
 2. **LayerNorm raises scores substantially and changes the method order.** At the primary evaluation setting, all 24
-   seed-matched pairs score higher with LayerNorm. C51 gains most: it is consistently above PDC on three games and
-   above HL-Gauss on one, and HL-Gauss is never consistently above C51.
-   No ranking of the three methods holds for both networks.
+   seed-matched pairs score higher with LayerNorm. C51 gains most. In final score it is consistently above PDC on three
+   games and above HL-Gauss on one, and HL-Gauss is never consistently above C51; by learning-curve area, HL-Gauss
+   still leads C51 on Seaquest. No ranking of the three methods holds for both networks.
 3. **Upper-tail exploration does not consistently change the final score of either method.** No game shows the same
-   direction of effect for both seeds under both evaluation modes. Over the course of training, C51 learned Qbert
-   faster with the bonus and both methods ended lower on Breakout. The two methods responded differently: the bonus was more
-   favorable to C51 than to PDC on Seaquest and, by learning-curve area, on Qbert, and more favorable to PDC on
-   Breakout.
+   direction of effect for both seeds under both evaluation modes. By learning-curve area and late-training level,
+   C51 learned Qbert faster and ended higher with the bonus; by late-training level alone, both methods ended lower on
+   Breakout. The two methods responded differently: the bonus was more favorable to C51 than to PDC on Seaquest and,
+   by curve area, on Qbert, and more favorable to PDC on Breakout. The C51 side of these comparisons is confounded
+   with run origin, because the mean-behavior C51 runs continue earlier runs while all upper-tail runs start from
+   step 0.
 4. **We found no sign that the bonus collected more useful experience.** A rough count of distinct screens rises with
-   the bonus in only 4 of 16 matched pairs. Upper-tail PDC also earns less reward during late training than
-   mean-behavior PDC on all four games.
+   the bonus in only 4 of 16 matched pairs. Upper-tail PDC earns less reward during late training than mean-behavior
+   PDC on all four games; this is expected of a policy that favors uncertain actions and does not by itself show
+   worse data.
 5. **A single 50M snapshot is a noisy summary.** Some runs swing widely between neighbouring evaluations, so we report
    learning-curve areas and late-training averages beside final scores.
 6. **Our plain C51 scores far below published C51 baselines with the same hyperparameters; our LayerNorm C51 is
@@ -87,7 +91,7 @@ decays linearly to ε = 0.01 over the first 250,000 steps. These values are thos
 **Reward treatment.** Each reward is multiplied by α = 8/D, where D is the largest absolute discounted return of any
 trajectory suffix seen so far in training (at least 1). D never decreases. In most runs it grows quickly in the first
 5–15M steps and afterwards changes only occasionally; in a few runs it keeps rising late in training (plain C51
-Seaquest seed 1 grows from about 130 to 2,000 between 10M and 50M). The two seeds of one condition can end with
+Seaquest seed 1 grows from about 200 to 2,000 between 10M and 50M). The two seeds of one condition can end with
 different values of D, so they train on differently scaled targets late in training.
 
 ### 2.2 The three methods
@@ -224,12 +228,13 @@ further behind C51 (appendix A.2b).
 
 **How robust the new order is.** The late-training means agree with it and go further: with LayerNorm, C51 is above
 HL-Gauss by this measure on all four games. The curve areas tell a partly different story on Seaquest. There,
-HL-Gauss learned faster than C51 in both seeds (larger curve area) and C51 overtook it only after about 30M. Two of
-the five final-score results are borderline. C51's lead over PDC on Seaquest rests, in one of its four seed-by-setting
-differences, on 69 points on scores near 9,400, and its Qbert lead has one difference within about two standard
-errors.
+HL-Gauss learned faster than C51 in both seeds (larger curve area) and C51 overtook it only after about 30M.
 
- The weakest LayerNorm PDC run is again Seaquest seed 2 (4,083 at 50M against
+Two of the five final-score results are borderline. Each rests on four seed-by-setting differences, and one of these
+is small: C51 leads PDC on Seaquest by only 69 points on scores near 9,400 in one case, and on Qbert by less than two
+standard errors in one case.
+
+The weakest LayerNorm PDC run is again Seaquest seed 2 (4,083 at 50M against
 8,957 for seed 1), but it did not collapse: its late-training mean of 7,227 is close to seed 1's 8,589. Why the same
 seed is the weak PDC Seaquest run with both networks is unknown. PDC's place behind C51 also holds on Breakout and
 Qbert, so it does not depend on this run.
@@ -272,10 +277,11 @@ the difference goes the other way: it is consistently negative in final score (2
 within episode noise) and in curve area, so there the bonus is more favorable to PDC. On Asterix nothing is
 consistent.
 
-This comparison has a confound on the C51 side. Every upper-tail run was trained from step 0, but the mean-behavior C51
-runs continue the earlier study's runs from 10M (Section 2.5), whereas both PDC runs of each pair start from step 0.
-The C51 behavior effect therefore also contains any effect of run origin. Within the upper-tail
-runs, C51 is also consistently above PDC on Seaquest, though one of the four cells is a borderline 17-point difference.
+These comparisons have a confound on the C51 side, which also affects the C51-only effects above. Every upper-tail
+run was trained from step 0, but the mean-behavior C51 runs continue the earlier study's runs from 10M (Section 2.5), whereas both PDC runs of each pair start from step 0.
+The C51 behavior effect therefore also contains any effect of run origin. A direct comparison within the upper-tail
+runs, where both methods start from step 0, is free of this confound: there C51 is consistently above PDC on Seaquest
+(one of the four differences is only 17 points).
 
 **What the bonus does to the data the agent collects.** Two descriptive measurements bear on data collection; neither
 answers the question of the mean policy, which only evaluation does.
@@ -314,8 +320,8 @@ Single evaluations at 50M can mislead, most of all on Asterix. There, the standa
 last 20 evaluation points is large compared with the score: up to 5,200 with the plain network and up to 24,300 with
 LayerNorm (appendix A.1). For example, plain HL-Gauss seed 1 on Asterix scores 1,576 at 50M at sticky 0 but averages
 7,670 over the last 5M steps. In all nine consistent final-score method differences among the mean-behavior runs (and the one among the
-upper-tail runs), the late-training means agree in sign. The curve areas agree in all but one, LayerNorm C51 against PDC on Seaquest, where the areas are mixed (C51 learned
-later than PDC seed 1). Curve
+upper-tail runs), the late-training means agree in sign. The curve areas agree in all but one, LayerNorm C51 against PDC on Seaquest, where the areas are mixed: PDC has
+the larger area in seed 1 and C51 in seed 2. Curve
 areas also reveal differences that final scores miss, as Sections 3.1 and 3.2 show.
 
 ### 3.5 Training diagnostics
