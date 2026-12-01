@@ -551,3 +551,7 @@ move to general one by one as general GPUs free, after the plain upper-tail jobs
 - 11322852 started 05:41 on babel-q5-16.
 - Move 2 (05:46 Tue): ut plain qbert-s1 retry 11347230 COMPLETED 05:43 (both runs 50M, identities exact, restarts 1 from
   I-X10, 100+100 final evaluations, EVAL_DONE, no missing; harvested). 11322853 (ln-ut qbert-s1) moved to general.
+- 11322853 started 05:48 on babel-o9-24.
+- Move 3 (06:38 Tue): ut plain qbert-s2 11338203 COMPLETED 06:34 (both runs 50M, identities exact, restarts 1 from D-X27,
+  100+100 final evaluations, EVAL_DONE, no missing; harvested). 11322858 (ln-ut qbert-s2) moved to general; PENDING
+  (Resources) at 06:38.
