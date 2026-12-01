@@ -1,0 +1,491 @@
+group,label,tier,metric,game,run,raw,hns
+ours,ours c51 plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Breakout,1,57.32,1.93125
+ours,ours c51 plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Breakout,1,44.6,1.4895833333333333
+ours,ours c51 plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Breakout,2,20.15,0.640625
+ours,ours c51 plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Breakout,2,8.32,0.2298611111111111
+ours,ours c51 layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Breakout,1,160.49,5.513541666666668
+ours,ours c51 layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Breakout,1,248.9,8.583333333333334
+ours,ours c51 layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Breakout,2,157.52,5.410416666666667
+ours,ours c51 layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Breakout,2,275.33,9.501041666666666
+ours,ours hlgauss plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Breakout,1,39.74,1.3208333333333333
+ours,ours hlgauss plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Breakout,1,55.65,1.8732638888888886
+ours,ours hlgauss plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Breakout,2,30.31,0.9934027777777777
+ours,ours hlgauss plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Breakout,2,31.53,1.035763888888889
+ours,ours hlgauss layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Breakout,1,86.33,2.9385416666666666
+ours,ours hlgauss layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Breakout,1,49.63,1.664236111111111
+ours,ours hlgauss layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Breakout,2,71.11,2.4100694444444444
+ours,ours hlgauss layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Breakout,2,101.97,3.481597222222222
+ours,ours pdc plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Breakout,1,10.66,0.3111111111111111
+ours,ours pdc plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Breakout,1,9.34,0.2652777777777778
+ours,ours pdc plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Breakout,2,19.61,0.621875
+ours,ours pdc plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Breakout,2,11.26,0.33194444444444443
+ours,ours pdc layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Breakout,1,39.88,1.3256944444444445
+ours,ours pdc layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Breakout,1,53.92,1.8131944444444443
+ours,ours pdc layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Breakout,2,39.99,1.3295138888888889
+ours,ours pdc layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Breakout,2,8.41,0.23298611111111112
+ours,ours c51 plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Qbert,1,4336.75,0.3139582126385326
+ours,ours c51 plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Qbert,1,5263.25,0.38366651368208804
+ours,ours c51 plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Qbert,2,5440.75,0.397021315015311
+ours,ours c51 plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Qbert,2,5711.25,0.41737327986396916
+ours,ours c51 layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Qbert,1,15293.25,1.1383068369058995
+ours,ours c51 layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Qbert,1,22695.0,1.6952020525012976
+ours,ours c51 layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Qbert,2,18143.25,1.3527360414111698
+ours,ours c51 layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Qbert,2,21657.75,1.6171611078089847
+ours,ours hlgauss plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Qbert,1,5443.0,0.39719060122939415
+ours,ours hlgauss plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Qbert,1,5896.5,0.4313111781568117
+ours,ours hlgauss plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Qbert,2,8035.25,0.5922271294324774
+ours,ours hlgauss plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Qbert,2,8346.5,0.615645055713974
+ours,ours hlgauss layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Qbert,1,18227.5,1.359074869649615
+ours,ours hlgauss layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Qbert,1,27815.5,2.080459856595767
+ours,ours hlgauss layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Qbert,2,15942.5,1.1871553144585474
+ours,ours hlgauss layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Qbert,2,17018.5,1.2681117439489582
+ours,ours pdc plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Qbert,1,4674.5,0.3393699543303414
+ours,ours pdc plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Qbert,1,4949.0,0.3600228724484806
+ours,ours pdc plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Qbert,2,4349.75,0.3149363107643461
+ours,ours pdc plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Qbert,2,5139.0,0.37431815274883196
+ours,ours pdc layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Qbert,1,14073.25,1.0465160897141697
+ours,ours pdc layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Qbert,1,15737.75,1.1717502689769845
+ours,ours pdc layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Qbert,2,13988.75,1.0401584518963818
+ours,ours pdc layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Qbert,2,15304.0,1.13911564881763
+ours,ours c51 plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Seaquest,1,1898.9,0.04359755444037698
+ours,ours c51 plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Seaquest,1,1213.0,0.027261273320106798
+ours,ours c51 plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Seaquest,2,1811.8,0.041523068238925556
+ours,ours c51 plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Seaquest,2,2329.9,0.05386280763010792
+ours,ours c51 layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Seaquest,1,10093.1,0.23876121496773953
+ours,ours c51 layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Seaquest,1,9474.9,0.22403736456891893
+ours,ours c51 layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Seaquest,2,8941.7,0.21133798405670426
+ours,ours c51 layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Seaquest,2,8992.8,0.21255504771794612
+ours,ours hlgauss plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Seaquest,1,6215.4,0.14640489874077975
+ours,ours hlgauss plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Seaquest,1,5895.6,0.13878812850858496
+ours,ours hlgauss plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Seaquest,2,6686.0,0.1576133167247412
+ours,ours hlgauss plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Seaquest,2,5994.4,0.14114127703560447
+ours,ours hlgauss layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Seaquest,1,8760.9,0.20703181752142963
+ours,ours hlgauss layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Seaquest,1,9525.2,0.22523537439593397
+ours,ours hlgauss layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Seaquest,2,7492.6,0.17682434508399172
+ours,ours hlgauss layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Seaquest,2,8185.8,0.19333449244158216
+ours,ours pdc plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Seaquest,1,6136.4,0.14452333261087547
+ours,ours pdc plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Seaquest,1,6619.6,0.15603184848391027
+ours,ours pdc plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Seaquest,2,782.4,0.017005547047489303
+ours,ours pdc plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Seaquest,2,760.0,0.016472039689136696
+ours,ours pdc layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Seaquest,1,8956.8,0.21169762517773655
+ours,ours pdc layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Seaquest,1,9406.0,0.222396353096129
+ours,ours pdc layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Seaquest,2,4083.1,0.09561928533831274
+ours,ours pdc layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Seaquest,2,2775.6,0.06447817502375776
+ours,ours c51 plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Asterix,1,7254.5,0.8494206166423499
+ours,ours c51 plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Asterix,1,8079.5,0.9488985084345195
+ours,ours c51 plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Asterix,2,4896.0,0.5650344253795233
+ours,ours c51 plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Asterix,2,5960.0,0.6933307609757274
+ours,ours c51 layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Asterix,1,27079.0,3.239844211592491
+ours,ours c51 layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Asterix,1,13540.0,1.6073215728359038
+ours,ours c51 layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Asterix,2,29529.0,3.5352634053995398
+ours,ours c51 layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Asterix,2,58966.0,7.084755163806929
+ours,ours hlgauss plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Asterix,1,5372.5,0.6224904440934249
+ours,ours hlgauss plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Asterix,1,1576.0,0.16471127295527715
+ours,ours hlgauss plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Asterix,2,9242.0,1.0890719014143948
+ours,ours hlgauss plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Asterix,2,20898.0,2.494543788359278
+ours,ours hlgauss layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Asterix,1,17668.5,2.105133059216476
+ours,ours hlgauss layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Asterix,1,11306.5,1.3380077894203757
+ours,ours hlgauss layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Asterix,2,30917.5,3.7026877117673305
+ours,ours hlgauss layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Asterix,2,44769.5,5.372951659773553
+ours,ours pdc plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Asterix,1,3748.5,0.42666972134132375
+ours,ours pdc plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Asterix,1,2066.5,0.2238554013480762
+ours,ours pdc plain mean,ours,"eval sticky 0.25, 100 ep, final 50M",Asterix,2,7992.5,0.9384081125727998
+ours,ours pdc plain mean,ours,"eval sticky 0.00, 100 ep, final 50M",Asterix,2,8474.0,0.9964670276005934
+ours,ours pdc layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Asterix,1,28825.0,3.450375604403555
+ours,ours pdc layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Asterix,1,37335.0,4.476505130647632
+ours,ours pdc layernorm mean,ours,"eval sticky 0.25, 100 ep, final 50M",Asterix,2,28801.5,3.447541991728263
+ours,ours pdc layernorm mean,ours,"eval sticky 0.00, 100 ep, final 50M",Asterix,2,13423.0,1.5932137990908326
+ours,ours c51 plain upper_tail,ours,"eval sticky 0.25, 100 ep, final 50M",Breakout,1,46.22,1.5458333333333332
+ours,ours c51 plain upper_tail,ours,"eval sticky 0.00, 100 ep, final 50M",Breakout,1,46.52,1.55625
+ours,ours pdc plain upper_tail,ours,"eval sticky 0.25, 100 ep, final 50M",Breakout,1,11.22,0.3305555555555556
+ours,ours pdc plain upper_tail,ours,"eval sticky 0.00, 100 ep, final 50M",Breakout,1,16.05,0.49826388888888895
+ours,ours c51 plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Breakout,1,34.38549618320611,1.1349130619168786
+ours,ours c51 plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Breakout,2,17.506702412868634,0.5488438337801609
+ours,ours c51 layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Breakout,1,130.2078651685393,4.462078651685393
+ours,ours c51 layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Breakout,2,172.1012658227848,5.916710618846695
+ours,ours hlgauss plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Breakout,1,22.31111111111111,0.7156635802469136
+ours,ours hlgauss plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Breakout,2,28.81935483870968,0.941644265232975
+ours,ours hlgauss layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Breakout,1,87.52307692307693,2.979967948717949
+ours,ours hlgauss layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Breakout,2,81.60204081632654,2.7743764172335603
+ours,ours pdc plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Breakout,1,21.61280487804878,0.6914168360433605
+ours,ours pdc plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Breakout,2,22.162650602409638,0.7105087014725568
+ours,ours pdc layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Breakout,1,41.94273127753304,1.397317058247675
+ours,ours pdc layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Breakout,2,44.82824427480916,1.4975084817642068
+ours,ours c51 plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Qbert,1,4437.934362934363,0.32157115384989676
+ours,ours c51 plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Qbert,2,4398.698884758364,0.3186191424907167
+ours,ours c51 layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Qbert,1,14624.632352941177,1.0880011701771244
+ours,ours c51 layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Qbert,2,15720.766129032258,1.170472431102938
+ours,ours hlgauss plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Qbert,1,5507.161458333333,0.4020180013944168
+ours,ours hlgauss plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Qbert,2,7519.6035242290745,0.5534307562375631
+ours,ours hlgauss layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Qbert,1,14451.654411764706,1.074986600940833
+ours,ours hlgauss layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Qbert,2,15013.111888111887,1.1172297167361533
+ours,ours pdc plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Qbert,1,4111.3861386138615,0.29700221491177264
+ours,ours pdc plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Qbert,2,4167.857142857143,0.3012509982512465
+ours,ours pdc layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Qbert,1,13576.344086021505,1.0091297248550914
+ours,ours pdc layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Qbert,2,12197.290640394089,0.905372064042411
+ours,ours c51 plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Seaquest,1,2100.1612903225805,0.04839105351799469
+ours,ours c51 plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Seaquest,2,1845.8,0.0423328561935679
+ours,ours c51 layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Seaquest,1,8608.224299065421,0.20339549565132967
+ours,ours c51 layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Seaquest,2,9317.652173913044,0.22029214705542155
+ours,ours hlgauss plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Seaquest,1,6440.224719101124,0.1517596149006015
+ours,ours hlgauss plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Seaquest,2,6348.705882352941,0.1495798839705557
+ours,ours hlgauss layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Seaquest,1,8216.486486486487,0.19406536147473075
+ours,ours hlgauss layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Seaquest,2,8125.789473684211,0.19190520416622117
+ours,ours pdc plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Seaquest,1,5225.434782608696,0.12282660731259237
+ours,ours pdc plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Seaquest,2,556.1111111111111,0.011615958327147454
+ours,ours pdc layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Seaquest,1,7762.278481012659,0.1832473564237063
+ours,ours pdc layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Seaquest,2,7194.954954954955,0.16973524590056652
+ours,ours c51 plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Asterix,1,6212.5,0.7237770248272702
+ours,ours c51 plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Asterix,2,6365.5440414507775,0.74223096251803
+ours,ours c51 layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Asterix,1,25823.706896551725,3.0884818946079036
+ours,ours c51 layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Asterix,2,30350.0,3.634258980140596
+ours,ours hlgauss plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Asterix,1,5416.441441441441,0.6277888707078535
+ours,ours hlgauss plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Asterix,2,6822.277227722772,0.797303513405131
+ours,ours hlgauss layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Asterix,1,15283.221476510067,1.8175179333329397
+ours,ours hlgauss layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Asterix,2,16654.710144927536,1.9828910258796302
+ours,ours pdc plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Asterix,1,5661.725663716814,0.657365061400988
+ours,ours pdc plain mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Asterix,2,5901.860465116279,0.68632033872117
+ours,ours pdc layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Asterix,1,10379.25,1.226200668009116
+ours,ours pdc layernorm mean,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Asterix,2,20940.287769784172,2.499642816464396
+ours,ours c51 plain upper_tail,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Breakout,1,40.19758064516129,1.3367215501792113
+ours,ours pdc plain upper_tail,ours,"training return, last 1M frames (eps 0.01, sticky 0.25)",Breakout,1,4.276845637583893,0.08947380686055183
+published,Dopamine JAX Rainbow (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row0,19584.711,2.3361883689243124
+published,Dopamine JAX Rainbow (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row1,19770.661,2.358610082837954
+published,Dopamine JAX Rainbow (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row2,16543.284,1.9694553434700302
+published,Dopamine JAX Rainbow (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row3,18969.512,2.262008127042311
+published,Dopamine JAX Rainbow (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row4,15758.955,1.8748815308743203
+published,Dopamine JAX C51 (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row0,24773.276,2.9618217115020564
+published,Dopamine JAX C51 (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row1,26796.087,3.205730770622069
+published,Dopamine JAX C51 (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row2,25094.068,3.0005025743672604
+published,Dopamine JAX C51 (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row3,25112.5,3.002725091338792
+published,Dopamine JAX C51 (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row4,27392.13,3.277601196146287
+published,Dopamine JAX QR-DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row0,4908.173,0.5665022367453245
+published,Dopamine JAX QR-DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row1,6063.032,0.7057542835783103
+published,Dopamine JAX QR-DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row2,5060.68,0.5848914183738682
+published,Dopamine JAX QR-DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row3,4482.587,0.5151853906165219
+published,Dopamine JAX QR-DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row4,5320.707,0.6162452823363439
+published,Dopamine JAX DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row0,18371.429,2.1898917198220254
+published,Dopamine JAX DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row1,15125.0,1.7984397043396478
+published,Dopamine JAX DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row2,17269.466,2.057017833672965
+published,Dopamine JAX DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row3,14321.724,1.701581276452076
+published,Dopamine JAX DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row4,18186.434,2.1675851591043376
+published,Dopamine JAX IQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row0,11214.78,1.326948259438342
+published,Dopamine JAX IQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row1,13194.521,1.5656639697104895
+published,Dopamine JAX IQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row2,13312.414,1.5798794207372218
+published,Dopamine JAX IQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row3,14590.78,1.7340238505781778
+published,Dopamine JAX IQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Asterix,row4,12929.054,1.5336541545584992
+published,Dopamine JAX Rainbow (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row0,88.862,3.026458333333333
+published,Dopamine JAX Rainbow (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row1,127.306,4.361319444444444
+published,Dopamine JAX Rainbow (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row2,146.15,5.015625000000001
+published,Dopamine JAX Rainbow (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row3,127.52,4.3687499999999995
+published,Dopamine JAX Rainbow (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row4,120.04,4.1090277777777775
+published,Dopamine JAX C51 (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row0,302.008,10.42736111111111
+published,Dopamine JAX C51 (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row1,331.138,11.438819444444444
+published,Dopamine JAX C51 (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row2,316.906,10.944652777777778
+published,Dopamine JAX C51 (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row3,313.866,10.839097222222222
+published,Dopamine JAX C51 (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row4,306.892,10.596944444444444
+published,Dopamine JAX QR-DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row0,66.165,2.2383680555555556
+published,Dopamine JAX QR-DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row1,82.744,2.8140277777777776
+published,Dopamine JAX QR-DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row2,67.031,2.2684375
+published,Dopamine JAX QR-DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row3,77.808,2.642638888888889
+published,Dopamine JAX QR-DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row4,62.989,2.1280902777777775
+published,Dopamine JAX DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row0,196.072,6.749027777777778
+published,Dopamine JAX DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row1,189.768,6.530138888888889
+published,Dopamine JAX DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row2,191.147,6.578020833333333
+published,Dopamine JAX DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row3,198.741,6.84170138888889
+published,Dopamine JAX DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row4,221.231,7.622604166666667
+published,Dopamine JAX IQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row0,96.304,3.284861111111111
+published,Dopamine JAX IQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row1,92.492,3.1525
+published,Dopamine JAX IQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row2,97.217,3.3165625
+published,Dopamine JAX IQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row3,77.585,2.6348958333333328
+published,Dopamine JAX IQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Breakout,row4,93.854,3.1997916666666666
+published,Dopamine JAX Rainbow (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row0,16965.152,1.2640979301938888
+published,Dopamine JAX Rainbow (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row1,19412.209,1.4482103813830305
+published,Dopamine JAX Rainbow (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row2,18996.774,1.4169537510063124
+published,Dopamine JAX Rainbow (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row3,16702.439,1.244331846122593
+published,Dopamine JAX Rainbow (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row4,20212.857,1.5084497897089029
+published,Dopamine JAX C51 (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row0,13510.526,1.0041776828103015
+published,Dopamine JAX C51 (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row1,13752.917,1.0224147737959988
+published,Dopamine JAX C51 (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row2,13685.204,1.0173201616119056
+published,Dopamine JAX C51 (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row3,13663.258,1.0156689814988977
+published,Dopamine JAX C51 (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row4,11929.365,0.8852137896788076
+published,Dopamine JAX QR-DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row0,16383.772,1.2203558772411613
+published,Dopamine JAX QR-DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row1,17258.333,1.286156375318822
+published,Dopamine JAX QR-DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row2,12898.636,0.958140108794607
+published,Dopamine JAX QR-DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row3,11450.962,0.8492195529339182
+published,Dopamine JAX QR-DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row4,14123.864,1.0503242019095484
+published,Dopamine JAX DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row0,10110.769,0.7483856866625035
+published,Dopamine JAX DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row1,11396.698,0.8451368208801379
+published,Dopamine JAX DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row2,12481.343,0.9267436856242147
+published,Dopamine JAX DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row3,10518.235,0.779042742888098
+published,Dopamine JAX DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row4,10976.894,0.8135514742948289
+published,Dopamine JAX IQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row0,16241.25,1.2096327617729157
+published,Dopamine JAX IQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row1,10655.488,0.7893694276621197
+published,Dopamine JAX IQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row2,15497.778,1.1536951794810062
+published,Dopamine JAX IQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row3,16154.167,1.2030807833813604
+published,Dopamine JAX IQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Qbert,row4,15350.0,1.1425766114166622
+published,Dopamine JAX Rainbow (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row0,25004.13,0.5939015821827597
+published,Dopamine JAX Rainbow (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row1,6529.61,0.15388853030631422
+published,Dopamine JAX Rainbow (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row2,6224.937,0.14663204426205692
+published,Dopamine JAX Rainbow (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row3,6308.395,0.1486197878831905
+published,Dopamine JAX Rainbow (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row4,40967.059,0.9740953358595543
+published,Dopamine JAX C51 (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row0,1792.857,0.04107189726172585
+published,Dopamine JAX C51 (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row1,2383.276,0.055134079449725266
+published,Dopamine JAX C51 (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row2,1798.929,0.041216515863507865
+published,Dopamine JAX C51 (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row3,1785.357,0.040893267565848865
+published,Dopamine JAX C51 (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row4,1808.673,0.04144859156439124
+published,Dopamine JAX QR-DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row0,5826.667,0.1371463310651332
+published,Dopamine JAX QR-DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row1,6126.19,0.14428015805155492
+published,Dopamine JAX QR-DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row2,5686.292,0.13380297859063556
+published,Dopamine JAX QR-DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row3,4396.429,0.10308193386890488
+published,Dopamine JAX QR-DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row4,5723.855,0.13469762755946585
+published,Dopamine JAX DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row0,6392.5,0.15062294129275505
+published,Dopamine JAX DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row1,5041.026,0.11843448934533408
+published,Dopamine JAX DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row2,2825.203,0.06565958419770258
+published,Dopamine JAX DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row3,6692.255,0.1577622938911026
+published,Dopamine JAX DQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row4,6625.319,0.15616805958133967
+published,Dopamine JAX IQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row0,21306.129,0.5058252096517197
+published,Dopamine JAX IQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row1,25300.943,0.6009708643057379
+published,Dopamine JAX IQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row2,28536.182,0.6780254987936541
+published,Dopamine JAX IQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row3,28882.549,0.6862750230432307
+published,Dopamine JAX IQN (Nature CNN),matched,"training return, last 1M frames (eps 0.01, sticky 0.25), 200M frames",Seaquest,row4,24761.6,0.5881251741639535
+published,Machado 2018 Sarsa(lambda)+Blob-PROST (Table 8),partial,"training return, last 100 episodes (eps 0.01, sticky 0.25, frame skip 5, 18 actions, 18K-frame cap), 200M frames",Asterix,mean,4358.0,0.5001627820047508
+published,Machado 2018 Sarsa(lambda)+Blob-PROST (Table 8),partial,"training return, last 100 episodes (eps 0.01, sticky 0.25, frame skip 5, 18 actions, 18K-frame cap), 200M frames",Breakout,mean,20.2,0.642361111111111
+published,Machado 2018 Sarsa(lambda)+Blob-PROST (Table 8),partial,"training return, last 100 episodes (eps 0.01, sticky 0.25, frame skip 5, 18 actions, 18K-frame cap), 200M frames",Qbert,mean,6992.9,0.513802469321576
+published,Machado 2018 Sarsa(lambda)+Blob-PROST (Table 8),partial,"training return, last 100 episodes (eps 0.01, sticky 0.25, frame skip 5, 18 actions, 18K-frame cap), 200M frames",Seaquest,mean,1402.9,0.03178417721971215
+published,Machado 2018 DQN (Table 9),partial,"training return, last 100 episodes (eps 0.01, sticky 0.25, frame skip 5, 18 actions, 18K-frame cap), 200M frames",Asterix,mean,2866.8,0.32035498534961965
+published,Machado 2018 DQN (Table 9),partial,"training return, last 100 episodes (eps 0.01, sticky 0.25, frame skip 5, 18 actions, 18K-frame cap), 200M frames",Breakout,mean,35.1,1.159722222222222
+published,Machado 2018 DQN (Table 9),partial,"training return, last 100 episodes (eps 0.01, sticky 0.25, frame skip 5, 18 actions, 18K-frame cap), 200M frames",Qbert,mean,9875.5,0.7306844429731174
+published,Machado 2018 DQN (Table 9),partial,"training return, last 100 episodes (eps 0.01, sticky 0.25, frame skip 5, 18 actions, 18K-frame cap), 200M frames",Seaquest,mean,1485.7,0.0337562490621941
+published,hessel2018_rainbow DQN (published) [Table 5 (human starts)],context,"evaluation, Table 5 (human starts)",Asterix,mean,3170.5,0.3569749074554158
+published,hessel2018_rainbow Distrib. DQN (C51) [Table 5 (human starts)],context,"evaluation, Table 5 (human starts)",Asterix,mean,395599.5,47.6757744203152
+published,hessel2018_rainbow Rainbow [Table 5 (human starts)],context,"evaluation, Table 5 (human starts)",Asterix,mean,280114.0,33.75061796872174
+published,hessel2018_rainbow DQN (published) [Table 5 (human starts)],context,"evaluation, Table 5 (human starts)",Breakout,mean,354.5,12.25
+published,hessel2018_rainbow Distrib. DQN (C51) [Table 5 (human starts)],context,"evaluation, Table 5 (human starts)",Breakout,mean,548.7,18.993055555555554
+published,hessel2018_rainbow Rainbow [Table 5 (human starts)],context,"evaluation, Table 5 (human starts)",Breakout,mean,379.5,13.118055555555555
+published,hessel2018_rainbow DQN (published) [Table 5 (human starts)],context,"evaluation, Table 5 (human starts)",Qbert,mean,9271.5,0.6852404992814741
+published,hessel2018_rainbow Distrib. DQN (C51) [Table 5 (human starts)],context,"evaluation, Table 5 (human starts)",Qbert,mean,15035.9,1.1189442559306604
+published,hessel2018_rainbow Rainbow [Table 5 (human starts)],context,"evaluation, Table 5 (human starts)",Qbert,mean,18397.6,1.371872907434298
+published,hessel2018_rainbow DQN (published) [Table 5 (human starts)],context,"evaluation, Table 5 (human starts)",Seaquest,mean,4216.7,0.0988012756542015
+published,hessel2018_rainbow Distrib. DQN (C51) [Table 5 (human starts)],context,"evaluation, Table 5 (human starts)",Seaquest,mean,3275.4,0.07638205795700027
+published,hessel2018_rainbow Rainbow [Table 5 (human starts)],context,"evaluation, Table 5 (human starts)",Seaquest,mean,19176.0,0.45509130359188593
+published,hessel2018_rainbow DQN (published) [Table 6 (30 no-op starts)],context,"evaluation, Table 6 (30 no-op starts)",Asterix,mean,4359.0,0.5002833612675293
+published,hessel2018_rainbow Distrib. DQN (C51) [Table 6 (30 no-op starts)],context,"evaluation, Table 6 (30 no-op starts)",Asterix,mean,400529.5,48.27023018581265
+published,hessel2018_rainbow Rainbow [Table 6 (30 no-op starts)],context,"evaluation, Table 6 (30 no-op starts)",Asterix,mean,428200.3,51.606754850300845
+published,hessel2018_rainbow DQN (published) [Table 6 (30 no-op starts)],context,"evaluation, Table 6 (30 no-op starts)",Breakout,mean,385.5,13.32638888888889
+published,hessel2018_rainbow Distrib. DQN (C51) [Table 6 (30 no-op starts)],context,"evaluation, Table 6 (30 no-op starts)",Breakout,mean,612.5,21.208333333333332
+published,hessel2018_rainbow Rainbow [Table 6 (30 no-op starts)],context,"evaluation, Table 6 (30 no-op starts)",Breakout,mean,417.5,14.4375
+published,hessel2018_rainbow DQN (published) [Table 6 (30 no-op starts)],context,"evaluation, Table 6 (30 no-op starts)",Qbert,mean,13117.3,0.9745920202240597
+published,hessel2018_rainbow Distrib. DQN (C51) [Table 6 (30 no-op starts)],context,"evaluation, Table 6 (30 no-op starts)",Qbert,mean,16956.0,1.2634093491133163
+published,hessel2018_rainbow Rainbow [Table 6 (30 no-op starts)],context,"evaluation, Table 6 (30 no-op starts)",Qbert,mean,33817.5,2.5320402374521294
+published,hessel2018_rainbow DQN (published) [Table 6 (30 no-op starts)],context,"evaluation, Table 6 (30 no-op starts)",Seaquest,mean,5860.6,0.13795452326115903
+published,hessel2018_rainbow Distrib. DQN (C51) [Table 6 (30 no-op starts)],context,"evaluation, Table 6 (30 no-op starts)",Seaquest,mean,4754.4,0.11160783398394239
+published,hessel2018_rainbow Rainbow [Table 6 (30 no-op starts)],context,"evaluation, Table 6 (30 no-op starts)",Seaquest,mean,15898.9,0.37703965341075546
+published,dabney2018_iqn QR-DQN [Figure 7 (appendix table)],context,"evaluation, Figure 7 (appendix table)",Asterix,mean,261025.0,31.448880421545105
+published,dabney2018_iqn IQN [Figure 7 (appendix table)],context,"evaluation, Figure 7 (appendix table)",Asterix,mean,342016.0,41.21471549322948
+published,dabney2018_iqn QR-DQN [Figure 7 (appendix table)],context,"evaluation, Figure 7 (appendix table)",Breakout,mean,742.0,25.704861111111107
+published,dabney2018_iqn IQN [Figure 7 (appendix table)],context,"evaluation, Figure 7 (appendix table)",Breakout,mean,734.0,25.427083333333332
+published,dabney2018_iqn QR-DQN [Figure 7 (appendix table)],context,"evaluation, Figure 7 (appendix table)",Qbert,mean,572510.0,43.062357517436475
+published,dabney2018_iqn IQN [Figure 7 (appendix table)],context,"evaluation, Figure 7 (appendix table)",Qbert,mean,25750.0,1.9250551120674735
+published,dabney2018_iqn QR-DQN [Figure 7 (appendix table)],context,"evaluation, Figure 7 (appendix table)",Seaquest,mean,8268.0,0.19529227390839396
+published,dabney2018_iqn IQN [Figure 7 (appendix table)],context,"evaluation, Figure 7 (appendix table)",Seaquest,mean,30140.0,0.7162241016712595
+published,schrittwieser2020_muzero MuZero [Table S1 (30 no-op starts)],context,"evaluation, Table S1 (30 no-op starts)",Asterix,mean,998425.0,120.36402879432796
+published,schrittwieser2020_muzero MuZero [Table S1 (30 no-op starts)],context,"evaluation, Table S1 (30 no-op starts)",Breakout,mean,864.0,29.94097222222222
+published,schrittwieser2020_muzero MuZero [Table S1 (30 no-op starts)],context,"evaluation, Table S1 (30 no-op starts)",Qbert,mean,72276.0,5.425593066036671
+published,schrittwieser2020_muzero MuZero [Table S1 (30 no-op starts)],context,"evaluation, Table S1 (30 no-op starts)",Seaquest,mean,999976.52,23.815104450737504
+published,schrittwieser2020_muzero MuZero [Table S2 (human starts)],context,"evaluation, Table S2 (human starts)",Asterix,mean,985801.95,118.84195073131323
+published,schrittwieser2020_muzero MuZero [Table S2 (human starts)],context,"evaluation, Table S2 (human starts)",Breakout,mean,849.59,29.440624999999997
+published,schrittwieser2020_muzero MuZero [Table S2 (human starts)],context,"evaluation, Table S2 (human starts)",Qbert,mean,39302.1,2.9446923129011138
+published,schrittwieser2020_muzero MuZero [Table S2 (human starts)],context,"evaluation, Table S2 (human starts)",Seaquest,mean,997601.01,23.758526233557138
+published,badia2020_agent57 Agent57 [Appendix H.4 Atari 57 Table of Scores],context,"evaluation, Appendix H.4 Atari 57 Table of Scores",Asterix,mean,991384.42,119.51508084839571
+published,badia2020_agent57 Agent57 [Appendix H.4 Atari 57 Table of Scores],context,"evaluation, Appendix H.4 Atari 57 Table of Scores",Breakout,mean,790.4,27.385416666666664
+published,badia2020_agent57 Agent57 [Appendix H.4 Atari 57 Table of Scores],context,"evaluation, Appendix H.4 Atari 57 Table of Scores",Qbert,mean,580328.14,43.65058121600168
+published,badia2020_agent57 Agent57 [Appendix H.4 Atari 57 Table of Scores],context,"evaluation, Appendix H.4 Atari 57 Table of Scores",Seaquest,mean,999997.63,23.815607233788167
+published,kapturowski2023_meme Agent57 @1B (MEME Table 5) [Table 5 (no sticky)],context,"evaluation, Table 5 (no sticky)",Asterix,mean,2777.67,0.30960775565818194
+published,kapturowski2023_meme Agent57 @90B (MEME Table 5) [Table 5 (no sticky)],context,"evaluation, Table 5 (no sticky)",Asterix,mean,763476.87,92.03415648776725
+published,kapturowski2023_meme MEME @200M [Table 5 (no sticky)],context,"evaluation, Table 5 (no sticky)",Asterix,mean,861780.67,103.88755622008128
+published,kapturowski2023_meme MEME @1B [Table 5 (no sticky)],context,"evaluation, Table 5 (no sticky)",Asterix,mean,769803.92,92.79706751232925
+published,kapturowski2023_meme Agent57 @1B (MEME Table 5) [Table 5 (no sticky)],context,"evaluation, Table 5 (no sticky)",Breakout,mean,62.09,2.096875
+published,kapturowski2023_meme Agent57 @90B (MEME Table 5) [Table 5 (no sticky)],context,"evaluation, Table 5 (no sticky)",Breakout,mean,696.94,24.140277777777776
+published,kapturowski2023_meme MEME @200M [Table 5 (no sticky)],context,"evaluation, Table 5 (no sticky)",Breakout,mean,747.62,25.9
+published,kapturowski2023_meme MEME @1B [Table 5 (no sticky)],context,"evaluation, Table 5 (no sticky)",Breakout,mean,831.08,28.797916666666666
+published,kapturowski2023_meme Agent57 @1B (MEME Table 5) [Table 5 (no sticky)],context,"evaluation, Table 5 (no sticky)",Qbert,mean,3806.99,0.2740999616284581
+published,kapturowski2023_meme Agent57 @90B (MEME Table 5) [Table 5 (no sticky)],context,"evaluation, Table 5 (no sticky)",Qbert,mean,437607.43,32.91251514171137
+published,kapturowski2023_meme MEME @200M [Table 5 (no sticky)],context,"evaluation, Table 5 (no sticky)",Qbert,mean,96189.83,7.224829397115363
+published,kapturowski2023_meme MEME @1B [Table 5 (no sticky)],context,"evaluation, Table 5 (no sticky)",Qbert,mean,238453.5,17.92850855083477
+published,kapturowski2023_meme Agent57 @1B (MEME Table 5) [Table 5 (no sticky)],context,"evaluation, Table 5 (no sticky)",Seaquest,mean,2146.63,0.04949781238165783
+published,kapturowski2023_meme Agent57 @90B (MEME Table 5) [Table 5 (no sticky)],context,"evaluation, Table 5 (no sticky)",Seaquest,mean,999063.77,23.793365216749276
+published,kapturowski2023_meme MEME @200M [Table 5 (no sticky)],context,"evaluation, Table 5 (no sticky)",Seaquest,mean,577162.47,13.744818428868465
+published,kapturowski2023_meme MEME @1B [Table 5 (no sticky)],context,"evaluation, Table 5 (no sticky)",Seaquest,mean,960181.39,22.867292188166143
+published,"kapturowski2023_meme MEME @200M [Table 6 (sticky actions, train+eval)]",context,"evaluation, Table 6 (sticky actions, train+eval)",Asterix,mean,843493.6,101.68251480110452
+published,"kapturowski2023_meme MEME @1B [Table 6 (sticky actions, train+eval)]",context,"evaluation, Table 6 (sticky actions, train+eval)",Asterix,mean,729820.4,87.97588414744433
+published,"kapturowski2023_meme MEME @200M [Table 6 (sticky actions, train+eval)]",context,"evaluation, Table 6 (sticky actions, train+eval)",Breakout,mean,521.32,18.04236111111111
+published,"kapturowski2023_meme MEME @1B [Table 6 (sticky actions, train+eval)]",context,"evaluation, Table 6 (sticky actions, train+eval)",Breakout,mean,475.87,16.464236111111113
+published,"kapturowski2023_meme MEME @200M [Table 6 (sticky actions, train+eval)]",context,"evaluation, Table 6 (sticky actions, train+eval)",Qbert,mean,137998.15,10.370417045993182
+published,"kapturowski2023_meme MEME @1B [Table 6 (sticky actions, train+eval)]",context,"evaluation, Table 6 (sticky actions, train+eval)",Qbert,mean,328686.85,24.71751397551745
+published,"kapturowski2023_meme MEME @200M [Table 6 (sticky actions, train+eval)]",context,"evaluation, Table 6 (sticky actions, train+eval)",Seaquest,mean,474164.86,11.291694195487576
+published,"kapturowski2023_meme MEME @1B [Table 6 (sticky actions, train+eval)]",context,"evaluation, Table 6 (sticky actions, train+eval)",Seaquest,mean,744392.88,17.727794066159678
+published,schwarzer2023_bbf BBF [Table A.1],context,"evaluation, Table A.1",Asterix,mean,3946.1,0.4504961836663331
+published,schwarzer2023_bbf BBF [Table A.1],context,"evaluation, Table A.1",Breakout,mean,370.6,12.809027777777779
+published,schwarzer2023_bbf BBF [Table A.1],context,"evaluation, Table A.1",Qbert,mean,4447.1,0.32226076096034195
+published,schwarzer2023_bbf BBF [Table A.1],context,"evaluation, Table A.1",Seaquest,mean,1232.5,0.02772571052938697
+pdc-study,pdc-study multi-task s2-100k-hl hl lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,1,650.0,0.05305487562249045
+pdc-study,pdc-study multi-task s2-100k-hl hl lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,1,12.7,0.3819444444444444
+pdc-study,pdc-study multi-task s2-100k-hl hl lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,1,765.0,0.0452257525712695
+pdc-study,pdc-study multi-task s2-100k-hl hl lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,1,344.0,0.006564045891159736
+pdc-study,pdc-study multi-task s2-100k-hl hl lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,2,570.0,0.043408534600219456
+pdc-study,pdc-study multi-task s2-100k-hl hl lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,2,18.1,0.5694444444444445
+pdc-study,pdc-study multi-task s2-100k-hl hl lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,2,1150.0,0.07419250475882358
+pdc-study,pdc-study multi-task s2-100k-hl hl lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,2,430.0,0.008612333070549205
+pdc-study,pdc-study multi-task s2-100k-hl hl lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,3,925.0,0.08621417288654698
+pdc-study,pdc-study multi-task s2-100k-hl hl lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,3,20.3,0.6458333333333334
+pdc-study,pdc-study multi-task s2-100k-hl hl lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,3,660.0,0.03732572924739111
+pdc-study,pdc-study multi-task s2-100k-hl hl lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,3,340.0,0.006468776720025343
+pdc-study,pdc-study multi-task s2-100k-c51-lr3e-4 c51 lr 0.0003,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,1,940.0,0.08802286182822279
+pdc-study,pdc-study multi-task s2-100k-c51-lr3e-4 c51 lr 0.0003,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,1,21.1,0.6736111111111112
+pdc-study,pdc-study multi-task s2-100k-c51-lr3e-4 c51 lr 0.0003,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,1,797.5,0.047670997885803285
+pdc-study,pdc-study multi-task s2-100k-c51-lr3e-4 c51 lr 0.0003,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,1,994.0,0.022045286200498736
+pdc-study,pdc-study multi-task s2-100k-c51-lr3e-4 c51 lr 0.0003,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,2,1000.0,0.09525761759492603
+pdc-study,pdc-study multi-task s2-100k-c51-lr3e-4 c51 lr 0.0003,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,2,28.7,0.9375
+pdc-study,pdc-study multi-task s2-100k-c51-lr3e-4 c51 lr 0.0003,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,2,1165.0,0.07532107951937762
+pdc-study,pdc-study multi-task s2-100k-c51-lr3e-4 c51 lr 0.0003,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,2,642.0,0.013661599140672078
+pdc-study,pdc-study multi-task s2-100k-c51-lr3e-4 c51 lr 0.0003,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,3,1385.0,0.14168063376460518
+pdc-study,pdc-study multi-task s2-100k-c51-lr3e-4 c51 lr 0.0003,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,3,26.6,0.8645833333333334
+pdc-study,pdc-study multi-task s2-100k-c51-lr3e-4 c51 lr 0.0003,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,3,512.5,0.026228077435276238
+pdc-study,pdc-study multi-task s2-100k-c51-lr3e-4 c51 lr 0.0003,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,3,760.0,0.016472039689136696
+pdc-study,pdc-study multi-task s2-100k-c51-lr1e-4 c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,1,1210.0,0.12057926277838739
+pdc-study,pdc-study multi-task s2-100k-c51-lr1e-4 c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,1,28.0,0.9131944444444444
+pdc-study,pdc-study multi-task s2-100k-c51-lr1e-4 c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,1,350.0,0.014001850862607308
+pdc-study,pdc-study multi-task s2-100k-c51-lr1e-4 c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,1,438.0,0.008802871412817992
+pdc-study,pdc-study multi-task s2-100k-c51-lr1e-4 c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,2,1075.0,0.10430106230330509
+pdc-study,pdc-study multi-task s2-100k-c51-lr1e-4 c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,2,26.2,0.8506944444444444
+pdc-study,pdc-study multi-task s2-100k-c51-lr1e-4 c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,2,885.0,0.05425435065570194
+pdc-study,pdc-study multi-task s2-100k-c51-lr1e-4 c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,2,612.0,0.012947080357164124
+pdc-study,pdc-study multi-task s2-100k-c51-lr1e-4 c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,3,1255.0,0.12600532960341482
+pdc-study,pdc-study multi-task s2-100k-c51-lr1e-4 c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,3,29.4,0.9618055555555555
+pdc-study,pdc-study multi-task s2-100k-c51-lr1e-4 c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,3,687.5,0.039394782975073546
+pdc-study,pdc-study multi-task s2-100k-c51-lr1e-4 c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,3,654.0,0.01394740665407526
+pdc-study,pdc-study multi-task s2-100k-twohot twohot lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,1,1015.0,0.09706630653660184
+pdc-study,pdc-study multi-task s2-100k-twohot twohot lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,1,21.5,0.6875
+pdc-study,pdc-study multi-task s2-100k-twohot twohot lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,1,715.0,0.04146383670275598
+pdc-study,pdc-study multi-task s2-100k-twohot twohot lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,1,360.0,0.006945122575697312
+pdc-study,pdc-study multi-task s2-100k-twohot twohot lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,2,685.0,0.05727514981973401
+pdc-study,pdc-study multi-task s2-100k-twohot twohot lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,2,22.3,0.7152777777777778
+pdc-study,pdc-study multi-task s2-100k-twohot twohot lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,2,765.0,0.0452257525712695
+pdc-study,pdc-study multi-task s2-100k-twohot twohot lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,2,356.0,0.006849853404562918
+pdc-study,pdc-study multi-task s2-100k-twohot twohot lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,3,650.0,0.05305487562249045
+pdc-study,pdc-study multi-task s2-100k-twohot twohot lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,3,25.5,0.8263888888888888
+pdc-study,pdc-study multi-task s2-100k-twohot twohot lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,3,825.0,0.049740051613485714
+pdc-study,pdc-study multi-task s2-100k-twohot twohot lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,3,426.0,0.00851706389941481
+pdc-study,pdc-study multi-task s2-100k-qr qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,1,915.0,0.0850083802587631
+pdc-study,pdc-study multi-task s2-100k-qr qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,1,16.3,0.5069444444444445
+pdc-study,pdc-study multi-task s2-100k-qr qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,1,780.0,0.04635432733182355
+pdc-study,pdc-study multi-task s2-100k-qr qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,1,398.0,0.007850179701474053
+pdc-study,pdc-study multi-task s2-100k-qr qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,2,1100.0,0.10731554387276478
+pdc-study,pdc-study multi-task s2-100k-qr qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,2,24.3,0.7847222222222222
+pdc-study,pdc-study multi-task s2-100k-qr qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,2,772.5,0.04579003995154653
+pdc-study,pdc-study multi-task s2-100k-qr qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,2,474.0,0.009660293953027537
+pdc-study,pdc-study multi-task s2-100k-qr qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,3,800.0,0.07114176503924856
+pdc-study,pdc-study multi-task s2-100k-qr qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,3,18.9,0.5972222222222222
+pdc-study,pdc-study multi-task s2-100k-qr qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,3,882.5,0.05406625486227626
+pdc-study,pdc-study multi-task s2-100k-qr qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,3,450.0,0.009088678926221174
+pdc-study,pdc-study multi-task s2-100k-c51-precond c51_precond lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,1,795.0,0.07053886872535661
+pdc-study,pdc-study multi-task s2-100k-c51-precond c51_precond lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,1,19.9,0.6319444444444444
+pdc-study,pdc-study multi-task s2-100k-c51-precond c51_precond lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,1,895.0,0.05500673382940464
+pdc-study,pdc-study multi-task s2-100k-c51-precond c51_precond lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,1,364.0,0.007040391746831706
+pdc-study,pdc-study multi-task s2-100k-c51-precond c51_precond lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,2,1290.0,0.13022560380065837
+pdc-study,pdc-study multi-task s2-100k-c51-precond c51_precond lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,2,18.9,0.5972222222222222
+pdc-study,pdc-study multi-task s2-100k-c51-precond c51_precond lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,2,825.0,0.049740051613485714
+pdc-study,pdc-study multi-task s2-100k-c51-precond c51_precond lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,2,430.0,0.008612333070549205
+pdc-study,pdc-study multi-task s2-100k-c51-precond c51_precond lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,3,1170.0,0.11575609226725189
+pdc-study,pdc-study multi-task s2-100k-c51-precond c51_precond lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,3,28.5,0.9305555555555556
+pdc-study,pdc-study multi-task s2-100k-c51-precond c51_precond lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,3,1215.0,0.07908299538789114
+pdc-study,pdc-study multi-task s2-100k-c51-precond c51_precond lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,3,518.0,0.01070825483550587
+pdc-study,pdc-study multi-task s2-100k-pdc-hl-c51 pdc_hl_c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,1,1210.0,0.12057926277838739
+pdc-study,pdc-study multi-task s2-100k-pdc-hl-c51 pdc_hl_c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,1,30.9,1.0138888888888888
+pdc-study,pdc-study multi-task s2-100k-pdc-hl-c51 pdc_hl_c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,1,895.0,0.05500673382940464
+pdc-study,pdc-study multi-task s2-100k-pdc-hl-c51 pdc_hl_c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,1,520.0,0.010755889421073066
+pdc-study,pdc-study multi-task s2-100k-pdc-hl-c51 pdc_hl_c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,2,1020.0,0.09766920285049378
+pdc-study,pdc-study multi-task s2-100k-pdc-hl-c51 pdc_hl_c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,2,34.9,1.1527777777777777
+pdc-study,pdc-study multi-task s2-100k-pdc-hl-c51 pdc_hl_c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,2,775.0,0.0459781357449722
+pdc-study,pdc-study multi-task s2-100k-pdc-hl-c51 pdc_hl_c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,2,570.0,0.011946754060252989
+pdc-study,pdc-study multi-task s2-100k-pdc-hl-c51 pdc_hl_c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,3,1320.0,0.13384298168401
+pdc-study,pdc-study multi-task s2-100k-pdc-hl-c51 pdc_hl_c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,3,34.9,1.1527777777777777
+pdc-study,pdc-study multi-task s2-100k-pdc-hl-c51 pdc_hl_c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,3,755.0,0.04447336939756679
+pdc-study,pdc-study multi-task s2-100k-pdc-hl-c51 pdc_hl_c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,3,558.0,0.011660946546849807
+pdc-study,pdc-study multi-task s2-100k-pdc-mse-qr pdc_mse_qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,1,1790.0,0.19051523518985206
+pdc-study,pdc-study multi-task s2-100k-pdc-mse-qr pdc_mse_qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,1,43.3,1.4444444444444442
+pdc-study,pdc-study multi-task s2-100k-pdc-mse-qr pdc_mse_qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,1,447.5,0.021337586806208668
+pdc-study,pdc-study multi-task s2-100k-pdc-mse-qr pdc_mse_qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,1,604.0,0.012756542014895338
+pdc-study,pdc-study multi-task s2-100k-pdc-mse-qr pdc_mse_qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,2,1470.0,0.1519298711007681
+pdc-study,pdc-study multi-task s2-100k-pdc-mse-qr pdc_mse_qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,2,50.1,1.6805555555555554
+pdc-study,pdc-study multi-task s2-100k-pdc-mse-qr pdc_mse_qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,2,572.5,0.030742376477492457
+pdc-study,pdc-study multi-task s2-100k-pdc-mse-qr pdc_mse_qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,2,526.0,0.010898793177774656
+pdc-study,pdc-study multi-task s2-100k-pdc-mse-qr pdc_mse_qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Asterix,3,1770.0,0.18810364993428433
+pdc-study,pdc-study multi-task s2-100k-pdc-mse-qr pdc_mse_qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Breakout,3,34.0,1.1215277777777777
+pdc-study,pdc-study multi-task s2-100k-pdc-mse-qr pdc_mse_qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Qbert,3,562.5,0.029989993303789753
+pdc-study,pdc-study multi-task s2-100k-pdc-mse-qr pdc_mse_qr lr 0.0001,earlier-study,"eval, 10 ep, final; 100k steps = 0.4M frames per game (10.4M total, 26 games)",Seaquest,3,492.0,0.01008900522313231
+pdc-study,pdc-study multi-task s2-500k-sticky c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Asterix,1,1895.0,0.20317605778158274
+pdc-study,pdc-study multi-task s2-500k-sticky c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Breakout,1,35.8,1.1840277777777775
+pdc-study,pdc-study multi-task s2-500k-sticky c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Qbert,1,4762.5,0.3459909262589252
+pdc-study,pdc-study multi-task s2-500k-sticky c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Seaquest,1,986.0,0.02185474785822995
+pdc-study,pdc-study multi-task s2-500k-sticky c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Asterix,2,2210.0,0.24115852555677478
+pdc-study,pdc-study multi-task s2-500k-sticky c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Breakout,2,28.7,0.9375
+pdc-study,pdc-study multi-task s2-500k-sticky c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Qbert,2,4770.0,0.34655521363920216
+pdc-study,pdc-study multi-task s2-500k-sticky c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Seaquest,2,1054.0,0.023474323767514644
+pdc-study,pdc-study multi-task s2-500k-sticky hl lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Asterix,1,1035.0,0.09947789179216959
+pdc-study,pdc-study multi-task s2-500k-sticky hl lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Breakout,1,19.3,0.6111111111111112
+pdc-study,pdc-study multi-task s2-500k-sticky hl lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Qbert,1,1215.0,0.07908299538789114
+pdc-study,pdc-study multi-task s2-500k-sticky hl lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Seaquest,1,500.0,0.010279543565401096
+pdc-study,pdc-study multi-task s2-500k-sticky hl lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Asterix,2,1090.0,0.1061097512449809
+pdc-study,pdc-study multi-task s2-500k-sticky hl lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Breakout,2,19.3,0.6111111111111112
+pdc-study,pdc-study multi-task s2-500k-sticky hl lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Qbert,2,1340.0,0.08848778505917493
+pdc-study,pdc-study multi-task s2-500k-sticky hl lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Seaquest,2,470.0,0.009565024781893142
+pdc-study,pdc-study multi-task s2-500k-sticky pdc_hl_c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Asterix,1,2015.0,0.21764556931498924
+pdc-study,pdc-study multi-task s2-500k-sticky pdc_hl_c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Breakout,1,31.6,1.0381944444444444
+pdc-study,pdc-study multi-task s2-500k-sticky pdc_hl_c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Qbert,1,1422.5,0.09469494624222223
+pdc-study,pdc-study multi-task s2-500k-sticky pdc_hl_c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Seaquest,1,836.0,0.01828215394069018
+pdc-study,pdc-study multi-task s2-500k-sticky pdc_hl_c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Asterix,3,2015.0,0.21764556931498924
+pdc-study,pdc-study multi-task s2-500k-sticky pdc_hl_c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Breakout,3,35.0,1.1562499999999998
+pdc-study,pdc-study multi-task s2-500k-sticky pdc_hl_c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Qbert,3,1222.5,0.07964728276816817
+pdc-study,pdc-study multi-task s2-500k-sticky pdc_hl_c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games)",Seaquest,3,1058.0,0.023569592938649037
+pdc-study,pdc-study multi-task s2-500k-nosticky c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games), sticky 0",Asterix,1,2580.0,0.2857728527847781
+pdc-study,pdc-study multi-task s2-500k-nosticky c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games), sticky 0",Breakout,1,33.7,1.1111111111111112
+pdc-study,pdc-study multi-task s2-500k-nosticky c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games), sticky 0",Qbert,1,4882.5,0.3550195243433576
+pdc-study,pdc-study multi-task s2-500k-nosticky c51 lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games), sticky 0",Seaquest,1,1000.0,0.022188189957200326
+pdc-study,pdc-study multi-task s2-500k-nosticky hl lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games), sticky 0",Asterix,1,1435.0,0.14770959690352453
+pdc-study,pdc-study multi-task s2-500k-nosticky hl lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games), sticky 0",Breakout,1,15.4,0.4756944444444445
+pdc-study,pdc-study multi-task s2-500k-nosticky hl lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games), sticky 0",Qbert,1,1092.5,0.06986630151003304
+pdc-study,pdc-study multi-task s2-500k-nosticky hl lr 0.0001,earlier-study,"eval, 10 ep, final; 500k steps = 2M frames per game (52M total, 26 games), sticky 0",Seaquest,1,478.0,0.00975556312416193
+pdc-study,pdc-study single-task 10M (ars) ars-c51,earlier-study,"eval sticky 0.25, 100 ep, final 10M (40M frames)",Breakout,1,60.01,2.0246527777777774
+pdc-study,pdc-study single-task 10M (ars) ars-c51,earlier-study,"eval sticky 0.0, 100 ep, final 10M (40M frames)",Breakout,1,61.68,2.082638888888889
+pdc-study,pdc-study single-task 10M (ars) ars-c51,earlier-study,"eval sticky 0.25, 100 ep, final 10M (40M frames)",Breakout,2,36.46,1.2069444444444444
+pdc-study,pdc-study single-task 10M (ars) ars-c51,earlier-study,"eval sticky 0.0, 100 ep, final 10M (40M frames)",Breakout,2,22.25,0.7135416666666666
+pdc-study,pdc-study single-task 10M (ars) ars-hlgauss,earlier-study,"eval sticky 0.25, 100 ep, final 10M (40M frames)",Breakout,1,34.67,1.1447916666666667
+pdc-study,pdc-study single-task 10M (ars) ars-hlgauss,earlier-study,"eval sticky 0.0, 100 ep, final 10M (40M frames)",Breakout,1,37.81,1.2538194444444444
+pdc-study,pdc-study single-task 10M (ars) ars-hlgauss,earlier-study,"eval sticky 0.25, 100 ep, final 10M (40M frames)",Breakout,2,26.35,0.8559027777777778
+pdc-study,pdc-study single-task 10M (ars) ars-hlgauss,earlier-study,"eval sticky 0.0, 100 ep, final 10M (40M frames)",Breakout,2,54.24,1.8243055555555554
+pdc-study,pdc-study single-task 10M (ars) ars-c51,earlier-study,"eval sticky 0.25, 100 ep, final 10M (40M frames)",Qbert,1,2590.0,0.18253568177201285
+pdc-study,pdc-study single-task 10M (ars) ars-c51,earlier-study,"eval sticky 0.0, 100 ep, final 10M (40M frames)",Qbert,1,1266.5,0.08295776873246005
+pdc-study,pdc-study single-task 10M (ars) ars-c51,earlier-study,"eval sticky 0.25, 100 ep, final 10M (40M frames)",Qbert,2,3532.75,0.25346660547283517
+pdc-study,pdc-study single-task 10M (ars) ars-c51,earlier-study,"eval sticky 0.0, 100 ep, final 10M (40M frames)",Qbert,2,4605.0,0.3341408912731076
+pdc-study,pdc-study single-task 10M (ars) ars-hlgauss,earlier-study,"eval sticky 0.25, 100 ep, final 10M (40M frames)",Qbert,1,4903.75,0.3566183385874758
+pdc-study,pdc-study single-task 10M (ars) ars-hlgauss,earlier-study,"eval sticky 0.0, 100 ep, final 10M (40M frames)",Qbert,1,5097.75,0.3712145721573083
+pdc-study,pdc-study single-task 10M (ars) ars-hlgauss,earlier-study,"eval sticky 0.25, 100 ep, final 10M (40M frames)",Qbert,2,4360.0,0.31570750351739135
+pdc-study,pdc-study single-task 10M (ars) ars-hlgauss,earlier-study,"eval sticky 0.0, 100 ep, final 10M (40M frames)",Qbert,2,4687.0,0.34031043329746974
+pdc-study,pdc-study single-task 10M (ars) ars-c51,earlier-study,"eval sticky 0.25, 100 ep, final 10M (40M frames)",Seaquest,1,1868.2,0.042866363551920514
+pdc-study,pdc-study single-task 10M (ars) ars-c51,earlier-study,"eval sticky 0.0, 100 ep, final 10M (40M frames)",Seaquest,1,2365.4,0.054708321523925664
+pdc-study,pdc-study single-task 10M (ars) ars-c51,earlier-study,"eval sticky 0.25, 100 ep, final 10M (40M frames)",Seaquest,2,2468.6,0.057166266139193025
+pdc-study,pdc-study single-task 10M (ars) ars-c51,earlier-study,"eval sticky 0.0, 100 ep, final 10M (40M frames)",Seaquest,2,2319.1,0.05360558086804505
+pdc-study,pdc-study single-task 10M (ars) ars-hlgauss,earlier-study,"eval sticky 0.25, 100 ep, final 10M (40M frames)",Seaquest,1,3590.0,0.08387497826672034
+pdc-study,pdc-study single-task 10M (ars) ars-hlgauss,earlier-study,"eval sticky 0.0, 100 ep, final 10M (40M frames)",Seaquest,1,4800.4,0.11270342945198793
+pdc-study,pdc-study single-task 10M (ars) ars-hlgauss,earlier-study,"eval sticky 0.25, 100 ep, final 10M (40M frames)",Seaquest,2,5202.8,0.12228750806810795
+pdc-study,pdc-study single-task 10M (ars) ars-hlgauss,earlier-study,"eval sticky 0.0, 100 ep, final 10M (40M frames)",Seaquest,2,5274.4,0.1239928262314136
+pdc-study,pdc-study single-task 10M (ars) ars-c51,earlier-study,"eval sticky 0.25, 100 ep, final 10M (40M frames)",Asterix,1,7153.0,0.8371818214703436
+pdc-study,pdc-study single-task 10M (ars) ars-c51,earlier-study,"eval sticky 0.0, 100 ep, final 10M (40M frames)",Asterix,1,9707.0,1.145141258606345
+pdc-study,pdc-study single-task 10M (ars) ars-c51,earlier-study,"eval sticky 0.25, 100 ep, final 10M (40M frames)",Asterix,2,6052.0,0.704424053151339
+pdc-study,pdc-study single-task 10M (ars) ars-c51,earlier-study,"eval sticky 0.0, 100 ep, final 10M (40M frames)",Asterix,2,8234.0,0.9675280045337804
+pdc-study,pdc-study single-task 10M (ars) ars-hlgauss,earlier-study,"eval sticky 0.25, 100 ep, final 10M (40M frames)",Asterix,1,3971.0,0.45349860730951497
+pdc-study,pdc-study single-task 10M (ars) ars-hlgauss,earlier-study,"eval sticky 0.0, 100 ep, final 10M (40M frames)",Asterix,1,2665.5,0.2960823797523302
+pdc-study,pdc-study single-task 10M (ars) ars-hlgauss,earlier-study,"eval sticky 0.25, 100 ep, final 10M (40M frames)",Asterix,2,3309.5,0.3737354249816117
+pdc-study,pdc-study single-task 10M (ars) ars-hlgauss,earlier-study,"eval sticky 0.0, 100 ep, final 10M (40M frames)",Asterix,2,2258.5,0.24700661980152655
