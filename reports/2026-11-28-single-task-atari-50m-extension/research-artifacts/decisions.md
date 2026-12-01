@@ -578,4 +578,8 @@ Action: one recorded retry (transient infrastructure error rule): `ae submit arx
 scripts added). Moved to general (hold/update/release; TimeLimit 2-00:00:00; the 14-node ExcNodeList plus babel-q5-16),
 PENDING at 09:03. Loss: progress since each restore point (≈ 0.14M C51, ≈ 0.06M PDC steps). A second failure stops
 for judgement. babel-q5-16 is excluded for this study's remaining moves (11322862 already carries it).
+Update (09:14): ut plain breakout-s2 11322835 COMPLETED 09:10 (both runs 50M, identities exact, 100+100 final evaluations,
+16 PDC level readouts, EVAL_DONE, no missing; harvested). Retry 11350928 RUNNING 09:11 on babel-w5-28; run_pack quarantine
+records: restore points 6,000,000 / 5,750,000, 0 files moved (exact restore); at 09:13 both runs past their restore
+points (6.01M, 5.76M), restarts 1. Stall monitor fired at 09:04 for the two failed runs (expected); re-armed 09:14.
 
