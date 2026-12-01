@@ -632,4 +632,11 @@ restore points; evaluations complete (31, 30; 0 gaps); probes complete; no missi
 Action: one recorded retry, `ae submit arx-p1-ut-ln-breakout-s1` → 11352220 at 3dd9d91 (run path identical to
 c23d529); moved to general (exclusions + q5-16, m5-20, q9-20). A second failure of either retried job stops for
 judgement. Six GPUs keep training; two retries queue for the two freed GPUs.
+Update (12:42): 11352220 (canary retry) started 12:18 on babel-m5-16 but in 20 min wrote no Slurm output file and no
+liveness, and `srun --overlap` into it hung; the node's file-system mount was likely stuck after the storage event. It
+never ran run_pack (no system/*.jsonl record, no quarantine record), so the run directories were untouched. Cancelled
+12:38 (`ae slurm cancel`; the job stayed COMPLETING on the stuck node) and resubmitted with `ae submit --replace` →
+11352455 at 958c80f (run path identical to c23d529), moved to general with babel-m5-16 also excluded; PENDING 12:41.
+This is still the single recorded retry for this job, because the cancelled attempt never executed. The Babel login
+node was unresponsive ≈ 12:32–12:38 (load average ≈ 106); hourly review 76 is partial for that reason.
 
