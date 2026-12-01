@@ -63,7 +63,7 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
 | review | task id | schedule | created | last run | next due | failures |
 |---|---|---|---|---|---|---|
 | ARX HOURLY REVIEW | 81ab3210 | minute 17, hourly | 2026-11-28 13:13 | 04:32 Tue (review 68) | 05:17 slot | gap G1 |
-| ARX DEEP REVIEW | 19ce6bba | minute 47, every 2 h | 2026-11-28 13:13 | 02:53 Tue (deep 32) | 04:47 slot | gap G2 |
+| ARX DEEP REVIEW | 19ce6bba | minute 47, every 2 h | 2026-11-28 13:13 | 04:53 Tue (deep 33) | 06:47 slot | gap G2 |
 | INTERIM REPORT START (one-shot) | 498bc1a5 | Tue 1 Dec 10:23 | 2026-11-30 20:31 | — | Tue 10:23 | — |
 | INTERIM REPORT FINISH CHECK (one-shot) | 078a4d67 | Tue 1 Dec 13:13 | 2026-11-30 20:31 | — | Tue 13:13 | — |
 Prompt texts: `reviews/cron_prompts.md` (restore from there if missing; memory rule `ars-review-restore`).
