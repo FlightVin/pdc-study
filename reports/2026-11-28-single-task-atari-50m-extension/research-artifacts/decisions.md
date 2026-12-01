@@ -525,3 +525,7 @@ false "missing" reading of an output on a thinned model crashes the worker; cand
 Update (01:31): resubmitted 01:30:48 / 01:30:58 as 11347230 (qbert-s1) and 11347233 (asterix-s1) at 36ced51 (src/atari_rescale
 identical to 31c5b70; run_pack.py, env.sh and run_manifest.json identical to c23d529); moved to general (hold/update/
 release; TimeLimit 2-00:00:00; the 14-node ExcNodeList); PENDING at 01:31:23.
+Outcome D-X28 (01:22): stress runs 1–4 PASS (run 1 on /home had one ≈ 100 s stall in all four processes; runs 2–4 on
+node-local disk had none: chunk ≤ 2.2 s, model save ≤ 0.1 s). Reading: the stall followed the network filesystem,
+not the GPU device-to-host path (likely, not proven). Standby 11346780 cancelled 01:21:51; canary 11322851 moved to
+general (TimeLimit 2-00:00:00, 14 exclusions), RUNNING 01:25 on babel-q9-20.
