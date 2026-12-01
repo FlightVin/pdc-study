@@ -1741,3 +1741,20 @@ Orchestrator reading (recorded, not part of the instruction): implemented by `sc
 compute node, read-only). Runs still training are drawn as thin partial seed lines up to their last finished
 evaluation, labelled "in progress" with their progress, and never averaged; the mean is drawn only when both seeds of a
 method × condition have finished. Regenerated whenever runs finish (with each report update) until the final report.
+
+---
+
+# Owner instruction — 2026-12-01 (recorded 12:47 EST from `date`): cancel phase 2; storage fix after phase 1
+
+> Cancel phase 2 entirely: remove its 80 runs from scope and cancel any queued or running phase-2 jobs. Update project.md, state, checklist and manifests accordingly; preserve existing artifacts.
+>
+> Complete phase 1 and its report/audit first. Then implement and validate the proposed storage fix without launching new study runs, and commit it. Do not apply the fix to ongoing phase-1 runs.
+
+Orchestrator reading (recorded, not part of the instruction): the study scope becomes the 80 phase-1 runs (original
+four games). This supersedes the phase-2 parts of the extension (eight games), the scope amendment and the upper-tail
+amendment, the two-phase instruction (D-X14) and the eight-game aggregate requirement of the HNS/IQM instruction. At
+12:47 no phase-2 job was queued or running (9 early ledger rows from 2026-11-28 are FAILED/CANCELLED); existing
+phase-2 artifacts (4 early C51 run directories, recipes, manifest entries) are preserved and marked cancelled. The
+"proposed storage fix" is the bounded write retry described to the owner at 12:45 (log append, log flush and atomic
+write helpers); it is implemented and validated only after the phase-1 report and audit, applies to future code only,
+and launches no study run.

@@ -3,7 +3,7 @@
 Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Every [x] names its evidence.
 
 ## 0. Owner obligations (NON-NEGOTIABLE; original_prompt.md)
-- [ ] 0.1 Exactly 160 production runs: 96 mean-behavior controls + 64 upper-tail (c51, pdc × 2 archs × seeds 1–2).
+- [ ] 0.1 Exactly 80 production runs (owner 2026-12-01 12:47; was 160): 48 mean-behavior controls + 32 upper-tail (c51, pdc × 2 archs × seeds 1–2), original four games.
 - [x] 0.2 No seed-3 or seed-4 work; seed 3 cancelled with nothing to stop (D-X5); run_pack refuses seeds ∉ {1,2}.
 - [ ] 0.3 50,000,000 total training agent steps per run, warm-up included (continuations: 10M → 50M).
 - [~] 0.4 10M milestone byte-identical (stat manifest; read-only tree, D-X2); re-verify at the audits; deep 22: all 16 continuation source generations sha256-match and read-only.
@@ -14,8 +14,9 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 - [ ] 0.9 Evaluation schedule (74 points; 100 episodes at 10M fresh runs and 50M; PDC aux readouts at 50M).
 - [ ] 0.10 All diagnostics present; missing ≠ zero.
 - [~] 0.11 Hourly and two-hourly reviews active through both phases until the final audit (81ab3210, 19ce6bba; gaps G1, G2).
-- [ ] 0.12 Two phases (D-X14): phase 1 (80 runs, original games) → audited interim report incl. the exploration
-      comparison → phase 2 (80 runs). Phase 2 held until then.
+- [x] 0.12 SUPERSEDED 2026-12-01 12:47: phase 2 cancelled (no phase-2 job was queued or running; 9 early ledger rows
+      FAILED/CANCELLED on 11-28; recipes moved to exp/cancelled-phase2/; manifest entries marked cancelled; 4 early
+      phase-2 run directories preserved, untouched).
 - [ ] 0.15 Upper-tail amendment: behavior only for training non-random actions; targets mean-greedy; evaluation
       mean-based; β 1, ρ 0.5, PDC level 4 fixed; gates §12 (1–12); three independent audits; external certification
       requested and marked PENDING until real reviews arrive.
@@ -68,7 +69,13 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       results/interim-20261201/grid/ (32 complete method×condition traces per mode; LN upper-tail 8 in progress, partial,
       no mean) → report §3.3.1, Figures 4–5. OPEN: regenerate at each report update as runs finish, until the final report.
 - [~] 0.13 Independent audits (D-X16): findings and resolutions recorded; disagreements visible; claims traceable.
-- [ ] 0.14 Final four-pass audit; final report; handover.
+- [ ] 0.14 Final four-pass audit; final report (80-run study); handover.
+- [ ] 0.23 NON-NEGOTIABLE (owner 2026-12-01 12:47): order = (1) complete phase 1, (2) its report and audit, (3) then
+      implement and validate the storage-write retry (log append train.py:141, flush_logs train.py:146, atomic write
+      checkpoint.py; bounded retry on transient errno incl. 512/EIO/ESTALE/EXDEV/EINTR; rewrite tmp from scratch;
+      truncate a partial log line before re-append; re-raise when exhausted), with fault-injection tests and a bitwise
+      learner check, then commit. NO new study runs; NOT applied to running or restarted phase-1 runs (their pinned
+      worktrees stay at c23d529 / identical run path).
 
 ## 1. Setup and continuation (done)
 - [x] 1.1 Extension directory, verbatim owner instructions (4 parts), project.md §0, decisions D-X1–D-X16.
@@ -133,7 +140,7 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       the next code change (not mid-phase).
 
 ## 5. Interim report (phase 1)
-- [~] 4.W W&B logging (I-X5): phase-1 backfill done and verified (20:58); recurring job 11321268 at f878ec2 (I-X7 finished-run cut fix; replaced 11316133 at 04:35) RUNNING since 06:48, 16 finished runs uploaded to 50M and verified; add phase 2 at its launch.
+- [~] 4.W W&B logging (I-X5): phase-1 backfill done and verified (20:58); recurring job 11321268 at f878ec2 (I-X7 finished-run cut fix; replaced 11316133 at 04:35) RUNNING since 06:48, 16 finished runs uploaded to 50M and verified; phase 2 cancelled.
 - [x] 5.0 Preliminary report.md (24 plain controls) written 16:20 2026-11-29: analyze_arx.py at adde5fa on standby
       11322227; 7 figures; tables in results/prelim-adde5fa/; 204 table cells checked against the CSVs by script;
       5 values recomputed from raw files. Labelled PRELIMINARY; not audited; not the interim; phase 2 not started.
@@ -160,11 +167,11 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       normalization effects, PDC diagnostics, incidents, limitations.
 - [ ] 5.3 Audit of the interim report (four passes + independent auditor); push.
 
-## 6. Phase 2 production (80 runs; added four games) — automatic after 5.3 is pushed
-- [ ] 6.1 Launch arx-p2-* (plain on general, layernorm on preempt); restored runs: c51-pong-s1/s2, c51-spaceinvaders-s2
+## 6. Phase 2 production — CANCELLED 2026-12-01 12:47 (owner); kept for the record
+- [—] 6.1 Launch arx-p2-* (plain on general, layernorm on preempt); restored runs: c51-pong-s1/s2, c51-spaceinvaders-s2
       from their checkpoints; c51-spaceinvaders-s1 from scratch (old outputs quarantined).
-- [ ] 6.2 All 80 at 50M; evaluations and diagnostics.
+- [—] 6.2 All 80 at 50M; evaluations and diagnostics. (cancelled)
 
 ## 7. Final
-- [ ] 7.1 Final report (160 runs); final four-pass audit; independent audits; external-review package; handover;
+- [ ] 7.1 Final report (80 runs; four-game aggregates only); final four-pass audit; independent audits; external-review package; handover;
       close reviews.

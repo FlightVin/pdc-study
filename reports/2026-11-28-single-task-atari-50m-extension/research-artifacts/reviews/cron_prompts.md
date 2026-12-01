@@ -19,3 +19,8 @@ ARX DEEP REVIEW (ARS 50M extension + scope amendment + phases + upper-tail amend
   phase 2.
 - 078a4d67, Tue 1 Dec 13:13 — "FINISH CHECK": finish the current round, verify numbers, push by 13:55, report to owner.
 If these are missing at restore time and the deadline has not passed, re-create them from this text.
+
+## Re-created 2026-12-01 12:50 EST (owner cancelled phase 2 at 12:47)
+Hourly 81ab3210 and deep 19ce6bba were deleted and re-created as 2a0d4d3b (minute 17, hourly) and 47af2408 (minute 47,
+every 2 h). The new prompts use the 80-run scope (4 original games), audit that no phase-2 activity occurs and that the
+storage-write fix is never applied to phase-1 runs (checklist 0.23); everything else is unchanged from the prompts above.

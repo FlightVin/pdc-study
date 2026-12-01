@@ -640,3 +640,14 @@ never ran run_pack (no system/*.jsonl record, no quarantine record), so the run 
 This is still the single recorded retry for this job, because the cancelled attempt never executed. The Babel login
 node was unresponsive ≈ 12:32–12:38 (load average ≈ 106); hourly review 76 is partial for that reason.
 
+## D-X31 2026-12-01 (recorded 12:47) — Phase 2 cancelled by the owner; storage fix ordered after phase 1
+Owner instruction (original_prompt.md, last part): cancel phase 2 entirely (80 runs out of scope), preserve artifacts,
+finish phase 1 and its report/audit, then implement and validate the storage-write retry without launching study runs
+and without applying it to phase-1 runs. Verified 12:47: no phase-2 job queued or running (squeue); the 9 phase-2-era
+ledger rows (arx-gen-*, 2026-11-28) are FAILED/CANCELLED, so no cancel was needed. Done: run_manifest.json phase-2
+entries marked status 'cancelled' (160 entries kept; analysis scripts filter on phase 1 already); recipes
+arx-p2-* moved to exp/cancelled-phase2/ (workspace and study copies; 32 each) so they cannot be submitted by accident;
+the 4 early phase-2 C51 run directories on compute are left untouched. project.md §0, state.md, checklist (0.1, 0.12,
+0.14, new 0.23, §6, §7.1) updated. Supersedes D-X14 (automatic phase-2 launch) and the eight-game aggregate requirement.
+The hourly/deep review prompts still mention 160 cells and phase 2; they are re-created with the 80-run scope.
+

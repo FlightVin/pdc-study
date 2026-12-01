@@ -11953,7 +11953,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-pong-s2",
@@ -12106,7 +12106,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ln-pong-s1",
@@ -12260,7 +12260,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ln-pong-s2",
@@ -12414,7 +12414,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-hlgauss-pong-s1",
@@ -12567,7 +12567,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-hlgauss-pong-s2",
@@ -12720,7 +12720,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-hlgauss-ln-pong-s1",
@@ -12874,7 +12874,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-hlgauss-ln-pong-s2",
@@ -13028,7 +13028,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-pong-s1",
@@ -13191,7 +13191,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-pong-s2",
@@ -13354,7 +13354,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ln-pong-s1",
@@ -13518,7 +13518,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ln-pong-s2",
@@ -13682,7 +13682,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-spaceinvaders-s1",
@@ -13835,7 +13835,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-spaceinvaders-s2",
@@ -13988,7 +13988,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ln-spaceinvaders-s1",
@@ -14142,7 +14142,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ln-spaceinvaders-s2",
@@ -14296,7 +14296,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-hlgauss-spaceinvaders-s1",
@@ -14449,7 +14449,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-hlgauss-spaceinvaders-s2",
@@ -14602,7 +14602,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-hlgauss-ln-spaceinvaders-s1",
@@ -14756,7 +14756,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-hlgauss-ln-spaceinvaders-s2",
@@ -14910,7 +14910,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-spaceinvaders-s1",
@@ -15073,7 +15073,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-spaceinvaders-s2",
@@ -15236,7 +15236,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ln-spaceinvaders-s1",
@@ -15400,7 +15400,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ln-spaceinvaders-s2",
@@ -15564,7 +15564,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-mspacman-s1",
@@ -15717,7 +15717,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-mspacman-s2",
@@ -15870,7 +15870,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ln-mspacman-s1",
@@ -16024,7 +16024,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ln-mspacman-s2",
@@ -16178,7 +16178,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-hlgauss-mspacman-s1",
@@ -16331,7 +16331,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-hlgauss-mspacman-s2",
@@ -16484,7 +16484,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-hlgauss-ln-mspacman-s1",
@@ -16638,7 +16638,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-hlgauss-ln-mspacman-s2",
@@ -16792,7 +16792,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-mspacman-s1",
@@ -16955,7 +16955,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-mspacman-s2",
@@ -17118,7 +17118,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ln-mspacman-s1",
@@ -17282,7 +17282,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ln-mspacman-s2",
@@ -17446,7 +17446,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-frostbite-s1",
@@ -17599,7 +17599,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-frostbite-s2",
@@ -17752,7 +17752,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ln-frostbite-s1",
@@ -17906,7 +17906,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ln-frostbite-s2",
@@ -18060,7 +18060,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-hlgauss-frostbite-s1",
@@ -18213,7 +18213,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-hlgauss-frostbite-s2",
@@ -18366,7 +18366,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-hlgauss-ln-frostbite-s1",
@@ -18520,7 +18520,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-hlgauss-ln-frostbite-s2",
@@ -18674,7 +18674,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-frostbite-s1",
@@ -18837,7 +18837,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-frostbite-s2",
@@ -19000,7 +19000,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ln-frostbite-s1",
@@ -19164,7 +19164,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ln-frostbite-s2",
@@ -19328,7 +19328,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ut-breakout-s1",
@@ -24668,7 +24668,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ut-pong-s2",
@@ -24824,7 +24824,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ln-ut-pong-s1",
@@ -24981,7 +24981,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ln-ut-pong-s2",
@@ -25138,7 +25138,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ut-pong-s1",
@@ -25305,7 +25305,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ut-pong-s2",
@@ -25472,7 +25472,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ln-ut-pong-s1",
@@ -25640,7 +25640,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ln-ut-pong-s2",
@@ -25808,7 +25808,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Pong.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ut-spaceinvaders-s1",
@@ -25964,7 +25964,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ut-spaceinvaders-s2",
@@ -26120,7 +26120,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ln-ut-spaceinvaders-s1",
@@ -26277,7 +26277,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ln-ut-spaceinvaders-s2",
@@ -26434,7 +26434,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ut-spaceinvaders-s1",
@@ -26601,7 +26601,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ut-spaceinvaders-s2",
@@ -26768,7 +26768,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ln-ut-spaceinvaders-s1",
@@ -26936,7 +26936,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ln-ut-spaceinvaders-s2",
@@ -27104,7 +27104,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/SpaceInvaders.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ut-mspacman-s1",
@@ -27260,7 +27260,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ut-mspacman-s2",
@@ -27416,7 +27416,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ln-ut-mspacman-s1",
@@ -27573,7 +27573,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ln-ut-mspacman-s2",
@@ -27730,7 +27730,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ut-mspacman-s1",
@@ -27897,7 +27897,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ut-mspacman-s2",
@@ -28064,7 +28064,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ln-ut-mspacman-s1",
@@ -28232,7 +28232,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ln-ut-mspacman-s2",
@@ -28400,7 +28400,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/MsPacman.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ut-frostbite-s1",
@@ -28556,7 +28556,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ut-frostbite-s2",
@@ -28712,7 +28712,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ln-ut-frostbite-s1",
@@ -28869,7 +28869,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-c51-ln-ut-frostbite-s2",
@@ -29026,7 +29026,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ut-frostbite-s1",
@@ -29193,7 +29193,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ut-frostbite-s2",
@@ -29360,7 +29360,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ln-ut-frostbite-s1",
@@ -29528,7 +29528,7 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   },
   {
    "run_id": "ars-pdc-ln-ut-frostbite-s2",
@@ -29696,7 +29696,8 @@
    "probe_file": "/data/user_data/vineethb/pdc-study/arx/runs/probes/Frostbite.npz",
    "impl": "fused",
    "git_commit": "31c5b70",
-   "status": "planned"
+   "status": "cancelled (owner 2026-12-01 12:47; out of scope)"
   }
- ]
+ ],
+ "scope_note": "Phase 2 (80 runs) cancelled by the owner on 2026-12-01 12:47 EST; study scope = the 80 phase-1 runs. Phase-2 entries are kept for traceability with status 'cancelled'."
 }

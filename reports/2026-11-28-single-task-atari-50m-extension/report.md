@@ -2,8 +2,8 @@
 
 **Status: preliminary.** This report covers the 64 of 160 planned runs that have finished. They comprise all 48
 mean-behavior controls on four games (Breakout, Qbert, Seaquest, Asterix) and the 16 upper-tail runs with the
-standard ("plain") network. The 16 upper-tail runs with the LayerNorm network are still training, and the study's
-four additional games have not started. Every result below is therefore limited to four games and two training seeds
+standard ("plain") network. The 16 upper-tail runs with the LayerNorm network are still training. A planned extension to
+four more games has been cancelled, so the study covers these four games only. Every result below is therefore limited to four games and two training seeds
 per condition. The report has not been externally reviewed. Per-run tables, the full comparator material and the
 reproduction details are in the appendix ([report_appendix.md](report_appendix.md)).
 
@@ -481,8 +481,8 @@ differences reflect risk-seeking, data collection, approximation error or normal
 - **Two seeds per condition.** Large single-run effects, such as upper-tail C51 on Qbert or PDC on Seaquest, can
   decide whether a difference is consistent. No confidence intervals are reported, because two seeds cannot support
   them.
-- **Four games, and IQMs that mostly ignore one of them.** The four games were chosen in the earlier study and are not
-  a representative sample of Atari. Seaquest drops out of almost every IQM, and each IQM keeps a different subset of
+- **Four games, and IQMs that mostly ignore one of them.** The study covers four games, chosen in the earlier study;
+  they are not a representative sample of Atari. Seaquest drops out of almost every IQM, and each IQM keeps a different subset of
   runs (Section 2.5).
 - **No clipped-reward control.** Differences from published results cannot be attributed to reward processing, and
   the method comparison may not transfer to clipped rewards.
@@ -499,8 +499,7 @@ differences reflect risk-seeking, data collection, approximation error or normal
 
 ## 7. Next steps
 
-The next version of this report will add the LayerNorm upper-tail runs and the analyses listed as pending above. The
-four additional games follow that version.
+The final version of this report will add the LayerNorm upper-tail runs and the analyses listed as pending above.
 
 ## References
 

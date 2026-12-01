@@ -1,12 +1,13 @@
 # ARX state (ARS 50M extension)
 
-Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm controls and upper-tail runs on general)**; plain controls 24/24 complete (09:39).
+Updated 2026-12-01 12:47 EST (from `date`). Stage: **PHASE 1 RUNNING (16 layernorm upper-tail runs); phase 2 CANCELLED**; 64/80 complete.
 
 ## Scope (original_prompt.md: extension, scope amendment, two phases, independent review; project.md §0)
-- 160 runs = 96 mean-behavior controls (8 games × {c51, hlgauss, pdc} × {plain, layernorm} × seeds {1, 2}) + 64
-  upper-tail runs (c51, pdc; both archs; seeds 1–2; all fresh); 50M total agent steps each (upper-tail amendment).
-- Phase 1: original four games (80 runs; 16 are 10M→50M continuations) → audited interim report → phase 2: added
-  four games (80 runs), automatic after the interim report is pushed (D-X14).
+- SCOPE CHANGE 2026-12-01 12:47 (owner): phase 2 CANCELLED. Study = 80 runs on the original four games: 48 mean-behavior
+  controls ({c51, hlgauss, pdc} × {plain, layernorm} × seeds {1, 2}) + 32 upper-tail runs (c51, pdc; both archs);
+  50M total agent steps each; 16 controls are 10M→50M continuations. Phase-2 artifacts preserved, marked cancelled.
+- Order: finish phase 1 → final report + audit → storage-write retry fix (validated, committed; no new study runs;
+  not applied to phase-1 runs) (checklist 0.23).
 - Seed 3 cancelled before any seed-3 work existed (D-X5). 10M milestone read-only, byte-identity re-checked at audits.
 
 ## Established (evidence)
@@ -40,7 +41,7 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
 | canary 50M | done 03:12 Monday |
 | first layernorm wave | 3 jobs done 07:50–08:29 Monday; 3 more ≈ 09:50–10:35; qbert-s1 ≈ 13:05; seaquest-s2 ≈ Tuesday 00:45 |
 | phase-1 training complete | ≈ Wednesday 2 December midday–afternoon (review 48: layernorm upper-tail jobs start Tuesday after the plain upper-tail jobs; speed unmeasured); earlier if preempt grants GPUs |
-| interim report, then phase 2 (automatic) | after phase 1 + analysis and audit |
+| final report + audit, then storage fix | after phase 1 (phase 2 cancelled) |
 
 ## Reporting requirements (owner 2026-11-30)
 - report.md gets the LayerNorm results (0.17) together with HNS and IQM (0.18) when the 24 phase-1 LayerNorm controls
@@ -48,7 +49,7 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
 - Comparison with published single-task results and earlier pdc-study multi-task runs (0.19): same-game HNS/IQM only.
 - Direct comparison with "Stop Regressing" C51/HL-Gauss (0.20): plain now, LayerNorm with the 24 controls.
 - Learning-curve grid (owner 2026-12-01 11:30, 0.22): report §3.3.1, regenerated as runs finish (scripts/ars/curve_grid.py).
-- Preliminary report.md (0.21) DONE 12:05 Tue: 64 finished runs incl. 16 plain upper-tail; verified; 12 critique rounds, last with no substantive problem; phase 2 still held (needs the audited interim after all 80 phase-1 runs).
+- Preliminary report.md (0.21) DONE 12:05 Tue: 64 finished runs incl. 16 plain upper-tail; verified; 12 critique rounds, last with no substantive problem; phase 2 since cancelled (owner 12:47).
 - (was) Preliminary interim report.md with all known results (incl. upper-tail) due **14:00 EST Tue 1 Dec** (0.21);
   rewritten per report_writing_instructions.md with repeated sub-agent critique; does not start phase 2.
 
@@ -67,8 +68,8 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
 ## Review schedule (session crons; restore from this text if missing — memory rule `ars-review-restore`)
 | review | task id | schedule | created | last run | next due | failures |
 |---|---|---|---|---|---|---|
-| ARX HOURLY REVIEW | 81ab3210 | minute 17, hourly | 2026-11-28 13:13 | 12:32 Tue (review 76, partial: login node unresponsive) | 13:17 slot | gap G1 |
-| ARX DEEP REVIEW | 19ce6bba | minute 47, every 2 h | 2026-11-28 13:13 | 10:53 Tue (deep 36) | 12:47 slot | gap G2 |
+| ARX HOURLY REVIEW | 2a0d4d3b (was 81ab3210; re-created 12:50 Tue with the 80-run scope) | minute 17, hourly | 2026-11-28 13:13 | 12:32 Tue (review 76, partial: login node unresponsive) | 13:17 slot | gap G1 |
+| ARX DEEP REVIEW | 47af2408 (was 19ce6bba; re-created 12:50 Tue with the 80-run scope) | minute 47, every 2 h | 2026-11-28 13:13 | 10:53 Tue (deep 36) | 12:47 slot | gap G2 |
 | INTERIM REPORT START (one-shot) | 498bc1a5 | Tue 1 Dec 10:23 | 2026-11-30 20:31 | — | Tue 10:23 | — |
 | INTERIM REPORT FINISH CHECK (one-shot) | 078a4d67 | Tue 1 Dec 13:13 | 2026-11-30 20:31 | — | Tue 13:13 | — |
 Prompt texts: `reviews/cron_prompts.md` (restore from there if missing; memory rule `ars-review-restore`).
