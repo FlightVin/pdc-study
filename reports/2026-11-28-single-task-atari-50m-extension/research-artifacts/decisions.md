@@ -545,3 +545,6 @@ generations kept) and retention (D-X3) remove by design; the runs were healthy. 
 Decision: the remaining 7 layernorm upper-tail jobs (11322852, -53, -58, -59, -62, -64, -66) stay pending on preempt and
 move to general one by one as general GPUs free, after the plain upper-tail jobs, with the same settings (TimeLimit
 2-00:00:00, 14-node ExcNodeList). No other change.
+- Move 1 (05:39 Tue): ut plain seaquest-s2 11322841 COMPLETED 05:37 (both runs 50M, TRAIN_DONE identities exact, 100+100
+  final evaluations, EVAL_DONE, no missing; harvested). 11322852 (ln-ut breakout-s2) moved to general with the D-X29
+  settings; PENDING (Resources) at 05:39.

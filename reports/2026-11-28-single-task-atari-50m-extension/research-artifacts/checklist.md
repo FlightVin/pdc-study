@@ -111,7 +111,7 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       general standby 11346780 (1 h) PENDING (Priority, est. start 02:18). Canary 11322851 after a PASS.
       (I-X8 rule) before any layernorm upper-tail job starts; resubmit arx-p1-ut-plain-qbert-s2 after 11322837 leaves
       COMPLETING (restart from step 0).
-- [~] 4.11 Layernorm upper-tail family: canary 11322851 PASS 01:53 Tue (D-X29); 7 jobs move to general as GPUs free.
+- [~] 4.11 Layernorm upper-tail family: canary 11322851 PASS 01:53 Tue (D-X29); 7 jobs move to general as GPUs free. Moved: 11322852 (05:39 Tue).
 - [x] 4.9 I-X10: ut plain qbert-s1 and asterix-s1 failed on storage write errors 01:24–01:25; one retry each (11347230,
       11347233, general). RUNNING 01:35; restore exact (0 files quarantined), past restore points 01:38. A second failure stops for judgement.
 - [ ] 4.10 Evaluator robustness: Worker.load should not require `target` for evaluations (I-X10); with the 4.6 batch.
