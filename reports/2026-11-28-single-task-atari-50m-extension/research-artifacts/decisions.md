@@ -555,3 +555,4 @@ move to general one by one as general GPUs free, after the plain upper-tail jobs
 - Move 3 (06:38 Tue): ut plain qbert-s2 11338203 COMPLETED 06:34 (both runs 50M, identities exact, restarts 1 from D-X27,
   100+100 final evaluations, EVAL_DONE, no missing; harvested). 11322858 (ln-ut qbert-s2) moved to general; PENDING
   (Resources) at 06:38.
+- 11322858 started 06:44 on babel-o9-24, sharing the node with 11322853; rate check in review 71 (deep 34 §5).
