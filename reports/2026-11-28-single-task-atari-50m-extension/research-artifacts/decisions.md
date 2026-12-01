@@ -499,7 +499,7 @@ cannot prove the absence of a node fault; it checks that our path does not hang 
 Standby submitted directly with sbatch (same arguments as `ae pool gen`, but 1 standby and 1 h), because `ae pool gen`
 would submit AE_DBG_GEN_POOL = 2 standbys and only one general slot is free.
 
-## I-X10 2026-12-01 (recorded 01:33) — Storage write errors on /data/user_data stopped two plain upper-tail jobs
+## I-X10 2026-12-01 (recorded 01:30) — Storage write errors on /data/user_data stopped two plain upper-tail jobs
 Symptom: the job watcher reported 11322836 (ut plain qbert-s1, babel-m5-28) FAILED 01:24:09 and 11322843 (ut plain
 asterix-s1, babel-w5-24) FAILED 01:25:35, both exit 1:0 after 17.3 h and 15.0 h.
 Evidence (read 01:27–01:32): run_pack exit records: qbert-s1 bad = {pdc trainer 1, c51 worker 1, pdc worker 1};
@@ -522,3 +522,6 @@ point (≤ ≈ 0.25M steps per run). A second failure of either job stops for ju
 Code note (open, not changed mid-phase): Worker.load requires `target` even for evaluations, so a transient
 false "missing" reading of an output on a thinned model crashes the worker; candidate fix with the next code change
 (checklist 4.6 batch).
+Update (01:31): resubmitted 01:30:48 / 01:30:58 as 11347230 (qbert-s1) and 11347233 (asterix-s1) at 36ced51 (src/atari_rescale
+identical to 31c5b70; run_pack.py, env.sh and run_manifest.json identical to c23d529); moved to general (hold/update/
+release; TimeLimit 2-00:00:00; the 14-node ExcNodeList); PENDING at 01:31:23.
