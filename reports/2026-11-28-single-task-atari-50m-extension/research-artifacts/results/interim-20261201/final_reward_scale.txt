@@ -1,0 +1,8 @@
+breakout c51 ['means1=139', 'means2=130', 'uts1=128', 'uts2=134']
+breakout pdc ['means1=130', 'means2=135', 'uts1=119', 'uts2=120']
+qbert c51 ['means1=3969', 'means2=3481', 'uts1=3496', 'uts2=3535']
+qbert pdc ['means1=3322', 'means2=3478', 'uts1=3545', 'uts2=3488']
+seaquest c51 ['means1=2108', 'means2=2063', 'uts1=2074', 'uts2=637']
+seaquest pdc ['means1=1134', 'means2=1338', 'uts1=2075', 'uts2=1331']
+asterix c51 ['means1=3507', 'means2=3824', 'uts1=2617', 'uts2=3032']
+asterix pdc ['means1=3286', 'means2=2724', 'uts1=1910', 'uts2=2181']

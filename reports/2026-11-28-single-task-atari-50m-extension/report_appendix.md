@@ -241,6 +241,10 @@ signs disagree. Final = 50M score; area = 0–50M learning-curve area; late = me
 
 ### A.3 Upper-tail minus mean behavior (plain network)
 
+The sticky-0 curve-area and late-training differences are in `results/interim-20261201/behavior/behavior_effects.csv`
+(columns `d_area_s*_0.00`, `d_late_s*_0.00`); the final reward scale D of every matched run is in
+`results/interim-20261201/final_reward_scale.txt`.
+
 Each row pairs runs with the same game, method, network and seed. The third row per game is the difference of the two behavior effects (C51 effect minus PDC effect). Consistency as in A.2; the area column has its own consistency flag.
 
 | game | comparison | 50M diff, sticky 0.25 (s1 / s2) | sticky 0 (s1 / s2) | area 0–50M diff, sticky 0.25 (s1 / s2) | last-5M diff, sticky 0.25 (s1 / s2) | 50M consistent | area consistent |
