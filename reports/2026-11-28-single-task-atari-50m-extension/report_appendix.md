@@ -203,6 +203,42 @@ Consistent = same sign for both seeds and both settings.
 | Asterix | (PDC − HL-Gauss)_LayerNorm − (PDC − HL-Gauss)_plain | +12,780.5 / -866.5 | +25,538.0 / -18,922.5 | no |
 | Asterix | (PDC − C51)_LayerNorm − (PDC − C51)_plain | +5,252.0 / -3,824.0 | +29,808.0 / -48,057.0 | no |
 
+### A.2c Consistency of every method comparison on all three measures
+
+For each measure, the entry names the method that is higher in both seeds under both sticky settings; "—" means the
+signs disagree. Final = 50M score; area = 0–50M learning-curve area; late = mean of the last 20 evaluation points.
+
+| network | behavior | game | comparison | final 50M | curve area 0–50M | late-training mean |
+|---|---|---|---|---|---|---|
+| plain | mean | Breakout | C51 vs HL-Gauss | — | HL-Gauss higher | — |
+| plain | mean | Qbert | C51 vs HL-Gauss | HL-Gauss higher | HL-Gauss higher | HL-Gauss higher |
+| plain | mean | Seaquest | C51 vs HL-Gauss | HL-Gauss higher | HL-Gauss higher | HL-Gauss higher |
+| plain | mean | Asterix | C51 vs HL-Gauss | — | — | — |
+| plain | mean | Breakout | C51 vs PDC | — | C51 higher | — |
+| plain | mean | Qbert | C51 vs PDC | — | C51 higher | C51 higher |
+| plain | mean | Seaquest | C51 vs PDC | — | PDC higher | — |
+| plain | mean | Asterix | C51 vs PDC | — | C51 higher | — |
+| plain | mean | Breakout | HL-Gauss vs PDC | HL-Gauss higher | HL-Gauss higher | HL-Gauss higher |
+| plain | mean | Qbert | HL-Gauss vs PDC | HL-Gauss higher | HL-Gauss higher | HL-Gauss higher |
+| plain | mean | Seaquest | HL-Gauss vs PDC | — | HL-Gauss higher | HL-Gauss higher |
+| plain | mean | Asterix | HL-Gauss vs PDC | — | HL-Gauss higher | — |
+| layernorm | mean | Breakout | C51 vs HL-Gauss | C51 higher | C51 higher | C51 higher |
+| layernorm | mean | Qbert | C51 vs HL-Gauss | — | — | C51 higher |
+| layernorm | mean | Seaquest | C51 vs HL-Gauss | — | HL-Gauss higher | C51 higher |
+| layernorm | mean | Asterix | C51 vs HL-Gauss | — | C51 higher | C51 higher |
+| layernorm | mean | Breakout | C51 vs PDC | C51 higher | C51 higher | C51 higher |
+| layernorm | mean | Qbert | C51 vs PDC | C51 higher | C51 higher | C51 higher |
+| layernorm | mean | Seaquest | C51 vs PDC | C51 higher | — | C51 higher |
+| layernorm | mean | Asterix | C51 vs PDC | — | C51 higher | C51 higher |
+| layernorm | mean | Breakout | HL-Gauss vs PDC | — | HL-Gauss higher | HL-Gauss higher |
+| layernorm | mean | Qbert | HL-Gauss vs PDC | HL-Gauss higher | HL-Gauss higher | HL-Gauss higher |
+| layernorm | mean | Seaquest | HL-Gauss vs PDC | — | — | — |
+| layernorm | mean | Asterix | HL-Gauss vs PDC | — | — | — |
+| plain | upper-tail | Breakout | C51 vs PDC | — | — | — |
+| plain | upper-tail | Qbert | C51 vs PDC | — | C51 higher | C51 higher |
+| plain | upper-tail | Seaquest | C51 vs PDC | C51 higher | C51 higher | C51 higher |
+| plain | upper-tail | Asterix | C51 vs PDC | — | C51 higher | — |
+
 ### A.3 Upper-tail minus mean behavior (plain network)
 
 Each row pairs runs with the same game, method, network and seed. The third row per game is the difference of the two behavior effects (C51 effect minus PDC effect). Consistency as in A.2; the area column has its own consistency flag.
@@ -402,7 +438,9 @@ statistic is not stated. Only a game-level IQM can be formed. Raw [HNS]; ours: t
 | score | training return, last 1M frames; also final evaluation (100 episodes) | "Episode Return" per iteration from training curves; averaging window not stated (a Dopamine iteration is 1M frames); final iteration ("relative final performance", Fig. C.2) | close; window inferred |
 | value type | computed from logs | digitized from the figure | differs |
 
-Dopamine's released C51 baseline is not the paper's C51: with the same listed hyperparameters the two disagree on
+Dopamine also publishes an older TensorFlow C51 baseline (`dopamine_legacy`, same hyperparameters, iteration 198): Breakout
+202.4, Qbert 9,761.9, Seaquest 31,025.8, Asterix 13,453.4 (game-level IQM of HNS ≈ 1.17). These are close to the
+digitized paper C51. Dopamine's newer JAX C51 baseline is not the paper's C51: with the same listed hyperparameters the two disagree on
 three games (Breakout 314 vs ≈ 205, Seaquest 1,914 vs ≈ 32,090, Asterix 25,834 vs ≈ 13,754). The reason is unknown.
 
 ### B.6 Earlier pdc-study runs (evaluation, sticky 0.25; per-game seed-mean HNS; IQM run-level over 4 games × seeds)
@@ -426,6 +464,10 @@ best-snapshot or unstated checkpoint selection, and much larger compute for MuZe
 extracted values and protocol details: `research-artifacts/results/comparators/` (README there).
 
 ## C. Run integrity
+
+- Truncated final-evaluation episodes (27,000-step cap): 15 of 64 runs have at least one; the counts per run and sticky
+  setting, with the mean score of the truncated episodes, are produced by `results/interim-20261201/truncated_episodes.py`
+  (most are Breakout runs; worst case 30 of 100, `ars-c51-ut-breakout-s1` at sticky 0).
 
 - All 64 runs reached exactly 50,000,000 agent steps, with 74 evaluation points per sticky mode, 100 + 100 final
   episodes at 50M and at 10M, and exact counter identities (updates, sampled transitions = 32 × updates, target copies).
