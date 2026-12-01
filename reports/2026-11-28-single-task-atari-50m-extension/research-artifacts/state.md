@@ -57,7 +57,7 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
 ## Review schedule (session crons; restore from this text if missing — memory rule `ars-review-restore`)
 | review | task id | schedule | created | last run | next due | failures |
 |---|---|---|---|---|---|---|
-| ARX HOURLY REVIEW | 81ab3210 | minute 17, hourly | 2026-11-28 13:13 | 20:32 Mon (review 60) | 21:17 slot | gap G1 |
+| ARX HOURLY REVIEW | 81ab3210 | minute 17, hourly | 2026-11-28 13:13 | 21:32 Mon (review 61) | 22:17 slot | gap G1 |
 | ARX DEEP REVIEW | 19ce6bba | minute 47, every 2 h | 2026-11-28 13:13 | 20:53 Mon (deep 29) | 22:47 slot | gap G2 |
 | INTERIM REPORT START (one-shot) | 498bc1a5 | Tue 1 Dec 10:23 | 2026-11-30 20:31 | — | Tue 10:23 | — |
 | INTERIM REPORT FINISH CHECK (one-shot) | 078a4d67 | Tue 1 Dec 13:13 | 2026-11-30 20:31 | — | Tue 13:13 | — |
