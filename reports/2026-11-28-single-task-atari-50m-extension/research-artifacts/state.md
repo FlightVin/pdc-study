@@ -23,7 +23,7 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
   at 49.75M on finished runs → fixed f878ec2.
 
 ## In progress
-- Phase 1: 62/80 complete (ut plain asterix-s2 11322845 COMPLETED 10:12 Tue, verified and harvested 10:14; ut plain breakout-s2 11322835 COMPLETED 09:10 Tue, verified and harvested 09:13; all 8 plain upper-tail jobs except asterix-s2 and seaquest-s1 done; ut plain asterix-s1 retry 11347233 COMPLETED 08:11 Tue, verified and harvested 08:15; ut plain qbert-s2 11338203 COMPLETED 06:34 Tue, verified and harvested 06:38; ut plain qbert-s1 retry 11347230 COMPLETED 05:43 Tue, verified and harvested 05:46; ut plain seaquest-s2 11322841 COMPLETED 05:37 Tue, verified and harvested 05:38; all 24 layernorm controls done: seaquest-s2 00:49 Tue; 24 plain controls, 2 upper-tail canary runs 03:12 Mon, layernorm asterix-s1 07:50, breakout-s1 08:03, qbert-s2 08:29, seaquest-s1 09:34, asterix-s2 10:20, breakout-s2 10:23 and qbert-s1 12:26 Mon); the 24: all 24 plain controls at 50M (09:39), each with 100+100 final evaluations and TRAIN_DONE
+- Phase 1: 64/80 complete (all 32 plain upper-tail runs done: ut plain seaquest-s1 11322838 COMPLETED 10:32 Tue, verified and harvested 10:33; ut plain asterix-s2 11322845 COMPLETED 10:12 Tue, verified and harvested 10:14; ut plain breakout-s2 11322835 COMPLETED 09:10 Tue, verified and harvested 09:13; all 8 plain upper-tail jobs except asterix-s2 and seaquest-s1 done; ut plain asterix-s1 retry 11347233 COMPLETED 08:11 Tue, verified and harvested 08:15; ut plain qbert-s2 11338203 COMPLETED 06:34 Tue, verified and harvested 06:38; ut plain qbert-s1 retry 11347230 COMPLETED 05:43 Tue, verified and harvested 05:46; ut plain seaquest-s2 11322841 COMPLETED 05:37 Tue, verified and harvested 05:38; all 24 layernorm controls done: seaquest-s2 00:49 Tue; 24 plain controls, 2 upper-tail canary runs 03:12 Mon, layernorm asterix-s1 07:50, breakout-s1 08:03, qbert-s2 08:29, seaquest-s1 09:34, asterix-s2 10:20, breakout-s2 10:23 and qbert-s1 12:26 Mon); the 24: all 24 plain controls at 50M (09:39), each with 100+100 final evaluations and TRAIN_DONE
   counters.
 - Layernorm controls (15:36): 7 jobs training on general (seaquest-s1 restored 12:39, breakout-s2 restored 15:38 on
   o9-20, both after I-X8 hangs). Seaquest-s2 11313924 (stopped 15:34 off slow node babel-w9-22, D-X24; signal
@@ -63,7 +63,7 @@ Updated 2026-11-29 09:44 EST (from `date`). Stage: **PHASE 1 RUNNING (layernorm 
 ## Review schedule (session crons; restore from this text if missing — memory rule `ars-review-restore`)
 | review | task id | schedule | created | last run | next due | failures |
 |---|---|---|---|---|---|---|
-| ARX HOURLY REVIEW | 81ab3210 | minute 17, hourly | 2026-11-28 13:13 | 09:32 Tue (review 73) | 10:17 slot | gap G1 |
+| ARX HOURLY REVIEW | 81ab3210 | minute 17, hourly | 2026-11-28 13:13 | 10:32 Tue (review 74) | 11:17 slot | gap G1 |
 | ARX DEEP REVIEW | 19ce6bba | minute 47, every 2 h | 2026-11-28 13:13 | 08:53 Tue (deep 35) | 10:47 slot | gap G2 |
 | INTERIM REPORT START (one-shot) | 498bc1a5 | Tue 1 Dec 10:23 | 2026-11-30 20:31 | — | Tue 10:23 | — |
 | INTERIM REPORT FINISH CHECK (one-shot) | 078a4d67 | Tue 1 Dec 13:13 | 2026-11-30 20:31 | — | Tue 13:13 | — |

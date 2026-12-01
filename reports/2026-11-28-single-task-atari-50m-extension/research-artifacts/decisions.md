@@ -589,4 +589,8 @@ a precaution.
 - Move 6 (10:15 Tue): ut plain asterix-s2 11322845 COMPLETED 10:12 (both runs 50M, identities exact, 100+100 final
   evaluations, 16 PDC level readouts, EVAL_DONE, no missing; harvested). 11322864 (ln-ut asterix-s1) moved to general
   (exclusions + babel-q5-16); PENDING (Priority) at 10:15.
+- 11322864 RUNNING 10:16 on babel-w5-16.
+- Move 7 (10:33 Tue): ut plain seaquest-s1 11322838 COMPLETED 10:32 (both runs 50M, identities exact, 100+100 final
+  evaluations, 16 PDC level readouts, EVAL_DONE, no missing; harvested). All 8 plain upper-tail jobs complete. 11322866
+  (ln-ut asterix-s2, the last pending job) moved to general (exclusions + q5-16).
 
