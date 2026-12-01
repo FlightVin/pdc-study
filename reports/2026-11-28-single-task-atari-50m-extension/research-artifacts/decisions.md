@@ -586,4 +586,7 @@ Update (09:38, review 73): the storage problem was not confined to babel-q5-16. 
 10–12 min on all six nodes between ≈ 08:40 and ≈ 09:25, and one checkpoint took 180 s (09:22). Only babel-q5-16 turned
 it into write errors. Storage recovered by ≈ 09:25 (64 MiB write + fsync 0.28 s at 09:37). The q5-16 exclusion stays as
 a precaution.
+- Move 6 (10:15 Tue): ut plain asterix-s2 11322845 COMPLETED 10:12 (both runs 50M, identities exact, 100+100 final
+  evaluations, 16 PDC level readouts, EVAL_DONE, no missing; harvested). 11322864 (ln-ut asterix-s1) moved to general
+  (exclusions + babel-q5-16); PENDING (Priority) at 10:15.
 
