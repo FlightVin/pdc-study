@@ -533,3 +533,15 @@ Update (01:38): both retries RUNNING since 01:35 (11347230 on babel-x9-20; 11347
 records: restore points 44,222,037 / 41,250,000 / 34,000,000 / 33,500,000, 0 files moved for every run (exact restore).
 At 01:38 all four runs were past their restore points (44.40M, 41.42M, 34.15M, 33.64M), restarts 1, liveness ≤ 29 s,
 first-attempt 560–698 steps/s. 8/8 general GPUs in use.
+
+## D-X29 2026-12-01 (recorded 01:53) — Layernorm upper-tail canary PASS; family released in D-X23 order
+Evidence (01:53, read-only): canary 11322851 (babel-q9-20, since 01:25) — both runs past their first three scheduled
+checkpoints (250K, 500K, 750K; write 1.8–2.1 s each), where I-X8/I-X9 hung; evaluations at 0, 250K, 500K on schedule;
+probes 3–4; no missing.json; nonfinite counters 0; 26–28 `ut/` and 40 `ln/` diagnostic keys present. Resolved configs:
+arch layernorm, behavior upper_tail, β 1, ρ 0.5, PDC level 4 (C51 None, as in every plain C51 upper-tail run).
+First-attempt rate 491–526 steps/s per run (includes start-up; to be measured over a full hour).
+My canary watcher reported TIMEOUT because it waited for the 250K checkpoint and model files, which pruning (2
+generations kept) and retention (D-X3) remove by design; the runs were healthy. The check was wrong, not the runs.
+Decision: the remaining 7 layernorm upper-tail jobs (11322852, -53, -58, -59, -62, -64, -66) stay pending on preempt and
+move to general one by one as general GPUs free, after the plain upper-tail jobs, with the same settings (TimeLimit
+2-00:00:00, 14-node ExcNodeList). No other change.
