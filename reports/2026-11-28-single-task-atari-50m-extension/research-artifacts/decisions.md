@@ -650,4 +650,7 @@ arx-p2-* moved to exp/cancelled-phase2/ (workspace and study copies; 32 each) so
 the 4 early phase-2 C51 run directories on compute are left untouched. project.md §0, state.md, checklist (0.1, 0.12,
 0.14, new 0.23, §6, §7.1) updated. Supersedes D-X14 (automatic phase-2 launch) and the eight-game aggregate requirement.
 The hourly/deep review prompts still mention 160 cells and phase 2; they are re-created with the 80-run scope.
+Update (12:54): 11352455 (canary retry, babel-s9-32, RTX A6000) training from 12:53; quarantine records: C51 restore
+22,282,233, 0 files moved; PDC restore 21,000,000, 2 files moved to discarded/ (outputs after the checkpoint). Stall
+monitor re-armed.
 
