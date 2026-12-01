@@ -498,3 +498,27 @@ same exclusions). A stall → no layernorm upper-tail start; record the evidence
 cannot prove the absence of a node fault; it checks that our path does not hang on a healthy node.
 Standby submitted directly with sbatch (same arguments as `ae pool gen`, but 1 standby and 1 h), because `ae pool gen`
 would submit AE_DBG_GEN_POOL = 2 standbys and only one general slot is free.
+
+## I-X10 2026-12-01 (recorded 01:33) — Storage write errors on /data/user_data stopped two plain upper-tail jobs
+Symptom: the job watcher reported 11322836 (ut plain qbert-s1, babel-m5-28) FAILED 01:24:09 and 11322843 (ut plain
+asterix-s1, babel-w5-24) FAILED 01:25:35, both exit 1:0 after 17.3 h and 15.0 h.
+Evidence (read 01:27–01:32): run_pack exit records: qbert-s1 bad = {pdc trainer 1, c51 worker 1, pdc worker 1};
+asterix-s1 bad = {pdc trainer 1}. Trainer logs: both PDC trainers and the asterix C51 trainer died with
+`OSError: [Errno 512] Unknown error 512` (kernel ERESTARTSYS surfacing from the NFS client) on a write or fsync to
+/data/user_data (train.py:141 `log`, train.py:146 `flush_logs`). Before that, scheduled checkpoints slowed on both
+nodes between ≈ 01:16 and 01:21 (pdc-ut-asterix-s1 33.5M: 278 s, chunk 105 s; pdc-ut-qbert-s1 41.25M: 80 s; normal
+≈ 2–3 s). The qbert evaluators died with `KeyError: 'target'`: they reloaded old 1M models, which retention (D-X3)
+had rewritten online-only. They do that only when an output file looks absent, which fits the same storage fault.
+Two different nodes failed within 86 s, so the shared storage, not a node, is the likely cause.
+Integrity (01:29–01:31, read-only): each run has 2 checksum-verified generations and no tmp directories
+(c51-qbert-s1 signal gen 44,222,037; pdc-qbert-s1 41.25M; c51-asterix-s1 34.0M; pdc-asterix-s1 33.5M); no model or
+evaluation beyond the restore points; evaluation points complete to the restore point (53, 50, 43, 42 against the
+finished canary's schedule); probes complete; no missing.json. The other 6 GPU jobs kept training (liveness ≤ 25 s),
+including two on babel-w5-24.
+Action: one recorded retry per job (transient infrastructure error rule): `ae submit arx-p1-ut-plain-qbert-s1` and
+`ae submit arx-p1-ut-plain-asterix-s1` (same recipes; src identical to 31c5b70), then moved to general in D-X23
+order before the layernorm upper-tail jobs (they continue runs at 33.5M–44.2M). Loss: progress since each restore
+point (≤ ≈ 0.25M steps per run). A second failure of either job stops for judgement.
+Code note (open, not changed mid-phase): Worker.load requires `target` even for evaluations, so a transient
+false "missing" reading of an output on a thinned model crashes the worker; candidate fix with the next code change
+(checklist 4.6 batch).
