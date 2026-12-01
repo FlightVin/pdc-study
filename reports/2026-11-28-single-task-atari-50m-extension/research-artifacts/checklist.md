@@ -20,8 +20,9 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       mean-based; β 1, ρ 0.5, PDC level 4 fixed; gates §12 (1–12); three independent audits; external certification
       requested and marked PENDING until real reviews arrive.
 - [~] 0.16 Report file (owner 2026-11-29 16:09): report.md only, updated in place (preliminary → audited interim → final); never an interim-report.md. Preliminary version for completed phase-1 runs written ASAP (5.0).
-- [ ] 0.17 Owner 2026-11-30 12:47: amend report.md with the LayerNorm results once they are all done (24 phase-1
+- [~] 0.17 Owner 2026-11-30 12:47: amend report.md with the LayerNorm results once they are all done (24 phase-1
       LayerNorm controls, ≈ Tuesday 00:45; LayerNorm upper-tail runs added with the interim). In place; preliminary label.
+      Controls part DONE 2026-12-01 01:25 (report §3.10, commit ed80467). Pending: LayerNorm upper-tail with the interim.
 - [~] 0.18 Owner 2026-11-30 (recorded 12:56): HNS + IQM from final 50M evaluations (no clipping; fixed cited table saved with
       the artifacts; protocol differences disclosed; per-run and seed-mean HNS beside raw; IQM 25% trim over individual
       game–seed runs per method × arch × behavior; sticky 0.25 primary, 0.0 separate; controls and upper-tail separate;
@@ -29,7 +30,8 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       done (with 0.17), with a compact IQM table. Final report: all 8 games, four-game summary kept and labelled.
       Independent verification; reproducible scripts/tables; note the 2-seed limit. Analysis only.
       Done 2026-11-30: plain controls in report §3.8 (hns_iqm.py @ 6e022a8; verified independently: 94 run values,
-      6 IQMs). Pending: LayerNorm (with 0.17), upper-tail when complete, 8-game aggregates (final).
+      6 IQMs). LayerNorm done 2026-12-01 01:00–01:25 (report §3.10; 100 run values and 12 IQMs verified
+      independently). Pending: upper-tail when complete, 8-game aggregates (final).
 - [~] 0.19 Owner 2026-11-30: compare final per-game HNS and IQM with (1) strong published single-task Atari results
       incl. state of the art and (2) the earlier pdc-study multi-task runs. Matched budget/games/protocol preferred;
       state budget, sticky setting, evaluation protocol, per-game vs shared policy; multi-task: total vs per-game
@@ -38,14 +40,15 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       Steps: (a) extract comparators [~]; (b) verify extracted numbers against sources; (c) same-game HNS/IQM script +
       independent check; (d) report section (plain now; LayerNorm with 0.17/0.18; 8-game at final).
       Done 2026-11-30: (a)-(c) and report §3.9 for plain controls (compare_hns.py; verify_comparison.py 5/5 agree).
-      Pending: LayerNorm rows; upper-tail rows when complete; 8-game version at final.
+      LayerNorm rows done 2026-12-01 (§3.10; training-return values verified independently, verify_ln_train.py).
+      Pending: upper-tail rows when complete; 8-game version at final.
 - [~] 0.20 Owner 2026-11-30: §3.9 direct comparison with "Stop Regressing" (arXiv 2403.03950): paper's C51 and
       HL-Gauss on the 4 games at 200M frames (released data, else digitized and labelled); per-game raw + HNS beside
       ours; IQM only with the same convention (game-mean vs game-seed stated); verify training vs evaluation returns,
       averaging window, checkpoint rule; protocol-difference table (verified, unresolved marked); ordering and absolute
       level, plain now and LayerNorm when complete; no reward-processing attribution; Dopamine ≠ paper. No new runs.
       Done 2026-11-30: plain subsection in report §3.9 (digitized Fig. C.1, vector paths; protocol table; game-level
-      IQM only). Pending: LayerNorm rows after the 24 controls.
+      IQM only). LayerNorm rows done 2026-12-01 (§3.10). Pending: none for phase 1 controls.
 - [ ] 0.21 Owner 2026-11-30 20:31: preliminary interim report.md with ALL known results by **14:00 EST Tuesday
       1 December**: final evaluations of every completed run, incl. upper-tail (plain upper-tail jobs end ≈ 05:00–10:00;
       layernorm upper-tail not started). Rewrite as a polished research synthesis per report_writing_instructions.md;
