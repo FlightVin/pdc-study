@@ -1,8 +1,7 @@
 # Appendix to the final report: per-run results, comparators and reproduction
 
 This appendix holds the detailed tables behind [report.md](report.md). Every number comes from the analysis outputs in
-`research-artifacts/results/final-20261202/` (all 80 runs). Rows for the 64 runs of the preliminary report are
-identical to the preliminary analysis; the 16 LayerNorm upper-tail runs are new.
+`research-artifacts/results/final-20261202/` (all 80 runs).
 
 ## A. Per-run results
 
@@ -380,7 +379,7 @@ HNS = (mean raw return − random) / (human − random), unclipped; reference va
 
 ### A.6 Behavior counters and coverage proxy (C51 and PDC runs)
 
-Changed share = fraction of greedy training actions where the upper-tail score chose a different action from the mean value. Coverage = mean number of distinct coarse screen cells visited per 250K-step window, over the windows from 40M to 50M (40 windows per run); the plain controls record coverage only from their move to the amendment code, so only this history-independent per-window measure is compared.
+Changed share = fraction of greedy training actions where the upper-tail score chose a different action from the mean value. Coverage = mean number of distinct coarse screen cells visited per 250K-step window, over the windows from 40M to 50M (40 windows per run); the plain controls record coverage only from their move to the final code version, so only this history-independent per-window measure is compared.
 
 | network | game | method | behavior | changed share s1 / s2 | coverage s1 / s2 |
 |---|---|---|---|---|---|
@@ -591,7 +590,8 @@ steps. Units are rescaled returns, where the C51 atom spacing is 0.4. Premium = 
 (C51: the C51 distribution; PDC: head 4). Changed share = fraction of greedy decisions in the sampled batch whose action
 the score changes. Sacrifice = mean value given up by the chosen action when it differs from the mean-greedy action.
 Bonus / top-2 gap = bonus difference between the chosen and the second-best mean action, divided by the gap between
-the two best mean values. The mean-behavior runs do not compute these quantities ("n/a"). The last two columns give
+the two best mean values. The mean-behavior runs do not compute these quantities ("n/a"). The changed share here is measured on training
+batches in the last 5M steps; it differs from the whole-run share of actual training actions in A.6. The last two columns give
 the training return of the last 1M frames and the 50M evaluation score.
 
 | arch | game | method | behavior | seed | premium U−μ (median) | premium / spacing | changed share | sacrifice when changed | bonus / top-2 gap (median) | top-2 mean gap (median) | train last 1M | eval 50M (0.25) |
@@ -908,7 +908,7 @@ extracted values and protocol details: `research-artifacts/results/comparators/`
 ## C. Run integrity
 
 - All 80 runs reached exactly 50,000,000 agent steps, with TRAIN_DONE and EVAL_DONE (job-end check of every run,
-  `results/fin80.out`, 2 Dec 11:12). The 64 runs trained from step 0 have 74 evaluation points per sticky mode, with 100 episodes at
+  `results/fin80.out`). The 64 runs trained from step 0 have 74 evaluation points per sticky mode, with 100 episodes at
   10M and at 50M. The 16 continuations have the 55 points from 11M to 50M in this study's tree and 19 points up to 10M
   in the read-only milestone tree, with 100 episodes at 50M (and at 10M in the milestone). PDC runs also have 16
   auxiliary-head evaluations at 50M (8 heads × 2 sticky modes, 10 episodes each). No run has a missing-evaluation record.
@@ -920,7 +920,7 @@ extracted values and protocol details: `research-artifacts/results/comparators/`
   Seaquest runs; worst case 30 of 100, `ars-c51-ut-breakout-s1` at sticky 0); counts per run and setting, with the
   mean score of the truncated episodes, are in `results/final-20261202/truncated_episodes.txt`.
 - 45 of 80 runs restarted at least once:
-  - all 24 plain controls (preemptions and a graceful move to updated, behavior-neutral code; 1–4 restarts each);
+  - all 24 plain controls (preemptions and a graceful move to the final, behavior-neutral code version; 1–4 restarts each);
   - 9 LayerNorm controls;
   - 6 plain and 6 LayerNorm upper-tail runs (node hangs, moves between partitions, and cluster storage write errors;
     at most 2 restarts).
@@ -928,7 +928,7 @@ extracted values and protocol details: `research-artifacts/results/comparators/`
   Every restart restored a checksum-verified checkpoint, including the replay buffer. Outputs written after the
   checkpoint were set aside before resuming, so no step was counted twice.
 - **Counter and code-record start in the plain controls.** In all 24 plain mean-behavior runs, the action counters
-  (random, greedy) and the per-segment code record begin at the move to the updated code, not at step 0. This move
+  (random, greedy) and the per-segment code record begin at the move to the final code version, not at step 0. This move
   happened at 22.0–24.1M steps for the 16 C51 and HL-Gauss continuations and at 11.8–13.7M steps for the 8 plain PDC runs.
   For these runs, random + greedy actions = env steps − counter start − 1 holds exactly. Their earlier history rests
   on other records:
