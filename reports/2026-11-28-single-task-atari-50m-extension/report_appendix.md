@@ -290,30 +290,52 @@ both sticky settings; the area column has its own consistency flag.
 
 | arch | game | comparison | 50M diff, sticky 0.25 (s1 / s2) | sticky 0 (s1 / s2) | area 0–50M diff, sticky 0.25 (s1 / s2) | last-5M diff, sticky 0.25 (s1 / s2) | 50M consistent | area consistent |
 |---|---|---|---|---|---|---|---|---|
-| plain | Breakout | UT C51 − mean C51 | -11.1 / -14.1 | +1.9 / -4.7 | +2.0 / -4.7 | -3.6 / -6.7 | no | no |
-| plain | Breakout | UT PDC − mean PDC | +0.6 / -2.4 | +6.7 / -3.0 | +2.2 / -0.1 | -7.1 / -6.3 | no | no |
+| plain | Breakout | upper-tail C51 − mean C51 | -11.1 / -14.1 | +1.9 / -4.7 | +2.0 / -4.7 | -3.6 / -6.7 | no | no |
+| plain | Breakout | upper-tail PDC − mean PDC | +0.6 / -2.4 | +6.7 / -3.0 | +2.2 / -0.1 | -7.1 / -6.3 | no | no |
 | plain | Breakout | C51 effect − PDC effect | -11.7 / -11.7 | -4.8 / -1.7 | -0.1 / -4.6 | — / — | yes, - | yes, - |
-| plain | Qbert | UT C51 − mean C51 | +4,504.8 / -1,502.5 | +6,642.2 / -724.5 | +696.9 / +713.7 | +2,257.0 / +547.0 | no | yes, + |
-| plain | Qbert | UT PDC − mean PDC | -249.0 / +482.8 | -220.5 / +53.2 | -461.7 / +202.5 | -62.8 / +260.4 | no | no |
+| plain | Qbert | upper-tail C51 − mean C51 | +4,504.8 / -1,502.5 | +6,642.2 / -724.5 | +696.9 / +713.7 | +2,257.0 / +547.0 | no | yes, + |
+| plain | Qbert | upper-tail PDC − mean PDC | -249.0 / +482.8 | -220.5 / +53.2 | -461.7 / +202.5 | -62.8 / +260.4 | no | no |
 | plain | Qbert | C51 effect − PDC effect | +4,753.8 / -1,985.2 | +6,862.8 / -777.8 | +1,158.6 / +511.3 | — / — | no | yes, + |
-| plain | Seaquest | UT C51 − mean C51 | -145.8 / +4,709.2 | -934.8 / +2,306.9 | -1,342.4 / +3,541.3 | -569.6 / +4,580.4 | no | no |
-| plain | Seaquest | UT PDC − mean PDC | -5,861.4 / +365.0 | -6,358.6 / +234.6 | -2,479.3 / -821.7 | -4,388.4 / +587.7 | no | yes, - |
+| plain | Seaquest | upper-tail C51 − mean C51 | -145.8 / +4,709.2 | -934.8 / +2,306.9 | -1,342.4 / +3,541.3 | -569.6 / +4,580.4 | no | no |
+| plain | Seaquest | upper-tail PDC − mean PDC | -5,861.4 / +365.0 | -6,358.6 / +234.6 | -2,479.3 / -821.7 | -4,388.4 / +587.7 | no | yes, - |
 | plain | Seaquest | C51 effect − PDC effect | +5,715.6 / +4,344.2 | +5,423.8 / +2,072.3 | +1,136.8 / +4,363.0 | — / — | yes, + | yes, + |
-| plain | Asterix | UT C51 − mean C51 | -35.5 / +648.0 | -1,551.0 / -219.0 | +329.7 / -146.8 | +489.0 / -2,573.4 | no | no |
-| plain | Asterix | UT PDC − mean PDC | +1,483.0 / -805.0 | +6,129.5 / -3,017.0 | -86.3 / -125.4 | -658.4 / +360.0 | no | no |
+| plain | Asterix | upper-tail C51 − mean C51 | -35.5 / +648.0 | -1,551.0 / -219.0 | +329.7 / -146.8 | +489.0 / -2,573.4 | no | no |
+| plain | Asterix | upper-tail PDC − mean PDC | +1,483.0 / -805.0 | +6,129.5 / -3,017.0 | -86.3 / -125.4 | -658.4 / +360.0 | no | no |
 | plain | Asterix | C51 effect − PDC effect | -1,518.5 / +1,453.0 | -7,680.5 / +2,798.0 | +416.0 / -21.4 | — / — | no | no |
-| layernorm | Breakout | UT C51 − mean C51 | -55.3 / +34.9 | +66.1 / +24.4 | +13.8 / +19.1 | -22.1 / +21.8 | no | yes, + |
-| layernorm | Breakout | UT PDC − mean PDC | -9.9 / +2.4 | +3.0 / +61.4 | -7.9 / +5.0 | -6.4 / +9.2 | no | no |
+| layernorm | Breakout | upper-tail C51 − mean C51 | -55.3 / +34.9 | +66.1 / +24.4 | +13.8 / +19.1 | -22.1 / +21.8 | no | yes, + |
+| layernorm | Breakout | upper-tail PDC − mean PDC | -9.9 / +2.4 | +3.0 / +61.4 | -7.9 / +5.0 | -6.4 / +9.2 | no | no |
 | layernorm | Breakout | C51 effect − PDC effect | -45.4 / +32.4 | +63.1 / -37.0 | +21.7 / +14.1 | — / — | no | yes, + |
-| layernorm | Qbert | UT C51 − mean C51 | +1,857.8 / +2,574.8 | -1,951.0 / +4,501.5 | +300.2 / -277.8 | -2,439.2 / -618.5 | no | no |
-| layernorm | Qbert | UT PDC − mean PDC | -2,761.0 / -3,582.0 | -4,325.0 / -3,364.5 | -2,311.9 / -3,828.1 | -3,320.9 / -3,712.9 | yes, - | yes, - |
+| layernorm | Qbert | upper-tail C51 − mean C51 | +1,857.8 / +2,574.8 | -1,951.0 / +4,501.5 | +300.2 / -277.8 | -2,439.2 / -618.5 | no | no |
+| layernorm | Qbert | upper-tail PDC − mean PDC | -2,761.0 / -3,582.0 | -4,325.0 / -3,364.5 | -2,311.9 / -3,828.1 | -3,320.9 / -3,712.9 | yes, - | yes, - |
 | layernorm | Qbert | C51 effect − PDC effect | +4,618.8 / +6,156.8 | +2,374.0 / +7,866.0 | +2,612.1 / +3,550.3 | — / — | yes, + | yes, + |
-| layernorm | Seaquest | UT C51 − mean C51 | -3,564.0 / -2,211.3 | -3,743.6 / +2,569.0 | -1,454.0 / -717.4 | -1,913.0 / -1,652.2 | no | no |
-| layernorm | Seaquest | UT PDC − mean PDC | -1,027.7 / +5,844.9 | +1,522.6 / +8,337.0 | -2,163.1 / -201.7 | +47.2 / +906.5 | no | no |
+| layernorm | Seaquest | upper-tail C51 − mean C51 | -3,564.0 / -2,211.3 | -3,743.6 / +2,569.0 | -1,454.0 / -717.4 | -1,913.0 / -1,652.2 | no | no |
+| layernorm | Seaquest | upper-tail PDC − mean PDC | -1,027.7 / +5,844.9 | +1,522.6 / +8,337.0 | -2,163.1 / -201.7 | +47.2 / +906.5 | no | no |
 | layernorm | Seaquest | C51 effect − PDC effect | -2,536.3 / -8,056.2 | -5,266.2 / -5,768.0 | +709.1 / -515.7 | — / — | yes, - | no |
-| layernorm | Asterix | UT C51 − mean C51 | +3,654.0 / -1,924.0 | +20,745.0 / -6,334.0 | -1,827.1 / +1,877.4 | -585.8 / -234.2 | no | no |
-| layernorm | Asterix | UT PDC − mean PDC | -5,754.0 / -5,884.5 | -7,701.5 / +22,085.0 | +2,631.7 / +440.7 | +3,139.0 / +287.8 | no | no |
+| layernorm | Asterix | upper-tail C51 − mean C51 | +3,654.0 / -1,924.0 | +20,745.0 / -6,334.0 | -1,827.1 / +1,877.4 | -585.8 / -234.2 | no | no |
+| layernorm | Asterix | upper-tail PDC − mean PDC | -5,754.0 / -5,884.5 | -7,701.5 / +22,085.0 | +2,631.7 / +440.7 | +3,139.0 / +287.8 | no | no |
 | layernorm | Asterix | C51 effect − PDC effect | +9,408.0 / +3,960.5 | +28,446.5 / -28,419.0 | -4,458.8 / +1,436.7 | — / — | no | no |
+
+
+**Final reward scale D** (last training diagnostic, rounded):
+
+| network | game | method | mean behavior s1 / s2 | upper-tail s1 / s2 |
+|---|---|---|---|---|
+| plain | Breakout | C51 | 139 / 130 | 128 / 134 |
+| plain | Breakout | PDC | 130 / 135 | 119 / 120 |
+| plain | Qbert | C51 | 3,969 / 3,481 | 3,496 / 3,535 |
+| plain | Qbert | PDC | 3,322 / 3,478 | 3,545 / 3,488 |
+| plain | Seaquest | C51 | 2,108 / 2,063 | 2,074 / 637 |
+| plain | Seaquest | PDC | 1,134 / 1,338 | 2,075 / 1,331 |
+| plain | Asterix | C51 | 3,507 / 3,824 | 2,617 / 3,032 |
+| plain | Asterix | PDC | 3,286 / 2,724 | 1,910 / 2,181 |
+| layernorm | Breakout | C51 | 139 / 139 | 139 / 139 |
+| layernorm | Breakout | PDC | 135 / 134 | 117 / 129 |
+| layernorm | Qbert | C51 | 3,541 / 4,001 | 3,603 / 3,587 |
+| layernorm | Qbert | PDC | 3,281 / 4,078 | 4,069 / 3,908 |
+| layernorm | Seaquest | C51 | 6,327 / 6,364 | 4,395 / 2,069 |
+| layernorm | Seaquest | PDC | 721 / 3,518 | 4,270 / 4,050 |
+| layernorm | Asterix | C51 | 7,283 / 7,699 | 6,215 / 6,365 |
+| layernorm | Asterix | PDC | 7,384 / 7,387 | 4,710 / 4,895 |
 
 ### A.4 Human-normalized score per run (final 50M evaluation)
 
@@ -379,7 +401,7 @@ HNS = (mean raw return − random) / (human − random), unclipped; reference va
 
 ### A.6 Behavior counters and coverage proxy (C51 and PDC runs)
 
-Changed share = fraction of greedy training actions where the upper-tail score chose a different action from the mean value. Coverage = mean number of distinct coarse screen cells visited per 250K-step window, over the windows from 40M to 50M (40 windows per run); the plain controls record coverage only from their move to the final code version, so only this history-independent per-window measure is compared.
+Changed share = fraction of greedy training actions where the upper-tail score chose a different action from the mean value. Coverage = mean number of distinct coarse screen cells visited per 250K-step window, over the windows from 40M to 50M (40 windows per run); the plain mean-behavior runs record coverage only from their move to the final code version, so only this history-independent per-window measure is compared.
 
 | network | game | method | behavior | changed share s1 / s2 | coverage s1 / s2 |
 |---|---|---|---|---|---|
@@ -920,14 +942,14 @@ extracted values and protocol details: `research-artifacts/results/comparators/`
   Seaquest runs; worst case 30 of 100, `ars-c51-ut-breakout-s1` at sticky 0); counts per run and setting, with the
   mean score of the truncated episodes, are in `results/final-20261202/truncated_episodes.txt`.
 - 45 of 80 runs restarted at least once:
-  - all 24 plain controls (preemptions and a graceful move to the final, behavior-neutral code version; 1–4 restarts each);
+  - all 24 plain mean-behavior runs (preemptions and a graceful move to the final, behavior-neutral code version; 1–4 restarts each);
   - 9 LayerNorm controls;
   - 6 plain and 6 LayerNorm upper-tail runs (node hangs, moves between partitions, and cluster storage write errors;
     at most 2 restarts).
 
   Every restart restored a checksum-verified checkpoint, including the replay buffer. Outputs written after the
   checkpoint were set aside before resuming, so no step was counted twice.
-- **Counter and code-record start in the plain controls.** In all 24 plain mean-behavior runs, the action counters
+- **Counter and code-record start in the plain mean-behavior runs.** In all 24 plain mean-behavior runs, the action counters
   (random, greedy) and the per-segment code record begin at the move to the final code version, not at step 0. This move
   happened at 22.0–24.1M steps for the 16 C51 and HL-Gauss continuations and at 11.8–13.7M steps for the 8 plain PDC runs.
   For these runs, random + greedy actions = env steps − counter start − 1 holds exactly. Their earlier history rests
