@@ -900,7 +900,7 @@ runs are the first 10M steps of the plain C51 and HL-Gauss runs of this study.
 
 ### B.7 Published results, context only (game-level IQM over the 4 games)
 
-Rainbow-paper C51 (Table 6): 11.2; Rainbow: 8.5; IQN: 13.7; MEME@200M with sticky actions (Table 6): 14.7; MuZero
+Rainbow-paper C51: 11.2 (Table 6, no-op starts) and 10.1 (Table 5, human starts); Rainbow: 8.5 (Table 6) and 7.2 (Table 5); IQN: 13.7; MEME@200M with sticky actions (Table 6): 14.7; MuZero
 (Table S1): 26.9; Agent57: 35.5; BBF (0.4M frames): 0.39. These use no-op or human starts, mostly no sticky actions,
 best-snapshot or unstated checkpoint selection, and much larger compute for MuZero, Agent57 and MEME. Sources,
 extracted values and protocol details: `research-artifacts/results/comparators/` (README there).
