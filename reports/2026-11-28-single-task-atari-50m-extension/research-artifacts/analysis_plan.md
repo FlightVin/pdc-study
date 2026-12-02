@@ -89,3 +89,10 @@ Any change after the first comparative result is read must be dated here with it
     them from step 0, which excludes the plain mean-behavior controls.
   - The matched-10M behavior comparison uses the 100-episode 10M evaluations (§1 budgets). The mechanism quantities
     use medians over the last 5M steps.
+- 2026-12-02 (final report), descriptive additions, labelled in the report's §1 as post hoc or descriptive:
+  - the comparison of C51 with PDC within the upper-tail runs;
+  - the 50M evaluation of PDC's auxiliary heads as actors (10 episodes per head and setting);
+  - the 10M-to-50M change in IQM ranking;
+  - the label "borderline": a consistent difference where at least one of the four seed-by-setting differences is
+    below two standard errors of that difference;
+  - the coverage summary over the 40–50M windows.
