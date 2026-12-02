@@ -118,10 +118,10 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 - [x] 4.2 Other 7 phase-1 plain jobs submitted 12:04–12:08 (11310752/53/57/58/64/91/95).
 - [x] 4.3 Layernorm controls (8 jobs, 24 runs; family canary evidence D-X18): ALL 24 COMPLETE — seaquest-s2 11313924 COMPLETED 00:49:01 Tue (exit 0:0), verified 00:50 (fin3: TRAIN_DONE 50M, identities exact, restarts 1 each, 74+74 points, 100+100 at 10M and 50M, PDC aux 16, EVAL_DONE, no missing.json), harvested. Earlier: asterix-s1 (07:50), breakout-s1 (08:03), qbert-s2 (08:29), seaquest-s1 (09:34), asterix-s2 (10:20), breakout-s2 (10:23) and qbert-s1 (12:26) jobs COMPLETED Mon, verified (D-X25, I-X9 update); 7 jobs on general (07:39–12:39 Sunday);
       breakout-s2 hung on babel-o9-16 (I-X8), resubmitted 11325763, pending on general; seaquest-s1 restored 12:39.
-- [~] 4.3b Upper-tail (16 jobs, 32 runs): canary 11313929 PASS 07:43 (D-X23), COMPLETED 03:12 Mon, artifacts verified (deep 20, 03:14); 15 submitted (preempt); the first
+- [x] 4.3b Upper-tail (16 jobs, 32 runs): ALL 32 COMPLETE 11:09 Wed (last job 11322862). canary 11313929 PASS 07:43 (D-X23), COMPLETED 03:12 Mon, artifacts verified (deep 20, 03:14); 15 submitted (preempt); the first
       layernorm upper-tail job to start is the canary for that combination.
 - [x] 4.4 run_manifest.json regenerated at a0ba30d (35fd43c).
-- [~] 4.5 All 80 at 50M; all evaluations, aux readouts, diagnostics; checkpoints verified. 24/80 complete at 09:39
+- [x] 4.5 All 80 at 50M; all evaluations, aux readouts, diagnostics; checkpoints verified. DONE 11:09 Wed 2026-12-02: fin3 sweep over all 80 (fin80.out, 11:12): 80/80 TRAIN_DONE with 5/5 counter identities, EVAL_DONE, no missing.json; 64 fresh runs 74+74 points and n=100 at 10M and 50M; 16 continuations 55+55 points here (0–10M in the read-only milestone) and n=100 at 50M; 32 PDC runs 16 aux readouts. Restarts: 35×0, 39×1, 4×2, 1×3, 1×4. 24/80 complete at 09:39
       Sunday (all plain controls), each with final 100+100 evaluations and TRAIN_DONE counters.
 - [x] 4.7 I-X9 (third driver hang, babel-n5-24, 08:34 Mon): examine the checkpoint device-to-host path on a GPU standby
       DONE 01:22 Tue: stress runs 1–4 PASS (D-X28 outcome; deep 31 §5); canary 11322851 RUNNING 01:25 on general.
@@ -130,7 +130,7 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       general standby 11346780 (1 h) PENDING (Priority, est. start 02:18). Canary 11322851 after a PASS.
       (I-X8 rule) before any layernorm upper-tail job starts; resubmit arx-p1-ut-plain-qbert-s2 after 11322837 leaves
       COMPLETING (restart from step 0).
-- [~] 4.11 Layernorm upper-tail family: canary 11322851 PASS 01:53 Tue (D-X29); 7 jobs move to general as GPUs free. Moved: 11322852 (05:39 Tue; running 05:41), 11322853 (05:46; running 05:48), 11322858 (06:38; running 06:44), 11322859 (08:15; running 08:15), 11322862 (09:02; running 09:03), 11322864 (10:15; running 10:16), 11322866 (10:33). I-X11: 11322852 FAILED 08:51 (storage write errors on babel-q5-16); one retry 11350928 on general (exclusions + q5-16), RUNNING 09:11 babel-w5-28, exact restore. I-X12: 11322859 (ln-ut seaquest-s1) FAILED 12:12 (Errno 512, babel-m5-20); one retry 11352210 on general (exclusions + q5-16, m5-20).
+- [x] 4.11 Layernorm upper-tail family: ALL 16 COMPLETE 11:09 Wed. canary 11322851 PASS 01:53 Tue (D-X29); 7 jobs move to general as GPUs free. Moved: 11322852 (05:39 Tue; running 05:41), 11322853 (05:46; running 05:48), 11322858 (06:38; running 06:44), 11322859 (08:15; running 08:15), 11322862 (09:02; running 09:03), 11322864 (10:15; running 10:16), 11322866 (10:33). I-X11: 11322852 FAILED 08:51 (storage write errors on babel-q5-16); one retry 11350928 on general (exclusions + q5-16), RUNNING 09:11 babel-w5-28, exact restore. I-X12: 11322859 (ln-ut seaquest-s1) FAILED 12:12 (Errno 512, babel-m5-20); one retry 11352210 on general (exclusions + q5-16, m5-20).
 - [x] 4.9 I-X10: ut plain qbert-s1 and asterix-s1 failed on storage write errors 01:24–01:25; one retry each (11347230,
       11347233, general). RUNNING 01:35; restore exact (0 files quarantined), past restore points 01:38. A second failure stops for judgement.
 - [ ] 4.10 Evaluator robustness: Worker.load should not require `target` for evaluations (I-X10); with the 4.6 batch.
