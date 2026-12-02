@@ -1,14 +1,14 @@
-# Appendix to the preliminary report: per-run results, comparators and reproduction
+# Appendix to the final report: per-run results, comparators and reproduction
 
 This appendix holds the detailed tables behind [report.md](report.md). Every number comes from the analysis outputs in
-`research-artifacts/results/interim-20261201/` (64 finished runs). The plain and LayerNorm control values are
-identical to the earlier analysis of the 48 controls.
+`research-artifacts/results/final-20261202/` (all 80 runs). Rows for the 64 runs of the preliminary report are
+identical to the preliminary analysis; the 16 LayerNorm upper-tail runs are new.
 
 ## A. Per-run results
 
 ### A.1a Per-run evaluation summary, sticky 0.25 (primary)
 
-Final = mean of 100 episodes at 50M (± standard error over episodes). Area = trapezoidal area under the evaluation curve divided by the step span. Last 5M = mean (± standard deviation) of the 20 evaluation points from 45.25M to 50M.
+Final = mean of 100 episodes at 50M (± standard error over episodes). 10M = mean of 100 episodes (continuations: from the 10M milestone run). Area = trapezoidal area under the evaluation curve divided by the step span. Last 5M = mean (± standard deviation) of the 20 evaluation points from 45.25M to 50M.
 
 | network | behavior | game | method | seed | 10M | 50M ± SE | area 0–50M | area 0–10M | area 10–50M | last 5M mean ± sd |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -76,10 +76,26 @@ Final = mean of 100 episodes at 50M (± standard error over episodes). Area = tr
 | layernorm | mean | Asterix | HL-Gauss | 2 | 6,307.5 | 30,917.5 ± 2,220.3 | 11,130.5 | 3,822.8 | 12,957.5 | 20,427.1 ± 7,214.2 |
 | layernorm | mean | Asterix | PDC | 1 | 5,515.5 | 28,825.0 ± 2,517.1 | 10,200.5 | 3,321.9 | 11,920.2 | 18,478.2 ± 11,087.4 |
 | layernorm | mean | Asterix | PDC | 2 | 4,775.5 | 28,801.5 ± 2,874.7 | 11,899.8 | 3,618.9 | 13,970.0 | 19,704.6 ± 7,598.1 |
+| layernorm | upper-tail | Breakout | C51 | 1 | 40.3 | 105.2 ± 11.4 | 100.7 | 29.0 | 118.7 | 162.6 ± 73.8 |
+| layernorm | upper-tail | Breakout | C51 | 2 | 58.9 | 192.4 ± 13.7 | 121.8 | 38.7 | 142.5 | 210.7 ± 56.1 |
+| layernorm | upper-tail | Breakout | PDC | 1 | 42.8 | 30.0 ± 1.3 | 33.5 | 47.1 | 30.1 | 35.2 ± 6.7 |
+| layernorm | upper-tail | Breakout | PDC | 2 | 43.4 | 42.4 ± 2.0 | 44.8 | 39.2 | 46.3 | 55.0 ± 10.3 |
+| layernorm | upper-tail | Qbert | C51 | 1 | 3,894.5 | 17,151.0 ± 676.0 | 11,282.8 | 1,886.7 | 13,631.8 | 16,204.0 ± 1,811.5 |
+| layernorm | upper-tail | Qbert | C51 | 2 | 5,350.5 | 20,718.0 ± 441.2 | 10,740.3 | 3,008.9 | 12,673.1 | 17,037.2 ± 2,786.2 |
+| layernorm | upper-tail | Qbert | PDC | 1 | 3,295.8 | 11,312.2 ± 142.4 | 6,696.3 | 1,414.0 | 8,016.9 | 10,602.4 ± 886.9 |
+| layernorm | upper-tail | Qbert | PDC | 2 | 3,730.2 | 10,406.8 ± 307.9 | 4,975.6 | 1,420.7 | 5,864.3 | 10,606.5 ± 873.6 |
+| layernorm | upper-tail | Seaquest | C51 | 1 | 3,787.6 | 6,529.1 ± 424.5 | 4,325.6 | 2,015.1 | 4,903.3 | 8,221.3 ± 2,255.1 |
+| layernorm | upper-tail | Seaquest | C51 | 2 | 4,801.0 | 6,730.4 ± 280.9 | 5,163.7 | 2,663.4 | 5,788.8 | 7,236.9 ± 1,276.6 |
+| layernorm | upper-tail | Seaquest | PDC | 1 | 2,139.5 | 7,929.1 ± 280.1 | 4,910.8 | 1,666.0 | 5,722.0 | 8,636.6 ± 1,220.0 |
+| layernorm | upper-tail | Seaquest | PDC | 2 | 1,242.3 | 9,928.0 ± 403.0 | 4,706.0 | 2,109.3 | 5,355.1 | 8,133.9 ± 1,439.9 |
+| layernorm | upper-tail | Asterix | C51 | 1 | 7,893.5 | 30,733.0 ± 2,156.4 | 15,699.5 | 4,047.0 | 18,612.6 | 27,533.4 ± 7,127.8 |
+| layernorm | upper-tail | Asterix | C51 | 2 | 7,589.5 | 27,605.0 ± 2,076.1 | 16,696.0 | 4,052.7 | 19,856.9 | 26,709.0 ± 7,904.5 |
+| layernorm | upper-tail | Asterix | PDC | 1 | 6,517.0 | 23,071.0 ± 1,156.7 | 12,832.2 | 4,043.4 | 15,029.5 | 21,617.3 ± 4,157.5 |
+| layernorm | upper-tail | Asterix | PDC | 2 | 6,398.0 | 22,917.0 ± 1,321.6 | 12,340.5 | 3,926.9 | 14,443.9 | 19,992.3 ± 5,315.0 |
 
 ### A.1b Per-run evaluation summary, sticky 0
 
-Final = mean of 100 episodes at 50M (± standard error over episodes). Area = trapezoidal area under the evaluation curve divided by the step span. Last 5M = mean (± standard deviation) of the 20 evaluation points from 45.25M to 50M.
+Final = mean of 100 episodes at 50M (± standard error over episodes). 10M = mean of 100 episodes (continuations: from the 10M milestone run). Area = trapezoidal area under the evaluation curve divided by the step span. Last 5M = mean (± standard deviation) of the 20 evaluation points from 45.25M to 50M.
 
 | network | behavior | game | method | seed | 10M | 50M ± SE | area 0–50M | area 0–10M | area 10–50M | last 5M mean ± sd |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -147,6 +163,22 @@ Final = mean of 100 episodes at 50M (± standard error over episodes). Area = tr
 | layernorm | mean | Asterix | HL-Gauss | 2 | 7,883.0 | 44,769.5 ± 1,737.5 | 13,911.9 | 3,897.2 | 16,415.5 | 28,437.7 ± 13,870.0 |
 | layernorm | mean | Asterix | PDC | 1 | 7,357.0 | 37,335.0 ± 1,765.7 | 14,998.8 | 3,253.2 | 17,935.1 | 27,022.8 ± 22,866.7 |
 | layernorm | mean | Asterix | PDC | 2 | 7,912.0 | 13,423.0 ± 2,211.8 | 16,049.5 | 4,018.3 | 19,057.3 | 36,305.7 ± 24,297.9 |
+| layernorm | upper-tail | Breakout | C51 | 1 | 21.2 | 315.0 ± 14.8 | 172.3 | 32.4 | 207.3 | 266.3 ± 101.2 |
+| layernorm | upper-tail | Breakout | C51 | 2 | 49.3 | 299.8 ± 12.9 | 169.2 | 38.7 | 201.8 | 271.9 ± 103.8 |
+| layernorm | upper-tail | Breakout | PDC | 1 | 23.5 | 57.0 ± 1.1 | 36.4 | 46.4 | 33.9 | 35.0 ± 12.2 |
+| layernorm | upper-tail | Breakout | PDC | 2 | 29.4 | 69.8 ± 0.6 | 50.4 | 46.6 | 51.3 | 60.8 ± 22.1 |
+| layernorm | upper-tail | Qbert | C51 | 1 | 5,594.0 | 20,744.0 ± 347.7 | 12,883.8 | 1,870.4 | 15,637.2 | 20,375.2 ± 3,692.0 |
+| layernorm | upper-tail | Qbert | C51 | 2 | 4,167.8 | 26,159.2 ± 460.1 | 11,843.8 | 3,660.6 | 13,889.7 | 19,441.2 ± 6,162.5 |
+| layernorm | upper-tail | Qbert | PDC | 1 | 4,529.2 | 11,412.8 ± 39.3 | 7,317.7 | 1,523.7 | 8,766.2 | 11,482.6 ± 835.0 |
+| layernorm | upper-tail | Qbert | PDC | 2 | 4,078.2 | 11,939.5 ± 11.2 | 5,249.4 | 1,346.8 | 6,225.0 | 11,555.7 ± 863.7 |
+| layernorm | upper-tail | Seaquest | C51 | 1 | 4,430.6 | 5,731.3 ± 241.2 | 4,318.5 | 2,180.7 | 4,852.9 | 8,346.5 ± 3,566.4 |
+| layernorm | upper-tail | Seaquest | C51 | 2 | 3,357.6 | 11,561.8 ± 335.4 | 5,988.3 | 2,742.8 | 6,799.6 | 8,820.6 ± 3,020.6 |
+| layernorm | upper-tail | Seaquest | PDC | 1 | 875.7 | 10,928.6 ± 352.1 | 4,940.5 | 1,920.0 | 5,695.7 | 9,475.0 ± 1,882.9 |
+| layernorm | upper-tail | Seaquest | PDC | 2 | 636.0 | 11,112.6 ± 292.3 | 5,085.6 | 2,081.7 | 5,836.6 | 9,481.9 ± 2,395.9 |
+| layernorm | upper-tail | Asterix | C51 | 1 | 5,590.5 | 34,285.0 ± 1,442.4 | 20,386.9 | 4,328.5 | 24,401.5 | 35,212.5 ± 14,605.7 |
+| layernorm | upper-tail | Asterix | C51 | 2 | 8,048.0 | 52,632.0 ± 1,930.1 | 22,351.1 | 5,172.0 | 26,645.9 | 39,653.1 ± 12,076.2 |
+| layernorm | upper-tail | Asterix | PDC | 1 | 7,745.0 | 29,633.5 ± 894.1 | 15,604.5 | 4,589.9 | 18,358.2 | 27,316.9 ± 8,341.7 |
+| layernorm | upper-tail | Asterix | PDC | 2 | 7,630.0 | 35,508.0 ± 668.9 | 15,472.6 | 4,554.2 | 18,202.2 | 28,071.2 ± 7,958.0 |
 
 ### A.2 Seed-matched method differences within each condition (50M score and 0–50M area)
 
@@ -182,6 +214,10 @@ A difference is *consistent* when the 50M difference has the same sign for both 
 | layernorm | mean | Asterix | C51 − HL-Gauss | +9,410.5 / -1,388.5 | +2,233.5 / +14,196.5 | +5,681.1 / +3,688.1 | no |
 | layernorm | mean | Asterix | PDC − HL-Gauss | +11,156.5 / -2,116.0 | +26,028.5 / -31,346.5 | -1,644.9 / +769.2 | no |
 | layernorm | mean | Asterix | PDC − C51 | +1,746.0 / -727.5 | +23,795.0 / -45,543.0 | -7,326.0 / -2,918.8 | no |
+| layernorm | upper-tail | Breakout | PDC − C51 | -75.2 / -150.0 | -258.1 / -230.0 | -67.2 / -76.9 | yes, − |
+| layernorm | upper-tail | Qbert | PDC − C51 | -5,838.8 / -10,311.2 | -9,331.2 / -14,219.8 | -4,586.5 / -5,764.7 | yes, − |
+| layernorm | upper-tail | Seaquest | PDC − C51 | +1,400.0 / +3,197.6 | +5,197.3 / -449.2 | +585.2 / -457.7 | no |
+| layernorm | upper-tail | Asterix | PDC − C51 | -7,662.0 / -4,688.0 | -4,651.5 / -17,124.0 | -2,867.2 / -4,355.5 | yes, − |
 
 ### A.2b Architecture interaction (planned contrast): change of each method difference from plain to LayerNorm (50M score)
 
@@ -238,29 +274,47 @@ signs disagree. Final = 50M score; area = 0–50M learning-curve area; late = me
 | plain | upper-tail | Qbert | C51 vs PDC | — | C51 higher | C51 higher |
 | plain | upper-tail | Seaquest | C51 vs PDC | C51 higher | C51 higher | C51 higher |
 | plain | upper-tail | Asterix | C51 vs PDC | — | C51 higher | — |
+| layernorm | upper-tail | Breakout | C51 vs PDC | C51 higher | C51 higher | C51 higher |
+| layernorm | upper-tail | Qbert | C51 vs PDC | C51 higher | C51 higher | C51 higher |
+| layernorm | upper-tail | Seaquest | C51 vs PDC | — | — | PDC higher |
+| layernorm | upper-tail | Asterix | C51 vs PDC | C51 higher | C51 higher | C51 higher |
 
-### A.3 Upper-tail minus mean behavior (plain network)
+### A.3 Upper-tail minus mean behavior (both networks)
 
-The sticky-0 curve-area and late-training differences are in `results/interim-20261201/behavior/behavior_effects.csv`
+The sticky-0 curve-area and late-training differences are in `results/final-20261202/behavior/behavior_effects.csv`
 (columns `d_area_s*_0.00`, `d_late_s*_0.00`); the final reward scale D of every matched run is in
-`results/interim-20261201/final_reward_scale.txt`.
+`results/final-20261202/final_reward_scale.txt`.
 
-Each row pairs runs with the same game, method, network and seed. The third row per game is the difference of the two behavior effects (C51 effect minus PDC effect). Consistency as in A.2; the area column has its own consistency flag.
+Each row pairs runs with the same game, method, network and seed. The third row per game is the difference of the two
+behavior effects (C51 effect minus PDC effect). A difference is consistent when it has the same sign for both seeds and
+both sticky settings; the area column has its own consistency flag.
 
-| game | comparison | 50M diff, sticky 0.25 (s1 / s2) | sticky 0 (s1 / s2) | area 0–50M diff, sticky 0.25 (s1 / s2) | last-5M diff, sticky 0.25 (s1 / s2) | 50M consistent | area consistent |
-|---|---|---|---|---|---|---|---|
-| Breakout | UT C51 − mean C51 | -11.1 / -14.1 | +1.9 / -4.7 | +2.0 / -4.7 | -3.6 / -6.7 | no | no |
-| Breakout | UT PDC − mean PDC | +0.6 / -2.4 | +6.7 / -3.0 | +2.2 / -0.1 | -7.1 / -6.3 | no | no |
-| Breakout | C51 effect − PDC effect | -11.7 / -11.7 | -4.8 / -1.7 | -0.1 / -4.6 | — / — | yes, - | yes, - |
-| Qbert | UT C51 − mean C51 | +4,504.8 / -1,502.5 | +6,642.2 / -724.5 | +696.9 / +713.7 | +2,257.0 / +547.0 | no | yes, + |
-| Qbert | UT PDC − mean PDC | -249.0 / +482.8 | -220.5 / +53.2 | -461.7 / +202.5 | -62.8 / +260.4 | no | no |
-| Qbert | C51 effect − PDC effect | +4,753.8 / -1,985.2 | +6,862.8 / -777.8 | +1,158.6 / +511.3 | — / — | no | yes, + |
-| Seaquest | UT C51 − mean C51 | -145.8 / +4,709.2 | -934.8 / +2,306.9 | -1,342.4 / +3,541.3 | -569.6 / +4,580.4 | no | no |
-| Seaquest | UT PDC − mean PDC | -5,861.4 / +365.0 | -6,358.6 / +234.6 | -2,479.3 / -821.7 | -4,388.4 / +587.7 | no | yes, - |
-| Seaquest | C51 effect − PDC effect | +5,715.6 / +4,344.2 | +5,423.8 / +2,072.3 | +1,136.8 / +4,363.0 | — / — | yes, + | yes, + |
-| Asterix | UT C51 − mean C51 | -35.5 / +648.0 | -1,551.0 / -219.0 | +329.7 / -146.8 | +489.0 / -2,573.4 | no | no |
-| Asterix | UT PDC − mean PDC | +1,483.0 / -805.0 | +6,129.5 / -3,017.0 | -86.3 / -125.4 | -658.4 / +360.0 | no | no |
-| Asterix | C51 effect − PDC effect | -1,518.5 / +1,453.0 | -7,680.5 / +2,798.0 | +416.0 / -21.4 | — / — | no | no |
+| arch | game | comparison | 50M diff, sticky 0.25 (s1 / s2) | sticky 0 (s1 / s2) | area 0–50M diff, sticky 0.25 (s1 / s2) | last-5M diff, sticky 0.25 (s1 / s2) | 50M consistent | area consistent |
+|---|---|---|---|---|---|---|---|---|
+| plain | Breakout | UT C51 − mean C51 | -11.1 / -14.1 | +1.9 / -4.7 | +2.0 / -4.7 | -3.6 / -6.7 | no | no |
+| plain | Breakout | UT PDC − mean PDC | +0.6 / -2.4 | +6.7 / -3.0 | +2.2 / -0.1 | -7.1 / -6.3 | no | no |
+| plain | Breakout | C51 effect − PDC effect | -11.7 / -11.7 | -4.8 / -1.7 | -0.1 / -4.6 | — / — | yes, - | yes, - |
+| plain | Qbert | UT C51 − mean C51 | +4,504.8 / -1,502.5 | +6,642.2 / -724.5 | +696.9 / +713.7 | +2,257.0 / +547.0 | no | yes, + |
+| plain | Qbert | UT PDC − mean PDC | -249.0 / +482.8 | -220.5 / +53.2 | -461.7 / +202.5 | -62.8 / +260.4 | no | no |
+| plain | Qbert | C51 effect − PDC effect | +4,753.8 / -1,985.2 | +6,862.8 / -777.8 | +1,158.6 / +511.3 | — / — | no | yes, + |
+| plain | Seaquest | UT C51 − mean C51 | -145.8 / +4,709.2 | -934.8 / +2,306.9 | -1,342.4 / +3,541.3 | -569.6 / +4,580.4 | no | no |
+| plain | Seaquest | UT PDC − mean PDC | -5,861.4 / +365.0 | -6,358.6 / +234.6 | -2,479.3 / -821.7 | -4,388.4 / +587.7 | no | yes, - |
+| plain | Seaquest | C51 effect − PDC effect | +5,715.6 / +4,344.2 | +5,423.8 / +2,072.3 | +1,136.8 / +4,363.0 | — / — | yes, + | yes, + |
+| plain | Asterix | UT C51 − mean C51 | -35.5 / +648.0 | -1,551.0 / -219.0 | +329.7 / -146.8 | +489.0 / -2,573.4 | no | no |
+| plain | Asterix | UT PDC − mean PDC | +1,483.0 / -805.0 | +6,129.5 / -3,017.0 | -86.3 / -125.4 | -658.4 / +360.0 | no | no |
+| plain | Asterix | C51 effect − PDC effect | -1,518.5 / +1,453.0 | -7,680.5 / +2,798.0 | +416.0 / -21.4 | — / — | no | no |
+| layernorm | Breakout | UT C51 − mean C51 | -55.3 / +34.9 | +66.1 / +24.4 | +13.8 / +19.1 | -22.1 / +21.8 | no | yes, + |
+| layernorm | Breakout | UT PDC − mean PDC | -9.9 / +2.4 | +3.0 / +61.4 | -7.9 / +5.0 | -6.4 / +9.2 | no | no |
+| layernorm | Breakout | C51 effect − PDC effect | -45.4 / +32.4 | +63.1 / -37.0 | +21.7 / +14.1 | — / — | no | yes, + |
+| layernorm | Qbert | UT C51 − mean C51 | +1,857.8 / +2,574.8 | -1,951.0 / +4,501.5 | +300.2 / -277.8 | -2,439.2 / -618.5 | no | no |
+| layernorm | Qbert | UT PDC − mean PDC | -2,761.0 / -3,582.0 | -4,325.0 / -3,364.5 | -2,311.9 / -3,828.1 | -3,320.9 / -3,712.9 | yes, - | yes, - |
+| layernorm | Qbert | C51 effect − PDC effect | +4,618.8 / +6,156.8 | +2,374.0 / +7,866.0 | +2,612.1 / +3,550.3 | — / — | yes, + | yes, + |
+| layernorm | Seaquest | UT C51 − mean C51 | -3,564.0 / -2,211.3 | -3,743.6 / +2,569.0 | -1,454.0 / -717.4 | -1,913.0 / -1,652.2 | no | no |
+| layernorm | Seaquest | UT PDC − mean PDC | -1,027.7 / +5,844.9 | +1,522.6 / +8,337.0 | -2,163.1 / -201.7 | +47.2 / +906.5 | no | no |
+| layernorm | Seaquest | C51 effect − PDC effect | -2,536.3 / -8,056.2 | -5,266.2 / -5,768.0 | +709.1 / -515.7 | — / — | yes, - | no |
+| layernorm | Asterix | UT C51 − mean C51 | +3,654.0 / -1,924.0 | +20,745.0 / -6,334.0 | -1,827.1 / +1,877.4 | -585.8 / -234.2 | no | no |
+| layernorm | Asterix | UT PDC − mean PDC | -5,754.0 / -5,884.5 | -7,701.5 / +22,085.0 | +2,631.7 / +440.7 | +3,139.0 / +287.8 | no | no |
+| layernorm | Asterix | C51 effect − PDC effect | +9,408.0 / +3,960.5 | +28,446.5 / -28,419.0 | -4,458.8 / +1,436.7 | — / — | no | no |
 
 ### A.4 Human-normalized score per run (final 50M evaluation)
 
@@ -280,6 +334,14 @@ HNS = (mean raw return − random) / (human − random), unclipped; reference va
 | plain | mean | Asterix | C51 | 0.849 / 0.565 | 0.707 | 0.949 / 0.693 | 0.821 |
 | plain | mean | Asterix | HL-Gauss | 0.622 / 1.089 | 0.856 | 0.165 / 2.495 | 1.330 |
 | plain | mean | Asterix | PDC | 0.427 / 0.938 | 0.683 | 0.224 / 0.996 | 0.610 |
+| plain | upper-tail | Breakout | C51 | 1.546 / 0.150 | 0.848 | 1.556 / 0.067 | 0.811 |
+| plain | upper-tail | Breakout | PDC | 0.331 / 0.538 | 0.434 | 0.498 / 0.227 | 0.363 |
+| plain | upper-tail | Qbert | C51 | 0.653 / 0.284 | 0.468 | 0.883 / 0.363 | 0.623 |
+| plain | upper-tail | Qbert | PDC | 0.321 / 0.351 | 0.336 | 0.343 / 0.378 | 0.361 |
+| plain | upper-tail | Seaquest | C51 | 0.040 / 0.154 | 0.097 | 0.005 / 0.109 | 0.057 |
+| plain | upper-tail | Seaquest | PDC | 0.005 / 0.026 | 0.015 | 0.005 / 0.022 | 0.013 |
+| plain | upper-tail | Asterix | C51 | 0.845 / 0.643 | 0.744 | 0.762 / 0.667 | 0.714 |
+| plain | upper-tail | Asterix | PDC | 0.605 / 0.841 | 0.723 | 0.963 / 0.633 | 0.798 |
 | layernorm | mean | Breakout | C51 | 5.514 / 5.410 | 5.462 | 8.583 / 9.501 | 9.042 |
 | layernorm | mean | Breakout | HL-Gauss | 2.939 / 2.410 | 2.674 | 1.664 / 3.482 | 2.573 |
 | layernorm | mean | Breakout | PDC | 1.326 / 1.330 | 1.328 | 1.813 / 0.233 | 1.023 |
@@ -292,14 +354,14 @@ HNS = (mean raw return − random) / (human − random), unclipped; reference va
 | layernorm | mean | Asterix | C51 | 3.240 / 3.535 | 3.388 | 1.607 / 7.085 | 4.346 |
 | layernorm | mean | Asterix | HL-Gauss | 2.105 / 3.703 | 2.904 | 1.338 / 5.373 | 3.355 |
 | layernorm | mean | Asterix | PDC | 3.450 / 3.448 | 3.449 | 4.477 / 1.593 | 3.035 |
-| plain | upper-tail | Breakout | C51 | 1.546 / 0.150 | 0.848 | 1.556 / 0.067 | 0.811 |
-| plain | upper-tail | Breakout | PDC | 0.331 / 0.538 | 0.434 | 0.498 / 0.227 | 0.363 |
-| plain | upper-tail | Qbert | C51 | 0.653 / 0.284 | 0.468 | 0.883 / 0.363 | 0.623 |
-| plain | upper-tail | Qbert | PDC | 0.321 / 0.351 | 0.336 | 0.343 / 0.378 | 0.361 |
-| plain | upper-tail | Seaquest | C51 | 0.040 / 0.154 | 0.097 | 0.005 / 0.109 | 0.057 |
-| plain | upper-tail | Seaquest | PDC | 0.005 / 0.026 | 0.015 | 0.005 / 0.022 | 0.013 |
-| plain | upper-tail | Asterix | C51 | 0.845 / 0.643 | 0.744 | 0.762 / 0.667 | 0.714 |
-| plain | upper-tail | Asterix | PDC | 0.605 / 0.841 | 0.723 | 0.963 / 0.633 | 0.798 |
+| layernorm | upper-tail | Breakout | C51 | 3.595 / 6.621 | 5.108 | 10.879 / 10.349 | 10.614 |
+| layernorm | upper-tail | Breakout | PDC | 0.983 / 1.414 | 1.198 | 1.918 / 2.364 | 2.141 |
+| layernorm | upper-tail | Qbert | C51 | 1.278 / 1.546 | 1.412 | 1.548 / 1.956 | 1.752 |
+| layernorm | upper-tail | Qbert | PDC | 0.839 / 0.771 | 0.805 | 0.846 / 0.886 | 0.866 |
+| layernorm | upper-tail | Seaquest | C51 | 0.154 / 0.159 | 0.156 | 0.135 / 0.274 | 0.204 |
+| layernorm | upper-tail | Seaquest | PDC | 0.187 / 0.235 | 0.211 | 0.259 / 0.263 | 0.261 |
+| layernorm | upper-tail | Asterix | C51 | 3.680 / 3.303 | 3.492 | 4.109 / 6.321 | 5.215 |
+| layernorm | upper-tail | Asterix | PDC | 2.757 / 2.738 | 2.747 | 3.548 / 4.256 | 3.902 |
 
 ### A.5 IQM of HNS (original four games; 8 runs per cell = 4 games × 2 seeds; 2 lowest and 2 highest dropped)
 
@@ -308,13 +370,15 @@ HNS = (mean raw return − random) / (human − random), unclipped; reference va
 | plain | mean | C51 | 0.479 | 0.431 |
 | plain | mean | HL-Gauss | 0.651 | 0.562 |
 | plain | mean | PDC | 0.348 | 0.295 |
+| plain | upper-tail | C51 | 0.433 | 0.475 |
+| plain | upper-tail | PDC | 0.385 | 0.362 |
 | layernorm | mean | C51 | 2.317 | 3.001 |
 | layernorm | mean | HL-Gauss | 1.765 | 1.588 |
 | layernorm | mean | PDC | 1.185 | 1.034 |
-| plain | upper-tail | C51 | 0.433 | 0.475 |
-| plain | upper-tail | PDC | 0.385 | 0.362 |
+| layernorm | upper-tail | C51 | 2.431 | 3.484 |
+| layernorm | upper-tail | PDC | 1.002 | 1.504 |
 
-### A.6 Behavior counters and coverage proxy (plain and layernorm C51/PDC runs)
+### A.6 Behavior counters and coverage proxy (C51 and PDC runs)
 
 Changed share = fraction of greedy training actions where the upper-tail score chose a different action from the mean value. Coverage = mean number of distinct coarse screen cells visited per 250K-step window, over the windows from 40M to 50M (40 windows per run); the plain controls record coverage only from their move to the amendment code, so only this history-independent per-window measure is compared.
 
@@ -337,13 +401,21 @@ Changed share = fraction of greedy training actions where the upper-tail score c
 | plain | Asterix | PDC | mean | — / — | 142,900 / 150,179 |
 | plain | Asterix | PDC | upper-tail | 0.318 / 0.322 | 127,090 / 131,857 |
 | layernorm | Breakout | C51 | mean | — / — | 43,722 / 45,087 |
+| layernorm | Breakout | C51 | upper-tail | 0.181 / 0.174 | 43,950 / 44,386 |
 | layernorm | Breakout | PDC | mean | — / — | 28,312 / 32,868 |
+| layernorm | Breakout | PDC | upper-tail | 0.537 / 0.550 | 9,605 / 19,200 |
 | layernorm | Qbert | C51 | mean | — / — | 24,379 / 36,305 |
+| layernorm | Qbert | C51 | upper-tail | 0.227 / 0.223 | 30,608 / 26,354 |
 | layernorm | Qbert | PDC | mean | — / — | 31,491 / 35,170 |
+| layernorm | Qbert | PDC | upper-tail | 0.354 / 0.368 | 35,487 / 37,707 |
 | layernorm | Seaquest | C51 | mean | — / — | 89,398 / 85,179 |
+| layernorm | Seaquest | C51 | upper-tail | 0.299 / 0.275 | 82,389 / 67,530 |
 | layernorm | Seaquest | PDC | mean | — / — | 60,368 / 73,498 |
+| layernorm | Seaquest | PDC | upper-tail | 0.497 / 0.492 | 71,309 / 72,357 |
 | layernorm | Asterix | C51 | mean | — / — | 184,660 / 187,967 |
+| layernorm | Asterix | C51 | upper-tail | 0.196 / 0.195 | 174,024 / 175,059 |
 | layernorm | Asterix | PDC | mean | — / — | 166,420 / 168,894 |
+| layernorm | Asterix | PDC | upper-tail | 0.323 / 0.329 | 151,262 / 154,404 |
 
 ### A.7 Training return over the last 1M frames (behavior policy, ε 0.01, sticky 0.25; raw mean of 2 seeds [HNS])
 
@@ -352,11 +424,377 @@ Changed share = fraction of greedy training actions where the upper-tail score c
 | plain | mean | C51 | 25.9 [0.842] | 4,418.3 [0.320] | 1,973.0 [0.045] | 6,289.0 [0.733] | 0.478 | 0.527 |
 | plain | mean | HL-Gauss | 25.6 [0.829] | 6,513.4 [0.478] | 6,394.5 [0.151] | 6,119.4 [0.713] | 0.575 | 0.595 |
 | plain | mean | PDC | 21.9 [0.701] | 4,139.6 [0.299] | 2,890.8 [0.067] | 5,781.8 [0.672] | 0.485 | 0.485 |
+| plain | upper-tail | C51 | 26.6 [0.864] | 5,717.1 [0.418] | 3,942.5 [0.092] | 4,185.2 [0.479] | 0.418 | 0.449 |
+| plain | upper-tail | PDC | 6.8 [0.178] | 3,556.5 [0.255] | 719.8 [0.016] | 3,958.7 [0.452] | 0.217 | 0.217 |
 | layernorm | mean | C51 | 151.2 [5.189] | 15,172.7 [1.129] | 8,962.9 [0.212] | 28,086.9 [3.361] | 2.245 | 2.245 |
 | layernorm | mean | HL-Gauss | 84.6 [2.877] | 14,732.4 [1.096] | 8,171.1 [0.193] | 15,969.0 [1.900] | 1.498 | 1.498 |
 | layernorm | mean | PDC | 43.4 [1.447] | 12,886.8 [0.957] | 7,478.6 [0.176] | 15,659.8 [1.863] | 1.135 | 1.202 |
-| plain | upper-tail | C51 | 26.6 [0.864] | 5,717.1 [0.418] | 3,942.5 [0.092] | 4,185.2 [0.479] | 0.418 | 0.449 |
-| plain | upper-tail | PDC | 6.8 [0.178] | 3,556.5 [0.255] | 719.8 [0.016] | 3,958.7 [0.452] | 0.217 | 0.217 |
+| layernorm | upper-tail | C51 | 164.2 [5.644] | 13,410.3 [0.997] | 6,908.8 [0.163] | 15,553.0 [1.850] | 1.423 | 1.423 |
+| layernorm | upper-tail | PDC | 9.9 [0.284] | 8,278.6 [0.611] | 3,839.9 [0.090] | 7,084.0 [0.829] | 0.447 | 0.447 |
+
+### A.8 Behavior effect at the matched 10M budget
+
+Upper-tail minus mean-behavior final score at 10M (100 episodes each; for the plain C51 mean-behavior runs, the 10M
+evaluation of the earlier study's run, which these runs continue). The 50M difference is repeated for reference.
+
+| arch | game | method | seed | upper-tail − mean at 10M, sticky 0.25 | sticky 0 | 50M, sticky 0.25 (for reference) |
+|---|---|---|---|---|---|---|
+| plain | Breakout | C51 | 1 | -22.2 | -23.4 | -11.1 |
+| plain | Breakout | C51 | 2 | -23.2 | -13.0 | -14.1 |
+| plain | Breakout | PDC | 1 | +0.7 | -12.4 | +0.6 |
+| plain | Breakout | PDC | 2 | +6.9 | +18.9 | -2.4 |
+| plain | Qbert | C51 | 1 | -664.5 | +451.2 | +4,504.8 |
+| plain | Qbert | C51 | 2 | +399.5 | -472.5 | -1,502.5 |
+| plain | Qbert | PDC | 1 | -1,066.0 | -2,996.8 | -249.0 |
+| plain | Qbert | PDC | 2 | -283.8 | +67.5 | +482.8 |
+| plain | Seaquest | C51 | 1 | +1,445.6 | +1,396.8 | -145.8 |
+| plain | Seaquest | C51 | 2 | +1,766.8 | +2,989.3 | +4,709.2 |
+| plain | Seaquest | PDC | 1 | -2,828.4 | -3,351.4 | -5,861.4 |
+| plain | Seaquest | PDC | 2 | -181.8 | +779.8 | +365.0 |
+| plain | Asterix | C51 | 1 | -1,338.0 | -5,865.5 | -35.5 |
+| plain | Asterix | C51 | 2 | +1,145.5 | +27.0 | +648.0 |
+| plain | Asterix | PDC | 1 | -828.0 | -801.5 | +1,483.0 |
+| plain | Asterix | PDC | 2 | -441.5 | -1,489.5 | -805.0 |
+| layernorm | Breakout | C51 | 1 | +13.1 | +9.7 | -55.3 |
+| layernorm | Breakout | C51 | 2 | +27.6 | +16.5 | +34.9 |
+| layernorm | Breakout | PDC | 1 | +11.5 | -13.3 | -9.9 |
+| layernorm | Breakout | PDC | 2 | +7.1 | -15.3 | +2.4 |
+| layernorm | Qbert | C51 | 1 | -739.5 | +933.5 | +1,857.8 |
+| layernorm | Qbert | C51 | 2 | +627.5 | -1,101.0 | +2,574.8 |
+| layernorm | Qbert | PDC | 1 | -988.2 | +413.5 | -2,761.0 |
+| layernorm | Qbert | PDC | 2 | -1,095.8 | -1,290.5 | -3,582.0 |
+| layernorm | Seaquest | C51 | 1 | +1,585.1 | +2,698.2 | -3,564.0 |
+| layernorm | Seaquest | C51 | 2 | +1,790.2 | +337.6 | -2,211.3 |
+| layernorm | Seaquest | PDC | 1 | -3,658.9 | -3,411.9 | -1,027.7 |
+| layernorm | Seaquest | PDC | 2 | -1,016.0 | -1,640.5 | +5,844.9 |
+| layernorm | Asterix | C51 | 1 | +517.5 | +2,268.0 | +3,654.0 |
+| layernorm | Asterix | C51 | 2 | +3,312.5 | +6,384.0 | -1,924.0 |
+| layernorm | Asterix | PDC | 1 | +1,001.5 | +388.0 | -5,754.0 |
+| layernorm | Asterix | PDC | 2 | +1,622.5 | -282.0 | -5,884.5 |
+
+Consistency at 10M (both seeds, both sticky settings):
+
+- plain Breakout C51: consistent −
+- plain Breakout PDC: mixed
+- plain Qbert C51: mixed
+- plain Qbert PDC: mixed
+- plain Seaquest C51: consistent +
+- plain Seaquest PDC: mixed
+- plain Asterix C51: mixed
+- plain Asterix PDC: consistent −
+- layernorm Breakout C51: consistent +
+- layernorm Breakout PDC: mixed
+- layernorm Qbert C51: mixed
+- layernorm Qbert PDC: mixed
+- layernorm Seaquest C51: consistent +
+- layernorm Seaquest PDC: consistent −
+- layernorm Asterix C51: consistent +
+- layernorm Asterix PDC: mixed
+
+### A.9 Discovery measures and discovery followed by sustained improvement
+
+*Reward values seen*: number of distinct single-step raw reward values first observed by 10M and by 50M. This is
+recorded from step 0 only for runs trained from step 0 on the current code ("n/a" for the plain mean-behavior runs).
+*Max single-step reward*: running maximum of the raw reward of one agent step, from 250K-step windows (all runs).
+*Best training episode*: highest raw training-episode return so far. *Events*: windows in [1M, 45M] in which the running
+maximum single-step reward rises. *Sustained*: events after which each of the five following 1M blocks has a higher mean
+evaluation return (sticky 0.25) than the 2M before the event. This definition was fixed after the curves had been seen
+(post hoc; analysis plan §7). It is descriptive and says nothing about cause.
+
+| arch | game | method | behavior | seed | reward values seen 10M / 50M | max single-step reward 10M / 50M | best training episode 10M / 50M | events | sustained |
+|---|---|---|---|---|---|---|---|---|---|
+| plain | Breakout | c51 | mean | 1 | n/a | 7 / 7 | 303 / 390 | 1 | 1 |
+| plain | Breakout | c51 | mean | 2 | n/a | 7 / 7 | 351 / 351 | 0 | 0 |
+| plain | Breakout | c51 | upper_tail | 1 | 4 / 4 | 7 / 7 | 245 / 327 | 0 | 0 |
+| plain | Breakout | c51 | upper_tail | 2 | 4 / 4 | 7 / 7 | 249 / 335 | 1 | 1 |
+| plain | Breakout | hlgauss | mean | 1 | n/a | 7 / 7 | 232 / 363 | 0 | 0 |
+| plain | Breakout | hlgauss | mean | 2 | n/a | 7 / 7 | 280 / 352 | 0 | 0 |
+| plain | Breakout | pdc | mean | 1 | n/a | 7 / 7 | 138 / 300 | 0 | 0 |
+| plain | Breakout | pdc | mean | 2 | n/a | 7 / 7 | 216 / 323 | 0 | 0 |
+| plain | Breakout | pdc | upper_tail | 1 | 4 / 4 | 7 / 7 | 243 / 251 | 1 | 1 |
+| plain | Breakout | pdc | upper_tail | 2 | 4 / 4 | 7 / 7 | 239 / 274 | 0 | 0 |
+| plain | Qbert | c51 | mean | 1 | n/a | 525 / 600 | 6,700 / 10,275 | 2 | 1 |
+| plain | Qbert | c51 | mean | 2 | n/a | 525 / 600 | 6,575 / 10,525 | 2 | 2 |
+| plain | Qbert | c51 | upper_tail | 1 | 8 / 10 | 525 / 625 | 10,825 / 13,750 | 2 | 2 |
+| plain | Qbert | c51 | upper_tail | 2 | 8 / 9 | 525 / 600 | 9,775 / 11,725 | 1 | 1 |
+| plain | Qbert | hlgauss | mean | 1 | n/a | 525 / 525 | 6,775 / 12,350 | 1 | 1 |
+| plain | Qbert | hlgauss | mean | 2 | n/a | 525 / 600 | 6,400 / 12,275 | 1 | 0 |
+| plain | Qbert | pdc | mean | 1 | n/a | 525 / 600 | 6,300 / 9,825 | 1 | 0 |
+| plain | Qbert | pdc | mean | 2 | n/a | 525 / 525 | 6,000 / 10,700 | 0 | 0 |
+| plain | Qbert | pdc | upper_tail | 1 | 8 / 10 | 525 / 625 | 5,700 / 8,600 | 1 | 0 |
+| plain | Qbert | pdc | upper_tail | 2 | 8 / 10 | 525 / 625 | 5,725 / 9,225 | 1 | 1 |
+| plain | Seaquest | c51 | mean | 1 | n/a | 40 / 120 | 2,480 / 12,380 | 4 | 1 |
+| plain | Seaquest | c51 | mean | 2 | n/a | 100 / 150 | 6,690 / 6,770 | 4 | 0 |
+| plain | Seaquest | c51 | upper_tail | 1 | 6 / 11 | 60 / 150 | 4,620 / 6,580 | 2 | 0 |
+| plain | Seaquest | c51 | upper_tail | 2 | 6 / 6 | 60 / 60 | 7,660 / 8,560 | 2 | 2 |
+| plain | Seaquest | hlgauss | mean | 1 | n/a | 60 / 60 | 7,780 / 9,440 | 1 | 1 |
+| plain | Seaquest | hlgauss | mean | 2 | n/a | 60 / 60 | 8,220 / 12,880 | 1 | 1 |
+| plain | Seaquest | pdc | mean | 1 | n/a | 60 / 60 | 7,200 / 9,190 | 1 | 1 |
+| plain | Seaquest | pdc | mean | 2 | n/a | 60 / 90 | 4,950 / 8,890 | 2 | 1 |
+| plain | Seaquest | pdc | upper_tail | 1 | 6 / 8 | 60 / 100 | 3,180 / 5,040 | 4 | 0 |
+| plain | Seaquest | pdc | upper_tail | 2 | 6 / 7 | 60 / 100 | 3,660 / 5,080 | 2 | 1 |
+| plain | Asterix | c51 | mean | 1 | n/a | 400 / 800 | 19,300 / 38,100 | 4 | 1 |
+| plain | Asterix | c51 | mean | 2 | n/a | 600 / 800 | 37,300 / 40,100 | 5 | 2 |
+| plain | Asterix | c51 | upper_tail | 1 | 6 / 7 | 400 / 400 | 14,100 / 33,300 | 3 | 3 |
+| plain | Asterix | c51 | upper_tail | 2 | 7 / 8 | 400 / 600 | 15,900 / 34,500 | 5 | 3 |
+| plain | Asterix | hlgauss | mean | 1 | n/a | 300 / 800 | 8,900 / 42,100 | 5 | 1 |
+| plain | Asterix | hlgauss | mean | 2 | n/a | 300 / 800 | 10,300 / 38,900 | 6 | 2 |
+| plain | Asterix | pdc | mean | 1 | n/a | 300 / 600 | 9,900 / 33,700 | 3 | 1 |
+| plain | Asterix | pdc | mean | 2 | n/a | 300 / 600 | 12,500 / 33,700 | 5 | 2 |
+| plain | Asterix | pdc | upper_tail | 1 | 5 / 7 | 200 / 400 | 8,100 / 17,800 | 4 | 2 |
+| plain | Asterix | pdc | upper_tail | 2 | 5 / 7 | 200 / 400 | 7,000 / 19,300 | 2 | 1 |
+| layernorm | Breakout | c51 | mean | 1 | 4 / 4 | 7 / 7 | 300 / 432 | 1 | 1 |
+| layernorm | Breakout | c51 | mean | 2 | 4 / 4 | 7 / 7 | 242 / 428 | 1 | 1 |
+| layernorm | Breakout | c51 | upper_tail | 1 | 4 / 4 | 7 / 7 | 358 / 430 | 0 | 0 |
+| layernorm | Breakout | c51 | upper_tail | 2 | 4 / 4 | 7 / 7 | 355 / 434 | 0 | 0 |
+| layernorm | Breakout | hlgauss | mean | 1 | 4 / 4 | 7 / 7 | 340 / 415 | 0 | 0 |
+| layernorm | Breakout | hlgauss | mean | 2 | 4 / 4 | 7 / 7 | 404 / 423 | 0 | 0 |
+| layernorm | Breakout | pdc | mean | 1 | 4 / 4 | 7 / 7 | 356 / 399 | 0 | 0 |
+| layernorm | Breakout | pdc | mean | 2 | 4 / 4 | 7 / 7 | 279 / 399 | 0 | 0 |
+| layernorm | Breakout | pdc | upper_tail | 1 | 4 / 4 | 7 / 7 | 182 / 314 | 0 | 0 |
+| layernorm | Breakout | pdc | upper_tail | 2 | 4 / 4 | 7 / 7 | 256 / 308 | 0 | 0 |
+| layernorm | Qbert | c51 | mean | 1 | 8 / 8 | 525 / 525 | 8,850 / 28,175 | 1 | 1 |
+| layernorm | Qbert | c51 | mean | 2 | 8 / 10 | 525 / 800 | 9,400 / 27,125 | 1 | 0 |
+| layernorm | Qbert | c51 | upper_tail | 1 | 8 / 10 | 525 / 625 | 8,975 / 25,650 | 2 | 2 |
+| layernorm | Qbert | c51 | upper_tail | 2 | 9 / 9 | 600 / 600 | 12,200 / 25,900 | 1 | 1 |
+| layernorm | Qbert | hlgauss | mean | 1 | 9 / 10 | 600 / 825 | 8,925 / 24,750 | 3 | 2 |
+| layernorm | Qbert | hlgauss | mean | 2 | 8 / 11 | 525 / 800 | 9,100 / 20,425 | 1 | 1 |
+| layernorm | Qbert | pdc | mean | 1 | 8 / 10 | 525 / 825 | 6,075 / 17,025 | 2 | 2 |
+| layernorm | Qbert | pdc | mean | 2 | 8 / 8 | 525 / 525 | 6,750 / 20,775 | 0 | 0 |
+| layernorm | Qbert | pdc | upper_tail | 1 | 8 / 11 | 525 / 800 | 5,975 / 16,450 | 3 | 1 |
+| layernorm | Qbert | pdc | upper_tail | 2 | 8 / 9 | 525 / 600 | 5,900 / 16,300 | 2 | 1 |
+| layernorm | Seaquest | c51 | mean | 1 | 9 / 24 | 100 / 500 | 8,200 / 51,680 | 9 | 6 |
+| layernorm | Seaquest | c51 | mean | 2 | 9 / 21 | 100 / 400 | 8,900 / 45,260 | 8 | 5 |
+| layernorm | Seaquest | c51 | upper_tail | 1 | 6 / 19 | 60 / 350 | 6,000 / 26,150 | 7 | 2 |
+| layernorm | Seaquest | c51 | upper_tail | 2 | 6 / 10 | 60 / 120 | 7,840 / 13,280 | 4 | 0 |
+| layernorm | Seaquest | hlgauss | mean | 1 | 6 / 6 | 60 / 60 | 8,600 / 15,340 | 2 | 0 |
+| layernorm | Seaquest | hlgauss | mean | 2 | 6 / 6 | 60 / 60 | 9,580 / 16,650 | 2 | 2 |
+| layernorm | Seaquest | pdc | mean | 1 | 6 / 6 | 60 / 60 | 12,490 / 18,860 | 1 | 1 |
+| layernorm | Seaquest | pdc | mean | 2 | 8 / 12 | 100 / 200 | 8,050 / 22,780 | 6 | 4 |
+| layernorm | Seaquest | pdc | upper_tail | 1 | 9 / 16 | 100 / 250 | 5,610 / 18,420 | 8 | 3 |
+| layernorm | Seaquest | pdc | upper_tail | 2 | 7 / 15 | 100 / 250 | 5,100 / 18,410 | 7 | 5 |
+| layernorm | Asterix | c51 | mean | 1 | 8 / 12 | 600 / 1,000 | 31,300 / 96,000 | 5 | 3 |
+| layernorm | Asterix | c51 | mean | 2 | 8 / 12 | 600 / 1,000 | 33,300 / 155,000 | 6 | 3 |
+| layernorm | Asterix | c51 | upper_tail | 1 | 7 / 12 | 400 / 1,000 | 20,800 / 87,500 | 6 | 2 |
+| layernorm | Asterix | c51 | upper_tail | 2 | 7 / 11 | 400 / 1,000 | 33,300 / 80,000 | 5 | 1 |
+| layernorm | Asterix | hlgauss | mean | 1 | 7 / 12 | 400 / 1,000 | 26,800 / 93,500 | 6 | 4 |
+| layernorm | Asterix | hlgauss | mean | 2 | 7 / 12 | 400 / 1,000 | 14,100 / 91,500 | 6 | 4 |
+| layernorm | Asterix | pdc | mean | 1 | 6 / 11 | 400 / 1,000 | 12,300 / 89,000 | 5 | 2 |
+| layernorm | Asterix | pdc | mean | 2 | 7 / 12 | 400 / 1,000 | 14,700 / 103,500 | 6 | 2 |
+| layernorm | Asterix | pdc | upper_tail | 1 | 5 / 9 | 200 / 800 | 8,700 / 45,700 | 4 | 2 |
+| layernorm | Asterix | pdc | upper_tail | 2 | 6 / 10 | 300 / 800 | 9,500 / 44,900 | 5 | 2 |
+
+### A.10 Upper-tail quantities over the last 5M training steps (upper-tail runs)
+
+Per-batch medians from the training diagnostics, then the median (or mean, for shares and sacrifices) over the last 5M
+steps. Units are rescaled returns, where the C51 atom spacing is 0.4. Premium = U₀.₅ − μ of the distribution used for the bonus
+(C51: the C51 distribution; PDC: head 4). Changed share = fraction of greedy decisions in the sampled batch whose action
+the score changes. Sacrifice = mean value given up by the chosen action when it differs from the mean-greedy action.
+Bonus / top-2 gap = bonus difference between the chosen and the second-best mean action, divided by the gap between
+the two best mean values. The mean-behavior runs do not compute these quantities ("n/a"). The last two columns give
+the training return of the last 1M frames and the 50M evaluation score.
+
+| arch | game | method | behavior | seed | premium U−μ (median) | premium / spacing | changed share | sacrifice when changed | bonus / top-2 gap (median) | top-2 mean gap (median) | train last 1M | eval 50M (0.25) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| plain | Breakout | c51 | mean | 1 | n/a | n/a | n/a | n/a | n/a | n/a | 34.4 | 57.3 |
+| plain | Breakout | c51 | mean | 2 | n/a | n/a | n/a | n/a | n/a | n/a | 17.5 | 20.1 |
+| plain | Breakout | c51 | upper_tail | 1 | 0.2596 | 0.649 | 0.161 | 0.0008 | 0.10 | 0.0013 | 40.2 | 46.2 |
+| plain | Breakout | c51 | upper_tail | 2 | 0.2354 | 0.588 | 0.089 | 0.0008 | 1.00 | 0.0009 | 13.0 | 6.0 |
+| plain | Breakout | pdc | mean | 1 | n/a | n/a | n/a | n/a | n/a | n/a | 21.6 | 10.7 |
+| plain | Breakout | pdc | mean | 2 | n/a | n/a | n/a | n/a | n/a | n/a | 22.2 | 19.6 |
+| plain | Breakout | pdc | upper_tail | 1 | 0.1238 | 0.309 | 0.639 | 0.0034 | 0.40 | 0.0014 | 4.3 | 11.2 |
+| plain | Breakout | pdc | upper_tail | 2 | 0.0962 | 0.240 | 0.417 | 0.0029 | 0.29 | 0.0018 | 9.4 | 17.2 |
+| plain | Qbert | c51 | mean | 1 | n/a | n/a | n/a | n/a | n/a | n/a | 4,438 | 4,337 |
+| plain | Qbert | c51 | mean | 2 | n/a | n/a | n/a | n/a | n/a | n/a | 4,399 | 5,441 |
+| plain | Qbert | c51 | upper_tail | 1 | 0.7206 | 1.802 | 0.248 | 0.0054 | 0.11 | 0.0054 | 6,997 | 8,842 |
+| plain | Qbert | c51 | upper_tail | 2 | 0.3797 | 0.949 | 0.242 | 0.0029 | 0.12 | 0.0027 | 4,437 | 3,938 |
+| plain | Qbert | pdc | mean | 1 | n/a | n/a | n/a | n/a | n/a | n/a | 4,111 | 4,674 |
+| plain | Qbert | pdc | mean | 2 | n/a | n/a | n/a | n/a | n/a | n/a | 4,168 | 4,350 |
+| plain | Qbert | pdc | upper_tail | 1 | 0.1724 | 0.431 | 0.355 | 0.0075 | 0.40 | 0.0043 | 3,411 | 4,426 |
+| plain | Qbert | pdc | upper_tail | 2 | 0.1738 | 0.435 | 0.370 | 0.0078 | 0.44 | 0.0046 | 3,702 | 4,832 |
+| plain | Seaquest | c51 | mean | 1 | n/a | n/a | n/a | n/a | n/a | n/a | 2,100 | 1,899 |
+| plain | Seaquest | c51 | mean | 2 | n/a | n/a | n/a | n/a | n/a | n/a | 1,846 | 1,812 |
+| plain | Seaquest | c51 | upper_tail | 1 | 0.5438 | 1.359 | 0.308 | 0.0033 | 0.52 | 0.0025 | 1,679 | 1,753 |
+| plain | Seaquest | c51 | upper_tail | 2 | 0.7717 | 1.929 | 0.210 | 0.0033 | 0.05 | 0.0041 | 6,206 | 6,521 |
+| plain | Seaquest | pdc | mean | 1 | n/a | n/a | n/a | n/a | n/a | n/a | 5,225 | 6,136 |
+| plain | Seaquest | pdc | mean | 2 | n/a | n/a | n/a | n/a | n/a | n/a | 556.1 | 782.4 |
+| plain | Seaquest | pdc | upper_tail | 1 | 0.1420 | 0.355 | 0.382 | 0.0059 | 1.01 | 0.0019 | 361.4 | 275.0 |
+| plain | Seaquest | pdc | upper_tail | 2 | 0.1234 | 0.308 | 0.437 | 0.0059 | 1.09 | 0.0021 | 1,078 | 1,147 |
+| plain | Asterix | c51 | mean | 1 | n/a | n/a | n/a | n/a | n/a | n/a | 6,212 | 7,254 |
+| plain | Asterix | c51 | mean | 2 | n/a | n/a | n/a | n/a | n/a | n/a | 6,366 | 4,896 |
+| plain | Asterix | c51 | upper_tail | 1 | 0.6411 | 1.603 | 0.207 | 0.0050 | 0.12 | 0.0046 | 4,285 | 7,219 |
+| plain | Asterix | c51 | upper_tail | 2 | 0.5734 | 1.433 | 0.210 | 0.0039 | 0.14 | 0.0040 | 4,085 | 5,544 |
+| plain | Asterix | pdc | mean | 1 | n/a | n/a | n/a | n/a | n/a | n/a | 5,662 | 3,748 |
+| plain | Asterix | pdc | mean | 2 | n/a | n/a | n/a | n/a | n/a | n/a | 5,902 | 7,992 |
+| plain | Asterix | pdc | upper_tail | 1 | 0.1978 | 0.495 | 0.316 | 0.0111 | 0.36 | 0.0058 | 3,825 | 5,232 |
+| plain | Asterix | pdc | upper_tail | 2 | 0.2008 | 0.502 | 0.330 | 0.0112 | 0.35 | 0.0055 | 4,092 | 7,188 |
+| layernorm | Breakout | c51 | mean | 1 | n/a | n/a | n/a | n/a | n/a | n/a | 130.2 | 160.5 |
+| layernorm | Breakout | c51 | mean | 2 | n/a | n/a | n/a | n/a | n/a | n/a | 172.1 | 157.5 |
+| layernorm | Breakout | c51 | upper_tail | 1 | 0.3266 | 0.816 | 0.152 | 0.0017 | 0.07 | 0.0019 | 168.4 | 105.2 |
+| layernorm | Breakout | c51 | upper_tail | 2 | 0.3503 | 0.876 | 0.142 | 0.0018 | 0.10 | 0.0022 | 160.1 | 192.4 |
+| layernorm | Breakout | pdc | mean | 1 | n/a | n/a | n/a | n/a | n/a | n/a | 41.9 | 39.9 |
+| layernorm | Breakout | pdc | mean | 2 | n/a | n/a | n/a | n/a | n/a | n/a | 44.8 | 40.0 |
+| layernorm | Breakout | pdc | upper_tail | 1 | 0.1677 | 0.419 | 0.514 | 0.0028 | 0.00 | 0.0015 | 6.6 | 30.0 |
+| layernorm | Breakout | pdc | upper_tail | 2 | 0.1165 | 0.291 | 0.486 | 0.0027 | 0.39 | 0.0016 | 13.2 | 42.4 |
+| layernorm | Qbert | c51 | mean | 1 | n/a | n/a | n/a | n/a | n/a | n/a | 14,625 | 15,293 |
+| layernorm | Qbert | c51 | mean | 2 | n/a | n/a | n/a | n/a | n/a | n/a | 15,721 | 18,143 |
+| layernorm | Qbert | c51 | upper_tail | 1 | 0.6406 | 1.602 | 0.225 | 0.0033 | 0.02 | 0.0039 | 12,532 | 17,151 |
+| layernorm | Qbert | c51 | upper_tail | 2 | 0.6281 | 1.570 | 0.224 | 0.0031 | 0.04 | 0.0036 | 14,288 | 20,718 |
+| layernorm | Qbert | pdc | mean | 1 | n/a | n/a | n/a | n/a | n/a | n/a | 13,576 | 14,073 |
+| layernorm | Qbert | pdc | mean | 2 | n/a | n/a | n/a | n/a | n/a | n/a | 12,197 | 13,989 |
+| layernorm | Qbert | pdc | upper_tail | 1 | 0.1789 | 0.447 | 0.335 | 0.0082 | 0.23 | 0.0049 | 8,282 | 11,312 |
+| layernorm | Qbert | pdc | upper_tail | 2 | 0.1843 | 0.461 | 0.322 | 0.0091 | 0.21 | 0.0060 | 8,275 | 10,407 |
+| layernorm | Seaquest | c51 | mean | 1 | n/a | n/a | n/a | n/a | n/a | n/a | 8,608 | 10,093 |
+| layernorm | Seaquest | c51 | mean | 2 | n/a | n/a | n/a | n/a | n/a | n/a | 9,318 | 8,942 |
+| layernorm | Seaquest | c51 | upper_tail | 1 | 0.5242 | 1.310 | 0.258 | 0.0029 | 0.28 | 0.0026 | 6,732 | 6,529 |
+| layernorm | Seaquest | c51 | upper_tail | 2 | 0.5365 | 1.341 | 0.243 | 0.0023 | 0.20 | 0.0025 | 7,086 | 6,730 |
+| layernorm | Seaquest | pdc | mean | 1 | n/a | n/a | n/a | n/a | n/a | n/a | 7,762 | 8,957 |
+| layernorm | Seaquest | pdc | mean | 2 | n/a | n/a | n/a | n/a | n/a | n/a | 7,195 | 4,083 |
+| layernorm | Seaquest | pdc | upper_tail | 1 | 0.1520 | 0.380 | 0.461 | 0.0071 | 1.02 | 0.0028 | 3,618 | 7,929 |
+| layernorm | Seaquest | pdc | upper_tail | 2 | 0.1473 | 0.368 | 0.486 | 0.0065 | 1.17 | 0.0025 | 4,062 | 9,928 |
+| layernorm | Asterix | c51 | mean | 1 | n/a | n/a | n/a | n/a | n/a | n/a | 25,824 | 27,079 |
+| layernorm | Asterix | c51 | mean | 2 | n/a | n/a | n/a | n/a | n/a | n/a | 30,350 | 29,529 |
+| layernorm | Asterix | c51 | upper_tail | 1 | 0.5183 | 1.296 | 0.201 | 0.0029 | 0.10 | 0.0032 | 15,802 | 30,733 |
+| layernorm | Asterix | c51 | upper_tail | 2 | 0.4774 | 1.193 | 0.206 | 0.0028 | 0.11 | 0.0029 | 15,304 | 27,605 |
+| layernorm | Asterix | pdc | mean | 1 | n/a | n/a | n/a | n/a | n/a | n/a | 10,379 | 28,825 |
+| layernorm | Asterix | pdc | mean | 2 | n/a | n/a | n/a | n/a | n/a | n/a | 20,940 | 28,802 |
+| layernorm | Asterix | pdc | upper_tail | 1 | 0.1624 | 0.406 | 0.331 | 0.0080 | 0.52 | 0.0036 | 7,198 | 23,071 |
+| layernorm | Asterix | pdc | upper_tail | 2 | 0.1492 | 0.373 | 0.343 | 0.0066 | 0.53 | 0.0031 | 6,970 | 22,917 |
+
+### A.11 PDC head-4 projection error
+
+Mean absolute change of the mean when head 4's target is projected onto the fixed atoms, its preprojection mass outside
+[−10, 10] (both averaged over all training diagnostics and over the last 5M), and head-4 mean minus base mean on the
+same state-action pairs. Units are rescaled returns (atom spacing 0.4). The last column repeats the behavior effect at 50M.
+
+| arch | game | behavior | seed | level-4 |proj change| (all / last 5M) | level-4 preprojection mass outside (all) | level-4 − base mean (last 5M) | behavior effect at 50M (0.25) |
+|---|---|---|---|---|---|---|---|
+| plain | Breakout | mean | 1 | 3.14e-07 / 6.43e-08 | 6.18e-08 | -0.0053 |  |
+| plain | Breakout | mean | 2 | 3.78e-07 / 6.49e-08 | 1.42e-07 | -0.0054 |  |
+| plain | Breakout | upper_tail | 1 | 2.01e-06 / 1.09e-07 | 1.01e-06 | -0.0001 | +0.6 |
+| plain | Breakout | upper_tail | 2 | 9.42e-07 / 9.04e-08 | 4.87e-07 | -0.0029 | -2.4 |
+| plain | Qbert | mean | 1 | 1.88e-06 / 6.86e-07 | 6.96e-06 | -0.0118 |  |
+| plain | Qbert | mean | 2 | 1.05e-06 / 5.90e-07 | 2.89e-06 | -0.0116 |  |
+| plain | Qbert | upper_tail | 1 | 1.77e-06 / 7.27e-07 | 8.25e-06 | -0.0107 | -249.0 |
+| plain | Qbert | upper_tail | 2 | 7.14e-06 / 7.04e-07 | 3.50e-05 | -0.0113 | +482.8 |
+| plain | Seaquest | mean | 1 | 1.51e-06 / 1.01e-06 | 4.63e-07 | -0.0064 |  |
+| plain | Seaquest | mean | 2 | 1.65e-06 / 3.05e-07 | 1.22e-06 | -0.0179 |  |
+| plain | Seaquest | upper_tail | 1 | 1.51e-06 / 2.59e-07 | 1.30e-06 | -0.0152 | -5,861.4 |
+| plain | Seaquest | upper_tail | 2 | 1.26e-06 / 2.82e-07 | 2.08e-06 | -0.0118 | +365.0 |
+| plain | Asterix | mean | 1 | 1.58e-06 / 7.52e-07 | 1.42e-06 | -0.0080 |  |
+| plain | Asterix | mean | 2 | 1.33e-06 / 8.01e-07 | 7.64e-07 | -0.0081 |  |
+| plain | Asterix | upper_tail | 1 | 1.74e-06 / 1.20e-06 | 2.74e-06 | -0.0096 | +1,483.0 |
+| plain | Asterix | upper_tail | 2 | 2.47e-06 / 1.16e-06 | 6.30e-06 | -0.0101 | -805.0 |
+| layernorm | Breakout | mean | 1 | 4.65e-07 / 1.61e-07 | 3.77e-07 | -0.0023 |  |
+| layernorm | Breakout | mean | 2 | 2.52e-07 / 1.73e-07 | 1.90e-07 | -0.0033 |  |
+| layernorm | Breakout | upper_tail | 1 | 6.03e-07 / 1.52e-07 | 2.99e-07 | -0.0001 | -9.9 |
+| layernorm | Breakout | upper_tail | 2 | 1.56e-06 / 1.31e-07 | 7.91e-07 | -0.0007 | +2.4 |
+| layernorm | Qbert | mean | 1 | 1.51e-06 / 1.12e-06 | 3.71e-06 | -0.0097 |  |
+| layernorm | Qbert | mean | 2 | 2.30e-06 / 8.87e-07 | 9.38e-07 | -0.0094 |  |
+| layernorm | Qbert | upper_tail | 1 | 3.03e-06 / 8.74e-07 | 1.55e-05 | -0.0086 | -2,761.0 |
+| layernorm | Qbert | upper_tail | 2 | 1.24e-05 / 8.41e-07 | 6.61e-05 | -0.0094 | -3,582.0 |
+| layernorm | Seaquest | mean | 1 | 2.18e-06 / 1.48e-06 | 9.62e-07 | -0.0048 |  |
+| layernorm | Seaquest | mean | 2 | 1.77e-06 / 2.89e-07 | 1.54e-06 | -0.0051 |  |
+| layernorm | Seaquest | upper_tail | 1 | 1.20e-06 / 4.30e-07 | 1.08e-06 | -0.0076 | -1,027.7 |
+| layernorm | Seaquest | upper_tail | 2 | 7.05e-07 / 3.98e-07 | 4.67e-07 | -0.0061 | +5,844.9 |
+| layernorm | Asterix | mean | 1 | 8.23e-07 / 5.17e-07 | 5.83e-07 | -0.0030 |  |
+| layernorm | Asterix | mean | 2 | 1.30e-06 / 6.06e-07 | 3.16e-06 | -0.0031 |  |
+| layernorm | Asterix | upper_tail | 1 | 1.44e-06 / 4.81e-07 | 1.25e-06 | -0.0036 | -5,754.0 |
+| layernorm | Asterix | upper_tail | 2 | 1.32e-06 / 4.45e-07 | 1.28e-06 | -0.0041 | -5,884.5 |
+
+### A.12 Diagnostics per run
+
+Probe = a fixed set of game frames per game. Rank = effective rank of the penultimate-layer feature covariance on the
+probe; action gap = mean gap between the best and second-best mean action values on the probe (rescaled units). PDC
+trunk ratio and cosine = norm ratio and cosine between the shared-trunk gradients of the summed auxiliary losses and of
+the base loss, averaged over the heavy diagnostics of the last 5M steps. LayerNorm near-zero-variance fraction = share
+of normalized vectors with near-zero variance on the probe. The column below takes its maximum over every fourth
+probe, including step 0. A separate scan of all 201 probes per LayerNorm run (`pending/ln_near_zero_var.txt`) finds
+the fraction is 0 at every probe after step 0 in all 40 LayerNorm runs, so the non-zero values come from the untrained
+network.
+
+| run | train_diag rows (first step) | non-finite flag | probe rank 10M / 50M | probe action gap 10M / 50M | PDC trunk ratio / cos (aux sum vs base, last 5M) | LN near-zero-var max | LN final gain medians (ln1, ln2, ln3, fc) |
+|---|---|---|---|---|---|---|---|
+| ars-c51-asterix-s1 | 12495 (23768) | False | 16.2 / 7.5 | 0.0104 / 0.0049 | n/a | n/a | n/a |
+| ars-c51-asterix-s2 | 12495 (23784) | False | 11.0 / 7.3 | 0.0084 / 0.0040 | n/a | n/a | n/a |
+| ars-c51-breakout-s1 | 12495 (23688) | False | 12.5 / 6.8 | 0.0045 / 0.0027 | n/a | n/a | n/a |
+| ars-c51-breakout-s2 | 12495 (23672) | False | 5.2 / 5.8 | 0.0042 / 0.0025 | n/a | n/a | n/a |
+| ars-c51-ln-asterix-s1 | 12495 (23772) | False | 10.1 / 5.8 | 0.0097 / 0.0035 | n/a | 0.303 | 1.45, 1.15, 1.09, 1.10 |
+| ars-c51-ln-asterix-s2 | 12495 (23772) | False | 11.6 / 6.6 | 0.0109 / 0.0037 | n/a | 0.303 | 1.43, 1.28, 1.16, 0.99 |
+| ars-c51-ln-breakout-s1 | 12495 (23688) | False | 10.1 / 8.4 | 0.0040 / 0.0025 | n/a | 0.452 | 1.37, 1.23, 1.01, 1.46 |
+| ars-c51-ln-breakout-s2 | 12495 (23692) | False | 12.8 / 8.1 | 0.0047 / 0.0020 | n/a | 0.452 | 1.27, 1.30, 1.06, 1.37 |
+| ars-c51-ln-qbert-s1 | 12495 (23820) | False | 25.3 / 15.9 | 0.0037 / 0.0074 | n/a | 0.379 | 1.29, 1.21, 1.10, 1.27 |
+| ars-c51-ln-qbert-s2 | 12495 (23820) | False | 24.3 / 19.9 | 0.0062 / 0.0085 | n/a | 0.379 | 1.32, 1.18, 1.13, 1.28 |
+| ars-c51-ln-seaquest-s1 | 12495 (23876) | False | 13.5 / 16.0 | 0.0024 / 0.0013 | n/a | 0.034 | 1.12, 0.92, 0.86, 1.22 |
+| ars-c51-ln-seaquest-s2 | 12495 (23888) | False | 12.4 / 17.2 | 0.0023 / 0.0014 | n/a | 0.034 | 1.09, 0.94, 0.81, 1.05 |
+| ars-c51-ln-ut-asterix-s1 | 12495 (23772) | False | 13.7 / 7.1 | 0.0124 / 0.0039 | n/a | 0.303 | 1.50, 1.22, 1.19, 1.13 |
+| ars-c51-ln-ut-asterix-s2 | 12495 (23776) | False | 10.2 / 7.4 | 0.0085 / 0.0035 | n/a | 0.303 | 1.54, 1.19, 1.24, 1.03 |
+| ars-c51-ln-ut-breakout-s1 | 12495 (23676) | False | 16.2 / 11.3 | 0.0043 / 0.0020 | n/a | 0.452 | 1.33, 1.23, 1.01, 1.34 |
+| ars-c51-ln-ut-breakout-s2 | 12495 (23696) | False | 10.8 / 10.2 | 0.0027 / 0.0019 | n/a | 0.452 | 1.33, 1.26, 0.98, 1.19 |
+| ars-c51-ln-ut-qbert-s1 | 12495 (23820) | False | 27.4 / 20.1 | 0.0049 / 0.0061 | n/a | 0.379 | 1.30, 1.23, 1.20, 1.26 |
+| ars-c51-ln-ut-qbert-s2 | 12495 (23820) | False | 28.2 / 18.5 | 0.0043 / 0.0052 | n/a | 0.379 | 1.35, 1.26, 1.18, 1.32 |
+| ars-c51-ln-ut-seaquest-s1 | 12495 (23880) | False | 16.4 / 17.1 | 0.0042 / 0.0021 | n/a | 0.034 | 1.09, 0.98, 0.83, 1.09 |
+| ars-c51-ln-ut-seaquest-s2 | 12495 (23884) | False | 13.9 / 19.4 | 0.0076 / 0.0034 | n/a | 0.034 | 1.22, 1.05, 0.95, 1.02 |
+| ars-c51-qbert-s1 | 12495 (23820) | False | 15.1 / 12.0 | 0.0049 / 0.0053 | n/a | n/a | n/a |
+| ars-c51-qbert-s2 | 12495 (23820) | False | 18.7 / 10.6 | 0.0035 / 0.0053 | n/a | n/a | n/a |
+| ars-c51-seaquest-s1 | 12495 (23896) | False | 15.9 / 12.3 | 0.0102 / 0.0015 | n/a | n/a | n/a |
+| ars-c51-seaquest-s2 | 12495 (23888) | False | 12.8 / 15.2 | 0.0031 / 0.0030 | n/a | n/a | n/a |
+| ars-c51-ut-asterix-s1 | 12495 (23784) | False | 13.9 / 6.3 | 0.0106 / 0.0068 | n/a | n/a | n/a |
+| ars-c51-ut-asterix-s2 | 12495 (23784) | False | 13.5 / 10.6 | 0.0107 / 0.0058 | n/a | n/a | n/a |
+| ars-c51-ut-breakout-s1 | 12495 (23676) | False | 4.2 / 6.3 | 0.0046 / 0.0037 | n/a | n/a | n/a |
+| ars-c51-ut-breakout-s2 | 12495 (23676) | False | 9.9 / 5.9 | 0.0031 / 0.0023 | n/a | n/a | n/a |
+| ars-c51-ut-qbert-s1 | 12495 (23820) | False | 21.2 / 11.4 | 0.0040 / 0.0057 | n/a | n/a | n/a |
+| ars-c51-ut-qbert-s2 | 12495 (23820) | False | 20.7 / 15.0 | 0.0025 / 0.0064 | n/a | n/a | n/a |
+| ars-c51-ut-seaquest-s1 | 12495 (23884) | False | 10.9 / 11.2 | 0.0065 / 0.0030 | n/a | n/a | n/a |
+| ars-c51-ut-seaquest-s2 | 12495 (23884) | False | 11.8 / 9.9 | 0.0067 / 0.0059 | n/a | n/a | n/a |
+| ars-hlgauss-asterix-s1 | 12495 (23780) | False | 11.3 / 3.4 | 0.0184 / 0.0045 | n/a | n/a | n/a |
+| ars-hlgauss-asterix-s2 | 12495 (23772) | False | 11.0 / 5.1 | 0.0182 / 0.0044 | n/a | n/a | n/a |
+| ars-hlgauss-breakout-s1 | 12495 (23676) | False | 6.6 / 4.8 | 0.0048 / 0.0034 | n/a | n/a | n/a |
+| ars-hlgauss-breakout-s2 | 12495 (23676) | False | 9.7 / 6.3 | 0.0027 / 0.0031 | n/a | n/a | n/a |
+| ars-hlgauss-ln-asterix-s1 | 12495 (23772) | False | 10.8 / 4.7 | 0.0120 / 0.0043 | n/a | 0.303 | 1.54, 1.29, 1.03, 1.73 |
+| ars-hlgauss-ln-asterix-s2 | 12495 (23784) | False | 11.5 / 3.9 | 0.0172 / 0.0058 | n/a | 0.303 | 1.55, 1.31, 1.02, 1.70 |
+| ars-hlgauss-ln-breakout-s1 | 12495 (23688) | False | 10.2 / 4.5 | 0.0029 / 0.0023 | n/a | 0.452 | 1.32, 1.22, 0.95, 1.70 |
+| ars-hlgauss-ln-breakout-s2 | 12495 (23676) | False | 12.4 / 6.1 | 0.0023 / 0.0025 | n/a | 0.452 | 1.31, 1.23, 1.02, 1.62 |
+| ars-hlgauss-ln-qbert-s1 | 12495 (23820) | False | 34.4 / 25.5 | 0.0064 / 0.0047 | n/a | 0.379 | 1.24, 1.26, 1.04, 1.50 |
+| ars-hlgauss-ln-qbert-s2 | 12495 (23820) | False | 39.3 / 27.6 | 0.0083 / 0.0054 | n/a | 0.379 | 1.27, 1.29, 1.04, 1.42 |
+| ars-hlgauss-ln-seaquest-s1 | 12495 (23892) | False | 17.1 / 20.1 | 0.0056 / 0.0115 | n/a | 0.034 | 1.45, 1.12, 0.99, 1.32 |
+| ars-hlgauss-ln-seaquest-s2 | 12495 (23876) | False | 12.5 / 20.1 | 0.0055 / 0.0094 | n/a | 0.034 | 1.18, 1.04, 1.07, 1.25 |
+| ars-hlgauss-qbert-s1 | 12495 (23820) | False | 16.5 / 14.1 | 0.0082 / 0.0075 | n/a | n/a | n/a |
+| ars-hlgauss-qbert-s2 | 12495 (23820) | False | 18.3 / 10.0 | 0.0127 / 0.0067 | n/a | n/a | n/a |
+| ars-hlgauss-seaquest-s1 | 12495 (23884) | False | 10.8 / 11.8 | 0.0036 / 0.0050 | n/a | n/a | n/a |
+| ars-hlgauss-seaquest-s2 | 12495 (23884) | False | 8.5 / 13.0 | 0.0043 / 0.0053 | n/a | n/a | n/a |
+| ars-pdc-asterix-s1 | 12495 (23772) | False | 17.2 / 8.0 | 0.0195 / 0.0086 | 9.85 / 0.872 | n/a | n/a |
+| ars-pdc-asterix-s2 | 12495 (23776) | False | 13.5 / 11.8 | 0.0142 / 0.0073 | 10.22 / 0.872 | n/a | n/a |
+| ars-pdc-breakout-s1 | 12495 (23688) | False | 8.9 / 10.2 | 0.0080 / 0.0032 | 31.63 / 0.705 | n/a | n/a |
+| ars-pdc-breakout-s2 | 12495 (23688) | False | 10.2 / 10.8 | 0.0048 / 0.0029 | 31.98 / 0.735 | n/a | n/a |
+| ars-pdc-ln-asterix-s1 | 12495 (23768) | False | 27.0 / 6.5 | 0.0176 / 0.0045 | 11.02 / 0.880 | 0.303 | 1.39, 1.16, 0.93, 1.93 |
+| ars-pdc-ln-asterix-s2 | 12495 (23768) | False | 17.3 / 5.6 | 0.0203 / 0.0038 | 10.69 / 0.885 | 0.303 | 1.31, 1.21, 1.00, 1.94 |
+| ars-pdc-ln-breakout-s1 | 12495 (23680) | False | 20.9 / 15.4 | 0.0031 / 0.0060 | 18.74 / 0.754 | 0.452 | 1.40, 1.16, 0.85, 1.52 |
+| ars-pdc-ln-breakout-s2 | 12495 (23700) | False | 15.5 / 15.7 | 0.0037 / 0.0031 | 17.38 / 0.756 | 0.452 | 1.31, 1.19, 0.85, 1.57 |
+| ars-pdc-ln-qbert-s1 | 12495 (23824) | False | 29.8 / 16.9 | 0.0124 / 0.0149 | 10.41 / 0.843 | 0.379 | 1.22, 1.11, 0.94, 1.99 |
+| ars-pdc-ln-qbert-s2 | 12495 (23820) | False | 14.0 / 17.5 | 0.0090 / 0.0077 | 10.90 / 0.841 | 0.379 | 1.23, 1.16, 0.93, 1.82 |
+| ars-pdc-ln-seaquest-s1 | 12495 (23884) | False | 28.2 / 21.8 | 0.0130 / 0.0123 | 12.63 / 0.853 | 0.034 | 1.25, 1.08, 0.97, 1.98 |
+| ars-pdc-ln-seaquest-s2 | 12495 (23880) | False | 17.3 / 21.5 | 0.0026 / 0.0042 | 14.67 / 0.794 | 0.034 | 1.36, 0.98, 0.83, 2.50 |
+| ars-pdc-ln-ut-asterix-s1 | 12495 (23780) | False | 21.1 / 5.4 | 0.0174 / 0.0062 | 11.43 / 0.868 | 0.303 | 1.51, 1.18, 1.09, 1.87 |
+| ars-pdc-ln-ut-asterix-s2 | 12495 (23784) | False | 17.8 / 5.5 | 0.0143 / 0.0052 | 11.99 / 0.877 | 0.303 | 1.50, 1.27, 1.03, 1.90 |
+| ars-pdc-ln-ut-breakout-s1 | 12495 (23692) | False | 17.6 / 15.8 | 0.0048 / 0.0044 | 32.23 / 0.743 | 0.452 | 1.45, 1.29, 0.97, 1.34 |
+| ars-pdc-ln-ut-breakout-s2 | 12495 (23676) | False | 19.7 / 18.3 | 0.0048 / 0.0029 | 26.00 / 0.788 | 0.452 | 1.49, 1.26, 1.01, 1.45 |
+| ars-pdc-ln-ut-qbert-s1 | 12495 (23820) | False | 15.5 / 18.0 | 0.0065 / 0.0105 | 10.75 / 0.838 | 0.379 | 1.38, 1.16, 0.97, 1.92 |
+| ars-pdc-ln-ut-qbert-s2 | 12495 (23820) | False | 16.5 / 16.6 | 0.0087 / 0.0086 | 10.05 / 0.853 | 0.379 | 1.38, 1.24, 1.03, 2.06 |
+| ars-pdc-ln-ut-seaquest-s1 | 12495 (23884) | False | 19.6 / 19.2 | 0.0033 / 0.0029 | 13.55 / 0.830 | 0.034 | 1.27, 1.11, 0.86, 2.37 |
+| ars-pdc-ln-ut-seaquest-s2 | 12495 (23888) | False | 18.7 / 19.0 | 0.0030 / 0.0033 | 13.59 / 0.828 | 0.034 | 1.63, 1.02, 0.86, 2.34 |
+| ars-pdc-qbert-s1 | 12495 (23816) | False | 32.5 / 13.9 | 0.0057 / 0.0107 | 11.76 / 0.837 | n/a | n/a |
+| ars-pdc-qbert-s2 | 12495 (23820) | False | 33.3 / 5.9 | 0.0047 / 0.0055 | 11.19 / 0.857 | n/a | n/a |
+| ars-pdc-seaquest-s1 | 12495 (23892) | False | 14.7 / 17.2 | 0.0045 / 0.0048 | 15.27 / 0.766 | n/a | n/a |
+| ars-pdc-seaquest-s2 | 12495 (23880) | False | 9.6 / 11.7 | 0.0044 / 0.0026 | 12.97 / 0.782 | n/a | n/a |
+| ars-pdc-ut-asterix-s1 | 12495 (23780) | False | 14.7 / 13.0 | 0.0159 / 0.0144 | 11.44 / 0.876 | n/a | n/a |
+| ars-pdc-ut-asterix-s2 | 12495 (23788) | False | 18.3 / 12.4 | 0.0188 / 0.0082 | 10.77 / 0.877 | n/a | n/a |
+| ars-pdc-ut-breakout-s1 | 12495 (23664) | False | 10.1 / 5.2 | 0.0064 / 0.0039 | 33.43 / 0.735 | n/a | n/a |
+| ars-pdc-ut-breakout-s2 | 12495 (23688) | False | 12.3 / 10.4 | 0.0027 / 0.0034 | 24.53 / 0.774 | n/a | n/a |
+| ars-pdc-ut-qbert-s1 | 12495 (23816) | False | 38.0 / 14.9 | 0.0040 / 0.0074 | 10.97 / 0.821 | n/a | n/a |
+| ars-pdc-ut-qbert-s2 | 12495 (23820) | False | 19.9 / 14.4 | 0.0057 / 0.0075 | 11.30 / 0.828 | n/a | n/a |
+| ars-pdc-ut-seaquest-s1 | 12495 (23884) | False | 11.0 / 3.6 | 0.0046 / 0.0029 | 13.12 / 0.773 | n/a | n/a |
+| ars-pdc-ut-seaquest-s2 | 12495 (23892) | False | 13.8 / 9.7 | 0.0025 / 0.0029 | 16.62 / 0.713 | n/a | n/a |
 
 ## B. Comparators
 
@@ -469,20 +907,39 @@ extracted values and protocol details: `research-artifacts/results/comparators/`
 
 ## C. Run integrity
 
-- Truncated final-evaluation episodes (27,000-step cap): 15 of 64 runs have at least one; the counts per run and sticky
-  setting, with the mean score of the truncated episodes, are produced by `results/interim-20261201/truncated_episodes.py`
-  (most are Breakout runs; worst case 30 of 100, `ars-c51-ut-breakout-s1` at sticky 0).
-
-- All 64 runs reached exactly 50,000,000 agent steps, with 74 evaluation points per sticky mode, 100 + 100 final
-  episodes at 50M and at 10M, and exact counter identities (updates, sampled transitions = 32 × updates, target copies).
-  PDC runs also have 16 auxiliary-head evaluations at 50M (8 heads × 2 sticky modes, 10 episodes each).
+- All 80 runs reached exactly 50,000,000 agent steps, with TRAIN_DONE and EVAL_DONE (job-end check of every run,
+  `results/fin80.out`, 2 Dec 11:12). The 64 runs trained from step 0 have 74 evaluation points per sticky mode, with 100 episodes at
+  10M and at 50M. The 16 continuations have the 55 points from 11M to 50M in this study's tree and 19 points up to 10M
+  in the read-only milestone tree, with 100 episodes at 50M (and at 10M in the milestone). PDC runs also have 16
+  auxiliary-head evaluations at 50M (8 heads × 2 sticky modes, 10 episodes each). No run has a missing-evaluation record.
+- The update count, sampled transitions (32 × updates) and target copies (6,248) match their expected values in every
+  run. At the final checkpoint (50M) of all 80 runs, the target network equals the online network in every module,
+  including all eight PDC auxiliary heads (`results/final-20261202/target_all.out`).
 - No run recorded a non-finite loss, gradient, parameter or target.
-- 39 of 64 runs restarted at least once: all 24 plain controls (preemptions and a graceful move to updated, behavior-
-  neutral code; 1–4 restarts each), 9 LayerNorm controls and 6 plain upper-tail runs (node hangs and moves, and one
-  cluster storage failure). Every restart restored a checksum-verified checkpoint, including the replay buffer, and any
-  outputs written after it were set aside before resuming, so no step was counted twice.
-- The plain C51 and HL-Gauss runs continue the earlier 10M study's runs (read-only milestone, commit `e072643`); each
-  continuation's checkpoint hash matches its continuation record.
+- Truncated final-evaluation episodes (27,000-step cap): 19 of 80 runs have at least one (16 Breakout runs and 3 PDC
+  Seaquest runs; worst case 30 of 100, `ars-c51-ut-breakout-s1` at sticky 0); counts per run and setting, with the
+  mean score of the truncated episodes, are in `results/final-20261202/truncated_episodes.txt`.
+- 45 of 80 runs restarted at least once:
+  - all 24 plain controls (preemptions and a graceful move to updated, behavior-neutral code; 1–4 restarts each);
+  - 9 LayerNorm controls;
+  - 6 plain and 6 LayerNorm upper-tail runs (node hangs, moves between partitions, and cluster storage write errors;
+    at most 2 restarts).
+
+  Every restart restored a checksum-verified checkpoint, including the replay buffer. Outputs written after the
+  checkpoint were set aside before resuming, so no step was counted twice.
+- **Counter and code-record start in the plain controls.** In all 24 plain mean-behavior runs, the action counters
+  (random, greedy) and the per-segment code record begin at the move to the updated code, not at step 0. This move
+  happened at 22.0–24.1M steps for the 16 C51 and HL-Gauss continuations and at 11.8–13.7M steps for the 8 plain PDC runs.
+  For these runs, random + greedy actions = env steps − counter start − 1 holds exactly. Their earlier history rests
+  on other records:
+  - continuations: the continuation record and the checkpoint hashes;
+  - plain PDC runs: the submission ledger's commit hashes.
+
+  The same move is why the coverage history of these runs starts late (A.6) and why distinct reward values are not
+  available for them (A.9).
+- The plain C51 and HL-Gauss runs continue the earlier 10M study's runs (read-only milestone, commit `e072643`). For all 16,
+  the sha256 of the 10M checkpoint (state and completion record) matches the continuation record, and the 10M
+  configuration equals the milestone configuration.
 
 ## D. Reproduction and verification
 
@@ -490,19 +947,27 @@ extracted values and protocol details: `research-artifacts/results/comparators/`
 |---|---|
 | run data (compute storage) | `/data/user_data/vineethb/pdc-study/arx/runs/<run_id>`; 0–10M of the continuations in the read-only `.../ars/runs/` |
 | run identities | `research-artifacts/run_manifest.json` |
-| analysis plan (fixed before results) | `research-artifacts/analysis_plan.md` |
-| figures, summary and paired tables | `scripts/ars/analyze_arx.py` → `research-artifacts/results/interim-20261201/analysis/` |
-| HNS and IQM | `scripts/ars/hns_iqm.py` → `.../interim-20261201/hns/`; reference table `research-artifacts/results/hns/atari_human_random_reference.json` (DQN Zoo `atari_data.py` @ 359945d) |
-| training return, last 1M frames | `scripts/ars/train_last_iteration.py` → `.../interim-20261201/train_last_iter.csv` |
-| comparisons | `scripts/ars/compare_hns.py` → `.../interim-20261201/cmp/`; sources in `research-artifacts/results/comparators/` |
-| learning-curve grid (Figures 4–5) | `scripts/ars/curve_grid.py` → `.../interim-20261201/grid/` (PNG per sticky setting; `curve_grid_status.json` holds each panel's completeness and every plotted point) |
-| behavior effects, counters, coverage | `scripts/ars/behavior_effects.py` → `.../interim-20261201/behavior/` |
-| independent verification | `.../interim-20261201/verify_interim.py` and `research-artifacts/results/comparators/verify_comparison.py`; output in `.../interim-20261201/verification_output.txt` |
+| analysis plan (fixed before results; post hoc changes dated in §7) | `research-artifacts/analysis_plan.md` |
+| pipeline script | `research-artifacts/results/final-20261202/run_final.sh` (all steps below, in order) |
+| figures, summary and paired tables | `scripts/ars/analyze_arx.py` → `research-artifacts/results/final-20261202/analysis/` |
+| HNS and IQM | `scripts/ars/hns_iqm.py` → `.../final-20261202/hns/`; reference table `research-artifacts/results/hns/atari_human_random_reference.json` (DQN Zoo `atari_data.py` @ 359945d) |
+| training return, last 1M frames | `scripts/ars/train_last_iteration.py` → `.../final-20261202/train_last_iter.csv` |
+| comparisons | `scripts/ars/compare_hns.py` → `.../final-20261202/cmp/`; sources in `research-artifacts/results/comparators/` |
+| learning-curve grid (Figures 5–6) | `scripts/ars/curve_grid.py` → `.../final-20261202/grid/` (`curve_grid_status.json` holds each panel's completeness and every plotted point) |
+| behavior effects, counters, coverage | `scripts/ars/behavior_effects.py` → `.../final-20261202/behavior/` |
+| matched 10M, discovery, mechanism, projection, diagnostics (A.8–A.12) | `scripts/ars/pending_analyses.py` → `.../final-20261202/pending/` |
+| appendix tables A.1, A.2, A.4–A.7 | `.../final-20261202/build_appendix_tables.py` (formatting only) |
+| independent verification | `.../interim-20261201/verify_interim.py` and `research-artifacts/results/comparators/verify_comparison.py`; output in `.../final-20261202/verification_output.txt` |
 
 The independent verifier shares no code with the analysis scripts, finds runs by directory name rather than the
-manifest, and uses numpy and `scipy.stats.trim_mean` with a hard-coded reference table. It reproduced all 128 per-run
-HNS values (maximum difference 0), all 16 complete IQMs (maximum difference 6 × 10⁻¹⁷), the training-return IQMs of all
-8 conditions, all 32 upper-tail-minus-mean differences in final score and late-training mean (maximum difference 0),
-their consistency labels, and the behavior counters. The comparison verifier reproduced five comparator aggregates
-(maximum difference 1.1 × 10⁻⁸, from 3-decimal rounding in the extracted Dopamine values). W&B logs:
-https://forge.coreweave.com/wandb/RL-experiments/pdc-study (group `arx`).
+manifest, and uses numpy and `scipy.stats.trim_mean` with a hard-coded reference table. On all 80 runs it reproduced:
+- all 160 per-run HNS values (maximum difference 0);
+- all 20 four-game IQMs (maximum difference 6 × 10⁻¹⁷);
+- the training-return IQMs of all 10 conditions;
+- all 64 upper-tail-minus-mean differences in final score and late-training mean (maximum difference 0), with their
+  consistency labels;
+- the behavior counters.
+
+The comparison verifier reproduced five comparator aggregates (maximum difference 1.1 × 10⁻⁸, from 3-decimal rounding
+in the extracted Dopamine values). The A.8–A.12 tables come from one script and have not been checked by an
+independent script. W&B logs: https://forge.coreweave.com/wandb/RL-experiments/pdc-study (group `arx`).
