@@ -13,7 +13,7 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 - [x] 0.8 VERIFIED (final audit 2026-12-02, audits/2026-12-02-final-four-pass-audit.md). No `src/pdc_mta` dependency; no extra conditions.
 - [x] 0.9 VERIFIED (final audit 2026-12-02, audits/2026-12-02-final-four-pass-audit.md). Evaluation schedule (74 points; 100 episodes at 10M fresh runs and 50M; PDC aux readouts at 50M).
 - [x] 0.10 VERIFIED (final audit 2026-12-02, audits/2026-12-02-final-four-pass-audit.md). All diagnostics present; missing ≠ zero.
-- [x] 0.11 CLOSED 13:04 2 Dec with final status in state.md. Hourly and two-hourly reviews active through both phases until the final audit (81ab3210, 19ce6bba; gaps G1, G2).
+- [x] 0.11 CLOSED 13:03 2 Dec with final status in state.md. Hourly and two-hourly reviews active through both phases until the final audit (81ab3210, 19ce6bba; gaps G1, G2).
 - [x] 0.12 SUPERSEDED 2026-12-01 12:47: phase 2 cancelled (no phase-2 job was queued or running; 9 early ledger rows
       FAILED/CANCELLED on 11-28; recipes moved to exp/cancelled-phase2/; manifest entries marked cancelled; 4 early
       phase-2 run directories preserved, untouched).
@@ -173,7 +173,7 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 - [—] 6.2 All 80 at 50M; evaluations and diagnostics. (cancelled)
 
 ## 7. Final
-- [x] 7.1 DONE except external review (3b.8, PENDING): report, audit, handover, reviews closed 13:04 2 Dec. Final report (80 runs; four-game aggregates only); final four-pass audit; independent audits; external-review package; handover;
+- [x] 7.1 DONE except external review (3b.8, PENDING): report, audit, handover, reviews closed 13:03 2 Dec. Final report (80 runs; four-game aggregates only); final four-pass audit; independent audits; external-review package; handover;
       ACTIVE 2 Dec: final analysis 11:13–11:17 (results/final-20261202/, verifier all agree); pending analyses (matched 10M, discovery,
       mechanism, projection, diagnostics) 11:20–11:25 (pending_analyses.py); target==online all 80 (target_all.out); draft 1
       committed 2f474a2; critique round 1 running. Then: revise, more rounds, four-pass audit, then 0.23 storage fix.

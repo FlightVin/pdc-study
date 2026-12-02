@@ -38,9 +38,9 @@ DONE; storage-write fix DONE (0.23 step 3, D-X34, b65f85f)**. Phase 2 CANCELLED 
 ## Review schedule (session crons; restore from this text if missing — memory rule `ars-review-restore`)
 | review | task id | schedule | created | last run | next due | failures |
 |---|---|---|---|---|---|---|
-| ARX HOURLY REVIEW | 2a0d4d3b (re-created 12:50 Tue with the 80-run scope) | minute 17, hourly | 2026-11-28 13:13 | 12:26 Wed (review 100) | CLOSED 13:04 Wed 2 Dec (final) | gaps G1 |
-| ARX DEEP REVIEW | 47af2408 (re-created 12:50 Tue with the 80-run scope) | minute 47, every 2 h | 2026-11-28 13:13 | 11:03 Wed (deep 48) | CLOSED 13:04 Wed 2 Dec (final) | gap G2 |
-Final status: both review crons CLOSED 13:04 Wed 2 Dec after all owner-ordered work was complete (80/80 runs, final
+| ARX HOURLY REVIEW | 2a0d4d3b (re-created 12:50 Tue with the 80-run scope) | minute 17, hourly | 2026-11-28 13:13 | 12:26 Wed (review 100) | CLOSED 13:03 Wed 2 Dec (final) | gaps G1 |
+| ARX DEEP REVIEW | 47af2408 (re-created 12:50 Tue with the 80-run scope) | minute 47, every 2 h | 2026-11-28 13:13 | 11:03 Wed (deep 48) | CLOSED 13:03 Wed 2 Dec (final) | gap G2 |
+Final status: both review crons CLOSED 13:03 Wed 2 Dec after all owner-ordered work was complete (80/80 runs, final
 report, final audit, storage fix). Re-create from `reviews/cron_prompts.md` only if the owner restarts this study.
 
 ## Next actions
