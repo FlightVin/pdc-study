@@ -173,6 +173,9 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 - [—] 6.2 All 80 at 50M; evaluations and diagnostics. (cancelled)
 
 ## 7. Final
-- [ ] 7.1 Final report (80 runs; four-game aggregates only); final four-pass audit; independent audits; external-review package; handover;
+- [~] 7.1 Final report (80 runs; four-game aggregates only); final four-pass audit; independent audits; external-review package; handover;
+      ACTIVE 2 Dec: final analysis 11:13–11:17 (results/final-20261202/, verifier all agree); pending analyses (matched 10M, discovery,
+      mechanism, projection, diagnostics) 11:20–11:25 (pending_analyses.py); target==online all 80 (target_all.out); draft 1
+      committed 2f474a2; critique round 1 running. Then: revise, more rounds, four-pass audit, then 0.23 storage fix.
       close reviews.
   - [ ] 7.1a Disclose in appendix C (deep 39 17:05; scope corrected deep 41 21:04): in all 24 plain controls, action counters and code_segments.jsonl start at the move to amendment code (16 C51/HL-Gauss continuations at 22.0–24.1M; 8 fresh plain PDC runs at 11.8–13.7M; commits 9b988e0 / 114d790). Identity r + g = env − started − 1 holds in all 24. Earlier provenance rests on CONTINUATION.json + checkpoint hashes (continuations) and the ledger commit SHAs (fresh PDC).
