@@ -175,4 +175,4 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 ## 7. Final
 - [ ] 7.1 Final report (80 runs; four-game aggregates only); final four-pass audit; independent audits; external-review package; handover;
       close reviews.
-  - [ ] 7.1a Disclose in appendix C (deep 39, 2026-12-01 17:05): in the 16 plain C51/HL-Gauss continuations, action counters and code_segments.jsonl start at the move to amendment code (≈22M, commit 9b988e0); 10M→22M provenance rests on CONTINUATION.json and the checkpoint hash chain.
+  - [ ] 7.1a Disclose in appendix C (deep 39 17:05; scope corrected deep 41 21:04): in all 24 plain controls, action counters and code_segments.jsonl start at the move to amendment code (16 C51/HL-Gauss continuations at 22.0–24.1M; 8 fresh plain PDC runs at 11.8–13.7M; commits 9b988e0 / 114d790). Identity r + g = env − started − 1 holds in all 24. Earlier provenance rests on CONTINUATION.json + checkpoint hashes (continuations) and the ledger commit SHAs (fresh PDC).
