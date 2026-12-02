@@ -69,7 +69,7 @@ Updated 2026-12-01 12:47 EST (from `date`). Stage: **PHASE 1 RUNNING (16 layerno
 ## Review schedule (session crons; restore from this text if missing — memory rule `ars-review-restore`)
 | review | task id | schedule | created | last run | next due | failures |
 |---|---|---|---|---|---|---|
-| ARX HOURLY REVIEW | 2a0d4d3b (was 81ab3210; re-created 12:50 Tue with the 80-run scope) | minute 17, hourly | 2026-11-28 13:13 | 20:22 Tue (review 84) | 21:17 slot | gap G1 |
+| ARX HOURLY REVIEW | 2a0d4d3b (was 81ab3210; re-created 12:50 Tue with the 80-run scope) | minute 17, hourly | 2026-11-28 13:13 | 21:22 Tue (review 85) | 22:17 slot | gap G1 |
 | ARX DEEP REVIEW | 47af2408 (was 19ce6bba; re-created 12:50 Tue with the 80-run scope) | minute 47, every 2 h | 2026-11-28 13:13 | 21:04 Tue (deep 41) | 22:47 slot | gap G2 |
 | INTERIM REPORT START (one-shot) | 498bc1a5 | Tue 1 Dec 10:23 | 2026-11-30 20:31 | — | Tue 10:23 | — |
 | INTERIM REPORT FINISH CHECK (one-shot) | 078a4d67 | Tue 1 Dec 13:13 | 2026-11-30 20:31 | — | Tue 13:13 | — |
