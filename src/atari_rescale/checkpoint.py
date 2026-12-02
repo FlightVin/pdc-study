@@ -96,7 +96,14 @@ def atomic_write_bytes(path, data: bytes):
         if os.path.exists(tmp):
             os.unlink(tmp)
 
-    retry_transient(once, f"atomic write {path}", cleanup=cleanup)
+    try:
+        retry_transient(once, f"atomic write {path}", cleanup=cleanup)
+    except BaseException:
+        try:                                             # leave no tmp file behind when the write finally fails
+            cleanup()
+        except OSError:
+            pass
+        raise
 
 
 def atomic_write_json(path, obj):
