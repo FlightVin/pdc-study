@@ -73,3 +73,19 @@ comes after the main results, with the standing limitation that no matched clipp
 
 ## 7. Changes to this plan
 Any change after the first comparative result is read must be dated here with its reason and marked as post hoc.
+
+- 2026-12-01 (preliminary report, D-X30), post hoc: IQM-of-HNS summaries (owner instruction 2026-11-30) and the
+  (PDC − C51) architecture interaction were added after comparative results were read. Both are labelled post hoc.
+- 2026-12-02 11:20 (final analysis, `scripts/ars/pending_analyses.py`), post hoc operationalization of §3 "discovery
+  followed by sustained improvement". This was defined after the per-run curves had been seen, but before the event
+  analysis was run.
+  - An event is a 250K window in which the running maximum single-step raw reward rises (reward_stats.jsonl; this
+    record exists from step 0 for every run, with continuations joined to the milestone for steps ≤ 10M).
+  - Only events in [1M, 45M] count.
+  - The pre level is the mean evaluation return (sticky 0.25) over the points in [t − 2M, t).
+  - The event counts as "sustained" when each of the five 1M blocks in (t, t + 5M] has a higher mean evaluation return
+    than the pre level.
+  - The analysis is descriptive. Distinct reward values (first_reward_events) are counted only for runs that record
+    them from step 0, which excludes the plain mean-behavior controls.
+  - The matched-10M behavior comparison uses the 100-episode 10M evaluations (§1 budgets). The mechanism quantities
+    use medians over the last 5M steps.

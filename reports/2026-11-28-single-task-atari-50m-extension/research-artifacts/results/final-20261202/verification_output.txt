@@ -1,0 +1,74 @@
+finished runs: 80
+figures: ['curves_eval_layernorm_mean_sticky025.png', 'curves_eval_layernorm_mean_sticky000.png', 'final50m_layernorm_mean.png', 'paired_final_layernorm_mean.png', 'train_returns_layernorm_mean.png', 'diagnostics_layernorm_mean.png', 'pdc_heads_layernorm_mean.png', 'curves_eval_layernorm_upper_tail_sticky025.png', 'curves_eval_layernorm_upper_tail_sticky000.png', 'final50m_layernorm_upper_tail.png', 'paired_final_layernorm_upper_tail.png', 'train_returns_layernorm_upper_tail.png', 'diagnostics_layernorm_upper_tail.png', 'pdc_heads_layernorm_upper_tail.png', 'curves_eval_plain_mean_sticky025.png', 'curves_eval_plain_mean_sticky000.png', 'final50m_plain_mean.png', 'paired_final_plain_mean.png', 'train_returns_plain_mean.png', 'diagnostics_plain_mean.png', 'pdc_heads_plain_mean.png', 'curves_eval_plain_upper_tail_sticky025.png', 'curves_eval_plain_upper_tail_sticky000.png', 'final50m_plain_upper_tail.png', 'paired_final_plain_upper_tail.png', 'train_returns_plain_upper_tail.png', 'diagnostics_plain_upper_tail.png', 'pdc_heads_plain_upper_tail.png']
+per-run rows 160 finished 160 complete aggregates 20
+hns ok
+runs 80 done 80 min episodes 74
+train ok
+values 580 conditions 72 complete 72
+cmp ok
+rows 24 complete 24 counter rows 64
+==== VERIFY
+finished runs found by name: 80 {'mean': 48, 'upper_tail': 32}
+1. per-run HNS: script 160 independent 160 same keys True max |diff| 0.0
+   IQM original4 c51 layernorm mean 0.25 n=8 script 2.316538 independent 2.316538 |diff| 0.0e+00
+   IQM original4 c51 layernorm mean 0.00 n=8 script 3.001110 independent 3.001110 |diff| 0.0e+00
+   IQM original4 c51 layernorm upper_tail 0.25 n=8 script 2.430649 independent 2.430649 |diff| 0.0e+00
+   IQM original4 c51 layernorm upper_tail 0.00 n=8 script 3.483501 independent 3.483501 |diff| 0.0e+00
+   IQM original4 c51 plain mean 0.25 n=8 script 0.479160 independent 0.479160 |diff| 5.6e-17
+   IQM original4 c51 plain mean 0.00 n=8 script 0.431058 independent 0.431058 |diff| 5.6e-17
+   IQM original4 c51 plain upper_tail 0.25 n=8 script 0.433429 independent 0.433429 |diff| 0.0e+00
+   IQM original4 c51 plain upper_tail 0.00 n=8 script 0.475119 independent 0.475119 |diff| 0.0e+00
+   IQM original4 hlgauss layernorm mean 0.25 n=8 script 1.765358 independent 1.765358 |diff| 0.0e+00
+   IQM original4 hlgauss layernorm mean 0.00 n=8 script 1.587704 independent 1.587704 |diff| 0.0e+00
+   IQM original4 hlgauss plain mean 0.25 n=8 script 0.651328 independent 0.651328 |diff| 0.0e+00
+   IQM original4 hlgauss plain mean 0.00 n=8 script 0.561858 independent 0.561858 |diff| 0.0e+00
+   IQM original4 pdc layernorm mean 0.25 n=8 script 1.185471 independent 1.185471 |diff| 0.0e+00
+   IQM original4 pdc layernorm mean 0.00 n=8 script 1.034266 independent 1.034266 |diff| 0.0e+00
+   IQM original4 pdc layernorm upper_tail 0.25 n=8 script 1.001578 independent 1.001578 |diff| 0.0e+00
+   IQM original4 pdc layernorm upper_tail 0.00 n=8 script 1.503740 independent 1.503740 |diff| 0.0e+00
+   IQM original4 pdc plain mean 0.25 n=8 script 0.348022 independent 0.348022 |diff| 0.0e+00
+   IQM original4 pdc plain mean 0.00 n=8 script 0.295275 independent 0.295275 |diff| 0.0e+00
+   IQM original4 pdc plain upper_tail 0.25 n=8 script 0.385161 independent 0.385161 |diff| 0.0e+00
+   IQM original4 pdc plain upper_tail 0.00 n=8 script 0.361689 independent 0.361689 |diff| 0.0e+00
+   incomplete: all8 c51 layernorm mean 0.25
+   incomplete: all8 c51 layernorm mean 0.00
+   incomplete: all8 c51 layernorm upper_tail 0.25
+   incomplete: all8 c51 layernorm upper_tail 0.00
+   incomplete: all8 c51 plain mean 0.25
+   incomplete: all8 c51 plain mean 0.00
+   incomplete: all8 c51 plain upper_tail 0.25
+   incomplete: all8 c51 plain upper_tail 0.00
+   incomplete: all8 hlgauss layernorm mean 0.25
+   incomplete: all8 hlgauss layernorm mean 0.00
+   incomplete: all8 hlgauss plain mean 0.25
+   incomplete: all8 hlgauss plain mean 0.00
+   incomplete: all8 pdc layernorm mean 0.25
+   incomplete: all8 pdc layernorm mean 0.00
+   incomplete: all8 pdc layernorm upper_tail 0.25
+   incomplete: all8 pdc layernorm upper_tail 0.00
+   incomplete: all8 pdc plain mean 0.25
+   incomplete: all8 pdc plain mean 0.00
+   incomplete: all8 pdc plain upper_tail 0.25
+   incomplete: all8 pdc plain upper_tail 0.00
+2. training return: runs 80 min episodes in window 74
+   ours c51 layernorm mean          n=8 run IQM ind 2.245304 script 2.245304 | game IQM ind 2.245304 script 2.245304 | max raw diff 0.00e+00
+   ours c51 layernorm upper_tail    n=8 run IQM ind 1.423343 script 1.423343 | game IQM ind 1.423343 script 1.423343 | max raw diff 0.00e+00
+   ours c51 plain mean              n=8 run IQM ind 0.478203 script 0.478203 | game IQM ind 0.526550 script 0.526550 | max raw diff 0.00e+00
+   ours c51 plain upper_tail        n=8 run IQM ind 0.417769 script 0.417769 | game IQM ind 0.448569 script 0.448569 | max raw diff 0.00e+00
+   ours hlgauss layernorm mean      n=8 run IQM ind 1.498156 script 1.498156 | game IQM ind 1.498156 script 1.498156 | max raw diff 0.00e+00
+   ours hlgauss plain mean          n=8 run IQM ind 0.574725 script 0.574725 | game IQM ind 0.595135 script 0.595135 | max raw diff 0.00e+00
+   ours pdc layernorm mean          n=8 run IQM ind 1.134505 script 1.134505 | game IQM ind 1.202332 script 1.202332 | max raw diff 0.00e+00
+   ours pdc layernorm upper_tail    n=8 run IQM ind 0.447493 script 0.447493 | game IQM ind 0.447493 script 0.447493 | max raw diff 0.00e+00
+   ours pdc plain mean              n=8 run IQM ind 0.485485 script 0.485485 | game IQM ind 0.485485 script 0.485485 | max raw diff 0.00e+00
+   ours pdc plain upper_tail        n=8 run IQM ind 0.216763 script 0.216763 | game IQM ind 0.216763 script 0.216763 | max raw diff 0.00e+00
+3. behavior effects: values 64 max |50M diff - script| 0.00e+00 max |last-5M diff - script| 0.00e+00 consistency mismatches []
+4. behavior counters rows 64 max |share diff| 0.0
+==== VERIFY_COMPARISON
+Dopamine C51 run-level (20)                   script 2.039318 independent 2.039318 |diff| 1.12e-08
+multi-task 500k sticky HL run-level (8)       script 0.093290 independent 0.093290 |diff| 0.00e+00
+ours C51 plain training-return run-level (8)  script 0.478203 independent 0.478203 |diff| 0.00e+00
+MuZero S1 game-level (4)                      script 26.878038 independent 26.878038 |diff| 0.00e+00
+ours HL plain eval 0.25 game-level            script 0.675245 independent 0.675245 |diff| 0.00e+00
+==== GRID
+panels with mean 80 without (incomplete) 0
+==== ALLDONE
