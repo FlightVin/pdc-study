@@ -32,18 +32,18 @@ DONE; storage-write fix DONE (0.23 step 3, D-X34, b65f85f)**. Phase 2 CANCELLED 
 - External review (3b.8): not requested yet; certification PENDING.
 
 ## Compute
-- No study job in the queue. GPU standby 11311263 kept for the 0.23 bitwise validation; W&B sync job 11321268 hosts
+- No study job in the queue. GPU standby 11311263 released 13:03 (validation done); W&B sync job 11321268 hosts
   read-only checks.
 
 ## Review schedule (session crons; restore from this text if missing — memory rule `ars-review-restore`)
 | review | task id | schedule | created | last run | next due | failures |
 |---|---|---|---|---|---|---|
-| ARX HOURLY REVIEW | 2a0d4d3b (re-created 12:50 Tue with the 80-run scope) | minute 17, hourly | 2026-11-28 13:13 | 12:26 Wed (review 100) | 13:17 slot | gaps G1 |
-| ARX DEEP REVIEW | 47af2408 (re-created 12:50 Tue with the 80-run scope) | minute 47, every 2 h | 2026-11-28 13:13 | 11:03 Wed (deep 48) | 12:47 slot | gap G2 |
-Prompt texts: `reviews/cron_prompts.md`. Reviews stay active until the storage fix is committed; then close with a
-recorded final status (project.md completion list).
+| ARX HOURLY REVIEW | 2a0d4d3b (re-created 12:50 Tue with the 80-run scope) | minute 17, hourly | 2026-11-28 13:13 | 12:26 Wed (review 100) | CLOSED 13:04 Wed 2 Dec (final) | gaps G1 |
+| ARX DEEP REVIEW | 47af2408 (re-created 12:50 Tue with the 80-run scope) | minute 47, every 2 h | 2026-11-28 13:13 | 11:03 Wed (deep 48) | CLOSED 13:04 Wed 2 Dec (final) | gap G2 |
+Final status: both review crons CLOSED 13:04 Wed 2 Dec after all owner-ordered work was complete (80/80 runs, final
+report, final audit, storage fix). Re-create from `reviews/cron_prompts.md` only if the owner restarts this study.
 
 ## Next actions
-1. Handover document; close the review crons with a recorded final status (all owner-ordered work is done).
+1. Done: final handover `handovers/2026-12-02-1305-final-handover.md`; review crons closed; GPU standby released.
 2. External-review package (3b.8) when the owner asks; certification PENDING.
 3. Deferred code findings 4.6 and 4.10 with the next code change (no study runs planned).
