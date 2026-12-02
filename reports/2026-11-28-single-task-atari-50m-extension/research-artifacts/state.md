@@ -38,7 +38,7 @@ DONE; next: storage-write fix (0.23 step 3)**. Phase 2 CANCELLED (owner 2026-12-
 ## Review schedule (session crons; restore from this text if missing — memory rule `ars-review-restore`)
 | review | task id | schedule | created | last run | next due | failures |
 |---|---|---|---|---|---|---|
-| ARX HOURLY REVIEW | 2a0d4d3b (re-created 12:50 Tue with the 80-run scope) | minute 17, hourly | 2026-11-28 13:13 | 11:23 Wed (review 99) | 12:17 slot (session busy) | gaps G1 |
+| ARX HOURLY REVIEW | 2a0d4d3b (re-created 12:50 Tue with the 80-run scope) | minute 17, hourly | 2026-11-28 13:13 | 12:26 Wed (review 100) | 13:17 slot | gaps G1 |
 | ARX DEEP REVIEW | 47af2408 (re-created 12:50 Tue with the 80-run scope) | minute 47, every 2 h | 2026-11-28 13:13 | 11:03 Wed (deep 48) | 12:47 slot | gap G2 |
 Prompt texts: `reviews/cron_prompts.md`. Reviews stay active until the storage fix is committed; then close with a
 recorded final status (project.md completion list).
