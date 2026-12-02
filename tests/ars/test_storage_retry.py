@@ -135,10 +135,10 @@ def test_write_generation_with_faults_is_verified(tmp_path, monkeypatch):
 
 # ------------------------------------------------------------------ trainer metric logs
 class LogOnly:
-    """The trainer's log methods on a bare object: exactly the code paths of train.Worker, nothing else."""
-    log = T.Worker.log
-    _write_log = T.Worker._write_log
-    flush_logs = T.Worker.flush_logs
+    """The trainer's log methods on a bare object: exactly the code paths of train.Run, nothing else."""
+    log = T.Run.log
+    _write_log = T.Run._write_log
+    flush_logs = T.Run.flush_logs
 
     def __init__(self, mdir):
         self.mdir = mdir
