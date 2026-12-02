@@ -1,7 +1,8 @@
 # Appendix to the final report: per-run results, comparators and reproduction
 
-This appendix holds the detailed tables behind [report.md](report.md). Every number comes from the analysis outputs in
-`research-artifacts/results/final-20261202/` (all 80 runs).
+This appendix holds the detailed tables behind [report.md](report.md). Every number in section A and C comes from the analysis outputs in
+`research-artifacts/results/final-20261202/` (all 80 runs); the comparator values in section B come from
+`research-artifacts/results/comparators/`.
 
 ## A. Per-run results
 
