@@ -1,7 +1,7 @@
 # ARX state (ARS 50M extension)
 
-Updated 2026-12-02 12:21 EST (from `date`). Stage: **PHASE 1 COMPLETE (80/80); final report and final four-pass audit
-DONE; next: storage-write fix (0.23 step 3)**. Phase 2 CANCELLED (owner 2026-12-01 12:47). External certification PENDING.
+Updated 2026-12-02 13:02 EST (from `date`). Stage: **PHASE 1 COMPLETE (80/80); final report and final four-pass audit
+DONE; storage-write fix DONE (0.23 step 3, D-X34, b65f85f)**. Phase 2 CANCELLED (owner 2026-12-01 12:47). External certification PENDING.
 
 ## Scope (original_prompt.md; project.md §0)
 - 80 runs on Breakout, Qbert, Seaquest, Asterix: 48 mean-behavior controls ({c51, hlgauss, pdc} × {plain, layernorm} ×
@@ -44,9 +44,6 @@ Prompt texts: `reviews/cron_prompts.md`. Reviews stay active until the storage f
 recorded final status (project.md completion list).
 
 ## Next actions
-1. 0.23 step 3: implement the storage-write retry (train.py log/flush_logs, checkpoint.py atomic_write_bytes; bounded
-   retry on transient errno incl. 512/EIO/ESTALE/EXDEV/EINTR; tmp rewritten from scratch; partial log line truncated;
-   re-raise when exhausted), fault-injection tests and a bitwise check on standby 11311263; commit. No study runs;
-   never applied to phase-1 runs.
-2. Handover document; close the review crons with a final status after step 1.
-3. External-review package (3b.8) when the owner asks.
+1. Handover document; close the review crons with a recorded final status (all owner-ordered work is done).
+2. External-review package (3b.8) when the owner asks; certification PENDING.
+3. Deferred code findings 4.6 and 4.10 with the next code change (no study runs planned).

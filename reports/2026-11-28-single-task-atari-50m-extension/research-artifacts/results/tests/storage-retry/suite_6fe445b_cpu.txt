@@ -1,0 +1,81 @@
+.ssss.........................................................s......... [ 27%]
+...........ss...............F..........F................................ [ 55%]
+........................................................................ [ 83%]
+...............................ssss........                              [100%]
+=================================== FAILURES ===================================
+_______ test_targets_common_action_level1_and_level_recursion[layernorm] _______
+
+arch = 'layernorm'
+
+    @pytest.mark.parametrize("arch", ARCHS)
+    def test_targets_common_action_level1_and_level_recursion(arch):
+        cfg, lr, st = make(arch=arch)
+        tp = sharpen_heads(st["target"], seed=3)
+        s, a, r, s2, term = batch(seed=5)
+        labels, aux = lr._targets(tp, s2, jnp.asarray(r), jnp.asarray(term))
+        labels = np.asarray(labels)
+        ref, probs, a_star, y = _numpy_targets(lr, cfg, tp, s2, r.astype(np.float64), term)
+        assert labels.shape == (32, H, 51)
+        # common bootstrap action from the TARGET base
+        np.testing.assert_array_equal(np.asarray(aux["a_star"]), a_star)
+        np.testing.assert_allclose(np.asarray(aux["scalar_target"]), y, atol=1e-5)
+        # base = H(y); level 1 = sharp two-hot of y (not H(y)); level k from target level k-1
+>       np.testing.assert_allclose(labels[:, 0], ref[:, 0], atol=1e-6)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-06
+E       
+E       Mismatched elements: 2 / 1632 (0.123%)
+E       Mismatch at indices:
+E        [18, 49]: 0.22418095171451569 (ACTUAL), 0.2241821587085724 (DESIRED)
+E        [18, 50]: 0.7620795965194702 (ACTUAL), 0.762078046798706 (DESIRED)
+E       Max absolute difference among violations: 1.54972076e-06
+E       Max relative difference among violations: 5.38398802e-06
+E        ACTUAL: array([[0.000000e+00, 0.000000e+00, 0.000000e+00, ..., 0.000000e+00,
+E               0.000000e+00, 0.000000e+00],
+E              [0.000000e+00, 0.000000e+00, 0.000000e+00, ..., 1.870545e-03,...
+E        DESIRED: array([[0.000000e+00, 0.000000e+00, 0.000000e+00, ..., 0.000000e+00,
+E               0.000000e+00, 0.000000e+00],
+E              [0.000000e+00, 0.000000e+00, 0.000000e+00, ..., 1.870545e-03,...
+
+tests/ars/test_pdc.py:206: AssertionError
+________ test_zero_aux_weight_reproduces_standalone_hlgauss[layernorm] _________
+
+arch = 'layernorm'
+
+    @pytest.mark.parametrize("arch", ARCHS)
+    def test_zero_aux_weight_reproduces_standalone_hlgauss(arch):
+        """TEST-ONLY configuration pdc_aux_weight=0.0: the trunk and base-head update equals standalone HL-Gauss from
+        identical parameters and batches. Tolerance ZERO_AUX_ATOL = 1e-6 absolute on parameters (float32; the PDC heads are
+        one fused matmul, so float32 reassociation can differ in the last bits). Five steps, one target copy."""
+        key = jax.random.PRNGKey(seed_key("ars-init", "Breakout", 1) % (2 ** 31))
+        cp = Config(game="Breakout", method="pdc", seed=1, pdc_aux_weight=0.0, arch=arch)
+        ch = Config(game="Breakout", method="hlgauss", seed=1, arch=arch)
+        lp, lh = Learner(cp, 4), Learner(ch, 4)
+        sp, sh = lp.init(key), lh.init(key)
+        worst_p, worst_l = 0.0, 0.0
+        for i in range(5):
+            bt = batch(seed=100 + i)
+            sp, mp = lp.train_step(sp, bt, np.float32(0.9), diag=True)
+            sh, mh = lh.train_step(sh, bt, np.float32(0.9), diag=True)
+            for k in lp.trunk_layers + ("out",):
+                worst_p = max(worst_p, float(np.abs(flat(sp["online"][k]) - flat(sh["online"][k])).max()))
+            worst_l = max(worst_l, abs(float(mp["loss_base"]) - float(mh["loss"])))
+            np.testing.assert_allclose(float(mp["loss"]), float(mp["loss_base"]), rtol=0, atol=0)
+            for k in ("hl_frac_below", "hl_enc_err_abs_mean", "pred_entropy_mean", "target_entropy_mean"):
+                np.testing.assert_allclose(float(mp[k]), float(mh[k]), rtol=1e-5, atol=1e-6)
+            if i == 2:
+                sp, sh = lp.sync_target(sp), lh.sync_target(sh)
+        init = lp.init(key)["online"]
+        for k in LEVELS:                                     # zero-weight levels never move
+            assert leaves_equal(sp["online"][k], init[k])
+        print(f"zero-aux [{arch}]: max |param diff| trunk+base = {worst_p:.3e}; max |loss diff| = {worst_l:.3e}")
+>       assert worst_p <= ZERO_AUX_ATOL and worst_l <= 1e-5
+E       assert (2.656877040863037e-05 <= 1e-06)
+
+tests/ars/test_pdc.py:428: AssertionError
+----------------------------- Captured stdout call -----------------------------
+zero-aux [layernorm]: max |param diff| trunk+base = 2.657e-05; max |loss diff| = 1.431e-06
+=========================== short test summary info ============================
+FAILED tests/ars/test_pdc.py::test_targets_common_action_level1_and_level_recursion[layernorm]
+FAILED tests/ars/test_pdc.py::test_zero_aux_weight_reproduces_standalone_hlgauss[layernorm]
+2 failed, 246 passed, 11 skipped in 1849.31s (0:30:49)

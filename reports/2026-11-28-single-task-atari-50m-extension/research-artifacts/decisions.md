@@ -681,3 +681,23 @@ phase 1 now ends with seaquest-s2 ≈ Wed 11:35 (current rates).
   It found two errors, both fixed: an unbacked appendix claim, replaced by the 80/80 target check; and 5.0a/5.0b
   observations missing from the report.
 - Reason for proceeding: 0.23 step 2 is complete, so step 3 (storage-write fix, no study runs) is next.
+
+## D-X34 2026-12-02 (recorded 13:02) — Storage-write retry implemented, validated and committed (0.23 step 3)
+- Change, merged into main as b65f85f (developed on branch `storage-retry`; final commit 6fe445b):
+  - `checkpoint.retry_transient`: bounded retry, 7 retries over about 91 s, on errno 512 (ERESTARTSYS from the NFS
+    client, I-X10), EIO, ESTALE, EXDEV and EINTR. Other errors raise at once; exhausted retries re-raise.
+  - `atomic_write_bytes` and `_fsync_write`: every attempt rewrites the tmp file from scratch. The tmp file is removed
+    when the write finally fails.
+  - Trainer metric logs (`train.Run.log` and `flush_logs`): pending lines are written in 64 KiB pieces. Each attempt
+    truncates back to the last good size, so a torn write leaves no partial line. Retry notices go to stderr only, so
+    the metric files stay byte-identical.
+- Validation on GPU standby 11311263 (CPU JAX, Xeon Silver 4314), outputs in `results/tests/storage-retry/`:
+  - `test_storage_retry.py` 30/30 pass. Its first run found a real defect, a tmp file left behind after exhausted
+    retries; fixed in 6fe445b.
+  - Bitwise check: old (6db23e2) against new (a2fa6c4, then 6fe445b), the four control-regression cases. All 18
+    fields are equal in every case: parameters, optimizer, replay, RNG states, counters and the records of all six
+    metric logs.
+  - Full `tests/ars`: 246 pass, 11 skipped, 2 fail. Both failures are LayerNorm PDC float-tolerance tests
+    (max |diff| 1.5e-6 > atol 1e-6). The same two fail on the old code on this CPU model, so they are pre-existing
+    and unrelated to this change.
+- Scope: no study run was launched, and no phase-1 run uses this code (all 80 finished before it existed).

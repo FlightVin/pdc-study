@@ -70,7 +70,7 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       no mean) → report §3.3.1, Figures 4–5. OPEN: regenerate at each report update as runs finish, until the final report.
 - [~] 0.13 Independent audits (D-X16): findings and resolutions recorded; disagreements visible; claims traceable.
 - [~] 0.14 Audit DONE 12:21 2 Dec and final report DONE (6 critique rounds); handover pending. Final four-pass audit; final report (80-run study); handover.
-- [ ] 0.23 NON-NEGOTIABLE (owner 2026-12-01 12:47): order = (1) complete phase 1, (2) its report and audit, (3) then
+- [x] 0.23 DONE 13:02 2 Dec (D-X34; merged b65f85f; validated: 30/30 fault-injection tests, bitwise old=new 4/4 cases, full suite 246 pass + 2 pre-existing CPU-tolerance fails; no study runs; not applied to phase-1 runs). NON-NEGOTIABLE (owner 2026-12-01 12:47): order = (1) complete phase 1, (2) its report and audit, (3) then
       implement and validate the storage-write retry (log append train.py:141, flush_logs train.py:146, atomic write
       checkpoint.py; bounded retry on transient errno incl. 512/EIO/ESTALE/EXDEV/EINTR; rewrite tmp from scratch;
       truncate a partial log line before re-append; re-raise when exhausted), with fault-injection tests and a bitwise
