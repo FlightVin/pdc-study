@@ -26,7 +26,7 @@ import jax
 import numpy as np
 
 from . import __version__
-from .checkpoint import CheckpointManager, atomic_write_bytes, atomic_write_json
+from .checkpoint import CheckpointManager, atomic_write_bytes, atomic_write_json, retry_transient
 from .config import Config, EVAL_POINTS, FINAL_EVAL_POINTS, seed_key
 from . import migration
 from .env import AtariEnv, rom_md5
@@ -35,6 +35,7 @@ from .normalizer import RewardNormalizer
 from .replay import ReplayBuffer
 from .stats import COVERAGE_LABEL, CoverageProxy, FirstRewardEvents, RewardStats
 
+LOG_BUFFER_BYTES = 1 << 16   # same write granularity as the former buffered file objects (buffering=1 << 16)
 LOGS = ("train_diag.jsonl", "episodes.jsonl", "events.jsonl", "reward_stats.jsonl", "system.jsonl", "coverage.jsonl")
 # Behavior counters (upper-tail amendment §11). Missing in checkpoints written before the amendment: restore starts
 # them at 0 and records counters_started_env_step (the window they cover).
@@ -131,19 +132,60 @@ class Run:
         self.next_model_step = 0
         self.pending_after_horizon = None   # None | "select" | "begin_episode" (work skipped at the horizon cutoff)
         self._wall_mark = None              # wall_train_s accounting (informational; D15 fix)
-        self._logs = {}
+        self._logs = {}            # metric log name -> list of encoded lines not yet written
+        self._log_pending = {}     # name -> bytes in self._logs[name]
+        self._log_good = {}        # name -> file size after this process's last successful write (None: not yet read)
+        self._log_dirty = set()    # names written since their last fsync
 
     # ------------------------------------------------------------ logging
     def log(self, name, rec):
-        fh = self._logs.get(name)
-        if fh is None:
-            fh = self._logs[name] = open(os.path.join(self.mdir, name), "a", buffering=1 << 16)
-        fh.write(json.dumps(rec, default=float) + "\n")
+        line = (json.dumps(rec, default=float) + "\n").encode()
+        if name not in self._logs:
+            self._logs[name], self._log_pending[name] = [], 0
+        self._logs[name].append(line)
+        self._log_pending[name] += len(line)
+        if self._log_pending[name] >= LOG_BUFFER_BYTES:
+            self._write_log(name, fsync=False)
+
+    def _write_log(self, name, fsync):
+        """Append the pending lines of one metric log, retrying transient storage errors (checklist 0.23).
+        Each attempt first truncates the file back to the size after the last successful write, which removes a partial
+        line left by a failed attempt, and then writes all pending lines again. The file is owned by this trainer
+        (one trainer per run directory), so nothing else appends to it."""
+        path = os.path.join(self.mdir, name)
+        data = b"".join(self._logs.get(name, ()))
+        if not data and not (fsync and name in self._log_dirty):
+            return
+        good = self._log_good.get(name)
+
+        def once():
+            nonlocal good
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT, 0o666)
+            try:
+                size = os.fstat(fd).st_size
+                if good is None:
+                    good = size                          # first write in this process: append after existing content
+                elif size != good:
+                    os.ftruncate(fd, good)               # drop a partial line from a failed attempt
+                view, off = memoryview(data), 0
+                while off < len(view):
+                    off += os.pwrite(fd, view[off:], good + off)
+                if fsync:
+                    os.fsync(fd)
+            finally:
+                os.close(fd)
+
+        retry_transient(once, f"log {path}")
+        self._log_good[name] = good + len(data)
+        self._logs[name], self._log_pending[name] = [], 0
+        if fsync:
+            self._log_dirty.discard(name)
+        elif data:
+            self._log_dirty.add(name)
 
     def flush_logs(self):
-        for fh in self._logs.values():
-            fh.flush()
-            os.fsync(fh.fileno())
+        for name in list(self._logs):
+            self._write_log(name, fsync=True)
 
     def log_offsets(self):
         self.flush_logs()
@@ -345,6 +387,7 @@ class Run:
             if os.path.exists(p) and os.path.getsize(p) > off:
                 with open(p, "r+b") as fh:
                     fh.truncate(off)
+            self._log_good.pop(name, None)                 # the next write re-reads the file size
         self.c["restarts"] += 1
         if init_diag:
             self.log("events.jsonl", {"event": "diagnostics_started", "parts": init_diag, "env_steps": restored_step,
