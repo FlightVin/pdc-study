@@ -9,12 +9,14 @@ A generation is used only if COMPLETE exists and every checksum matches. Writes 
 then renamed. At least `keep` verified generations are retained; chunks not covered by a retained generation's live
 replay range are deleted afterwards.
 """
+import errno
 import hashlib
 import io
 import json
 import os
 import pickle
 import shutil
+import sys
 import time
 
 import numpy as np
@@ -36,17 +38,65 @@ def _sha256(path, bufsize=1 << 22):
     return h.hexdigest()
 
 
-def _fsync_write(path, data: bytes):
-    with open(path, "wb") as fh:
+# ------------------------------------------------------------ transient storage errors (checklist 0.23; I-X10..I-X12)
+# Errno 512 is the kernel's ERESTARTSYS surfacing from the NFS client on /data/user_data (I-X10). The others are the
+# transient classes named in checklist 0.23. Anything else (ENOSPC, EACCES, ...) is raised at once.
+TRANSIENT_ERRNOS = frozenset({512, errno.EIO, errno.ESTALE, errno.EXDEV, errno.EINTR})
+RETRY_DELAYS_S = (1.0, 2.0, 4.0, 8.0, 16.0, 30.0, 30.0)   # 7 retries after the first attempt; about 91 s in total
+_sleep = time.sleep                                     # indirection so tests can avoid real waits
+
+
+def is_transient(exc) -> bool:
+    return isinstance(exc, OSError) and exc.errno in TRANSIENT_ERRNOS
+
+
+def retry_transient(op, what, cleanup=None, delays=None):
+    """Run op() and return its result. On a transient OSError, call cleanup() (errors ignored), wait and run op() again
+    from the start. op must be safe to repeat from scratch. Re-raise the last error when the retries are exhausted, and
+    any other exception at once. Each retry prints one line to stderr; nothing is written to the run's metric logs, so
+    a run that needed a retry keeps byte-identical metric files."""
+    delays = RETRY_DELAYS_S if delays is None else delays
+    attempt = 0
+    while True:
+        try:
+            return op()
+        except OSError as exc:
+            if not is_transient(exc) or attempt >= len(delays):
+                raise
+            if cleanup is not None:
+                try:
+                    cleanup()
+                except OSError:
+                    pass
+            print(f"[storage-retry] {what}: errno {exc.errno} ({exc.strerror}); retry {attempt + 1}/{len(delays)} "
+                  f"in {delays[attempt]:.0f} s", file=sys.stderr, flush=True)
+            _sleep(delays[attempt])
+            attempt += 1
+
+
+def _fsync_write_once(path, data: bytes):
+    with open(path, "wb") as fh:                         # "wb" truncates: every attempt rewrites the file from scratch
         fh.write(data)
         fh.flush()
         os.fsync(fh.fileno())
 
 
+def _fsync_write(path, data: bytes):
+    retry_transient(lambda: _fsync_write_once(path, data), f"write {path}")
+
+
 def atomic_write_bytes(path, data: bytes):
     tmp = f"{path}.tmp.{os.getpid()}"
-    _fsync_write(tmp, data)
-    os.replace(tmp, path)
+
+    def once():
+        _fsync_write_once(tmp, data)
+        os.replace(tmp, path)
+
+    def cleanup():
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+    retry_transient(once, f"atomic write {path}", cleanup=cleanup)
 
 
 def atomic_write_json(path, obj):
