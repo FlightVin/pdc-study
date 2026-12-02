@@ -668,3 +668,16 @@ Outcome (13:47): 11352455 RUNNING 13:42 on babel-q5-24 (L40S); quarantine record
 21,501,460, 0 files moved (exact); 600–611 steps/s per run over 13:42–13:46 (A6000: 256–272). Canary ETA ≈ Wed 03:00;
 phase 1 now ends with seaquest-s2 ≈ Wed 11:35 (current rates).
 
+
+## D-X33 2026-12-02 (recorded 12:22) — Phase 1 complete; final report and final four-pass audit done
+- Phase 1: 80/80 runs finished 11:09; job-end checks pass for all 80 (`results/fin80.out`).
+- Final analysis on compute, 11:13–11:25: `results/final-20261202/`. The independent verifier agrees on every value.
+  Added analysis-only scripts: `scripts/ars/pending_analyses.py` (matched 10M, discovery, mechanism, projection,
+  diagnostics), `build_appendix_tables.py`, `target_all.py`, `audit/audit_recompute.py`.
+  Post-hoc definitions are dated in analysis_plan.md §7.
+- report.md and report_appendix.md were rewritten for all 80 runs. Six critique rounds by fresh sub-agents (internal QC,
+  not external review) found errors that were fixed. Round 6 found no substantive problem.
+- Final four-pass audit (`audits/2026-12-02-final-four-pass-audit.md`): 43 rows, 39 verified, 2 claimed, 2 unknown.
+  It found two errors, both fixed: an unbacked appendix claim, replaced by the 80/80 target check; and 5.0a/5.0b
+  observations missing from the report.
+- Reason for proceeding: 0.23 step 2 is complete, so step 3 (storage-write fix, no study runs) is next.

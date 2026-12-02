@@ -210,7 +210,9 @@ by 50M HL-Gauss had risen to 0.65 while C51 stayed at 0.48.
 
 **An unexplained collapse.** PDC seed 2 on Seaquest ends at 782, against 6,136 for seed 1. Its training return rose to
 about 3,000 by 28M and then fell to about 600 (read from the training-return figures), with no change in the reward
-scale at the time. The cause is unknown.
+scale at the time. From about 30M its gradient norm grew about threefold, most in the first convolutional layer, and the gap
+between head 4's mean and the base mean doubled. We did not find the cause. C51 seed 2 on Seaquest also ends lower
+at 50M (1,812) than at 10M (2,469).
 
 These plain-network comparisons mix run origins (Section 2.5).
 
@@ -336,7 +338,9 @@ change gives up 1.5–3.1 times that gap. The mean-behavior runs do not record t
 
 **PDC earns much less while training; C51 is mixed.** Over the last 1M training frames, upper-tail PDC earns less than
 mean-behavior PDC in both seeds on every game with LayerNorm (16–30% as much on Breakout) and on three of four games
-with the plain network. Upper-tail C51 earns less on three games with LayerNorm, but more in several plain-network
+with the plain network. In one plain-network run, upper-tail PDC on Breakout seed 1, the training behavior
+collapsed from about 25M: its training return fell from about 23 to 4 and its screen coverage from about 32,000 to
+3,700 cells per window. Its evaluated mean policy still scored like mean-behavior PDC (11.2 against 10.7). Upper-tail C51 earns less on three games with LayerNorm, but more in several plain-network
 pairs. The evaluated mean policy does not lose in the same proportion. On Asterix with LayerNorm, upper-tail C51
 earns about 15,500 in training but scores about 31,000 and 28,000 in evaluation. The matched mean-behavior C51 runs score close to
 their training returns. A gap between training and evaluation return is not unique to the upper-tail policy, however:

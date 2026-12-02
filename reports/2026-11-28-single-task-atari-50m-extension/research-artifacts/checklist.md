@@ -3,28 +3,28 @@
 Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Every [x] names its evidence.
 
 ## 0. Owner obligations (NON-NEGOTIABLE; original_prompt.md)
-- [ ] 0.1 Exactly 80 production runs (owner 2026-12-01 12:47; was 160): 48 mean-behavior controls + 32 upper-tail (c51, pdc × 2 archs × seeds 1–2), original four games.
+- [x] 0.1 VERIFIED (final audit 2026-12-02, audits/2026-12-02-final-four-pass-audit.md). Exactly 80 production runs (owner 2026-12-01 12:47; was 160): 48 mean-behavior controls + 32 upper-tail (c51, pdc × 2 archs × seeds 1–2), original four games.
 - [x] 0.2 No seed-3 or seed-4 work; seed 3 cancelled with nothing to stop (D-X5); run_pack refuses seeds ∉ {1,2}.
-- [ ] 0.3 50,000,000 total training agent steps per run, warm-up included (continuations: 10M → 50M).
-- [~] 0.4 10M milestone byte-identical (stat manifest; read-only tree, D-X2); re-verify at the audits; deep 22: all 16 continuation source generations sha256-match and read-only.
+- [x] 0.3 VERIFIED (final audit 2026-12-02, audits/2026-12-02-final-four-pass-audit.md). 50,000,000 total training agent steps per run, warm-up included (continuations: 10M → 50M).
+- [x] 0.4 VERIFIED (final audit 2026-12-02, audits/2026-12-02-final-four-pass-audit.md). 10M milestone byte-identical (stat manifest; read-only tree, D-X2); re-verify at the audits; deep 22: all 16 continuation source generations sha256-match and read-only.
 - [x] 0.5 Plain c51/hlgauss settings unchanged (test_legacy_hash_reproduces_milestone; plain network bitwise check).
 - [x] 0.6 PDC per extension §4 (test_pdc gates; orchestrator code read) — independent audit A pending.
 - [x] 0.7 LayerNorm per amendment §5–§7 (test_layernorm) — independent audit A pending.
-- [~] 0.8 No `src/pdc_mta` dependency; no extra conditions.
-- [ ] 0.9 Evaluation schedule (74 points; 100 episodes at 10M fresh runs and 50M; PDC aux readouts at 50M).
-- [ ] 0.10 All diagnostics present; missing ≠ zero.
+- [x] 0.8 VERIFIED (final audit 2026-12-02, audits/2026-12-02-final-four-pass-audit.md). No `src/pdc_mta` dependency; no extra conditions.
+- [x] 0.9 VERIFIED (final audit 2026-12-02, audits/2026-12-02-final-four-pass-audit.md). Evaluation schedule (74 points; 100 episodes at 10M fresh runs and 50M; PDC aux readouts at 50M).
+- [x] 0.10 VERIFIED (final audit 2026-12-02, audits/2026-12-02-final-four-pass-audit.md). All diagnostics present; missing ≠ zero.
 - [~] 0.11 Hourly and two-hourly reviews active through both phases until the final audit (81ab3210, 19ce6bba; gaps G1, G2).
 - [x] 0.12 SUPERSEDED 2026-12-01 12:47: phase 2 cancelled (no phase-2 job was queued or running; 9 early ledger rows
       FAILED/CANCELLED on 11-28; recipes moved to exp/cancelled-phase2/; manifest entries marked cancelled; 4 early
       phase-2 run directories preserved, untouched).
-- [ ] 0.15 Upper-tail amendment: behavior only for training non-random actions; targets mean-greedy; evaluation
+- [x] 0.15 VERIFIED (final audit 2026-12-02, audits/2026-12-02-final-four-pass-audit.md). Upper-tail amendment: behavior only for training non-random actions; targets mean-greedy; evaluation
       mean-based; β 1, ρ 0.5, PDC level 4 fixed; gates §12 (1–12); three independent audits; external certification
       requested and marked PENDING until real reviews arrive.
-- [~] 0.16 Report file (owner 2026-11-29 16:09): report.md only, updated in place (preliminary → audited interim → final); never an interim-report.md. Preliminary version for completed phase-1 runs written ASAP (5.0).
-- [~] 0.17 Owner 2026-11-30 12:47: amend report.md with the LayerNorm results once they are all done (24 phase-1
+- [x] 0.16 DONE in final report.md (2 Dec). Report file (owner 2026-11-29 16:09): report.md only, updated in place (preliminary → audited interim → final); never an interim-report.md. Preliminary version for completed phase-1 runs written ASAP (5.0).
+- [x] 0.17 DONE in final report.md (2 Dec). Owner 2026-11-30 12:47: amend report.md with the LayerNorm results once they are all done (24 phase-1
       LayerNorm controls, ≈ Tuesday 00:45; LayerNorm upper-tail runs added with the interim). In place; preliminary label.
       Controls part DONE 2026-12-01 01:25 (report §3.10, commit ed80467). Pending: LayerNorm upper-tail with the interim.
-- [~] 0.18 Owner 2026-11-30 (recorded 12:56): HNS + IQM from final 50M evaluations (no clipping; fixed cited table saved with
+- [x] 0.18 DONE in final report.md (2 Dec). Owner 2026-11-30 (recorded 12:56): HNS + IQM from final 50M evaluations (no clipping; fixed cited table saved with
       the artifacts; protocol differences disclosed; per-run and seed-mean HNS beside raw; IQM 25% trim over individual
       game–seed runs per method × arch × behavior; sticky 0.25 primary, 0.0 separate; controls and upper-tail separate;
       final checkpoint only; balanced sets only). Plain + LayerNorm update together when the 24 LayerNorm controls are
@@ -33,7 +33,7 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       Done 2026-11-30: plain controls in report §3.8 (hns_iqm.py @ 6e022a8; verified independently: 94 run values,
       6 IQMs). LayerNorm done 2026-12-01 01:00–01:25 (report §3.10; 100 run values and 12 IQMs verified
       independently). Pending: upper-tail when complete, 8-game aggregates (final).
-- [~] 0.19 Owner 2026-11-30: compare final per-game HNS and IQM with (1) strong published single-task Atari results
+- [x] 0.19 DONE in final report.md (2 Dec). Owner 2026-11-30: compare final per-game HNS and IQM with (1) strong published single-task Atari results
       incl. state of the art and (2) the earlier pdc-study multi-task runs. Matched budget/games/protocol preferred;
       state budget, sticky setting, evaluation protocol, per-game vs shared policy; multi-task: total vs per-game
       frames. Recompute HNS with our table from raw scores; IQMs only over the same games; unmatched = context;
@@ -43,7 +43,7 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       Done 2026-11-30: (a)-(c) and report §3.9 for plain controls (compare_hns.py; verify_comparison.py 5/5 agree).
       LayerNorm rows done 2026-12-01 (§3.10; training-return values verified independently, verify_ln_train.py).
       Pending: upper-tail rows when complete; 8-game version at final.
-- [~] 0.20 Owner 2026-11-30: §3.9 direct comparison with "Stop Regressing" (arXiv 2403.03950): paper's C51 and
+- [x] 0.20 DONE in final report.md (2 Dec). Owner 2026-11-30: §3.9 direct comparison with "Stop Regressing" (arXiv 2403.03950): paper's C51 and
       HL-Gauss on the 4 games at 200M frames (released data, else digitized and labelled); per-game raw + HNS beside
       ours; IQM only with the same convention (game-mean vs game-seed stated); verify training vs evaluation returns,
       averaging window, checkpoint rule; protocol-difference table (verified, unresolved marked); ordering and absolute
@@ -63,13 +63,13 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       report.md rewritten as a synthesis + report_appendix.md; 12 critique rounds by fresh sub-agents (internal QC,
       not external review); each critic claim checked against artifacts before revising; round 12 found no
       substantive problem. Pushed before 14:00; does not start phase 2.
-- [~] 0.22 Owner 2026-12-01 11:30: learning-curve grid subsection under report §3.3 (4 games × {plain, LayerNorm} ×
+- [x] 0.22 DONE in final report.md (2 Dec). Owner 2026-12-01 11:30: learning-curve grid subsection under report §3.3 (4 games × {plain, LayerNorm} ×
       {mean, upper-tail}; C51/HL-Gauss/PDC overlaid; shared y per row, shared x; thin seeds, thick mean only for complete
       seed sets; incomplete labelled; sticky 0.25 and 0 grids). Done 11:31: scripts/ars/curve_grid.py on compute →
       results/interim-20261201/grid/ (32 complete method×condition traces per mode; LN upper-tail 8 in progress, partial,
       no mean) → report §3.3.1, Figures 4–5. OPEN: regenerate at each report update as runs finish, until the final report.
 - [~] 0.13 Independent audits (D-X16): findings and resolutions recorded; disagreements visible; claims traceable.
-- [ ] 0.14 Final four-pass audit; final report (80-run study); handover.
+- [~] 0.14 Audit DONE 12:21 2 Dec and final report DONE (6 critique rounds); handover pending. Final four-pass audit; final report (80-run study); handover.
 - [ ] 0.23 NON-NEGOTIABLE (owner 2026-12-01 12:47): order = (1) complete phase 1, (2) its report and audit, (3) then
       implement and validate the storage-write retry (log append train.py:141, flush_logs train.py:146, atomic write
       checkpoint.py; bounded retry on transient errno incl. 512/EIO/ESTALE/EXDEV/EINTR; rewrite tmp from scratch;
@@ -95,7 +95,7 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 - [x] 3.1 Audit A — algorithm correctness (plain unchanged vs e072643; PDC; LayerNorm; diagnostics; test adequacy).
 - [x] 3.2 Audit B — execution: continuation, restart/quarantine, evaluation bookkeeping, probe, layout, duplicate writers.
 - [x] 3.3 Findings resolved (audits/2026-11-28-audit-{A,B}-resolution.md); B6 disagreement recorded.
-- [ ] 3.4 Later audits: diagnostics/analysis before the interim report; again before the final report.
+- [x] 3.4 DONE: final four-pass audit 2 Dec. Later audits: diagnostics/analysis before the interim report; again before the final report.
 
 ## 3b. Upper-tail amendment (D-X19)
 - [x] 3b.1 Verbatim amendment; three-pass review before edits (audits/2026-11-28-upper-tail-amendment-three-pass-review.md).
@@ -104,7 +104,7 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       recipes NOT yet generated into exp/ (at release), manifest NOT yet regenerated (audit UT-F F3, F13).
 - [~] 3b.4 Implementation + tests (behavior_scores API; both training paths; counters; coverage proxy; diagnostics;
       gates §12) — subagent; orchestrator verifies; full suite on GPU (deterministic).
-- [ ] 3b.5 Benchmark behavior scoring overhead (c51-ut, pdc-ut) and packing for 2-run preempt jobs.
+- [—] 3b.5 Obsolete (production finished). Benchmark behavior scoring overhead (c51-ut, pdc-ut) and packing for 2-run preempt jobs.
 - [x] 3b.6 Three independent audits done (UT-M, UT-I, UT-F); resolutions in audits/2026-11-28-upper-tail-audits-resolution.md.
 - [~] 3b.6a Fixes from the audits (implementation subagent); then full suite and saved logs.
 - [x] 3b.6b analysis_plan.md written before any comparative result (F2).
@@ -144,28 +144,28 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
 - [x] 5.0 Preliminary report.md (24 plain controls) written 16:20 2026-11-29: analyze_arx.py at adde5fa on standby
       11322227; 7 figures; tables in results/prelim-adde5fa/; 204 table cells checked against the CSVs by script;
       5 values recomputed from raw files. Labelled PRELIMINARY; not audited; not the interim; phase 2 not started.
-  - [ ] 5.0a Investigate PDC Seaquest s2 late decline (training return ≈ 3,000 at 28M → ≈ 600 at 50M; 50M eval 782)
+  - [x] 5.0a CLOSED 2 Dec: disclosed in final report §3.1 (cause unknown; gradient growth from ≈30M). Investigate PDC Seaquest s2 late decline (training return ≈ 3,000 at 28M → ≈ 600 at 50M; 50M eval 782)
         and C51 Seaquest s1 late decline (report §3.4) before the interim report.
         First look (deep 15): s2 gradient norm ×3 and level-4−base gap ×2 from ≈ 30M; next: per-module gradient
         norms and trunk-gradient cosines (aux vs base) for s1 vs s2.
         Deep 16: per-module gradient norms: s2 growth largest in the trunk (conv1 ×3.3), heads less (base ×2.1,
         level 4 ×1.5); aux heads not larger than base. Next: per-head trunk-gradient cosines from saved models.
         Deep 21: C51 Seaquest s2 also lower at 50M (1,811.8) than at 10M (2,468.6); include it.
-  - [ ] 5.0b PDC upper-tail Breakout s1 behavior collapse from ≈ 25M (deep 20): training return 23 → 4, coverage window
+  - [x] 5.0b CLOSED 2 Dec: disclosed in final report §3.3.3 (behavior collapse; evaluation unaffected). PDC upper-tail Breakout s1 behavior collapse from ≈ 25M (deep 20): training return 23 → 4, coverage window
         32K → 3.7K cells, bonus-changed share 0.29 → 0.42; mean evaluation equal to plain PDC (11.2 vs 10.7). Assess
         with seed 2 and other games in the exploration comparison; no tuning (β, ρ, k fixed).
         Deep 24: no early collapse to 6–7M in qbert-s1, seaquest-s1, breakout-s2; PDC breakout-s2 coverage dipped at
         4–5M and recovered; PDC bonus-changed share 0.31–0.46 vs C51 0.19–0.31.
-- [ ] 5.1 analyze.py for 4 games × 3 methods × 2 archs × 2 seeds; interactions; 10M milestone comparison.
+- [—] 5.1 Superseded by the final analysis, report and audit (2 Dec). analyze.py for 4 games × 3 methods × 2 archs × 2 seeds; interactions; 10M milestone comparison.
   Plain c51/hlgauss continuations: join the 0–10M evaluations from the read-only milestone (this study's directory has
   55 points, not 74) before any learning-curve comparison (deep 25).
   Take each run's behavior from run_manifest.json, never from config.json (pre-move controls lack the field; deep 4 D4-1).
   Take segment commits from config.json + ledger + sacct and code_segments.jsonl (it starts at 1ee3331; deep 14).
   Action counters: plain controls count from a restore, random + greedy = env − counters_started_env_step − 1 (deep 16; F11).
   Finished fresh runs: random + greedy = env = training_steps − 1 (horizon train-check without action; deep 20).
-- [ ] 5.2 Interim report (report.md, in place) labelled "original-four-game subset; full study incomplete"; results, seed variability,
+- [—] 5.2 Superseded by the final analysis, report and audit (2 Dec). Interim report (report.md, in place) labelled "original-four-game subset; full study incomplete"; results, seed variability,
       normalization effects, PDC diagnostics, incidents, limitations.
-- [ ] 5.3 Audit of the interim report (four passes + independent auditor); push.
+- [—] 5.3 Superseded by the final analysis, report and audit (2 Dec). Audit of the interim report (four passes + independent auditor); push.
 
 ## 6. Phase 2 production — CANCELLED 2026-12-01 12:47 (owner); kept for the record
 - [—] 6.1 Launch arx-p2-* (plain on general, layernorm on preempt); restored runs: c51-pong-s1/s2, c51-spaceinvaders-s2
@@ -178,4 +178,4 @@ Live execution plan. Status: [x] done, [~] active, [!] blocked, [ ] pending. Eve
       mechanism, projection, diagnostics) 11:20–11:25 (pending_analyses.py); target==online all 80 (target_all.out); draft 1
       committed 2f474a2; critique round 1 running. Then: revise, more rounds, four-pass audit, then 0.23 storage fix.
       close reviews.
-  - [ ] 7.1a Disclose in appendix C (deep 39 17:05; scope corrected deep 41 21:04): in all 24 plain controls, action counters and code_segments.jsonl start at the move to amendment code (16 C51/HL-Gauss continuations at 22.0–24.1M; 8 fresh plain PDC runs at 11.8–13.7M; commits 9b988e0 / 114d790). Identity r + g = env − started − 1 holds in all 24. Earlier provenance rests on CONTINUATION.json + checkpoint hashes (continuations) and the ledger commit SHAs (fresh PDC).
+  - [x] 7.1a DONE 2 Dec: report §2.5 and appendix C. Disclose in appendix C (deep 39 17:05; scope corrected deep 41 21:04): in all 24 plain controls, action counters and code_segments.jsonl start at the move to amendment code (16 C51/HL-Gauss continuations at 22.0–24.1M; 8 fresh plain PDC runs at 11.8–13.7M; commits 9b988e0 / 114d790). Identity r + g = env − started − 1 holds in all 24. Earlier provenance rests on CONTINUATION.json + checkpoint hashes (continuations) and the ledger commit SHAs (fresh PDC).
